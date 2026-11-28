@@ -107,11 +107,6 @@
     "department": "obgyn",
     "lectures": [
       {
-        "name": "9 - Ectopic Pregnancy",
-        "file": "quizzes/9 - Ectopic Pregnancy.html",
-        "questions": 0
-      },
-      {
         "name": "10 - Antepartum Haemorrhage",
         "file": "quizzes/10 - Antepartum Haemorrhage.html",
         "questions": 0
