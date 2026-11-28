@@ -45,7 +45,7 @@
     </div>
 
     <script>
-        // --- 1. QUESTIONS ARRAY (GENERATE EXACTLY 18 QUESTIONS HERE) ---
+        // --- 1. QUESTIONS ARRAY (GENERATE EXACTLY 63 QUESTIONS HERE) ---
         const rawQuizData = [
             {
                 id: 1,
@@ -217,6 +217,414 @@
             },
             {
                 id: 15,
+                question: "Which wording has long been established as the preferred wording for equal rights, life prospects, opportunities, and power for women and men, girls and boys?",
+                options: [
+                    "Gender equality",
+                    "Gender sensitivity",
+                    "Gender role",
+                    "Gender stereotype"
+                ],
+                correct: 0,
+                rationale: "The lecture states that the concept of gender equality is the preferred wording for equal rights, life prospects, opportunities, and power for women and men, girls and boys."
+            },
+            {
+                id: 16,
+                question: "The concept of gender equality is used in key international agreements from CEDAW in 1979 to which later framework?",
+                options: [
+                    "The Sustainable Development Goals in 2030",
+                    "The Alma-Ata Declaration",
+                    "The Millennium Declaration of 2000 only",
+                    "The Beijing Platform of 1995 only"
+                ],
+                correct: 0,
+                rationale: "The lecture says it is used in all key international agreements, from CEDAW in 1979 to the Sustainable Development Goals in 2030."
+            },
+            {
+                id: 17,
+                question: "How does the lecture define gender?",
+                options: [
+                    "The characteristics of women, men, girls, and boys that are socially constructed, including norms, behaviors, roles, and relationships",
+                    "The biological differences between women and men",
+                    "The absence of discrimination in access to services",
+                    "Fairness in distribution of benefits"
+                ],
+                correct: 0,
+                rationale: "Gender refers to socially constructed characteristics including norms, behaviors, and roles associated with being a woman, man, girl, or boy, and their relationships with each other."
+            },
+            {
+                id: 18,
+                question: "How does the lecture define a gender role?",
+                options: [
+                    "A set of behavioral norms associated with males or females in each social group or system",
+                    "The biological differences between men and women",
+                    "A law protecting women",
+                    "A set of rights for children"
+                ],
+                correct: 0,
+                rationale: "A gender role is a set of behavioral norms associated with males or females in each social group or system."
+            },
+            {
+                id: 19,
+                question: "Which belief is given as an example of an attitude demonstrating belief in rigid gender roles?",
+                options: [
+                    "A woman must have children to be fulfilled",
+                    "Women and men should share housework equally",
+                    "Men and women need the same education",
+                    "Women should vote"
+                ],
+                correct: 0,
+                rationale: "Examples include \"a woman must have children to be fulfilled\" and \"it is embarrassing for a man to have a job that is usually filled by a woman.\""
+            },
+            {
+                id: 20,
+                question: "Which belief is given as an example of an attitude demonstrating belief in rigid gender roles?",
+                options: [
+                    "If a woman earns more than her male partner, it is not good for the relationship",
+                    "Girls and boys should be educated together",
+                    "Both parents should care for children",
+                    "Career is as important for women as for men"
+                ],
+                correct: 0,
+                rationale: "The lecture lists \"if a woman earns more than her male partner, it is not good for the relationship\" among rigid gender role attitudes."
+            },
+            {
+                id: 21,
+                question: "In Model A of the Parsons model (total role segregation), how is education treated?",
+                options: [
+                    "Gender-specific education with high qualifications only for the man",
+                    "Co-educational schools with equal content",
+                    "High qualifications equal for both sexes",
+                    "Education is deemed unimportant for all"
+                ],
+                correct: 0,
+                rationale: "In Model A, education is gender-specific and high qualifications are for the man only."
+            },
+            {
+                id: 22,
+                question: "In Model B of the Parsons model (total disintegration of roles), how is education treated?",
+                options: [
+                    "Co-educative schools with the same content of classes and the same qualifications for men and women",
+                    "Gender-specific education",
+                    "High qualification only for men",
+                    "Education for women only"
+                ],
+                correct: 0,
+                rationale: "Model B uses co-educative schools with the same class content and qualifications for men and women."
+            },
+            {
+                id: 23,
+                question: "In Model A, how is the profession of women viewed?",
+                options: [
+                    "The workplace is not the primary area for women, and professional advancement is deemed unimportant for women",
+                    "Career is just as important as for men",
+                    "Women should have equal professional opportunities",
+                    "Women should hold senior positions"
+                ],
+                correct: 0,
+                rationale: "In Model A the workplace is not the primary area for women and professional advancement is deemed unimportant for them."
+            },
+            {
+                id: 24,
+                question: "In Model B, how is a woman's career viewed?",
+                options: [
+                    "It is just as important as for men, so equal professional opportunities are necessary",
+                    "It is secondary to housework",
+                    "It is unimportant for advancement",
+                    "It is permitted only before marriage"
+                ],
+                correct: 0,
+                rationale: "Model B holds that career is just as important for women as for men."
+            },
+            {
+                id: 25,
+                question: "In Model A, how are housekeeping and childcare viewed?",
+                options: [
+                    "They are the woman's responsibility, and the participation of the man is only partially wanted",
+                    "They are shared equally",
+                    "They are the man's responsibility",
+                    "They are outsourced"
+                ],
+                correct: 0,
+                rationale: "Model A treats housekeeping and child care as the woman's duties with only partial participation of the man."
+            },
+            {
+                id: 26,
+                question: "In Model B, how is decision-making described?",
+                options: [
+                    "Neither partner dominates",
+                    "The man has the last say",
+                    "The woman has the last say",
+                    "Decisions are made by elders"
+                ],
+                correct: 0,
+                rationale: "Model B states that neither partner dominates in decision-making."
+            },
+            {
+                id: 27,
+                question: "In Model A, how are childcare and the education of children handled?",
+                options: [
+                    "The woman takes care of the largest part of these functions and educates the children",
+                    "Both share equally",
+                    "The man takes care of the largest part",
+                    "A third party does it"
+                ],
+                correct: 0,
+                rationale: "In Model A the woman takes the largest part of childcare and educates the children; in Model B, man and woman share equally."
+            },
+            {
+                id: 28,
+                question: "Which of the following is included in the lecture's list of gender-based violence?",
+                options: [
+                    "Prenatal sex selection, female infanticide, neglect, female genital mutilation, rape, child marriage, forced prostitution, honor killing, and dowry killing",
+                    "Only domestic violence",
+                    "Only workplace harassment",
+                    "Only verbal abuse"
+                ],
+                correct: 0,
+                rationale: "The lecture lists prenatal sex selection, female infanticide, neglect, FGM, rape, child marriage, forced prostitution, honor killing, and dowry killing."
+            },
+            {
+                id: 29,
+                question: "Which statement about child labor is made in the lecture?",
+                options: [
+                    "It makes it difficult for children to attend school or limits attendance, and boys and girls are affected differently",
+                    "It improves school attendance",
+                    "It affects only boys",
+                    "It affects only girls"
+                ],
+                correct: 0,
+                rationale: "Child labor makes school attendance difficult or limited, putting children at risk of falling behind; boys and girls are affected differently and parents' decisions are influenced by social norms."
+            },
+            {
+                id: 30,
+                question: "Illiteracy as a cause of gender inequality means what?",
+                options: [
+                    "When girls are not educated at the same level as boys it greatly affects their future and opportunities",
+                    "Girls are overeducated",
+                    "Boys do not attend school",
+                    "Education has no effect on opportunities"
+                ],
+                correct: 0,
+                rationale: "The lecture states that when girls are not educated to the same level as boys it has a huge effect on their future and opportunities."
+            },
+            {
+                id: 31,
+                question: "How does the lecture describe a lack of legal protections?",
+                options: [
+                    "A lack of protection against harassment, physical and verbal, in the workplace, at school, and in public, making these places unsafe",
+                    "Excess legal protection for women",
+                    "Strict laws against theft",
+                    "Free legal aid for all"
+                ],
+                correct: 0,
+                rationale: "The lecture says many countries lack legal protections against physical and verbal harassment in the workplace, at school, and in public."
+            },
+            {
+                id: 32,
+                question: "Lack of bodily autonomy means what, according to the lecture?",
+                options: [
+                    "Many women do not have authority over their bodies or when they become parents, and mothers often become financially dependent",
+                    "Women make all family decisions",
+                    "Men have no authority over their bodies",
+                    "Women have too many rights"
+                ],
+                correct: 0,
+                rationale: "The lecture says many women lack authority over their bodies or when they become parents and often become financially dependent on another person."
+            },
+            {
+                id: 33,
+                question: "Which of the following does the lecture list as issues neglected when women are not politically represented?",
+                options: [
+                    "Parental leave, childcare, pensions, gender equality laws, and gender-based violence",
+                    "Military spending",
+                    "Taxes on imports",
+                    "Agricultural subsidies"
+                ],
+                correct: 0,
+                rationale: "The lecture lists parental leave and childcare, pensions, gender equality laws, and gender-based violence."
+            },
+            {
+                id: 34,
+                question: "Which empowerment stage is the starting point, where interventions close gender gaps by providing basic socio-economic benefits such as nutrition, shelter, or income?",
+                options: [
+                    "Welfare",
+                    "Access",
+                    "Control",
+                    "Mobilization"
+                ],
+                correct: 0,
+                rationale: "Welfare is the starting point, providing basic socio-economic benefits like nutrition, shelter, or income."
+            },
+            {
+                id: 35,
+                question: "In the process of women's empowerment, which stage involves women gaining access to resources such as land, water, markets, skills training, or information?",
+                options: [
+                    "Access",
+                    "Welfare",
+                    "Conscientization",
+                    "Control"
+                ],
+                correct: 0,
+                rationale: "Access: women improve their status by gaining access to resources such as land, water, markets, skills training, or information."
+            },
+            {
+                id: 36,
+                question: "Which empowerment stage is described as women achieving gender equality in decision-making regarding resource access and gaining direct control of their resources?",
+                options: [
+                    "Control",
+                    "Welfare",
+                    "Mobilization",
+                    "Conscientization"
+                ],
+                correct: 0,
+                rationale: "Control is the final stage in which women achieve gender equality in decision-making and gain direct control over resources."
+            },
+            {
+                id: 37,
+                question: "What is the correct order of the five stages of women's empowerment in the lecture?",
+                options: [
+                    "Welfare, access, conscientization, mobilization, control",
+                    "Access, welfare, control, mobilization, conscientization",
+                    "Control, access, welfare, mobilization, conscientization",
+                    "Conscientization, welfare, access, control, mobilization"
+                ],
+                correct: 0,
+                rationale: "The lecture lists welfare, access, conscientization, mobilization, and control in that order."
+            },
+            {
+                id: 38,
+                question: "Which of the following is listed among the importance of gender equity and equality?",
+                options: [
+                    "It saves lives, results in better healthcare, and helps businesses",
+                    "It increases poverty",
+                    "It reduces economic growth",
+                    "It increases human trafficking"
+                ],
+                correct: 0,
+                rationale: "The importance list includes saving lives, better healthcare, helping businesses, enhancing the economy, healthier children, better racial equality, reducing poverty, reducing human trafficking, and leading to peace."
+            },
+            {
+                id: 39,
+                question: "Which of the following benefits of gender equity and equality is listed?",
+                options: [
+                    "It reduces human trafficking",
+                    "It increases child labor",
+                    "It reduces racial equality",
+                    "It reduces healthcare quality"
+                ],
+                correct: 0,
+                rationale: "Reducing human trafficking is among the listed benefits."
+            },
+            {
+                id: 40,
+                question: "According to the lecture, which measure should be increased to enable mothers to work outside the home without fear for their finances or children's well-being?",
+                options: [
+                    "Government funding of high-quality daycare options",
+                    "Taxes on childcare",
+                    "Working hours",
+                    "Parental restrictions"
+                ],
+                correct: 0,
+                rationale: "The management list includes increasing government funding of high-quality daycare options."
+            },
+            {
+                id: 41,
+                question: "Which management measure concerns parents and other adults?",
+                options: [
+                    "Reducing socialization into traditional gender roles",
+                    "Increasing school fees",
+                    "Reducing family contact",
+                    "Prohibiting marriage"
+                ],
+                correct: 0,
+                rationale: "Management measure one is to reduce socialization by parents and other adults into traditional gender roles."
+            },
+            {
+                id: 42,
+                question: "Which management measure concerns rape and sexual assault?",
+                options: [
+                    "Increasing funding of rape crisis centers and other services for girls and women who have been raped or sexually assaulted",
+                    "Reducing laws on assault",
+                    "Closing crisis centers",
+                    "Ignoring public consciousness"
+                ],
+                correct: 0,
+                rationale: "The list includes increasing public consciousness about rape, sexual assault, harassment, and pornography, and increasing funding of rape crisis centers and services."
+            },
+            {
+                id: 43,
+                question: "Which management measure concerns employment laws?",
+                options: [
+                    "Increasing enforcement of existing laws against gender-based employment discrimination and sexual harassment",
+                    "Removing employment laws",
+                    "Reducing female employment",
+                    "Decreasing the number of women in public jobs"
+                ],
+                correct: 0,
+                rationale: "The list includes increasing enforcement of existing laws against gender-based employment discrimination and sexual harassment."
+            },
+            {
+                id: 44,
+                question: "Which management measure concerns mentorship?",
+                options: [
+                    "Increasing mentorship and other efforts to boost the number of women in traditionally male occupations and positions of political leadership",
+                    "Reducing the number of women in leadership",
+                    "Restricting mentorship to men",
+                    "Discouraging women from male occupations"
+                ],
+                correct: 0,
+                rationale: "Increasing mentorship to boost the number of women in traditionally male occupations and political leadership is the last management measure."
+            },
+            {
+                id: 45,
+                question: "How does the lecture describe women's political empowerment as a strategic intervention?",
+                options: [
+                    "Encouraging all forms of political participation including parliamentary and local council representation, and eliminating discrimination against women in senior executive and judicial positions",
+                    "Limiting women to local councils",
+                    "Reducing election participation",
+                    "Giving women military roles only"
+                ],
+                correct: 0,
+                rationale: "Women's political empowerment encourages all forms of political participation and eliminates discrimination against women holding senior positions in executive and judicial institutions."
+            },
+            {
+                id: 46,
+                question: "How does the lecture describe women's economic empowerment as a strategic intervention?",
+                options: [
+                    "Through capacity development, entrepreneurship, and equal opportunities for employment in all sectors, including the private sector and key positions in public institutions and companies",
+                    "Through reducing women's wages",
+                    "Through excluding women from the private sector",
+                    "Through free housing only"
+                ],
+                correct: 0,
+                rationale: "Economic empowerment is through capacity development, entrepreneurship, and equal employment opportunities in all sectors."
+            },
+            {
+                id: 47,
+                question: "How does the lecture describe women's social empowerment as a strategic intervention?",
+                options: [
+                    "Supporting women to gain their rights, providing education and health services, supporting women in harsh conditions including elderly and disabled women, and empowering young women",
+                    "Providing only income",
+                    "Reducing education",
+                    "Providing only housing"
+                ],
+                correct: 0,
+                rationale: "Social empowerment supports women to gain their rights, provides education and health services, supports women in harsh conditions (elderly and disabled), and empowers young women."
+            },
+            {
+                id: 48,
+                question: "How does the lecture describe women's protection as a strategic intervention?",
+                options: [
+                    "Eliminating negative practices that threaten women's lives, safety, and dignity, including all forms of violence and protection from environmental risks that would adversely affect livelihoods",
+                    "Providing financial credit",
+                    "Increasing representation in parliament",
+                    "Providing childcare"
+                ],
+                correct: 0,
+                rationale: "Protection eliminates negative practices that threaten women's lives, safety, and dignity, including violence and environmental risks adversely affecting livelihoods."
+            },
+            {
+                id: 49,
                 question: "Sex refers to socially constructed norms and behaviors, while gender refers to biological differences.",
                 options: [
                     "True",
@@ -226,7 +634,7 @@
                 rationale: "False. The lecture states the opposite: sex refers to the biological differences between women and men, which are generally permanent and universal, while gender refers to the socially constructed characteristics, norms, behaviors, and roles."
             },
             {
-                id: 16,
+                id: 50,
                 question: "Gender equity often requires women-specific projects and programs to end existing inequalities.",
                 options: [
                     "True",
@@ -236,7 +644,7 @@
                 rationale: "True. The definition of gender equity states that it often requires women-specific projects and programs to end existing inequalities."
             },
             {
-                id: 17,
+                id: 51,
                 question: "According to the lecture, gender equality can reduce human trafficking and can lead to peace.",
                 options: [
                     "True",
@@ -246,7 +654,7 @@
                 rationale: "True. The importance list states that gender equity and equality reduce human trafficking and can lead to peace, among other benefits such as saving lives, better health care, and reducing poverty."
             },
             {
-                id: 18,
+                id: 52,
                 question: "In the Parsons model, Model A expects men and women to share childcare and education equally.",
                 options: [
                     "True",
@@ -254,6 +662,116 @@
                 ],
                 correct: 1,
                 rationale: "False. In Model A the woman takes care of the largest part of childcare and education functions, while in Model B man and woman share these functions equally."
+            },
+            {
+                id: 53,
+                question: "Sex differences are generally permanent and universal, according to the lecture.",
+                options: [
+                    "True",
+                    "False"
+                ],
+                correct: 0,
+                rationale: "The lecture states the biological differences between women and men are generally permanent and universal."
+            },
+            {
+                id: 54,
+                question: "In Model B of the Parsons model, all housework is done by both parties in equal shares.",
+                options: [
+                    "True",
+                    "False"
+                ],
+                correct: 0,
+                rationale: "Model B (total disintegration of roles) assigns housework to both in equal shares."
+            },
+            {
+                id: 55,
+                question: "Conscientization is the final stage of the women's empowerment process.",
+                options: [
+                    "True",
+                    "False"
+                ],
+                correct: 1,
+                rationale: "Conscientization is the third stage; control is the final stage."
+            },
+            {
+                id: 56,
+                question: "The lecture states that most economies give women only three quarters of the rights of men.",
+                options: [
+                    "True",
+                    "False"
+                ],
+                correct: 0,
+                rationale: "Under economic independence the lecture states that most economies give women only 3/4 the rights of men."
+            },
+            {
+                id: 57,
+                question: "Child marriage is described as a form of gender-based violence.",
+                options: [
+                    "True",
+                    "False"
+                ],
+                correct: 0,
+                rationale: "The lecture describes child marriage as a form of gender-based violence and both a result and driver of gender inequality."
+            },
+            {
+                id: 58,
+                question: "Gender is defined in the lecture as the biological differences between women and men.",
+                options: [
+                    "True",
+                    "False"
+                ],
+                correct: 1,
+                rationale: "That is the definition of sex; gender refers to the socially constructed characteristics of women, men, girls, and boys."
+            },
+            {
+                id: 59,
+                question: "Gender sensitivity is the ability to recognize gender issues and the different perceptions, interests, and expectations of men and women.",
+                options: [
+                    "True",
+                    "False"
+                ],
+                correct: 0,
+                rationale: "This is the lecture's definition."
+            },
+            {
+                id: 60,
+                question: "In Model A of the Parsons model, high qualification in education is for the man only.",
+                options: [
+                    "True",
+                    "False"
+                ],
+                correct: 0,
+                rationale: "Model A (total role segregation) uses gender-specific education with high qualification only for the man."
+            },
+            {
+                id: 61,
+                question: "In the empowerment process, welfare is the starting point and control is the last stage.",
+                options: [
+                    "True",
+                    "False"
+                ],
+                correct: 0,
+                rationale: "The order is welfare, access, conscientization, mobilization, control."
+            },
+            {
+                id: 62,
+                question: "The lecture lists increasing mentorship for women in traditionally male occupations as a management measure.",
+                options: [
+                    "True",
+                    "False"
+                ],
+                correct: 0,
+                rationale: "It is the last listed management measure."
+            },
+            {
+                id: 63,
+                question: "The lecture lists that gender equality helps reduce human trafficking.",
+                options: [
+                    "True",
+                    "False"
+                ],
+                correct: 0,
+                rationale: "Reducing human trafficking is among the listed importance points."
             }
         ];
 
