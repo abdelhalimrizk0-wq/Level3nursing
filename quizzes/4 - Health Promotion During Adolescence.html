@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quiz</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&family=Noto+Sans:wght@400;600;700&display=swap');
+        body { font-family: 'Noto Sans', 'Cairo', sans-serif; background-color: #ddd6fe; }
+        .card { transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); }
+        .card:hover { transform: translateY(-4px); box-shadow: 0 12px 20px -5px rgba(109, 40, 217, 0.15); }
+        .correct-answer { background-color: #dcfce7 !important; border-color: #22c55e !important; color: #15803d !important; }
+        .wrong-answer { background-color: #fee2e2 !important; border-color: #ef4444 !important; color: #b91c1c !important; }
+        .hidden-content { display: none; }
+        .option-btn { transition: all 0.2s; }
+        .option-btn:disabled { cursor: default; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+        .animate-fade-in { animation: fadeIn 0.3s ease-out forwards; }
+    </style>
+</head>
+<body class="pb-12 bg-violet-200">
+    <div class="max-w-3xl mx-auto px-4 py-8">
+        <div class="bg-purple-100 rounded-2xl shadow-md p-8 mb-8 text-center border-t-4 border-purple-700 relative overflow-hidden">
+            <div class="absolute top-0 right-0 p-4 opacity-10"><i class="fas fa-user-md text-8xl text-purple-800"></i></div>
+
+            <h1 class="text-3xl font-bold text-purple-950 mb-2 font-cairo text-center" dir="auto">Health Promotion During Adolescence</h1>
+
+            <div class="flex items-center justify-center gap-2 text-purple-900 font-semibold bg-purple-300/60 w-fit mx-auto px-4 py-1 rounded-full text-sm">
+                <i class="fas fa-check-circle"></i> "تم صنع هذا الامتحان بواسطة عبدالحليم رزق"
+            </div>
+        </div>
+        <div id="quiz-container"></div>
+        <div id="result-summary" class="hidden-content bg-purple-100 rounded-2xl shadow-lg p-8 text-center mt-8 border border-purple-300">
+            <h2 class="text-2xl font-bold text-purple-950">Exam Completed</h2>
+            <div class="mt-4 text-4xl font-bold text-purple-700 mb-2">
+                <span id="score-display">0</span> <span class="text-xl text-purple-500" id="total-display"></span>
+            </div>
+            <p id="score-message" class="text-purple-800 mb-6"></p>
+            <button onclick="location.reload()" class="bg-purple-700 text-white px-8 py-3 rounded-xl hover:bg-purple-800 transition shadow-lg hover:shadow-purple-300">
+                <i class="fas fa-redo mr-2"></i> Restart Exam
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // --- 1. QUESTIONS ARRAY (GENERATE EXACTLY 35 QUESTIONS HERE) ---
+        const rawQuizData = [
+            {
+                id: 1,
+                question: "Which three key approaches prevent injuries according to the lecture?",
+                options: [
+                    "Education, treatment and rehabilitation",
+                    "Screening, vaccination and legislation",
+                    "Environment, medication and supervision",
+                    "Education, environment and legislation"
+                ],
+                correct: 3,
+                rationale: "The three key approaches to prevent injuries are education, environment and legislation or regulation."
+            },
+            {
+                id: 2,
+                question: "Female adolescents are more physically active than male adolescents.",
+                options: [
+                    "True",
+                    "False"
+                ],
+                correct: 1,
+                rationale: "The lecture states that female adolescents are less active than male adolescents."
+            },
+            {
+                id: 3,
+                question: "Which complication of STDs is specifically linked to syphilis in the lecture?",
+                options: [
+                    "Pelvic inflammatory disease",
+                    "Sterility",
+                    "Cancers of the reproductive system",
+                    "Blindness, mental illness and death"
+                ],
+                correct: 3,
+                rationale: "Serious complications from STDs include PID, sterility and cancers of the reproductive system, and blindness, mental illness and death with syphilis."
+            },
+            {
+                id: 4,
+                question: "What is the five year survival rate of breast cancer confined within the breast, as stated in the lecture?",
+                options: [
+                    "74%",
+                    "84%",
+                    "50%",
+                    "94%"
+                ],
+                correct: 3,
+                rationale: "If breast cancer is confined within the breast and has not spread to lymph nodes or tissue, the five year survival rate is 94%."
+            },
+            {
+                id: 5,
+                question: "Crisis intervention programs aim to build coping skills such as stress control and conflict resolution.",
+                options: [
+                    "True",
+                    "False"
+                ],
+                correct: 0,
+                rationale: "The lecture says programs should build coping skills such as stress control, conflict resolution, self help, peer intervention and mutual support."
+            },
+            {
+                id: 6,
+                question: "Which activity is the goal of tertiary prevention in adolescents with chronic illness?",
+                options: [
+                    "Preventing the disease before it occurs",
+                    "Screening for disease in healthy adolescents",
+                    "Immunizing against infectious diseases",
+                    "Limiting disease progression while improving quality of life"
+                ],
+                correct: 3,
+                rationale: "Tertiary prevention is directed at rehabilitation, limiting seriousness and progression of the disease while improving quality of life and removing obstacles to participation."
+            },
+            {
+                id: 7,
+                question: "Which nutrients are needed in extra amounts to support growth and bone development in adolescents?",
+                options: [
+                    "Fats, sodium, vitamin K and zinc",
+                    "Calories, protein, calcium and iron",
+                    "Fiber, sodium, iodine and potassium",
+                    "Carbohydrates, vitamin E, copper and sugar"
+                ],
+                correct: 1,
+                rationale: "The lecture states that adolescents need additional calories, protein, calcium and iron for energy, growth, muscle maintenance and development of strong, dense bones."
+            },
+            {
+                id: 8,
+                question: "How many hours of sleep per night does the lecture say adolescents need to prevent fatigue?",
+                options: [
+                    "5 to 6 hours",
+                    "6 to 7 hours",
+                    "11 to 12 hours",
+                    "8 to 10 hours"
+                ],
+                correct: 3,
+                rationale: "Adolescents need 8 to 10 hours of sleep each night to prevent undue fatigue and decrease susceptibility to infections."
+            },
+            {
+                id: 9,
+                question: "Which two sexually transmitted diseases are described as still incurable?",
+                options: [
+                    "Herpes and HIV",
+                    "Gonorrhea and syphilis",
+                    "Chlamydia and gonorrhea",
+                    "Syphilis and genital warts"
+                ],
+                correct: 0,
+                rationale: "Herpes and HIV are still incurable, while gonorrhea and syphilis are curable if both partners are treated quickly with antibiotics."
+            },
+            {
+                id: 10,
+                question: "Which approach has the greatest success for helping adolescent smokers to quit?",
+                options: [
+                    "Brochures and pamphlets used alone",
+                    "Behavior modification with nicotine support",
+                    "Punishment by school authorities alone",
+                    "Early parental education used alone"
+                ],
+                correct: 1,
+                rationale: "The program with greatest success combines behavior modification with some form of nicotine pharmacological support."
+            },
+            {
+                id: 11,
+                question: "Which average daily caloric need does the lecture give for teenage boys?",
+                options: [
+                    "2600 calories",
+                    "3000 calories",
+                    "4200 calories",
+                    "3600 calories"
+                ],
+                correct: 3,
+                rationale: "The average caloric need is 2600 calories per day for teenage girls and 3600 calories per day for teenage boys."
+            },
+            {
+                id: 12,
+                question: "After menarche, which nutrient requires monitoring because girls become more susceptible to deficiency anemia?",
+                options: [
+                    "Calcium",
+                    "Zinc",
+                    "Iron",
+                    "Vitamin A"
+                ],
+                correct: 2,
+                rationale: "Iron intake must be monitored after menarche because girls may be more susceptible to iron deficiency anemia."
+            },
+            {
+                id: 13,
+                question: "Which vaccine is given as a 3 dose primary series for all adolescents?",
+                options: [
+                    "Influenza",
+                    "Human papillomavirus",
+                    "Meningococcal conjugate",
+                    "Tetanus, diphtheria and pertussis"
+                ],
+                correct: 1,
+                rationale: "Routine vaccines are influenza yearly, HPV as a 3 dose primary series, one dose of meningococcal conjugate vaccine and one booster of Tdap."
+            },
+            {
+                id: 14,
+                question: "Hormonal development in adolescence includes the onset of sweat glands, which makes personal hygiene more important.",
+                options: [
+                    "True",
+                    "False"
+                ],
+                correct: 0,
+                rationale: "The lecture states hormonal development includes the onset of sweat glands, so adolescents must practice good personal hygiene."
+            },
+            {
+                id: 15,
+                question: "At which ages are accidental injuries said to account for about 60% of deaths in boys and 40% in girls?",
+                options: [
+                    "10 to 14 years",
+                    "5 to 9 years",
+                    "15 to 24 years",
+                    "25 to 34 years"
+                ],
+                correct: 2,
+                rationale: "The most vulnerable ages are 15 to 24 years, when accidental injuries account for about 60% of deaths in boys and 40% in girls."
+            },
+            {
+                id: 16,
+                question: "According to the WHO definition in the lecture, adolescence is the period of life between which ages?",
+                options: [
+                    "10 and 19 years",
+                    "8 and 15 years",
+                    "12 and 21 years",
+                    "13 and 18 years"
+                ],
+                correct: 0,
+                rationale: "WHO defines adolescence as the transition from childhood to adulthood, between the ages of 10 and 19 years, beginning with secondary sex characteristics and ending with emotional maturity and cessation of growth."
+            },
+            {
+                id: 17,
+                question: "According to the WHO estimate in the lecture, how many adolescents worldwide acquire an STI each year?",
+                options: [
+                    "1 in 5",
+                    "1 in 20",
+                    "1 in 50",
+                    "1 in 100"
+                ],
+                correct: 1,
+                rationale: "WHO estimates that 1 in 20 adolescents worldwide acquires an STI each year, and at least 111 million of 340 million new STIs occur in people under 25."
+            },
+            {
+                id: 18,
+                question: "Which vaccines are recommended only for certain high risk adolescents?",
+                options: [
+                    "Hepatitis A and pneumococcal polysaccharide",
+                    "Influenza and meningococcal conjugate",
+                    "Human papillomavirus and Tdap booster",
+                    "Hepatitis B and yearly influenza"
+                ],
+                correct: 0,
+                rationale: "Hepatitis A and pneumococcal polysaccharide are for high risk adolescents, while influenza, HPV, meningococcal and Tdap are routine."
+            },
+            {
+                id: 19,
+                question: "Which statement about adolescents' use of health services is correct according to the lecture?",
+                options: [
+                    "Most visits are for routine screening of chronic conditions",
+                    "Adolescents attend regular medical check ups more than adults",
+                    "Most visits focus on acute or episodic problems such as respiratory infections or injuries",
+                    "Adolescents use reproductive health services more than any other service"
+                ],
+                correct: 2,
+                rationale: "Many adolescents do not seek care for chronic conditions because of limited access or irregular check ups, and most visits focus on acute issues like respiratory infections or injuries."
+            },
+            {
+                id: 20,
+                question: "How does the mortality rate of a pregnant adolescent compare with that of a non adolescent pregnant woman?",
+                options: [
+                    "It is half as high",
+                    "It is twice as high",
+                    "It is the same",
+                    "It is 3 times higher"
+                ],
+                correct: 1,
+                rationale: "The pregnant adolescent has twice the mortality rate, related to her still growing and competing with the developing fetus for needed nutrients."
+            },
+            {
+                id: 21,
+                question: "Which program teaches self control, coping skills and drug offer refusal skills?",
+                options: [
+                    "Family prevention programs",
+                    "Life skills training in schools",
+                    "Community mass media campaigns",
+                    "Crisis intervention programs"
+                ],
+                correct: 1,
+                rationale: "The school based life skills training program teaches self control, coping skills, social behaviors and drug offer refusal skills."
+            },
+            {
+                id: 22,
+                question: "Which meal is the most frequently missed by teenagers according to the lecture?",
+                options: [
+                    "Breakfast",
+                    "Lunch",
+                    "Dinner",
+                    "Evening snack"
+                ],
+                correct: 0,
+                rationale: "Teenagers tend to skip meals and develop irregular eating habits, and one of the most frequently missed meals is breakfast."
+            },
+            {
+                id: 23,
+                question: "Which screening tests are done to students at schools according to the lecture?",
+                options: [
+                    "Mammography and colonoscopy screening tests",
+                    "Bone density and lipid profile testing",
+                    "Dental, hemoglobin and stool tests for parasites",
+                    "Pap smear and fasting glucose testing"
+                ],
+                correct: 2,
+                rationale: "Screening tests at schools include dental screening, hemoglobin and stool testing for parasitic infestation."
+            },
+            {
+                id: 24,
+                question: "Which age range is described as middle adolescence?",
+                options: [
+                    "10 to 14 years",
+                    "17 to 21 years",
+                    "13 to 15 years",
+                    "15 to 16 years"
+                ],
+                correct: 3,
+                rationale: "The lecture divides adolescence into early, 10 to 14 years, middle, 15 to 16 years, and late, 17 to 21 years."
+            },
+            {
+                id: 25,
+                question: "Which measure is an example of a community based substance use prevention program?",
+                options: [
+                    "Raising cigarette prices and asking for proof of age",
+                    "Teaching parents to talk about drugs",
+                    "Teaching refusal skills in the classroom",
+                    "Treating addicted adolescents in clinics"
+                ],
+                correct: 0,
+                rationale: "Community based programs include policies such as reducing alcohol outlets, raising cigarette prices, proof of age checks, mass media efforts and awareness programs."
+            },
+            {
+                id: 26,
+                question: "What percentage of adolescent deaths is accounted for by injury?",
+                options: [
+                    "Close to 30%",
+                    "Close to 20%",
+                    "Close to 80%",
+                    "Close to 50%"
+                ],
+                correct: 2,
+                rationale: "The lecture states that injury accounts for close to 80% of adolescent deaths, with motor vehicle crashes and violence as major causes."
+            },
+            {
+                id: 27,
+                question: "Hepatitis A is a routine vaccine for all adolescents.",
+                options: [
+                    "True",
+                    "False"
+                ],
+                correct: 1,
+                rationale: "Hepatitis A is listed only for certain high risk adolescents."
+            },
+            {
+                id: 28,
+                question: "Self examination of the testes by male adolescents is part of secondary prevention.",
+                options: [
+                    "True",
+                    "False"
+                ],
+                correct: 0,
+                rationale: "Under secondary prevention, male adolescents should perform self examination of the testes for early detection of cancer signs."
+            },
+            {
+                id: 29,
+                question: "Which statement about violence in adolescence is correct?",
+                options: [
+                    "It is highest in early childhood and declines through adolescence",
+                    "It increases dramatically in the second decade of life and peaks in late adolescence",
+                    "It remains constant from childhood to adulthood",
+                    "It peaks in the early twenties"
+                ],
+                correct: 1,
+                rationale: "Violence increases dramatically in the second decade of life, peaking during late adolescence at 12 to 20 percent of young people and dropping off sharply by the early twenties."
+            },
+            {
+                id: 30,
+                question: "Adolescents should drink at least 8 cups of water daily, or more with intense physical activity.",
+                options: [
+                    "True",
+                    "False"
+                ],
+                correct: 0,
+                rationale: "The lecture advises aiming for at least 8 cups of water daily, or more if engaging in intense physical activity."
+            },
+            {
+                id: 31,
+                question: "Which problems are included as risk factors for suicide in adolescents?",
+                options: [
+                    "Substance abuse and family depression history",
+                    "High academic achievement at school",
+                    "Regular sports participation with peers",
+                    "Strong communication with the parents"
+                ],
+                correct: 0,
+                rationale: "Risk factors include active substance abuse, personal or family history of depression, problems at school and problems communicating with parents."
+            },
+            {
+                id: 32,
+                question: "Which prevention level is aimed at identifying and treating people with established disease?",
+                options: [
+                    "Secondary prevention",
+                    "Primary prevention",
+                    "Tertiary prevention",
+                    "Health protection"
+                ],
+                correct: 0,
+                rationale: "Secondary prevention identifies and treats people with established disease, for example treating an adolescent after a heart attack to prevent another event."
+            },
+            {
+                id: 33,
+                question: "The routine medical check up for adolescents includes reproductive health screening and discussion of contraception.",
+                options: [
+                    "True",
+                    "False"
+                ],
+                correct: 0,
+                rationale: "The routine check up includes general assessment, physical examination and reproductive health screening, with STI prevention, contraception and menstrual health."
+            },
+            {
+                id: 34,
+                question: "Which result is listed as an effect of sleep deprivation in adolescents?",
+                options: [
+                    "Increased response speed",
+                    "Improved attentiveness",
+                    "Decreased short term memory",
+                    "Consistent performance"
+                ],
+                correct: 2,
+                rationale: "Sleep deprivation can lead to decreased attentiveness, decreased short term memory, inconsistent performance and delayed response time."
+            },
+            {
+                id: 35,
+                question: "Which of the following is a barrier to adolescent health promotion listed in the lecture?",
+                options: [
+                    "Free clinical services",
+                    "Strong parental support",
+                    "Unwelcoming services",
+                    "High quality of clinical services"
+                ],
+                correct: 2,
+                rationale: "Barriers include lack of knowledge, legal or cultural restrictions, physical or logistical restrictions, poor quality of services, unwelcoming services, high cost and gender barriers."
+            }
+        ];
+
+        // --- 2. SHUFFLE & RENDER LOGIC (DO NOT EDIT) ---
+        const quizData = rawQuizData.map(q => {
+            const opts = q.options.map((text, i) => ({ text, isCorrect: i === q.correct }));
+            for (let i = opts.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [opts[i], opts[j]] = [opts[j], opts[i]];
+            }
+            return { ...q, options: opts.map(o => o.text), correct: opts.findIndex(o => o.isCorrect) };
+        });
+
+        const container = document.getElementById('quiz-container');
+        let score = 0;
+        let answeredCount = 0;
+
+        function renderQuiz() {
+            document.getElementById('total-display').innerText = `/ ${quizData.length}`;
+            container.innerHTML = quizData.map((q, index) => {
+                return `
+                <div class="card bg-purple-100 rounded-xl p-6 mb-6 border border-purple-300 shadow-sm">
+                    <div class="flex justify-between items-center mb-4 border-b border-purple-200 pb-3">
+                        <span class="bg-purple-700 text-white text-xs font-bold px-3 py-1 rounded-full">Question ${index + 1}</span>
+                        ${q.options.length === 2 ? '<span class="bg-fuchsia-700 text-white text-xs font-bold px-2 py-1 rounded-md">True/False</span>' : ''}
+                    </div>
+                    <h3 class="text-purple-950 font-bold mb-6 text-lg leading-relaxed font-cairo" style="direction: ltr; text-align: left;">${q.question}</h3>
+                    <div class="grid gap-3 ${q.options.length === 2 ? 'grid-cols-2' : ''}">
+                        ${q.options.map((opt, i) => `<button onclick="checkAnswer(${index}, ${i})" class="option-btn option-btn-${index} w-full text-left px-5 py-4 rounded-xl border border-purple-300 hover:bg-purple-200 hover:border-purple-500 focus:outline-none flex items-center justify-between group bg-purple-50"><span class="font-medium text-purple-900 group-hover:text-purple-950 font-sans">${opt}</span></button>`).join('')}
+                    </div>
+                    <div id="feedback-${index}" class="hidden-content mt-6 rounded-xl p-5 border animate-fade-in text-left">
+                        <p class="text-sm leading-relaxed"><strong>Rationale:</strong> ${q.rationale}</p>
+                    </div>
+                </div>`;
+            }).join('');
+        }
+
+        window.checkAnswer = function(qIndex, optIndex) {
+            const q = quizData[qIndex];
+            const feedback = document.getElementById(`feedback-${qIndex}`);
+            const btns = document.querySelectorAll(`.option-btn-${qIndex}`);
+            if (!feedback.classList.contains('hidden-content')) return;
+            feedback.classList.remove('hidden-content');
+            btns.forEach((btn, i) => {
+                btn.disabled = true;
+                if (i === q.correct) {
+                    btn.classList.add('correct-answer');
+                    btn.innerHTML += '<i class="fas fa-check float-right"></i>';
+                } else if (i === optIndex) {
+                    btn.classList.add('wrong-answer');
+                    btn.innerHTML += '<i class="fas fa-times float-right"></i>';
+                } else {
+                    btn.classList.add('opacity-50');
+                }
+            });
+            if (optIndex === q.correct) {
+                score++;
+                feedback.classList.add('correct-answer');
+            } else {
+                feedback.classList.add('wrong-answer');
+            }
+            answeredCount++;
+            if (answeredCount === quizData.length) {
+                document.getElementById('result-summary').classList.remove('hidden-content');
+                document.getElementById('score-display').innerText = score;
+                document.getElementById('score-message').innerText = (score / quizData.length * 100) >= 50 ? "Good Job!" : "Keep Studying";
+                setTimeout(() => window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' }), 500);
+            }
+        };
+
+        renderQuiz();
+    </script>
+</body>
+</html>
