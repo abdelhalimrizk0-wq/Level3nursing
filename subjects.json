@@ -107,11 +107,6 @@
     "department": "obgyn",
     "lectures": [
       {
-        "name": "12 - Diseases Associated with Pregnancy",
-        "file": "quizzes/12 - Diseases Associated with Pregnancy.html",
-        "questions": 0
-      },
-      {
         "name": "13 - Sterility and Infertility",
         "file": "quizzes/13 - Sterility and Infertility.html",
         "questions": 0
