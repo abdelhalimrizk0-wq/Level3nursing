@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quiz</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&family=Noto+Sans:wght@400;600;700&display=swap');
+        body { font-family: 'Noto Sans', 'Cairo', sans-serif; background-color: #ddd6fe; }
+        .card { transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); }
+        .card:hover { transform: translateY(-4px); box-shadow: 0 12px 20px -5px rgba(109, 40, 217, 0.15); }
+        .correct-answer { background-color: #dcfce7 !important; border-color: #22c55e !important; color: #15803d !important; }
+        .wrong-answer { background-color: #fee2e2 !important; border-color: #ef4444 !important; color: #b91c1c !important; }
+        .hidden-content { display: none; }
+        .option-btn { transition: all 0.2s; }
+        .option-btn:disabled { cursor: default; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+        .animate-fade-in { animation: fadeIn 0.3s ease-out forwards; }
+    </style>
+</head>
+<body class="pb-12 bg-violet-200">
+    <div class="max-w-3xl mx-auto px-4 py-8">
+        <div class="bg-purple-100 rounded-2xl shadow-md p-8 mb-8 text-center border-t-4 border-purple-700 relative overflow-hidden">
+            <div class="absolute top-0 right-0 p-4 opacity-10"><i class="fas fa-user-md text-8xl text-purple-800"></i></div>
+
+            <h1 class="text-3xl font-bold text-purple-950 mb-2 font-cairo text-center" dir="auto">Lecture 10: Glycemic Control in Critically Ill Patients</h1>
+
+            <div class="flex items-center justify-center gap-2 text-purple-900 font-semibold bg-purple-300/60 w-fit mx-auto px-4 py-1 rounded-full text-sm">
+                <i class="fas fa-check-circle"></i> "تم صنع هذا الامتحان بواسطة عبدالحليم رزق"
+            </div>
+        </div>
+        <div id="quiz-container"></div>
+        <div id="result-summary" class="hidden-content bg-purple-100 rounded-2xl shadow-lg p-8 text-center mt-8 border border-purple-300">
+            <h2 class="text-2xl font-bold text-purple-950">Exam Completed</h2>
+            <div class="mt-4 text-4xl font-bold text-purple-700 mb-2">
+                <span id="score-display">0</span> <span class="text-xl text-purple-500" id="total-display"></span>
+            </div>
+            <p id="score-message" class="text-purple-800 mb-6"></p>
+            <button onclick="location.reload()" class="bg-purple-700 text-white px-8 py-3 rounded-xl hover:bg-purple-800 transition shadow-lg hover:shadow-purple-300">
+                <i class="fas fa-redo mr-2"></i> Restart Exam
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // --- 1. QUESTIONS ARRAY (GENERATE EXACTLY 131 QUESTIONS HERE) ---
+        const rawQuizData = [
+            {"id": 1, "question": "How is glycemic control defined in the lecture?", "options": ["Only the highest BG level allowed", "Only the lowest BG level allowed", "The average daily insulin dose", "Highest and lowest target BG levels to prevent hypo and hyperglycemia"], "correct": 3, "rationale": "Glycemic control is defined by highest and lowest target BG levels aiming to prevent hypoglycemia and hyperglycemia."},
+            {"id": 2, "question": "Which factor makes BG control challenging in critically ill patients?", "options": ["Stable organ function", "Rapidly changing patient condition", "Absence of medications", "Short ICU stay"], "correct": 1, "rationale": "Multiple medications, comorbidities, organ dysfunction and rapidly changing condition make control challenging."},
+            {"id": 3, "question": "How many levels of glycemic control are described in ICU?", "options": ["Two", "Four", "Five", "Three"], "correct": 3, "rationale": "Tight, conventional and moderate levels are described."},
+            {"id": 4, "question": "What BGL range is targeted by tight glycemic control?", "options": ["140 to 180 mg/dL", "80 to 110 mg/dL", "180 to 200 mg/dL", "40 to 70 mg/dL"], "correct": 1, "rationale": "Tight control targets 80 to 110 mg/dL."},
+            {"id": 5, "question": "Tight glycemic control may increase the risk of hypoglycemia by how much?", "options": ["Two times", "Five times", "Ten times", "Fifty times"], "correct": 1, "rationale": "Evidence suggests it may increase the risk of hypoglycemia five times."},
+            {"id": 6, "question": "Why can tight glycemic control increase workload?", "options": ["It needs no monitoring", "It uses oral drugs only", "It needs frequent blood sampling and insulin dose regulation", "It needs one daily test"], "correct": 2, "rationale": "It requires frequent sampling and dose regulation, increasing workload and cost."},
+            {"id": 7, "question": "What BGL range is the conventional or loose control target?", "options": ["80 to 110 mg/dL", "140 to 180 mg/dL", "180 to 200 mg/dL", "60 to 80 mg/dL"], "correct": 2, "rationale": "Conventional control targets 180 to 200 mg/dL."},
+            {"id": 8, "question": "What risk does conventional control aim to decrease?", "options": ["Hyperkalemia", "Fluid overload", "Neuroglycopenia and fatal hypoglycemia", "Infection only"], "correct": 2, "rationale": "It aims to decrease neuroglycopenia and fatal hypoglycemia."},
+            {"id": 9, "question": "Which level of control is linked to lower mortality and lower hypoglycemia risk?", "options": ["Moderate control at 140 to 180 mg/dL", "Tight control at 80 to 110 mg/dL", "Loose control at 180 to 200 mg/dL", "No control"], "correct": 0, "rationale": "Moderate control is associated with lower mortality and less hypoglycemia."},
+            {"id": 10, "question": "What is the state-of-the-art ICU glycemic target?", "options": ["80 to 110 mg/dL by oral drugs", "180 to 220 mg/dL by diet", "40 to 70 mg/dL by dextrose", "140 to 180 mg/dL by IV insulin infusion"], "correct": 3, "rationale": "IV insulin infusion keeping BGLs within 140 to 180 mg/dL is the state of the art."},
+            {"id": 11, "question": "Which outcome is linked to good glycemic control?", "options": ["Longer ICU stay", "More ventilation days", "Decreased rate of infections", "Poor wound healing"], "correct": 2, "rationale": "Good control decreases infections."},
+            {"id": 12, "question": "Good glycemic control is linked to which wound outcome?", "options": ["Improved wound healing", "Delayed wound healing", "More wound infection", "No effect"], "correct": 0, "rationale": "Good control improves wound healing."},
+            {"id": 13, "question": "Good glycemic control is linked to less mortality after which conditions?", "options": ["Stroke, traumatic brain injury and myocardial infarction", "Asthma only", "Appendicitis only", "Fractures only"], "correct": 0, "rationale": "It is linked to less mortality after stroke, TBI and MI."},
+            {"id": 14, "question": "What does critical-illness induced dysglycemia include?", "options": ["Stress hyperglycemia, hypoglycemia and marked glucose variability", "Hyperkalemia only", "Hyponatremia only", "Acidosis only"], "correct": 0, "rationale": "It is an umbrella term for these three abnormalities."},
+            {"id": 15, "question": "Does dysglycemia develop only in known diabetics?", "options": ["Yes, only in diabetics", "No, also in patients without premorbid diabetes", "Yes, only in type 1", "Only in children"], "correct": 1, "rationale": "It occurs whether or not patients have premorbid diabetes."},
+            {"id": 16, "question": "The American Diabetes Association defines hypoglycemia as BG below what?", "options": ["40 mg/dL", "110 mg/dL", "180 mg/dL", "70 mg/dL"], "correct": 3, "rationale": "ADA defines hypoglycemia as below 70 mg/dL."},
+            {"id": 17, "question": "Why are early detection and correction of hypoglycemia needed even without symptoms?", "options": ["It is independently associated with increased mortality", "It is harmless", "It improves wound healing", "It lowers cost"], "correct": 0, "rationale": "Both severe and mild to moderate hypoglycemia are associated with higher mortality."},
+            {"id": 18, "question": "How many forms does mild to moderate hypoglycemia have?", "options": ["Two", "Four", "Five", "Three"], "correct": 3, "rationale": "They are symptomatic and documented, probably symptomatic and biological."},
+            {"id": 19, "question": "What is biological hypoglycemia?", "options": ["Symptoms with BG below 70 mg/dL", "BG below 70 mg/dL without symptoms", "Symptoms without a measurement", "BG below 40 mg/dL with coma"], "correct": 1, "rationale": "Biological hypoglycemia is BG below 70 mg/dL without symptoms."},
+            {"id": 20, "question": "What is probably symptomatic hypoglycemia?", "options": ["BG below 70 without symptoms", "BG below 40 mg/dL", "BG above 180 mg/dL", "Symptoms without a glucose measurement"], "correct": 3, "rationale": "It is symptoms of hypoglycemia without a glucose measurement."},
+            {"id": 21, "question": "What is symptomatic and documented hypoglycemia?", "options": ["Symptoms with normal BG", "No symptoms with low BG", "Symptoms without measurement", "Typical symptoms with BG below 70 mg/dL"], "correct": 3, "rationale": "Typical symptoms plus a BGL below 70 mg/dL."},
+            {"id": 22, "question": "Severe hypoglycemia is BGL below what?", "options": ["70 mg/dL", "20 mg/dL", "40 mg/dL", "110 mg/dL"], "correct": 2, "rationale": "Severe hypoglycemia is below 40 mg/dL regardless of symptoms."},
+            {"id": 23, "question": "Which therapy is a risk factor for hypoglycemia in ICU?", "options": ["Oral hydration", "Early mobilization", "CRRT with bicarbonate-based replacement fluid", "Chest physiotherapy"], "correct": 2, "rationale": "CRRT with bicarbonate-based replacement fluid is a risk factor."},
+            {"id": 24, "question": "Which action without insulin adjustment risks hypoglycemia?", "options": ["Starting nutrition", "Increasing nutrition", "Discontinuing nutrition", "Mobilizing the patient"], "correct": 2, "rationale": "Discontinuing nutrition without adjusting insulin is a risk factor."},
+            {"id": 25, "question": "Which history is a risk factor for hypoglycemia in ICU?", "options": ["Diabetes, sepsis or vasopressor therapy", "Normal weight", "Young age", "Short stay"], "correct": 0, "rationale": "Past diabetes, sepsis or vasopressor therapy are risk factors."},
+            {"id": 26, "question": "What are neuroglycopenic symptoms?", "options": ["Results of deficient glucose supply to the CNS", "Results of excess adrenaline", "Results of insulin resistance", "Results of dehydration"], "correct": 0, "rationale": "They directly result from deficient glucose supply to the central nervous system."},
+            {"id": 27, "question": "Which is a neuroglycopenic symptom?", "options": ["Sweating", "Confusion", "Tremor", "Palpitations"], "correct": 1, "rationale": "Neuroglycopenic symptoms include headache, fatigue, confusion, dysarthria and impaired judgment."},
+            {"id": 28, "question": "Which is an adrenergic manifestation?", "options": ["Tremor", "Dysarthria", "Impaired judgment", "Fatigue"], "correct": 0, "rationale": "Adrenergic manifestations include sweating, tremor, tachycardia, agitation, palpitations and nervousness."},
+            {"id": 29, "question": "Which are severe complications of severe hypoglycemia?", "options": ["Rash and itching", "Seizures, coma and death", "Cough and sputum", "Fever and chills"], "correct": 1, "rationale": "Seizures, coma and death are listed."},
+            {"id": 30, "question": "What should be done when nutrition is interrupted in an insulin-treated patient?", "options": ["Increase insulin", "Give a bolus feed", "Do nothing", "Hold insulin or give a dextrose infusion"], "correct": 3, "rationale": "Insulin is held preemptively or dextrose is infused."},
+            {"id": 31, "question": "What should be considered during corticosteroid tapers?", "options": ["Insulin dose increases", "Stopping monitoring", "Empiric insulin dose reductions", "Starting TPN"], "correct": 2, "rationale": "Empiric insulin dose reductions should be considered."},
+            {"id": 32, "question": "In renal or hepatic dysfunction, what is needed?", "options": ["Fixed insulin doses", "Higher insulin doses", "No monitoring", "Careful insulin monitoring and titration"], "correct": 3, "rationale": "Careful monitoring and titration are needed."},
+            {"id": 33, "question": "What is the first immediate step when hypoglycemia occurs?", "options": ["Increase the insulin infusion", "Stop the insulin infusion", "Start a bolus feed", "Wait 1 hour"], "correct": 1, "rationale": "Stopping the insulin infusion comes first."},
+            {"id": 34, "question": "What dextrose dose is given for hypoglycemia?", "options": ["10 to 20 g of 50% dextrose", "1 to 2 g of 5% dextrose", "100 g of 10% dextrose", "50 to 60 g of 50% dextrose"], "correct": 0, "rationale": "10 to 20 g of hypertonic 50% dextrose, titrated to avoid overcorrection."},
+            {"id": 35, "question": "What is the formula for the 50% dextrose dose in grams?", "options": ["BG minus 100, times 0.2", "100 minus BG, times 0.2", "100 minus BG, times 2", "BG times 0.2"], "correct": 1, "rationale": "Dose in grams equals [100 minus BG] times 0.2."},
+            {"id": 36, "question": "Using the formula, what dextrose dose is given for a BG of 50 mg/dL?", "options": ["5 g", "20 g", "50 g", "10 g"], "correct": 3, "rationale": "(100 minus 50) times 0.2 equals 10 g."},
+            {"id": 37, "question": "How soon should BG be repeated after treating hypoglycemia?", "options": ["In 4 hours", "In 12 hours", "In 15 minutes", "In 24 hours"], "correct": 2, "rationale": "Monitoring is repeated in 15 minutes."},
+            {"id": 38, "question": "What BG value is the goal after hypoglycemia treatment?", "options": ["Above 180 mg/dL", "Above 300 mg/dL", "Above 40 mg/dL", "Above 70 mg/dL"], "correct": 3, "rationale": "The goal is above 70 mg/dL while avoiding iatrogenic hyperglycemia."},
+            {"id": 39, "question": "What IV dextrose dose does the ADA recommend?", "options": ["15 to 20 g", "1 to 5 g", "50 to 100 g", "0.2 g"], "correct": 0, "rationale": "ADA recommends 15 to 20 g with a recheck in 5 to 15 minutes."},
+            {"id": 40, "question": "When does the ADA recommend rechecking BG after dextrose?", "options": ["In 2 hours", "In 5 to 15 minutes", "In 6 hours", "In 24 hours"], "correct": 1, "rationale": "The recheck is in 5 to 15 minutes, repeating as needed."},
+            {"id": 41, "question": "Stress-induced hyperglycemia is a transient BGL above what?", "options": ["70 mg/dL", "110 mg/dL", "180 mg/dL", "40 mg/dL"], "correct": 2, "rationale": "SIH is a transient elevation above 180 mg/dL."},
+            {"id": 42, "question": "SIH occurs in patients with what history?", "options": ["No previous evidence of diabetes", "Known type 1 diabetes", "Known type 2 diabetes", "Gestational diabetes"], "correct": 0, "rationale": "It occurs in acute illness without previous diabetes."},
+            {"id": 43, "question": "What causes stress-induced hyperglycemia?", "options": ["Insulin overdose", "Hypermetabolic stress response to trauma or acute illness", "Starvation", "Hypothermia"], "correct": 1, "rationale": "It results from the hypermetabolic stress response."},
+            {"id": 44, "question": "How does bed rest contribute to SIH?", "options": ["Increased insulin secretion", "Increased muscle uptake", "Reduced cytokines", "Impaired skeletal muscle glucose uptake and insulin resistance"], "correct": 3, "rationale": "Bed rest impairs muscle glucose uptake and promotes peripheral insulin resistance."},
+            {"id": 45, "question": "Which is an endogenous factor of SIH?", "options": ["Vasopressors", "Corticosteroids", "Parenteral nutrition", "Counter-regulatory hormones"], "correct": 3, "rationale": "Endogenous factors include counter-regulatory hormones and increased cytokines."},
+            {"id": 46, "question": "Which is an exogenous factor of SIH?", "options": ["Increased cytokines", "Corticosteroids", "Volume depletion", "Bed rest"], "correct": 1, "rationale": "Exogenous factors include vasopressors, corticosteroids, lithium and beta-blockers."},
+            {"id": 47, "question": "Which nutrition-related factor causes SIH?", "options": ["Underfeeding", "Overfeeding", "Fasting", "Oral intake"], "correct": 1, "rationale": "Overfeeding and IV dextrose or parenteral nutrition are factors."},
+            {"id": 48, "question": "Which is an early sign of hyperglycemia?", "options": ["Fruity breath", "Coma", "Ketonuria", "Frequent urination"], "correct": 3, "rationale": "Early signs include frequent urination, thirst, blurred vision, fatigue and headache."},
+            {"id": 49, "question": "Which is a late sign of untreated hyperglycemia?", "options": ["Increased thirst", "Blurred vision", "Headache", "Fruity-smelling breath"], "correct": 3, "rationale": "Late signs include fruity breath from ketoacidosis."},
+            {"id": 50, "question": "What builds up in the blood in late hyperglycemia?", "options": ["Ketones", "Urea", "Bilirubin", "Lactate only"], "correct": 0, "rationale": "Toxic acids called ketones build up, causing ketoacidosis."},
+            {"id": 51, "question": "Glycemic variability is defined as what?", "options": ["Fluctuation of BG over a given time", "The average BG", "The lowest BG", "The highest BG"], "correct": 0, "rationale": "It is the fluctuation of blood glucose over a given time."},
+            {"id": 52, "question": "Which metric is used for short-term glycemic variability?", "options": ["Serum sodium", "Standard deviation of glucose", "Serum potassium", "Urine output"], "correct": 1, "rationale": "Metrics are SD, coefficient of variation and mean amplitude of glycemic excursions."},
+            {"id": 53, "question": "Increased BG variability is defined as a CV of BGLs above what?", "options": ["2%", "50%", "20%", "80%"], "correct": 2, "rationale": "Increased BGV is a CV above 20%."},
+            {"id": 54, "question": "Which glycemic index is called a unifying metric?", "options": ["Time in target range", "Glycemic lability", "Standard deviation", "Mean BG"], "correct": 0, "rationale": "TITR is affected by hyperglycemia, hypoglycemia and variability."},
+            {"id": 55, "question": "What is time in target range?", "options": ["Number of BG tests per day", "Percentage of time BG stays in the set range", "Total insulin dose", "Duration of insulin infusion"], "correct": 1, "rationale": "TITR is the percentage of time BG stays in the pre-defined range."},
+            {"id": 56, "question": "What TITR is recommended?", "options": ["More than 20%", "More than 70%", "More than 10%", "Less than 70%"], "correct": 1, "rationale": "TITR above 70% improves survival and reduces sternal wound infection."},
+            {"id": 57, "question": "What does glycemic lability measure?", "options": ["BG at one moment", "Change in glucose levels over weeks", "Insulin dose", "Time in range"], "correct": 1, "rationale": "It records glucose change over weeks from all values."},
+            {"id": 58, "question": "What glycemic lability value is recommended?", "options": ["Above the median", "Exactly 100", "Above 80", "Below the median, 40 mmol/L2/h/week"], "correct": 3, "rationale": "GL below the median of 40 mmol/L2/h/week is recommended."},
+            {"id": 59, "question": "Which BG range is suggested to optimize control?", "options": ["140 to 180 mg/dL", "80 to 110 mg/dL", "180 to 220 mg/dL", "60 to 100 mg/dL"], "correct": 0, "rationale": "The suggested range is 140 to 180 mg/dL."},
+            {"id": 60, "question": "How often is BG suggested to be monitored in most patients on IV insulin?", "options": ["Every 12 hours", "Once daily", "Once weekly", "Every 1 to 2 hours"], "correct": 3, "rationale": "Every 1 to 2 hours is suggested."},
+            {"id": 61, "question": "How may testing be liberalized once BG is stable?", "options": ["To every 4 hours", "To every 24 hours", "To weekly", "To monthly"], "correct": 0, "rationale": "Testing may be liberalized to every 4 hours."},
+            {"id": 62, "question": "How often should unstable patients have BG monitored?", "options": ["Every 4 hours", "Every 12 hours", "Once daily", "At least every hour"], "correct": 3, "rationale": "Unstable patients need at least hourly monitoring."},
+            {"id": 63, "question": "Which patients count as unstable for BG monitoring?", "options": ["Those eating normally", "Those titrating catecholamines, steroids or dextrose", "Those awaiting discharge", "Those on oral drugs"], "correct": 1, "rationale": "Unstable patients include those titrating catecholamines, steroids or changing dextrose intake."},
+            {"id": 64, "question": "How often is BG rechecked after treating hypoglycemia until stable?", "options": ["Every 4 hours", "Every 15 minutes", "Every 12 hours", "Every 24 hours"], "correct": 1, "rationale": "Reassessment is every 15 minutes until stable."},
+            {"id": 65, "question": "Which CGM type is the most accurate?", "options": ["Transdermal", "Subcutaneous", "Non-invasive", "Intravenous"], "correct": 3, "rationale": "Intravenous CGM systems are the most accurate."},
+            {"id": 66, "question": "What is a disadvantage of CGM?", "options": ["Excess accuracy", "No sensor", "Need for frequent calibration", "Too wide range"], "correct": 2, "rationale": "Disadvantages are variable biosensor life, frequent calibration and limited range."},
+            {"id": 67, "question": "What is the working range of CGM devices?", "options": ["10 to 100 mg/dL", "400 to 800 mg/dL", "0 to 40 mg/dL", "40 to 400 mg/dL"], "correct": 3, "rationale": "The limited working range is 40 to 400 mg/dL."},
+            {"id": 68, "question": "What is the preferential order of blood sampling?", "options": ["Capillary, venous, arterial", "Venous, capillary, arterial", "Capillary, arterial, venous", "Arterial, venous, capillary"], "correct": 3, "rationale": "The order is arterial, venous, then capillary."},
+            {"id": 69, "question": "What do capillary samples tend to do?", "options": ["Overestimate glucose concentration", "Underestimate glucose", "Give exact values", "Never vary"], "correct": 0, "rationale": "Capillary samples often overestimate glucose."},
+            {"id": 70, "question": "Capillary sampling is especially unreliable in which patients?", "options": ["Stable ward patients", "Children only", "Hemodynamically unstable patients on vasopressors", "Fasting patients"], "correct": 2, "rationale": "It introduces large errors in unstable patients on vasopressors."},
+            {"id": 71, "question": "Bedside glucometers may be inaccurate by more than what?", "options": ["2%", "20%", "5%", "1%"], "correct": 1, "rationale": "They may be inaccurate by more than 20%."},
+            {"id": 72, "question": "Which condition makes fingerstick samples inaccurate?", "options": ["Normal perfusion", "High hemoglobin", "Warm hands", "Tissue edema"], "correct": 3, "rationale": "Edema has a diluting effect; hypoperfusion and anemia also reduce accuracy."},
+            {"id": 73, "question": "What is the best way of measuring BGLs but too slow for the ICU?", "options": ["POC glucometer", "Laboratory analysis of plasma", "Blood gas analyzer", "CGM"], "correct": 1, "rationale": "Plasma lab analysis is the best but too slow."},
+            {"id": 74, "question": "Which method is highly accurate and practical if turnaround is short?", "options": ["Blood gas analyzers", "Urine dipstick", "Capillary meters", "Visual estimate"], "correct": 0, "rationale": "Blood gas analyzers are highly accurate and practical."},
+            {"id": 75, "question": "POC meters may be reasonable if BG is above what value most of the time?", "options": ["20 mg/dL", "80 mg/dL", "40 mg/dL", "10 mg/dL"], "correct": 1, "rationale": "They are reasonable when BG is above 80 mg/dL the vast majority of the time."},
+            {"id": 76, "question": "What may POC meters do at low BG?", "options": ["Report values higher than actual", "Report values lower than actual", "Report exact values", "Fail to turn on"], "correct": 0, "rationale": "They may erroneously report higher values."},
+            {"id": 77, "question": "What is the safest and most effective way to achieve GC?", "options": ["Subcutaneous sliding scale", "Oral hypoglycemics", "Diet alone", "Continuous IV insulin infusion therapy"], "correct": 3, "rationale": "Continuous IV IIT is safest and most effective."},
+            {"id": 78, "question": "At what BG should IV insulin be started?", "options": ["Above 70 mg/dL", "Above 180 mg/dL", "Above 110 mg/dL", "Above 300 mg/dL"], "correct": 1, "rationale": "It is initiated when glucose is above 180 mg/dL."},
+            {"id": 79, "question": "Why is subcutaneous sliding-scale insulin inappropriate in the critically ill?", "options": ["It often leads to BGLs above 180 mg/dL", "It is too accurate", "It causes hypokalemia only", "It is too expensive"], "correct": 0, "rationale": "It often leads to BGLs above 180 mg/dL linked to poor outcomes."},
+            {"id": 80, "question": "What is the rationale for IV insulin in critical illness?", "options": ["Injury increases insulin sensitivity", "Injury lowers glucose", "Infection stops metabolism", "Injury or infection causes insulin resistance"], "correct": 3, "rationale": "Severe injury or infection alters carbohydrate metabolism causing insulin resistance."},
+            {"id": 81, "question": "Which elements are common in most IV insulin protocols?", "options": ["Hourly BG measurement and careful dose adjustment", "Weekly testing", "Fixed doses", "No monitoring"], "correct": 0, "rationale": "Frequent measurement and careful dose adjustment are common."},
+            {"id": 82, "question": "With what can insulin be mixed for infusion?", "options": ["Sterile water", "0.9% sodium chloride", "Blood", "Albumin 20%"], "correct": 1, "rationale": "Insulin is mixed with isotonic 0.9% sodium chloride, lactated Ringer's, Ringer's or 5% dextrose."},
+            {"id": 83, "question": "What is the standard insulin concentration for infusion?", "options": ["10 units/mL", "1 unit/mL of human regular insulin", "100 units/mL", "0.1 unit/mL"], "correct": 1, "rationale": "The standard is 1 unit/mL human regular insulin."},
+            {"id": 84, "question": "When should insulin solutions be prepared?", "options": ["Only when required", "24 hours ahead", "Once weekly", "Every shift in bulk"], "correct": 0, "rationale": "Do not prepare insulin solutions before they are required."},
+            {"id": 85, "question": "How often should the insulin infusion be remixed?", "options": ["Every 12 hours", "Every 4 hours", "Every 48 hours", "Weekly"], "correct": 0, "rationale": "It is remixed every 12 hours or if requirements rise unexpectedly."},
+            {"id": 86, "question": "Which materials are preferred for insulin syringes and tubing?", "options": ["PVC syringes and tubing", "Glass", "Polypropylene syringes and polyethylene tubing", "Latex"], "correct": 2, "rationale": "Polypropylene syringes of 50 mL and polyethylene tubing are used."},
+            {"id": 87, "question": "How much solution should flush the apparatus before starting insulin?", "options": ["1 to 2 mL", "100 to 200 mL", "20 to 50 mL", "500 mL"], "correct": 2, "rationale": "Flush with 20 to 50 mL because insulin adsorbs to containers and tubing."},
+            {"id": 88, "question": "Why is the infusion apparatus flushed?", "options": ["To warm the insulin", "To dilute potassium", "Adsorption of insulin to containers and tubing", "To prevent air"], "correct": 2, "rationale": "Adsorption of insulin is considerable."},
+            {"id": 89, "question": "How should insulin infusions be given?", "options": ["Through a shared line", "Via a separate IV line with a syringe-driven pump", "By gravity drip", "By bolus only"], "correct": 1, "rationale": "A separate line and accurate syringe-driven pump are used."},
+            {"id": 90, "question": "Insulin is among how many top high-risk medications?", "options": ["Two", "Ten", "Five", "Twenty"], "correct": 2, "rationale": "It is in the top five high-risk medications."},
+            {"id": 91, "question": "Which abbreviation should be avoided for insulin units?", "options": ["IU", "mL", "U", "mg"], "correct": 2, "rationale": "Avoid the abbreviation U for units."},
+            {"id": 92, "question": "How should insulin be stored?", "options": ["Together with all medications", "At the bedside", "Away from other medications", "In the sun"], "correct": 2, "rationale": "Insulin is stored away from other medications."},
+            {"id": 93, "question": "Which are the two serious complications of insulin therapy?", "options": ["Hyperglycemia and hypernatremia", "Hypocalcemia and hypermagnesemia", "Hypoglycemia and hypokalemia", "Acidosis and alkalosis"], "correct": 2, "rationale": "Hypoglycemia and hypokalemia were identified."},
+            {"id": 94, "question": "Hypokalemia is serum potassium below what?", "options": ["5.5 mEq/L", "1.5 mEq/L", "7.5 mEq/L", "3.5 mEq/L"], "correct": 3, "rationale": "It is below 3.5 mEq/L."},
+            {"id": 95, "question": "Why does hypokalemia occur with insulin therapy?", "options": ["Potassium shifts out of the cells", "Potassium is excreted by bowel", "Potassium shifts into the cells", "Potassium is destroyed"], "correct": 2, "rationale": "It occurs as potassium shifts into cells."},
+            {"id": 96, "question": "Which ECG change occurs in hypokalemia?", "options": ["Peaked T waves", "U waves", "Wide QRS only", "Short PR"], "correct": 1, "rationale": "ECG changes include U waves, T-wave flattening, ST changes and arrhythmias."},
+            {"id": 97, "question": "What is the safest route to correct potassium?", "options": ["Rapid IV", "IM", "Oral or nasogastric", "Subcutaneous"], "correct": 2, "rationale": "Oral or nasogastric replacement is safest."},
+            {"id": 98, "question": "Which oral potassium preparation is preferred?", "options": ["Liquid", "Enteric-coated tablets", "Slow release tablets", "Powder"], "correct": 2, "rationale": "Slow release causes fewer GI adverse effects."},
+            {"id": 99, "question": "What is the maximum IV potassium rate in life-threatening cases?", "options": ["2 mmol/h", "20 mmol/h", "50 mmol/h", "100 mmol/h"], "correct": 1, "rationale": "IV potassium should not exceed 20 mmol/h."},
+            {"id": 100, "question": "IV potassium should where possible be given via what?", "options": ["A peripheral line by gravity", "A bolus syringe", "An IM injection", "A central line with an infusion pump"], "correct": 3, "rationale": "It is given via a central line and pump."},
+            {"id": 101, "question": "Monitoring is frequent when potassium rates exceed what?", "options": ["1 mmol/hour", "10 mmol/hour", "50 mmol/hour", "100 mmol/hour"], "correct": 1, "rationale": "Frequent biochemical and ECG monitoring is needed above 10 mmol/hour."},
+            {"id": 102, "question": "How often should serum potassium be checked in high-risk patients?", "options": ["Once weekly", "Once monthly", "Twice daily", "Every 15 minutes"], "correct": 2, "rationale": "Daily in all patients and twice daily in high-risk patients."},
+            {"id": 103, "question": "Which is a symptom of hypokalemia?", "options": ["Hypertension", "Paralytic ileus", "Seizure", "Diarrhea only"], "correct": 1, "rationale": "Symptoms include weakness, fatigue, respiratory difficulty, paralytic ileus and leg cramps."},
+            {"id": 104, "question": "Before stopping an insulin infusion, what should stable patients be given?", "options": ["Nothing", "IV dextrose", "A protocol-driven bolus insulin regimen", "Oral steroids"], "correct": 2, "rationale": "Transition to a bolus regimen avoids loss of control."},
+            {"id": 105, "question": "When should transition to SQ insulin be delayed?", "options": ["Until hypoglycemia occurs", "Until BG above 300", "Until feeding stops", "Until off vasopressors and edema resolved"], "correct": 3, "rationale": "Delay until no planned nutrition interruptions, edema resolved and off vasopressors."},
+            {"id": 106, "question": "How many methods of enteral nutrition are listed?", "options": ["Two", "Three", "Five", "Four"], "correct": 3, "rationale": "Continuous, cyclic, bolus and intermittent gravity drip."},
+            {"id": 107, "question": "Cyclic feeding is given for how long?", "options": ["Over 5 minutes", "Over 20 to 30 minutes", "Exactly 48 hours", "Less than 24 hours a day"], "correct": 3, "rationale": "It is given less than 24 hours, often at night."},
+            {"id": 108, "question": "Bolus feeding is given over how long?", "options": ["20 to 30 minutes", "24 hours", "8 hours", "5 minutes or less"], "correct": 3, "rationale": "Bolus is by gravity over 5 minutes or less."},
+            {"id": 109, "question": "Intermittent gravity drip feeding runs over how long?", "options": ["5 minutes or less", "24 hours", "20 to 30 minutes", "2 hours"], "correct": 2, "rationale": "It runs over 20 to 30 minutes."},
+            {"id": 110, "question": "Which enteral method best improves glucose control?", "options": ["Bolus feeding", "Cyclic feeding", "Continuous feeding", "Gravity drip"], "correct": 2, "rationale": "Continuous feeding is safest, more cost effective and best for control."},
+            {"id": 111, "question": "Which EN event is a hypoglycemia risk?", "options": ["Continuous feeding", "Correct formula", "Daily weighing", "Unanticipated dislodgement of the feeding tube"], "correct": 3, "rationale": "Dislodgement or temporary discontinuation is a risk."},
+            {"id": 112, "question": "TPN has been associated with which problem?", "options": ["Improved survival", "Reduced infection", "Gut mucosal atrophy", "Hypoglycemia only"], "correct": 2, "rationale": "TPN is associated with mucosal atrophy, overfeeding, hyperglycemia, infection and mortality."},
+            {"id": 113, "question": "How much regular insulin is typically added to TPN?", "options": ["1 unit per 10 g of carbohydrate", "10 units per 1 g", "1 unit per 100 g", "100 units per bag"], "correct": 0, "rationale": "Typically 1 unit per 10 g of infused carbohydrate."},
+            {"id": 114, "question": "When should BG be monitored in TPN patients?", "options": ["Never", "When rate, components or volume are adjusted", "Weekly", "Only at discharge"], "correct": 1, "rationale": "BGL is monitored when the rate, components or volume change."},
+            {"id": 115, "question": "What must be documented during IV insulin therapy?", "options": ["Only BG results", "BG results, response, infusion rate and medications", "Only the infusion rate", "Nothing"], "correct": 1, "rationale": "Documentation includes BG results, response to treatment, rate and medications."},
+            {"id": 116, "question": "Tight glycemic control targets 80 to 110 mg/dL and may increase hypoglycemia fivefold.", "options": ["True", "False"], "correct": 0, "rationale": "The evidence shows no advantage and more hypoglycemia."},
+            {"id": 117, "question": "Moderate glycemic control targets 140 to 180 mg/dL.", "options": ["True", "False"], "correct": 0, "rationale": "It is the state-of-the-art target."},
+            {"id": 118, "question": "Hypoglycemia is defined by ADA as BG below 110 mg/dL.", "options": ["True", "False"], "correct": 1, "rationale": "The ADA definition is below 70 mg/dL."},
+            {"id": 119, "question": "Severe hypoglycemia is BG below 40 mg/dL.", "options": ["True", "False"], "correct": 0, "rationale": "This applies regardless of symptoms."},
+            {"id": 120, "question": "Capillary samples often underestimate glucose in ICU patients.", "options": ["True", "False"], "correct": 1, "rationale": "They often overestimate glucose concentration."},
+            {"id": 121, "question": "Subcutaneous sliding-scale insulin alone is appropriate for critically ill patients.", "options": ["True", "False"], "correct": 1, "rationale": "It often leads to BGLs above 180 mg/dL."},
+            {"id": 122, "question": "Insulin infusions should be remixed every 12 hours.", "options": ["True", "False"], "correct": 0, "rationale": "Also if requirements rise unexpectedly."},
+            {"id": 123, "question": "Hypokalemia occurs with insulin therapy because potassium shifts into the cells.", "options": ["True", "False"], "correct": 0, "rationale": "It is a life-threatening complication."},
+            {"id": 124, "question": "IV potassium should not exceed 20 mmol/h.", "options": ["True", "False"], "correct": 0, "rationale": "It is given via central line with a pump."},
+            {"id": 125, "question": "Continuous enteral feeding is the best method to improve glucose control.", "options": ["True", "False"], "correct": 0, "rationale": "It is safer and more cost effective than intermittent feeding."},
+            {"id": 126, "question": "Increased BG variability is defined as CV above 20%.", "options": ["True", "False"], "correct": 0, "rationale": "CV is calculated for each patient."},
+            {"id": 127, "question": "TITR above 70% is recommended.", "options": ["True", "False"], "correct": 0, "rationale": "It improved survival and reduced sternal wound infection."},
+            {"id": 128, "question": "Insulin should be given through a shared IV line with other drugs.", "options": ["True", "False"], "correct": 1, "rationale": "A separate line and syringe-driven pump are used."},
+            {"id": 129, "question": "After hypoglycemia treatment, BG is rechecked in 15 minutes.", "options": ["True", "False"], "correct": 0, "rationale": "Dextrose is repeated as needed to exceed 70 mg/dL."},
+            {"id": 130, "question": "Moderate hypoglycemia is not worth treating if the patient has no symptoms.", "options": ["True", "False"], "correct": 1, "rationale": "Early treatment is needed even without clinical signs."},
+            {"id": 131, "question": "Adding insulin to the TPN bag is unsafe.", "options": ["True", "False"], "correct": 1, "rationale": "It is clinically safe and effective."}
+        ];
+
+        // --- 2. SHUFFLE & RENDER LOGIC (DO NOT EDIT) ---
+        const quizData = rawQuizData.map(q => {
+            const opts = q.options.map((text, i) => ({ text, isCorrect: i === q.correct }));
+            for (let i = opts.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [opts[i], opts[j]] = [opts[j], opts[i]];
+            }
+            return { ...q, options: opts.map(o => o.text), correct: opts.findIndex(o => o.isCorrect) };
+        });
+
+        const container = document.getElementById('quiz-container');
+        let score = 0;
+        let answeredCount = 0;
+function renderQuiz() {
+            document.getElementById('total-display').innerText = `/ ${quizData.length}`;
+            container.innerHTML = quizData.map((q, index) => {
+                return `
+                <div class="card bg-purple-100 rounded-xl p-6 mb-6 border border-purple-300 shadow-sm">
+                    <div class="flex justify-between items-center mb-4 border-b border-purple-200 pb-3">
+                        <span class="bg-purple-700 text-white text-xs font-bold px-3 py-1 rounded-full">Question ${index + 1}</span>
+                        ${q.options.length === 2 ? '<span class="bg-fuchsia-700 text-white text-xs font-bold px-2 py-1 rounded-md">True/False</span>' : ''}
+                    </div>
+                    <h3 class="text-purple-950 font-bold mb-6 text-lg leading-relaxed font-cairo" style="direction: ltr; text-align: left;">${q.question}</h3>
+                    <div class="grid gap-3 ${q.options.length === 2 ? 'grid-cols-2' : ''}">
+                        ${q.options.map((opt, i) => `<button onclick="checkAnswer(${index}, ${i})" class="option-btn option-btn-${index} w-full text-left px-5 py-4 rounded-xl border border-purple-300 hover:bg-purple-200 hover:border-purple-500 focus:outline-none flex items-center justify-between group bg-purple-50"><span class="font-medium text-purple-900 group-hover:text-purple-950 font-sans">${opt}</span></button>`).join('')}
+                    </div>
+                    <div id="feedback-${index}" class="hidden-content mt-6 rounded-xl p-5 border animate-fade-in text-left">
+                        <p class="text-sm leading-relaxed"><strong>Rationale:</strong> ${q.rationale}</p>
+                    </div>
+                </div>`;
+            }).join('');
+        }
+
+        window.checkAnswer = function(qIndex, optIndex) {
+            const q = quizData[qIndex];
+            const feedback = document.getElementById(`feedback-${qIndex}`);
+            const btns = document.querySelectorAll(`.option-btn-${qIndex}`);
+            if (!feedback.classList.contains('hidden-content')) return;
+            feedback.classList.remove('hidden-content');
+            btns.forEach((btn, i) => {
+                btn.disabled = true;
+                if (i === q.correct) {
+                    btn.classList.add('correct-answer');
+                    btn.innerHTML += '<i class="fas fa-check float-right"></i>';
+                } else if (i === optIndex) {
+                    btn.classList.add('wrong-answer');
+                    btn.innerHTML += '<i class="fas fa-times float-right"></i>';
+                } else {
+                    btn.classList.add('opacity-50');
+                }
+            });
+            if (optIndex === q.correct) {
+                score++;
+                feedback.classList.add('correct-answer');
+            } else {
+                feedback.classList.add('wrong-answer');
+            }
+            answeredCount++;
+            if (answeredCount === quizData.length) {
+                document.getElementById('result-summary').classList.remove('hidden-content');
+                document.getElementById('score-display').innerText = score;
+                document.getElementById('score-message').innerText = (score / quizData.length * 100) >= 50 ? "Good Job!" : "Keep Studying";
+                setTimeout(() => window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' }), 500);
+            }
+        };
+
+        renderQuiz();
+    </script>
+</body>
+</html>
