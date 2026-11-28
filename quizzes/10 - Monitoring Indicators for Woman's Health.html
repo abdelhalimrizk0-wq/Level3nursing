@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quiz</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&family=Noto+Sans:wght@400;600;700&display=swap');
+        body { font-family: 'Noto Sans', 'Cairo', sans-serif; background-color: #ddd6fe; }
+        .card { transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); }
+        .card:hover { transform: translateY(-4px); box-shadow: 0 12px 20px -5px rgba(109, 40, 217, 0.15); }
+        .correct-answer { background-color: #dcfce7 !important; border-color: #22c55e !important; color: #15803d !important; }
+        .wrong-answer { background-color: #fee2e2 !important; border-color: #ef4444 !important; color: #b91c1c !important; }
+        .hidden-content { display: none; }
+        .option-btn { transition: all 0.2s; }
+        .option-btn:disabled { cursor: default; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+        .animate-fade-in { animation: fadeIn 0.3s ease-out forwards; }
+    </style>
+</head>
+<body class="pb-12 bg-violet-200">
+    <div class="max-w-3xl mx-auto px-4 py-8">
+        <div class="bg-purple-100 rounded-2xl shadow-md p-8 mb-8 text-center border-t-4 border-purple-700 relative overflow-hidden">
+            <div class="absolute top-0 right-0 p-4 opacity-10"><i class="fas fa-user-md text-8xl text-purple-800"></i></div>
+
+            <h1 class="text-3xl font-bold text-purple-950 mb-2 font-cairo text-center" dir="auto">Monitoring Indicators for Woman's Health</h1>
+
+            <div class="flex items-center justify-center gap-2 text-purple-900 font-semibold bg-purple-300/60 w-fit mx-auto px-4 py-1 rounded-full text-sm">
+                <i class="fas fa-check-circle"></i> "تم صنع هذا الامتحان بواسطة عبدالحليم رزق"
+            </div>
+        </div>
+        <div id="quiz-container"></div>
+        <div id="result-summary" class="hidden-content bg-purple-100 rounded-2xl shadow-lg p-8 text-center mt-8 border border-purple-300">
+            <h2 class="text-2xl font-bold text-purple-950">Exam Completed</h2>
+            <div class="mt-4 text-4xl font-bold text-purple-700 mb-2">
+                <span id="score-display">0</span> <span class="text-xl text-purple-500" id="total-display"></span>
+            </div>
+            <p id="score-message" class="text-purple-800 mb-6"></p>
+            <button onclick="location.reload()" class="bg-purple-700 text-white px-8 py-3 rounded-xl hover:bg-purple-800 transition shadow-lg hover:shadow-purple-300">
+                <i class="fas fa-redo mr-2"></i> Restart Exam
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // --- 1. QUESTIONS ARRAY (GENERATE EXACTLY 20 QUESTIONS HERE) ---
+        const rawQuizData = [
+            {
+                id: 1,
+                question: "How does the lecture define women's health?",
+                options: [
+                    "A broad term referring to physical, mental, and social health problems that are of exclusive concern for women, and which are more common in women or differ in presentation, severity, or consequences compared with men",
+                    "The absence of disease of the reproductive organs in women of reproductive age",
+                    "The health of women only during pregnancy and childbirth",
+                    "A term limited to gynecological diseases"
+                ],
+                correct: 0,
+                rationale: "The lecture defines women's health as a broad term referring to physical, mental, and social health problems that are of exclusive concern for women, and which are more common in women or which differ in presentation, severity, or consequences in women compared to men."
+            },
+            {
+                id: 2,
+                question: "What is a women's health indicator according to the lecture?",
+                options: [
+                    "A variable, susceptible to direct measurement, that reflects the state of health of women in a community",
+                    "A written report prepared by the ministry of health each year",
+                    "A target that a hospital must reach to receive funding",
+                    "A law that protects women's right to health"
+                ],
+                correct: 0,
+                rationale: "Women's health indicators are markers of health status, service provision, or resource availability designed to enable the monitoring of service performance or program goals, and an indicator is a variable, susceptible to direct measurement, that reflects the state of health of women in a community."
+            },
+            {
+                id: 3,
+                question: "What does it mean for a health indicator to be valid?",
+                options: [
+                    "It should actually measure what it is supposed to measure",
+                    "The results should be the same when measured by different people in similar circumstances",
+                    "It should be sensitive to changes in the situation concerned",
+                    "It should require only data consistent with local morals and beliefs"
+                ],
+                correct: 0,
+                rationale: "A valid indicator should actually measure what it is supposed to measure. Reliability refers to the same results when measured by different people in similar circumstances."
+            },
+            {
+                id: 4,
+                question: "Which guideline for using indicators is given in the lecture?",
+                options: [
+                    "Prioritize the indicators by importance and ease of obtaining data",
+                    "Use as many indicators as possible for each program objective",
+                    "Collect all available data before choosing any indicator",
+                    "Avoid grouping indicators by source of data"
+                ],
+                correct: 0,
+                rationale: "The guidelines are to identify a limited number of indicators consistent with program objectives, identify the types of data and data collection needed for each, prioritize the indicators by importance and ease of obtaining data, and group them by source of data to determine the number of different linkages required."
+            },
+            {
+                id: 5,
+                question: "How is the total fertility rate defined in the lecture?",
+                options: [
+                    "The number of births a woman would have by the end of her reproductive life if she experienced the currently prevailing age-specific fertility rates from age 15 to 49 years",
+                    "The number of live births in a population in one year divided by the population size",
+                    "The number of pregnancies a woman has during her lifetime",
+                    "The number of births per 1000 women of reproductive age in one year"
+                ],
+                correct: 0,
+                rationale: "The total fertility rate is the number of births a woman would have by the end of her reproductive life if she experienced the currently prevailing age-specific fertility rates from age 15 to 49 years."
+            },
+            {
+                id: 6,
+                question: "How is the prevalence of infertility in women defined?",
+                options: [
+                    "The percentage of women of reproductive age at risk of becoming pregnant who report trying for a pregnancy for two years or more",
+                    "The percentage of women who have never been pregnant",
+                    "The percentage of women who have had a miscarriage",
+                    "The percentage of women who use contraception"
+                ],
+                correct: 0,
+                rationale: "The prevalence of infertility in women is the percentage of women of reproductive age, 15 to 49 years, at risk of becoming pregnant, meaning not pregnant, sexually active, not using contraception, and not lactating, who report trying for a pregnancy for two years or more."
+            },
+            {
+                id: 7,
+                question: "Within what time should birth weight preferably be measured for live births?",
+                options: [
+                    "Within the first hour of life before significant postnatal weight loss has occurred",
+                    "Within the first 24 hours of life",
+                    "Within the first week of life",
+                    "At the first postnatal visit"
+                ],
+                correct: 0,
+                rationale: "The lecture states that for live births, birth weight should preferably be measured within the first hour of life before significant postnatal weight loss has occurred."
+            },
+            {
+                id: 8,
+                question: "Which weight defines low birth weight?",
+                options: [
+                    "Less than 2500 g",
+                    "Less than 1500 g",
+                    "Less than 1000 g",
+                    "Less than 3000 g"
+                ],
+                correct: 0,
+                rationale: "Normal birth weight is 2500 to 4000 g, low birth weight is less than 2500 g, very low birth weight is less than 1500 g, and extremely low birth weight is less than 1000 g."
+            },
+            {
+                id: 9,
+                question: "At which hemoglobin level is anemia defined in pregnant women according to the lecture?",
+                options: [
+                    "Below 110 g/l",
+                    "Below 120 g/l",
+                    "Below 100 g/l",
+                    "Below 130 g/l"
+                ],
+                correct: 0,
+                rationale: "The prevalence of anemia in women is the percentage of women of reproductive age screened for hemoglobin levels who have levels below 110 g/l for pregnant women and 120 g/l for non-pregnant women."
+            },
+            {
+                id: 10,
+                question: "How is a stillbirth defined in the lecture?",
+                options: [
+                    "A baby born with no signs of life after 28 weeks of completed gestation",
+                    "A baby born with no signs of life after 22 weeks of gestation",
+                    "A baby who dies within the first 7 days of life",
+                    "A baby who dies within the first 28 days of life"
+                ],
+                correct: 0,
+                rationale: "A stillbirth is a baby born with no signs of life after 28 weeks of completed gestation, and the stillbirth rate is the number of such babies per 1000 total births."
+            },
+            {
+                id: 11,
+                question: "How are early neonatal deaths defined?",
+                options: [
+                    "Deaths occurring during the first 7 days of life",
+                    "Deaths occurring after the 7th day but before the 28th completed day of life",
+                    "Deaths occurring in the first 24 hours of life",
+                    "Deaths occurring during the first 28 completed days of life"
+                ],
+                correct: 0,
+                rationale: "Neonatal deaths, deaths among live births during the first 28 completed days of life, are subdivided into early neonatal deaths occurring during the first 7 days of life and late neonatal deaths occurring after the 7th day but before the 28th completed day of life."
+            },
+            {
+                id: 12,
+                question: "When does the perinatal period commence according to the lecture?",
+                options: [
+                    "At 22 completed weeks of gestation, when birth weight is normally 500 g",
+                    "At 28 completed weeks of gestation",
+                    "At 20 completed weeks of gestation",
+                    "At the onset of labor"
+                ],
+                correct: 0,
+                rationale: "The perinatal period commences at 22 completed weeks of gestation, the time when birth weight is normally 500 g, and ends at seven completed days after birth."
+            },
+            {
+                id: 13,
+                question: "Which age group of pregnant women is used for the prevalence of positive syphilis serology indicator?",
+                options: [
+                    "Women aged 15 to 24 years attending antenatal clinics",
+                    "All pregnant women regardless of age",
+                    "Women aged 25 to 49 years",
+                    "Women aged 15 to 19 years only"
+                ],
+                correct: 0,
+                rationale: "The indicator is the percentage of pregnant women aged 15 to 24 years attending antenatal clinics with a positive serology for syphilis."
+            },
+            {
+                id: 14,
+                question: "How is antenatal care coverage defined in the lecture?",
+                options: [
+                    "The proportion of women attended at least once during their pregnancy by skilled health personnel for reasons relating to pregnancy",
+                    "The proportion of women who attended four or more antenatal visits",
+                    "The number of antenatal clinics per 100000 population",
+                    "The proportion of women who delivered in a health facility"
+                ],
+                correct: 0,
+                rationale: "Antenatal care coverage is the proportion of women attended, at least once during their pregnancy, by skilled health personnel for reasons relating to pregnancy, with the total number of live births during the same period as the denominator."
+            },
+            {
+                id: 15,
+                question: "Within what period must postpartum care be received for the postnatal care coverage indicator?",
+                options: [
+                    "Within two days of childbirth, regardless of place of delivery",
+                    "Within one week of childbirth",
+                    "Within 24 hours of childbirth in a health facility only",
+                    "Within 42 days of childbirth"
+                ],
+                correct: 0,
+                rationale: "Postnatal care coverage is the percent of mothers and babies who received postpartum care within two days of childbirth, regardless of place of delivery."
+            },
+            {
+                id: 16,
+                question: "How is contraceptive prevalence defined?",
+                options: [
+                    "The proportion of women of reproductive age who are using, or whose partner is using, a contraceptive method at a given point in time",
+                    "The number of contraceptive methods available in a country",
+                    "The proportion of women who have ever used a contraceptive method",
+                    "The number of condoms distributed in a year"
+                ],
+                correct: 0,
+                rationale: "Contraceptive prevalence is the proportion of women of reproductive age who are using, or whose partner is using, a contraceptive method at a given point in time, with women of reproductive age at risk of pregnancy as the denominator."
+            },
+            {
+                id: 17,
+                question: "An ethical indicator must comply with basic human rights and require only data consistent with the morals, beliefs, or values of the local population.",
+                options: [
+                    "True",
+                    "False"
+                ],
+                correct: 0,
+                rationale: "True. The lecture states that an indicator must be seen to comply with basic human rights and must require only data that are consistent with the morals, beliefs, or values of the local population."
+            },
+            {
+                id: 18,
+                question: "Very low birth weight is defined as less than 2500 g.",
+                options: [
+                    "True",
+                    "False"
+                ],
+                correct: 1,
+                rationale: "False. Low birth weight is less than 2500 g, very low birth weight is less than 1500 g, and extremely low birth weight is less than 1000 g."
+            },
+            {
+                id: 19,
+                question: "Maternal mortality includes deaths from accidental or incidental causes during pregnancy.",
+                options: [
+                    "True",
+                    "False"
+                ],
+                correct: 1,
+                rationale: "False. Maternal mortality is the death of a woman while pregnant or within 42 days of termination of pregnancy from any cause related to or aggravated by the pregnancy or its management, but not from accidental or incidental causes."
+            },
+            {
+                id: 20,
+                question: "Perinatal mortality includes fetal deaths of at least 500 g plus early neonatal deaths.",
+                options: [
+                    "True",
+                    "False"
+                ],
+                correct: 0,
+                rationale: "True. Perinatal mortality is the number of deaths of fetuses weighing at least 500 g, or after 22 completed weeks of gestation when birth weight is unavailable, plus the number of early neonatal deaths."
+            }
+        ];
+
+        // --- 2. SHUFFLE & RENDER LOGIC (DO NOT EDIT) ---
+        const quizData = rawQuizData.map(q => {
+            const opts = q.options.map((text, i) => ({ text, isCorrect: i === q.correct }));
+            for (let i = opts.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [opts[i], opts[j]] = [opts[j], opts[i]];
+            }
+            return { ...q, options: opts.map(o => o.text), correct: opts.findIndex(o => o.isCorrect) };
+        });
+
+        const container = document.getElementById('quiz-container');
+        let score = 0;
+        let answeredCount = 0;
+
+        function renderQuiz() {
+            document.getElementById('total-display').innerText = `/ ${quizData.length}`;
+            container.innerHTML = quizData.map((q, index) => {
+                return `
+                <div class="card bg-purple-100 rounded-xl p-6 mb-6 border border-purple-300 shadow-sm">
+                    <div class="flex justify-between items-center mb-4 border-b border-purple-200 pb-3">
+                        <span class="bg-purple-700 text-white text-xs font-bold px-3 py-1 rounded-full">Question ${index + 1}</span>
+                        ${q.options.length === 2 ? '<span class="bg-fuchsia-700 text-white text-xs font-bold px-2 py-1 rounded-md">True/False</span>' : ''}
+                    </div>
+                    <h3 class="text-purple-950 font-bold mb-6 text-lg leading-relaxed font-cairo" style="direction: ltr; text-align: left;">${q.question}</h3>
+                    <div class="grid gap-3 ${q.options.length === 2 ? 'grid-cols-2' : ''}">
+                        ${q.options.map((opt, i) => `<button onclick="checkAnswer(${index}, ${i})" class="option-btn option-btn-${index} w-full text-left px-5 py-4 rounded-xl border border-purple-300 hover:bg-purple-200 hover:border-purple-500 focus:outline-none flex items-center justify-between group bg-purple-50"><span class="font-medium text-purple-900 group-hover:text-purple-950 font-sans">${opt}</span></button>`).join('')}
+                    </div>
+                    <div id="feedback-${index}" class="hidden-content mt-6 rounded-xl p-5 border animate-fade-in text-left">
+                        <p class="text-sm leading-relaxed"><strong>Rationale:</strong> ${q.rationale}</p>
+                    </div>
+                </div>`;
+            }).join('');
+        }
+
+        window.checkAnswer = function(qIndex, optIndex) {
+            const q = quizData[qIndex];
+            const feedback = document.getElementById(`feedback-${qIndex}`);
+            const btns = document.querySelectorAll(`.option-btn-${qIndex}`);
+            if (!feedback.classList.contains('hidden-content')) return;
+            feedback.classList.remove('hidden-content');
+            btns.forEach((btn, i) => {
+                btn.disabled = true;
+                if (i === q.correct) {
+                    btn.classList.add('correct-answer');
+                    btn.innerHTML += '<i class="fas fa-check float-right"></i>';
+                } else if (i === optIndex) {
+                    btn.classList.add('wrong-answer');
+                    btn.innerHTML += '<i class="fas fa-times float-right"></i>';
+                } else {
+                    btn.classList.add('opacity-50');
+                }
+            });
+            if (optIndex === q.correct) {
+                score++;
+                feedback.classList.add('correct-answer');
+            } else {
+                feedback.classList.add('wrong-answer');
+            }
+            answeredCount++;
+            if (answeredCount === quizData.length) {
+                document.getElementById('result-summary').classList.remove('hidden-content');
+                document.getElementById('score-display').innerText = score;
+                document.getElementById('score-message').innerText = (score / quizData.length * 100) >= 50 ? "Good Job!" : "Keep Studying";
+                setTimeout(() => window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' }), 500);
+            }
+        };
+
+        renderQuiz();
+    </script>
+</body>
+</html>
