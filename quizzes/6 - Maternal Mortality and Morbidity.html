@@ -45,7 +45,7 @@
     </div>
 
     <script>
-        // --- 1. QUESTIONS ARRAY (GENERATE EXACTLY 28 QUESTIONS HERE) ---
+        // --- 1. QUESTIONS ARRAY (GENERATE EXACTLY 109 QUESTIONS HERE) ---
         const rawQuizData = [
             {
                 id: 1,
@@ -313,6 +313,834 @@
             },
             {
                 id: 23,
+                question: "How often did maternal death occur in 2020, according to the lecture?",
+                options: [
+                    "Almost every two minutes",
+                    "Every 30 minutes",
+                    "Every 10 minutes",
+                    "Every hour"
+                ],
+                correct: 0,
+                rationale: "The lecture states that maternal death occurred almost every two minutes in 2020."
+            },
+            {
+                id: 24,
+                question: "The lecture states that most maternal deaths are what?",
+                options: [
+                    "Preventable, because the healthcare solutions to prevent or manage complications are well known",
+                    "Unpreventable",
+                    "Caused only by infection",
+                    "Limited to women over 40"
+                ],
+                correct: 0,
+                rationale: "Most maternal deaths are preventable as the healthcare solutions are well known, and all women need access to high-quality care in pregnancy, during, and after childbirth."
+            },
+            {
+                id: 25,
+                question: "Which of the following is a direct obstetric cause of maternal death in the lecture?",
+                options: [
+                    "Postpartum hemorrhage",
+                    "Heart disease",
+                    "Anemia",
+                    "Pneumonia"
+                ],
+                correct: 0,
+                rationale: "Direct causes listed include septic abortion, postpartum hemorrhage, pregnancy-induced hypertension, amniotic fluid embolism, and suicide due to postpartum psychosis."
+            },
+            {
+                id: 26,
+                question: "Which of the following is a direct obstetric cause of maternal death in the lecture?",
+                options: [
+                    "Suicide due to postpartum psychosis",
+                    "Hepatic disease",
+                    "Pneumonia",
+                    "Anemia"
+                ],
+                correct: 0,
+                rationale: "The lecture lists suicide due to postpartum psychosis among direct obstetric causes."
+            },
+            {
+                id: 27,
+                question: "How does the lecture define indirect causes of maternal death?",
+                options: [
+                    "Deaths resulting from previously existing disease or disease that developed during pregnancy, aggravated by the physiologic effects of pregnancy",
+                    "Deaths due to obstetric complications in labor",
+                    "Deaths due to unsafe abortion",
+                    "Deaths due to hemorrhage"
+                ],
+                correct: 0,
+                rationale: "Indirect causes result from pre-existing or newly developed disease not due to direct obstetric causes but aggravated by the physiologic effects of pregnancy."
+            },
+            {
+                id: 28,
+                question: "Which conditions are examples of indirect causes of maternal death?",
+                options: [
+                    "Heart disease, anemia, pneumonia, and hepatic diseases",
+                    "Septic abortion and hemorrhage",
+                    "Pregnancy-induced hypertension and obstructed labor",
+                    "Amniotic fluid embolism and sepsis"
+                ],
+                correct: 0,
+                rationale: "Indirect causes are deaths from pregnancy complicated by medical disorders such as heart disease, anemia, pneumonia, and hepatic diseases."
+            },
+            {
+                id: 29,
+                question: "Which global direct cause of maternal mortality has the highest percentage in the lecture?",
+                options: [
+                    "Hemorrhage, 24%",
+                    "Sepsis, 15%",
+                    "Unsafe abortion, 13%",
+                    "Pregnancy-induced hypertension, 12%"
+                ],
+                correct: 0,
+                rationale: "Hemorrhage is the leading direct cause at 24%."
+            },
+            {
+                id: 30,
+                question: "What percentage of maternal deaths does the lecture attribute to sepsis?",
+                options: [
+                    "15%",
+                    "24%",
+                    "12%",
+                    "8%"
+                ],
+                correct: 0,
+                rationale: "The lecture gives sepsis as 15%."
+            },
+            {
+                id: 31,
+                question: "What percentage of maternal deaths does the lecture attribute to complications of unsafe abortion?",
+                options: [
+                    "13%",
+                    "24%",
+                    "8%",
+                    "15%"
+                ],
+                correct: 0,
+                rationale: "Complications of unsafe abortion are 13%."
+            },
+            {
+                id: 32,
+                question: "What percentage of maternal deaths does the lecture attribute to pregnancy-induced hypertension?",
+                options: [
+                    "12%",
+                    "24%",
+                    "15%",
+                    "8%"
+                ],
+                correct: 0,
+                rationale: "Pregnancy-induced hypertension is 12%."
+            },
+            {
+                id: 33,
+                question: "What percentage of maternal deaths does the lecture attribute to obstructed labor (including ruptured uterus)?",
+                options: [
+                    "8%",
+                    "12%",
+                    "13%",
+                    "24%"
+                ],
+                correct: 0,
+                rationale: "Obstructed labor, including ruptured uterus, is 8%."
+            },
+            {
+                id: 34,
+                question: "Direct causes account for about what share of all maternal deaths in developing countries, according to the lecture?",
+                options: [
+                    "About 75%",
+                    "About 25%",
+                    "About 50%",
+                    "About 95%"
+                ],
+                correct: 0,
+                rationale: "Direct causes account for about 75% of all maternal deaths in developing countries."
+            },
+            {
+                id: 35,
+                question: "Which indirect cause of maternal mortality is most frequent in the lecture?",
+                options: [
+                    "Cardiac disease, especially RHD, 13%",
+                    "Anemia, 11%",
+                    "Hepatitis, 3%",
+                    "Urological disease, 4%"
+                ],
+                correct: 0,
+                rationale: "Cardiac disease, especially rheumatic heart disease, is 13%, the largest listed indirect cause."
+            },
+            {
+                id: 36,
+                question: "What percentage of maternal deaths does the lecture attribute to anemia?",
+                options: [
+                    "11%",
+                    "13%",
+                    "4%",
+                    "3%"
+                ],
+                correct: 0,
+                rationale: "Anemia is listed as 11%."
+            },
+            {
+                id: 37,
+                question: "Which pair of indirect causes each account for 4% of maternal deaths in the lecture?",
+                options: [
+                    "Infectious and parasitic diseases, and urological disease",
+                    "Anemia and hepatitis",
+                    "Cardiac disease and anemia",
+                    "Hepatitis and HIV"
+                ],
+                correct: 0,
+                rationale: "Infectious and parasitic diseases are 4%, urological disease is 4%, hepatitis is 3%."
+            },
+            {
+                id: 38,
+                question: "What percentage of maternal deaths does the lecture attribute to hepatitis?",
+                options: [
+                    "3%",
+                    "4%",
+                    "11%",
+                    "13%"
+                ],
+                correct: 0,
+                rationale: "Hepatitis is listed as 3%."
+            },
+            {
+                id: 39,
+                question: "Which indirect cause of maternal death is listed without a percentage?",
+                options: [
+                    "HIV-related complications in pregnancy",
+                    "Cardiac disease",
+                    "Anemia",
+                    "Hepatitis"
+                ],
+                correct: 0,
+                rationale: "HIV-related complications in pregnancy is the sixth indirect cause listed, with no percentage."
+            },
+            {
+                id: 40,
+                question: "How does the lecture define the maternal mortality rate?",
+                options: [
+                    "The number of maternal deaths in a given period per 100,000 women of reproductive age during the same time",
+                    "The number of maternal deaths per 100,000 live births",
+                    "The number of neonatal deaths per 1,000 live births",
+                    "The number of maternal deaths per 1,000 pregnancies"
+                ],
+                correct: 0,
+                rationale: "The maternal mortality rate is the number of maternal deaths per 100,000 women of reproductive age in the same time period."
+            },
+            {
+                id: 41,
+                question: "When women die, what suffers in a nation, according to the lecture?",
+                options: [
+                    "The health and productivity of the nation",
+                    "Only the family's income",
+                    "Only the health system",
+                    "The school system only"
+                ],
+                correct: 0,
+                rationale: "The lecture states that when women die, the health and productivity of a nation suffer, since women are usually primary caregivers."
+            },
+            {
+                id: 42,
+                question: "According to the lecture, a child with a dead or ill mother is less likely to do what, particularly if a daughter?",
+                options: [
+                    "Attend school or receive health care",
+                    "Become independent",
+                    "Marry early",
+                    "Move to a new city"
+                ],
+                correct: 0,
+                rationale: "A child with a dead or ill mother is less likely to attend school or receive health care, particularly daughters."
+            },
+            {
+                id: 43,
+                question: "Which statement about maternal age and mortality is made in the lecture?",
+                options: [
+                    "There is a slightly increased risk in adolescents compared with women aged 20 to 24, and the highest risk is in women older than 30 years",
+                    "The highest risk is in adolescents",
+                    "Risk is equal at all ages",
+                    "Risk is lowest in women older than 30 years"
+                ],
+                correct: 0,
+                rationale: "Maternal age: slightly increased risk in adolescents compared with women 20 to 24 years, and highest in women older than 30."
+            },
+            {
+                id: 44,
+                question: "High parity is associated with an increased risk of mortality from which cause?",
+                options: [
+                    "Vascular complications, especially hemorrhagic stroke",
+                    "Accidental death",
+                    "Infection only",
+                    "Psychiatric disease"
+                ],
+                correct: 0,
+                rationale: "High parity was associated with increased mortality from vascular complications, especially hemorrhagic stroke, while primiparity was associated with accidental death."
+            },
+            {
+                id: 45,
+                question: "Primiparity is associated with an increased risk of which type of death?",
+                options: [
+                    "Accidental death",
+                    "Hemorrhagic stroke",
+                    "Vascular complications",
+                    "Sepsis"
+                ],
+                correct: 0,
+                rationale: "The lecture states primiparity was associated with an increased risk of accidental death."
+            },
+            {
+                id: 46,
+                question: "Which of the following factors contributing to maternal death is listed in the lecture?",
+                options: [
+                    "The low social status of women in developing countries",
+                    "High income",
+                    "Advanced education of women",
+                    "Easy access to services"
+                ],
+                correct: 0,
+                rationale: "Factors include maternal age, parity, low social status of women in developing countries, general health including nutrition, and the three delays."
+            },
+            {
+                id: 47,
+                question: "Which of the three delays is a delay in deciding to seek medical assistance?",
+                options: [
+                    "The first delay",
+                    "The second delay",
+                    "The third delay",
+                    "None of the three delays"
+                ],
+                correct: 0,
+                rationale: "The three delays are: deciding to seek assistance, reaching the facility, and receiving the required care once there."
+            },
+            {
+                id: 48,
+                question: "Which of the three delays occurs once the client reaches the health facility?",
+                options: [
+                    "Delay in receiving the required care",
+                    "Delay in deciding to seek care",
+                    "Delay in reaching the facility",
+                    "Delay in postpartum follow-up"
+                ],
+                correct: 0,
+                rationale: "The third delay is in receiving the required care once the client reaches the health facility."
+            },
+            {
+                id: 49,
+                question: "Which WHO strategy concerns adolescents?",
+                options: [
+                    "Encouraging delayed marriage and first birth",
+                    "Encouraging early marriage",
+                    "Encouraging early pregnancy",
+                    "Reducing school attendance"
+                ],
+                correct: 0,
+                rationale: "The first WHO strategy is to encourage delayed marriage and first birth for adolescents."
+            },
+            {
+                id: 50,
+                question: "Which WHO strategy concerns unwanted and poorly timed pregnancies?",
+                options: [
+                    "Addressing them through high-quality family planning information, counseling, and services",
+                    "Restricting family planning",
+                    "Promoting unplanned pregnancies",
+                    "Providing abortion only"
+                ],
+                correct: 0,
+                rationale: "WHO strategy three addresses unwanted and poorly timed pregnancies through quality family planning information, counseling, and services."
+            },
+            {
+                id: 51,
+                question: "Which of the following is another WHO strategy to reduce maternal mortality?",
+                options: [
+                    "Improving coverage and quality of prenatal and postpartum care",
+                    "Reducing the number of midwives",
+                    "Closing rural facilities",
+                    "Limiting political commitment"
+                ],
+                correct: 0,
+                rationale: "The WHO strategies also include empowering women, girls, families, and communities, and building strong political commitment and enabling policies for equal rights."
+            },
+            {
+                id: 52,
+                question: "Which pathway did the Egyptian Ministry of Health and Population follow to reduce maternal mortality?",
+                options: [
+                    "A pathway of four steps",
+                    "A pathway of two steps",
+                    "A pathway of six steps",
+                    "A single program"
+                ],
+                correct: 0,
+                rationale: "The lecture states MOHP followed a pathway of four steps to reduce maternal mortality."
+            },
+            {
+                id: 53,
+                question: "What does safe motherhood mean, according to the lecture?",
+                options: [
+                    "The mother will be safe all through the pregnancy and deliver a healthy baby",
+                    "The mother avoids all pregnancies",
+                    "The mother delivers only in a hospital",
+                    "The baby is delivered by cesarean section"
+                ],
+                correct: 0,
+                rationale: "Safe motherhood means the mother will be safe through the pregnancy and deliver a healthy baby."
+            },
+            {
+                id: 54,
+                question: "Which of the following is an objective of safe motherhood in the lecture?",
+                options: [
+                    "Reducing maternal mortality due to eclampsia, hemorrhage, prolonged obstructed labor, and puerperal or post-abortion sepsis",
+                    "Increasing the incidence of unwanted pregnancy",
+                    "Discouraging breastfeeding",
+                    "Limiting maternal care to high-risk women"
+                ],
+                correct: 0,
+                rationale: "Objectives include maternal care for all pregnant women, reducing mortality due to abortion complications, promoting family planning, reducing mortality due to eclampsia, hemorrhage, obstructed labor, and sepsis, promoting exclusive breastfeeding, and reducing infant mortality and eliminating neonatal tetanus."
+            },
+            {
+                id: 55,
+                question: "Which infection is the safe motherhood objective to eliminate?",
+                options: [
+                    "Neonatal tetanus",
+                    "Neonatal sepsis",
+                    "Rubella",
+                    "Measles"
+                ],
+                correct: 0,
+                rationale: "The last objective is to reduce infant mortality and eliminate neonatal tetanus."
+            },
+            {
+                id: 56,
+                question: "Which breastfeeding objective is listed under safe motherhood?",
+                options: [
+                    "Promote, protect, and support exclusive breastfeeding",
+                    "Promote early weaning",
+                    "Discourage breastfeeding",
+                    "Promote mixed feeding"
+                ],
+                correct: 0,
+                rationale: "Objective five is to promote, protect, and support exclusive breastfeeding."
+            },
+            {
+                id: 57,
+                question: "How many pillars did the safe motherhood initiative initially identify, and how many in the expanded framework?",
+                options: [
+                    "Four initially, six in the expanded framework",
+                    "Two initially, four expanded",
+                    "Six initially, eight expanded",
+                    "Three initially, five expanded"
+                ],
+                correct: 0,
+                rationale: "The initiative initially identified four pillars; some organizations expanded it to six."
+            },
+            {
+                id: 58,
+                question: "Which two pillars are added in the expanded six-pillar framework?",
+                options: [
+                    "Abortion care and STD/HIV control",
+                    "Family planning and antenatal care",
+                    "Clean delivery and essential obstetric care",
+                    "Nutrition and education"
+                ],
+                correct: 0,
+                rationale: "The additional two are abortion care and STD/HIV control."
+            },
+            {
+                id: 59,
+                question: "Maternal morbidity can be acute or chronic. What does chronic mean in the lecture?",
+                options: [
+                    "Lasting for months or even years",
+                    "Lasting only 42 days",
+                    "Always life-threatening",
+                    "Limited to the pregnancy"
+                ],
+                correct: 0,
+                rationale: "The lecture states morbidities can be acute, or chronic, lasting for months or even years."
+            },
+            {
+                id: 60,
+                question: "Which of the following is an acute maternal morbidity in the lecture?",
+                options: [
+                    "Ectopic pregnancy",
+                    "Vesicovaginal fistula",
+                    "Uterine prolapse",
+                    "Postpartum depression"
+                ],
+                correct: 0,
+                rationale: "Acute morbidities include antepartum or postpartum hemorrhage, prolonged or obstructed labor, abortion complications, pre-eclampsia/eclampsia, ectopic pregnancy, postpartum sepsis, ruptured uterus, suturing scars, placenta previa, abruptio placenta, anemia, malaria, or tuberculosis."
+            },
+            {
+                id: 61,
+                question: "Which pair is listed among the acute maternal morbidities?",
+                options: [
+                    "Placenta previa and abruptio placenta",
+                    "Incontinence and hernias",
+                    "Infertility and hemorrhoids",
+                    "Uterine prolapse and fistula"
+                ],
+                correct: 0,
+                rationale: "Placenta previa and abruptio placenta are acute maternal morbidities."
+            },
+            {
+                id: 62,
+                question: "How does the lecture describe chronic maternal morbidities?",
+                options: [
+                    "Conditions caused by the birthing process that are not life-threatening but greatly impair quality of life",
+                    "Life-threatening conditions during labor",
+                    "Conditions of the newborn",
+                    "Conditions only before conception"
+                ],
+                correct: 0,
+                rationale: "Chronic morbidities are conditions caused by the birthing process that are not life-threatening but greatly impair quality of life."
+            },
+            {
+                id: 63,
+                question: "Which of the following is a chronic maternal morbidity in the lecture?",
+                options: [
+                    "Postpartum depression",
+                    "Pre-eclampsia",
+                    "Placenta previa",
+                    "Ectopic pregnancy"
+                ],
+                correct: 0,
+                rationale: "Chronic morbidities include fistula, uterine rupture and scar, incontinence, hernias, hemorrhoids, postpartum depression, infertility, uterine prolapse, and fecal and urinary incontinence."
+            },
+            {
+                id: 64,
+                question: "Which two conditions are listed among chronic maternal morbidities?",
+                options: [
+                    "Infertility and uterine prolapse",
+                    "Eclampsia and sepsis",
+                    "Ectopic pregnancy and abruptio placenta",
+                    "Malaria and tuberculosis"
+                ],
+                correct: 0,
+                rationale: "Infertility and uterine prolapse are listed as chronic morbidities."
+            },
+            {
+                id: 65,
+                question: "What effects does maternal smoking have, according to the lecture?",
+                options: [
+                    "A harmful effect on a developing fetus and higher rates of spontaneous abortion",
+                    "Protection against abortion",
+                    "No effect on the fetus",
+                    "Improved fetal growth"
+                ],
+                correct: 0,
+                rationale: "Maternal smoking has a harmful effect on the developing fetus and higher rates of spontaneous abortion."
+            },
+            {
+                id: 66,
+                question: "Why does young age marriage (15 to 18 years) cause maternal morbidity?",
+                options: [
+                    "Because of the prematurity of the reproductive system and unprepared young mothers",
+                    "Because of older age of the mother",
+                    "Because of excessive nutrition",
+                    "Because of lack of exercise"
+                ],
+                correct: 0,
+                rationale: "The lecture explains it by the prematurity of the reproductive system and unprepared young mothers."
+            },
+            {
+                id: 67,
+                question: "Which complications are linked to female genital mutilation in the lecture?",
+                options: [
+                    "Frequent reproductive tract infections, infertility, chronic pelvic and obstetric complications, and prolonged obstructed labor",
+                    "Improved fertility",
+                    "Shorter labor",
+                    "Reduced infection"
+                ],
+                correct: 0,
+                rationale: "FGM leads to obstruction of menstrual flow causing frequent infections, infertility, chronic pelvic and obstetric complications, and prolonged and obstructed labor."
+            },
+            {
+                id: 68,
+                question: "Which three levels of prevention do nurses use to reduce maternal morbidity?",
+                options: [
+                    "Primary, secondary, and tertiary",
+                    "Primary and secondary only",
+                    "Antenatal, intrapartum, and postnatal",
+                    "Individual, family, and community"
+                ],
+                correct: 0,
+                rationale: "Nurses use three levels of prevention: primary, secondary, and tertiary."
+            },
+            {
+                id: 69,
+                question: "What is the primary level of prevention in the nurse's contribution to reducing maternal morbidity?",
+                options: [
+                    "Health education for behavior change, early detection of risk cases, and optimum care for women in the child-bearing period",
+                    "Treatment of women at risk",
+                    "Rehabilitation of maternal morbidity",
+                    "Surgical treatment"
+                ],
+                correct: 0,
+                rationale: "The primary level is health education for behavior change, early detection of risk cases, and optimum care in the child-bearing period."
+            },
+            {
+                id: 70,
+                question: "What is the tertiary level of prevention in the nurse's contribution?",
+                options: [
+                    "Rehabilitating maternal morbidity in women to decrease maladjustment",
+                    "Health education",
+                    "Early detection",
+                    "Treatment of women at risk"
+                ],
+                correct: 0,
+                rationale: "The tertiary level is rehabilitating maternal morbidity in women to decrease maladjustment."
+            },
+            {
+                id: 71,
+                question: "Which chronic conditions should the nurse monitor and screen for before conception?",
+                options: [
+                    "Diabetes, hypertension, and sexually transmitted diseases",
+                    "Asthma and eczema",
+                    "Fractures and burns",
+                    "Appendicitis and hernias"
+                ],
+                correct: 0,
+                rationale: "The nurse monitors and screens for health risks and pre-existing chronic conditions such as diabetes, hypertension, and STDs."
+            },
+            {
+                id: 72,
+                question: "Which supplements does the nurse encourage women to consume before conception?",
+                options: [
+                    "Folic acid and iron",
+                    "Vitamin K and calcium",
+                    "Vitamin C only",
+                    "Zinc only"
+                ],
+                correct: 0,
+                rationale: "The nurse counsels on good nutrition and encourages adequate folic acid supplements and iron."
+            },
+            {
+                id: 73,
+                question: "What does antenatal care involve, according to the lecture?",
+                options: [
+                    "Assessment of clients: history taking, physical examination, and investigations",
+                    "Only delivery planning",
+                    "Only ultrasound",
+                    "Only immunization"
+                ],
+                correct: 0,
+                rationale: "Antenatal care involves history taking, physical examination, and investigations, plus risk factor assessment and health education."
+            },
+            {
+                id: 74,
+                question: "Which histories are part of history taking in antenatal care?",
+                options: [
+                    "Personal and social, menstrual, medical and surgical, and obstetric history",
+                    "Only obstetric history",
+                    "Only family history",
+                    "Only dietary history"
+                ],
+                correct: 0,
+                rationale: "History taking includes personal and social, menstrual, medical and surgical, and obstetric history."
+            },
+            {
+                id: 75,
+                question: "Which components belong to the local abdominal examination in antenatal care?",
+                options: [
+                    "Inspection, palpation, and auscultation",
+                    "Percussion and palpation",
+                    "Inspection and percussion",
+                    "Auscultation only"
+                ],
+                correct: 0,
+                rationale: "The local abdominal examination consists of inspection, palpation, and auscultation."
+            },
+            {
+                id: 76,
+                question: "Which investigations are listed for antenatal care?",
+                options: [
+                    "Blood, urine, stool, and ultrasound",
+                    "Blood and X-ray",
+                    "CT scan and MRI",
+                    "Urine and ECG"
+                ],
+                correct: 0,
+                rationale: "Investigations include blood, urine, stool, and ultrasound."
+            },
+            {
+                id: 77,
+                question: "Which topics are listed under health education during pregnancy?",
+                options: [
+                    "Weight gain, diet, infection prevention, immunization, rest and sleep, exercises, hygiene, bladder and bowel habits, sexual intercourse, and danger signs",
+                    "Only diet",
+                    "Only exercise",
+                    "Only immunization"
+                ],
+                correct: 0,
+                rationale: "The health education topics include weight gain, diet, infection prevention and detection, immunization, rest and sleep, exercises, hygiene, bladder and bowel habits, sexual intercourse, and danger and warning signs."
+            },
+            {
+                id: 78,
+                question: "On what tool should maternal and fetal well-being be recorded during labor?",
+                options: [
+                    "A partograph",
+                    "A growth chart",
+                    "An antenatal card only",
+                    "A discharge summary"
+                ],
+                correct: 0,
+                rationale: "The nurse records maternal and fetal well-being on a partograph to identify distress and delayed progress."
+            },
+            {
+                id: 79,
+                question: "How should the nurse manage the third stage of labor?",
+                options: [
+                    "Actively",
+                    "Passively",
+                    "Not at all",
+                    "By delaying delivery of the placenta"
+                ],
+                correct: 0,
+                rationale: "The nurse's role includes managing the third stage of labor actively."
+            },
+            {
+                id: 80,
+                question: "Which of the following is a nurse's role during the postpartum period?",
+                options: [
+                    "Assisting women and newborns to initiate exclusive breastfeeding",
+                    "Delaying breastfeeding",
+                    "Discouraging family planning",
+                    "Avoiding discussion of STIs"
+                ],
+                correct: 0,
+                rationale: "The postpartum role includes initiating exclusive breastfeeding, identifying illnesses, advising on family planning and birth spacing, educating on STIs and HIV, preventing sepsis, and managing hemorrhage."
+            },
+            {
+                id: 81,
+                question: "Which measures are used in cases of postpartum hemorrhage in the lecture?",
+                options: [
+                    "Drugs to control bleeding, uterine massage to stimulate contractions, and blood transfusion if necessary",
+                    "Antibiotics only",
+                    "Bed rest only",
+                    "Delaying treatment"
+                ],
+                correct: 0,
+                rationale: "The lecture lists oxytocin in the third stage, massage of the uterus to stimulate contractions, and blood transfusion."
+            },
+            {
+                id: 82,
+                question: "How is postpartum sepsis prevented?",
+                options: [
+                    "By careful attention to clean delivery and detection and management of STD during pregnancy",
+                    "By avoiding antenatal visits",
+                    "By early discharge",
+                    "By increasing the number of vaginal exams"
+                ],
+                correct: 0,
+                rationale: "Sepsis is prevented by attention to clean delivery and detection and management of STD during pregnancy, with close postpartum observation and antibiotics."
+            },
+            {
+                id: 83,
+                question: "What should the nurse focus on in post-abortion information?",
+                options: [
+                    "That ovulation will return, leading to unwanted pregnancy if not prevented, and where to find family planning services",
+                    "That fertility is permanently lost",
+                    "That contraception is harmful",
+                    "That no follow-up is needed"
+                ],
+                correct: 0,
+                rationale: "The nurse stresses that ovulation will return and may lead to unwanted pregnancy, and gives the location of family planning services."
+            },
+            {
+                id: 84,
+                question: "Which women should have screening and referral procedures according to the lecture?",
+                options: [
+                    "All women who experienced repeated miscarriage",
+                    "Only adolescents",
+                    "Only women with fever",
+                    "Only women with a first miscarriage"
+                ],
+                correct: 0,
+                rationale: "The lecture recommends screening and referral for all women who experienced repeated miscarriage."
+            },
+            {
+                id: 85,
+                question: "What does comprehensive abortion care include aside from counseling and methods?",
+                options: [
+                    "User-friendly services and efforts to replace late abortion with early abortion",
+                    "Efforts to replace early abortion with late abortion",
+                    "Only surgical methods",
+                    "Only medical methods"
+                ],
+                correct: 0,
+                rationale: "Comprehensive abortion care includes pre- and post-abortion counseling, surgical and medical methods, user-friendly services, and efforts to replace late abortion with early abortion."
+            },
+            {
+                id: 86,
+                question: "Which of the following is a nurse's contribution to family planning?",
+                options: [
+                    "Improving family planning services in rural areas",
+                    "Restricting services to urban areas",
+                    "Removing family planning from curricula",
+                    "Discouraging training"
+                ],
+                correct: 0,
+                rationale: "The nurse provides information and education about family planning, improves FP services in rural areas, and supports curricula and training updates."
+            },
+            {
+                id: 87,
+                question: "Which statement about curricula and family planning is made in the lecture?",
+                options: [
+                    "The curricula of medical, nursing, and social worker schools should be relevant to FP and reproductive health",
+                    "Only medical schools need the curricula",
+                    "Curricula should avoid reproductive health",
+                    "Curricula are not relevant"
+                ],
+                correct: 0,
+                rationale: "The curricula of medical, nursing, and social worker schools should be relevant to FP and reproductive health."
+            },
+            {
+                id: 88,
+                question: "In the pie chart of causes of maternal death, what share is attributed to indirect causes?",
+                options: [
+                    "20%",
+                    "13%",
+                    "24%",
+                    "8%"
+                ],
+                correct: 0,
+                rationale: "The chart shows indirect causes at 20%, haemorrhage 24%, sepsis 15%, unsafe abortion 13%, hypertensive disorders 12%, obstructed labour 8%, and other direct causes 8%."
+            },
+            {
+                id: 89,
+                question: "In the pie chart of causes of maternal death, what share is attributed to other direct causes?",
+                options: [
+                    "8%",
+                    "20%",
+                    "12%",
+                    "15%"
+                ],
+                correct: 0,
+                rationale: "The chart shows other direct causes at 8%."
+            },
+            {
+                id: 90,
+                question: "Which formula gives the maternal mortality ratio in the lecture's figure?",
+                options: [
+                    "Number of maternal deaths during a year divided by the number of live births during the same year, multiplied by 100000",
+                    "Number of maternal deaths divided by mid-year women of reproductive age, multiplied by 1000",
+                    "Number of maternal deaths divided by number of pregnancies, multiplied by 100",
+                    "Number of maternal deaths divided by total deaths, multiplied by 100000"
+                ],
+                correct: 0,
+                rationale: "The figure gives maternal deaths during a year over live births during the same year x 100000."
+            },
+            {
+                id: 91,
+                question: "Which denominator does the lecture's figure give for the maternal mortality rate?",
+                options: [
+                    "Mid-year women of reproductive age, 15 to 40 years",
+                    "Live births during the year",
+                    "Total pregnancies",
+                    "All women in the population"
+                ],
+                correct: 0,
+                rationale: "The figure shows maternal deaths during a year over mid-year women of reproductive age (15 to 40 years) x 100000."
+            },
+            {
+                id: 92,
                 question: "Maternal mortality is defined as the death of a woman within 42 days of termination of pregnancy.",
                 options: [
                     "True",
@@ -322,7 +1150,7 @@
                 rationale: "True. The lecture defines maternal mortality as the death of a woman while pregnant or within 42 days of termination of pregnancy."
             },
             {
-                id: 24,
+                id: 93,
                 question: "Direct obstetric causes account for about 75% of all maternal deaths in developing countries.",
                 options: [
                     "True",
@@ -332,7 +1160,7 @@
                 rationale: "True. The lecture states that direct causes due to complications of pregnancy, delivery, or the postpartum period account for about 75% of all maternal deaths in developing countries."
             },
             {
-                id: 25,
+                id: 94,
                 question: "Maternal smoking has no effect on the developing fetus and does not increase the rate of spontaneous abortion.",
                 options: [
                     "True",
@@ -342,7 +1170,7 @@
                 rationale: "False. The lecture states that maternal smoking has a harmful effect on a developing fetus and higher rates of spontaneous abortion."
             },
             {
-                id: 26,
+                id: 95,
                 question: "Comprehensive abortion care includes pre- and post-abortion counseling, surgical and medical methods, and user-friendly services.",
                 options: [
                     "True",
@@ -352,7 +1180,7 @@
                 rationale: "True. The lecture states that comprehensive abortion care includes pre- and post-abortion counseling, surgical and medical methods, user-friendly services, and efforts to replace late abortion with early abortion."
             },
             {
-                id: 27,
+                id: 96,
                 question: "The nurse's role during the postpartum period includes advising on postpartum family planning and birth spacing.",
                 options: [
                     "True",
@@ -362,7 +1190,7 @@
                 rationale: "True. The lecture lists among the nurse's postpartum roles assisting with exclusive breastfeeding, identifying illnesses, providing advice on postpartum family planning and birth spacing, and educating women on preventing sexually transmitted infections including HIV."
             },
             {
-                id: 28,
+                id: 97,
                 question: "Female genital mutilation is listed among the maternal harmful practices in the lecture.",
                 options: [
                     "True",
@@ -370,6 +1198,126 @@
                 ],
                 correct: 0,
                 rationale: "True. The maternal harmful practices listed are maternal smoking, female genital mutilation, and young age marriage from 15 to 18 years."
+            },
+            {
+                id: 98,
+                question: "The lecture states that the maternal mortality ratio dropped by about 34% worldwide between 2000 and 2020.",
+                options: [
+                    "True",
+                    "False"
+                ],
+                correct: 0,
+                rationale: "The ratio (deaths per 100,000 live births) dropped by about 34%."
+            },
+            {
+                id: 99,
+                question: "Primiparity is associated with an increased risk of mortality from hemorrhagic stroke.",
+                options: [
+                    "True",
+                    "False"
+                ],
+                correct: 1,
+                rationale: "High parity is associated with hemorrhagic stroke; primiparity is associated with accidental death."
+            },
+            {
+                id: 100,
+                question: "Sepsis accounts for 15% of global maternal deaths in the lecture, which is more than the 13% attributed to unsafe abortion.",
+                options: [
+                    "True",
+                    "False"
+                ],
+                correct: 0,
+                rationale: "The lecture lists sepsis at 15% and complications of unsafe abortion at 13%."
+            },
+            {
+                id: 101,
+                question: "Maternal morbidity occurs during pregnancy or childbirth or within 42 days after giving birth.",
+                options: [
+                    "True",
+                    "False"
+                ],
+                correct: 0,
+                rationale: "The lecture's definition includes illness or disability occurring during pregnancy or childbirth or within 42 days after giving birth."
+            },
+            {
+                id: 102,
+                question: "Tertiary prevention of maternal morbidity involves health education for behavior change.",
+                options: [
+                    "True",
+                    "False"
+                ],
+                correct: 1,
+                rationale: "Health education is the primary level; tertiary is rehabilitation."
+            },
+            {
+                id: 103,
+                question: "Hemorrhage is the largest direct cause of maternal death in the lecture, at 24%.",
+                options: [
+                    "True",
+                    "False"
+                ],
+                correct: 0,
+                rationale: "The lecture lists hemorrhage at 24%."
+            },
+            {
+                id: 104,
+                question: "Cardiac disease, especially RHD, is listed as 13% of indirect causes of maternal death.",
+                options: [
+                    "True",
+                    "False"
+                ],
+                correct: 0,
+                rationale: "The lecture lists cardiac disease (especially RHD) at 13%."
+            },
+            {
+                id: 105,
+                question: "The maternal mortality rate uses live births as its denominator.",
+                options: [
+                    "True",
+                    "False"
+                ],
+                correct: 1,
+                rationale: "The maternal mortality ratio uses live births; the rate uses women of reproductive age."
+            },
+            {
+                id: 106,
+                question: "The three delays are in deciding to seek care, in reaching the facility, and in receiving care once there.",
+                options: [
+                    "True",
+                    "False"
+                ],
+                correct: 0,
+                rationale: "This is the lecture's description of the three delays."
+            },
+            {
+                id: 107,
+                question: "The lecture lists fecal and urinary incontinence among chronic maternal morbidities.",
+                options: [
+                    "True",
+                    "False"
+                ],
+                correct: 0,
+                rationale: "These are listed with fistula, uterine prolapse, hernias, hemorrhoids, postpartum depression, and infertility."
+            },
+            {
+                id: 108,
+                question: "Pre-eclampsia and eclampsia are listed as chronic maternal morbidities.",
+                options: [
+                    "True",
+                    "False"
+                ],
+                correct: 1,
+                rationale: "They are listed as acute maternal morbidities."
+            },
+            {
+                id: 109,
+                question: "The lecture states that the nurse should record maternal and fetal well-being on a partograph during labor.",
+                options: [
+                    "True",
+                    "False"
+                ],
+                correct: 0,
+                rationale: "This is listed under the nurse's role during labor and delivery."
             }
         ];
 
