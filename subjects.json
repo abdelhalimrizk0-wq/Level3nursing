@@ -107,11 +107,6 @@
     "department": "obgyn",
     "lectures": [
       {
-        "name": "7 - Abortion",
-        "file": "quizzes/7 - Abortion.html",
-        "questions": 0
-      },
-      {
         "name": "8 - Vesicular Mole",
         "file": "quizzes/8 - Vesicular Mole.html",
         "questions": 0
