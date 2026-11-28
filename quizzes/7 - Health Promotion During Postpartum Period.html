@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quiz</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&family=Noto+Sans:wght@400;600;700&display=swap');
+        body { font-family: 'Noto Sans', 'Cairo', sans-serif; background-color: #ddd6fe; }
+        .card { transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); }
+        .card:hover { transform: translateY(-4px); box-shadow: 0 12px 20px -5px rgba(109, 40, 217, 0.15); }
+        .correct-answer { background-color: #dcfce7 !important; border-color: #22c55e !important; color: #15803d !important; }
+        .wrong-answer { background-color: #fee2e2 !important; border-color: #ef4444 !important; color: #b91c1c !important; }
+        .hidden-content { display: none; }
+        .option-btn { transition: all 0.2s; }
+        .option-btn:disabled { cursor: default; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+        .animate-fade-in { animation: fadeIn 0.3s ease-out forwards; }
+    </style>
+</head>
+<body class="pb-12 bg-violet-200">
+    <div class="max-w-3xl mx-auto px-4 py-8">
+        <div class="bg-purple-100 rounded-2xl shadow-md p-8 mb-8 text-center border-t-4 border-purple-700 relative overflow-hidden">
+            <div class="absolute top-0 right-0 p-4 opacity-10"><i class="fas fa-user-md text-8xl text-purple-800"></i></div>
+
+            <h1 class="text-3xl font-bold text-purple-950 mb-2 font-cairo text-center" dir="auto">Health Promotion During Postpartum Period</h1>
+
+            <div class="flex items-center justify-center gap-2 text-purple-900 font-semibold bg-purple-300/60 w-fit mx-auto px-4 py-1 rounded-full text-sm">
+                <i class="fas fa-check-circle"></i> "تم صنع هذا الامتحان بواسطة عبدالحليم رزق"
+            </div>
+        </div>
+        <div id="quiz-container"></div>
+        <div id="result-summary" class="hidden-content bg-purple-100 rounded-2xl shadow-lg p-8 text-center mt-8 border border-purple-300">
+            <h2 class="text-2xl font-bold text-purple-950">Exam Completed</h2>
+            <div class="mt-4 text-4xl font-bold text-purple-700 mb-2">
+                <span id="score-display">0</span> <span class="text-xl text-purple-500" id="total-display"></span>
+            </div>
+            <p id="score-message" class="text-purple-800 mb-6"></p>
+            <button onclick="location.reload()" class="bg-purple-700 text-white px-8 py-3 rounded-xl hover:bg-purple-800 transition shadow-lg hover:shadow-purple-300">
+                <i class="fas fa-redo mr-2"></i> Restart Exam
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // --- 1. QUESTIONS ARRAY (GENERATE EXACTLY 15 QUESTIONS HERE) ---
+        const rawQuizData = [
+            {
+                id: 1,
+                question: "On which postpartum days does breast engorgement usually occur?",
+                options: [
+                    "Third to fourth day",
+                    "First day after birth",
+                    "Tenth day after birth",
+                    "Second week after birth"
+                ],
+                correct: 0,
+                rationale: "Breast engorgement occurs frequently about the 3rd to 4th day postpartum, especially in primiparas, and is relieved when milk comes out."
+            },
+            {
+                id: 2,
+                question: "What is the recommended management for mastitis due to failure to express milk from part of the breast?",
+                options: [
+                    "Stop breastfeeding from both breasts",
+                    "Apply cold compresses only and rest",
+                    "Incise and drain the breast immediately",
+                    "Express all milk and feed on the affected side first"
+                ],
+                correct: 3,
+                rationale: "Mastitis is treated by ensuring all milk is expressed, feeding on the affected side first. Antibiotics are needed if complicated by Staphylococcus aureus."
+            },
+            {
+                id: 3,
+                question: "What is the cause of after pains described in the lecture?",
+                options: [
+                    "Engorgement of the breasts and milk",
+                    "Hypertonic uterine contraction to expel clots",
+                    "Pudendal nerve bruising after birth",
+                    "Infection of the repaired perineum"
+                ],
+                correct: 1,
+                rationale: "After pains are spasmodic lower abdominal pains for 2 to 4 days caused by hypertonic uterine contraction trying to expel clots or bits."
+            },
+            {
+                id: 4,
+                question: "Which sign is typical of deep vein thrombosis in the postpartum period?",
+                options: [
+                    "Painless swelling of both legs and feet",
+                    "Breast pain with redness and fever",
+                    "Unilateral leg swelling with calf tenderness",
+                    "Severe headache with blurred vision"
+                ],
+                correct: 2,
+                rationale: "DVT presents with usually unilateral leg pain and swelling, calf muscle tenderness, and possibly low grade fever below 38 degrees."
+            },
+            {
+                id: 5,
+                question: "A woman on postpartum day 4 cries easily and feels anxious and irritable. Which condition does the lecture describe on days 3 to 5?",
+                options: [
+                    "Postpartum psychosis",
+                    "Major depression",
+                    "Postpartum blues",
+                    "Anxiety disorder"
+                ],
+                correct: 2,
+                rationale: "Postpartum blues occurs on days 3 to 5 when many women become temporarily sad, anxious, irritable and emotional."
+            },
+            {
+                id: 6,
+                question: "Women who prefer bottle feeding need no support or advice.",
+                options: [
+                    "True",
+                    "False"
+                ],
+                correct: 1,
+                rationale: "The lecture says women who cannot or prefer not to breastfeed also need support and advice on feeding routines and sterilizing."
+            },
+            {
+                id: 7,
+                question: "When should the first postpartum visit take place according to the schedule?",
+                options: [
+                    "On the 2nd postpartum day",
+                    "On the 4th postpartum day",
+                    "On the 7th postpartum day",
+                    "On the 14th postpartum day"
+                ],
+                correct: 0,
+                rationale: "The visits are on the 2nd, 4th, 7th and 14th days and during the six weeks after delivery."
+            },
+            {
+                id: 8,
+                question: "Primary postpartum hemorrhage is defined as blood loss of more than how much in the first 24 hours?",
+                options: [
+                    "500 ml",
+                    "250 ml",
+                    "1000 ml",
+                    "1500 ml"
+                ],
+                correct: 0,
+                rationale: "Primary postpartum hemorrhage is loss of more than 500 ml of blood following normal labor in the first 24 hours."
+            },
+            {
+                id: 9,
+                question: "How many fluids should a postpartum woman drink daily according to the lecture?",
+                options: [
+                    "2 to 3 glasses",
+                    "8 to 10 glasses",
+                    "4 to 5 glasses",
+                    "15 to 20 glasses"
+                ],
+                correct: 1,
+                rationale: "She should drink eight to 10 glasses of fluids each day and limit caffeine and highly sweetened beverages."
+            },
+            {
+                id: 10,
+                question: "Which statement defines secondary postpartum hemorrhage?",
+                options: [
+                    "Bleeding of more than 500 ml in the first 24 hours",
+                    "Bleeding only during the third stage of labor",
+                    "Bleeding after 6 weeks postpartum",
+                    "Abnormal bleeding after 24 hours up to 6 weeks postpartum"
+                ],
+                correct: 3,
+                rationale: "Secondary postpartum hemorrhage is abnormal bleeding after 24 hours until six weeks postpartum."
+            },
+            {
+                id: 11,
+                question: "Which is the leading cause of direct deaths within a year after the end of pregnancy according to the lecture?",
+                options: [
+                    "Hemorrhage",
+                    "Maternal suicide",
+                    "Thromboembolism",
+                    "Infection"
+                ],
+                correct: 1,
+                rationale: "The lecture states that maternal suicide remains the leading cause of direct deaths occurring within a year after the end of pregnancy."
+            },
+            {
+                id: 12,
+                question: "Which cause of urinary retention after birth is suggested in the lecture?",
+                options: [
+                    "Bladder infection",
+                    "Uterine atony",
+                    "Pudendal nerve bruising",
+                    "Perineal laceration only"
+                ],
+                correct: 2,
+                rationale: "Retention of urine may be secondary to pudendal nerve bruising and can occasionally require catheterization."
+            },
+            {
+                id: 13,
+                question: "Backache after birth affects approximately a third of women.",
+                options: [
+                    "True",
+                    "False"
+                ],
+                correct: 0,
+                rationale: "The lecture states that backache may persist after birth and affects about a third of women."
+            },
+            {
+                id: 14,
+                question: "The puerperium covers which period after birth?",
+                options: [
+                    "2 weeks",
+                    "12 weeks",
+                    "6 months",
+                    "6 weeks"
+                ],
+                correct: 3,
+                rationale: "The puerperium covers the six week period after birth during which changes of pregnancy revert to the non pregnant state."
+            },
+            {
+                id: 15,
+                question: "Cracked nipples occur in about 50% of nursing mothers at some time.",
+                options: [
+                    "True",
+                    "False"
+                ],
+                correct: 0,
+                rationale: "Fissured nipple occurs in about 50% of nursing mothers, usually due to trauma and irritation."
+            }
+        ];
+
+        // --- 2. SHUFFLE & RENDER LOGIC (DO NOT EDIT) ---
+        const quizData = rawQuizData.map(q => {
+            const opts = q.options.map((text, i) => ({ text, isCorrect: i === q.correct }));
+            for (let i = opts.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [opts[i], opts[j]] = [opts[j], opts[i]];
+            }
+            return { ...q, options: opts.map(o => o.text), correct: opts.findIndex(o => o.isCorrect) };
+        });
+
+        const container = document.getElementById('quiz-container');
+        let score = 0;
+        let answeredCount = 0;
+
+        function renderQuiz() {
+            document.getElementById('total-display').innerText = `/ ${quizData.length}`;
+            container.innerHTML = quizData.map((q, index) => {
+                return `
+                <div class="card bg-purple-100 rounded-xl p-6 mb-6 border border-purple-300 shadow-sm">
+                    <div class="flex justify-between items-center mb-4 border-b border-purple-200 pb-3">
+                        <span class="bg-purple-700 text-white text-xs font-bold px-3 py-1 rounded-full">Question ${index + 1}</span>
+                        ${q.options.length === 2 ? '<span class="bg-fuchsia-700 text-white text-xs font-bold px-2 py-1 rounded-md">True/False</span>' : ''}
+                    </div>
+                    <h3 class="text-purple-950 font-bold mb-6 text-lg leading-relaxed font-cairo" style="direction: ltr; text-align: left;">${q.question}</h3>
+                    <div class="grid gap-3 ${q.options.length === 2 ? 'grid-cols-2' : ''}">
+                        ${q.options.map((opt, i) => `<button onclick="checkAnswer(${index}, ${i})" class="option-btn option-btn-${index} w-full text-left px-5 py-4 rounded-xl border border-purple-300 hover:bg-purple-200 hover:border-purple-500 focus:outline-none flex items-center justify-between group bg-purple-50"><span class="font-medium text-purple-900 group-hover:text-purple-950 font-sans">${opt}</span></button>`).join('')}
+                    </div>
+                    <div id="feedback-${index}" class="hidden-content mt-6 rounded-xl p-5 border animate-fade-in text-left">
+                        <p class="text-sm leading-relaxed"><strong>Rationale:</strong> ${q.rationale}</p>
+                    </div>
+                </div>`;
+            }).join('');
+        }
+
+        window.checkAnswer = function(qIndex, optIndex) {
+            const q = quizData[qIndex];
+            const feedback = document.getElementById(`feedback-${qIndex}`);
+            const btns = document.querySelectorAll(`.option-btn-${qIndex}`);
+            if (!feedback.classList.contains('hidden-content')) return;
+            feedback.classList.remove('hidden-content');
+            btns.forEach((btn, i) => {
+                btn.disabled = true;
+                if (i === q.correct) {
+                    btn.classList.add('correct-answer');
+                    btn.innerHTML += '<i class="fas fa-check float-right"></i>';
+                } else if (i === optIndex) {
+                    btn.classList.add('wrong-answer');
+                    btn.innerHTML += '<i class="fas fa-times float-right"></i>';
+                } else {
+                    btn.classList.add('opacity-50');
+                }
+            });
+            if (optIndex === q.correct) {
+                score++;
+                feedback.classList.add('correct-answer');
+            } else {
+                feedback.classList.add('wrong-answer');
+            }
+            answeredCount++;
+            if (answeredCount === quizData.length) {
+                document.getElementById('result-summary').classList.remove('hidden-content');
+                document.getElementById('score-display').innerText = score;
+                document.getElementById('score-message').innerText = (score / quizData.length * 100) >= 50 ? "Good Job!" : "Keep Studying";
+                setTimeout(() => window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' }), 500);
+            }
+        };
+
+        renderQuiz();
+    </script>
+</body>
+</html>
