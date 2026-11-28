@@ -107,11 +107,6 @@
     "department": "obgyn",
     "lectures": [
       {
-        "name": "11 - Pre-eclamptic Toxaemia",
-        "file": "quizzes/11 - Pre-eclamptic Toxaemia.html",
-        "questions": 0
-      },
-      {
         "name": "12 - Diseases Associated with Pregnancy",
         "file": "quizzes/12 - Diseases Associated with Pregnancy.html",
         "questions": 0
