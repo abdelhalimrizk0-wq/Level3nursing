@@ -220,9 +220,136 @@
                 ],
                 correct: 1,
                 rationale: "Non pharmacological methods include breathing techniques, relaxation, massage, warm showers or hydrotherapy, position changes and the birthing ball."
+            },
+            {
+                id: 16,
+                question: "The first stage of labor is defined as the period from which event to which event?",
+                options: [
+                    "From the onset of true labor contractions until full cervical dilatation (10 cm)",
+                    "From full cervical dilatation to the birth of the baby",
+                    "From the birth of the baby until delivery of the placenta",
+                    "From delivery of the placenta to 2 hours postpartum"
+                ],
+                correct: 0,
+                rationale: "The first stage (cervical dilatation stage) runs from the onset of true labor contractions until full cervical dilatation (10 cm), with regular painful uterine contractions and progressive cervical effacement and dilation."
+            },
+            {
+                id: 17,
+                question: "Which cervical dilation defines the transitional phase of the first stage of labor?",
+                options: [
+                    "8 to 10 cm",
+                    "0 to 3 cm",
+                    "4 to 7 cm",
+                    "10 cm only, after the baby is born"
+                ],
+                correct: 0,
+                rationale: "The latent phase is 0-3 cm, the active phase is 4-7 cm and the transitional phase is 8-10 cm (full dilatation)."
+            },
+            {
+                id: 18,
+                question: "The third stage of labor is the period between which two events?",
+                options: [
+                    "From the birth of the baby until the complete delivery of the placenta and membranes",
+                    "From the onset of contractions until full dilatation",
+                    "From full dilatation until the birth of the baby",
+                    "The first 2 hours after the placenta is delivered"
+                ],
+                correct: 0,
+                rationale: "The third stage (placental stage) runs from the birth of the baby until complete delivery of the placenta and membranes; uterine contractions continue and placental separation signs appear."
+            },
+            {
+                id: 19,
+                question: "The fourth stage of labor extends from delivery of the placenta up to the first 1-2 hours postpartum.",
+                options: [
+                    "True",
+                    "False"
+                ],
+                correct: 0,
+                rationale: "The fourth stage (immediate postpartum stage) is the period from delivery of the placenta up to the first 1-2 hours postpartum, featuring maternal stabilization, hemorrhage prevention and initiation of breastfeeding and bonding."
+            },
+            {
+                id: 20,
+                question: "During the first stage of labor, hydration and light nutrition should be maintained if there is no contraindication.",
+                options: [
+                    "True",
+                    "False"
+                ],
+                correct: 0,
+                rationale: "Physical support in the first stage includes encouraging mobility and upright positions, maintaining hydration and light nutrition if no contraindication, and promoting bladder emptying every 2-4 hours."
+            },
+            {
+                id: 21,
+                question: "Which of the following is part of psychological support during the first stage of labor?",
+                options: [
+                    "Continuous emotional support with reassurance and information to reduce anxiety and fear",
+                    "Leaving the mother alone so she can rest",
+                    "Withholding information about labor progress",
+                    "Discouraging the presence of a companion"
+                ],
+                correct: 0,
+                rationale: "Psychological support includes continuous emotional support from the midwife, nurse or companion, reducing anxiety and fear, and providing reassurance and information."
+            },
+            {
+                id: 22,
+                question: "Monitoring during the first stage of labor includes which of the following?",
+                options: [
+                    "Maternal vital signs, fetal heart rate and progress of labor",
+                    "Only the mother's weight",
+                    "Only the fetal position after birth",
+                    "Only the mother's blood glucose"
+                ],
+                correct: 0,
+                rationale: "Monitoring in the first stage covers maternal vital signs, fetal heart rate monitoring and progress of labor (uterine contractions and cervical dilation)."
+            },
+            {
+                id: 23,
+                question: "Which positions are recommended during the second stage of labor?",
+                options: [
+                    "Upright or lateral positions such as squatting and side-lying",
+                    "Only lying flat on the back",
+                    "Only standing still",
+                    "Only sitting in a chair"
+                ],
+                correct: 0,
+                rationale: "Positioning in the second stage uses upright or lateral positions such as squatting and side-lying; perineal care includes warm compresses and controlled delivery of the head."
+            },
+            {
+                id: 24,
+                question: "Immediate newborn care in the third stage of labor includes which of the following?",
+                options: [
+                    "Skin-to-skin contact and thermal protection",
+                    "Immediate separation from the mother for weighing",
+                    "Placing the newborn in a cold room",
+                    "Delaying all contact for 2 hours"
+                ],
+                correct: 0,
+                rationale: "Immediate newborn care in the third stage includes skin-to-skin contact and thermal protection, with early initiation of breastfeeding within the first hour."
+            },
+            {
+                id: 25,
+                question: "During the fourth stage, the perineum is checked for which of the following?",
+                options: [
+                    "Lacerations, hematoma and excessive swelling",
+                    "Stretch marks only",
+                    "Varicose veins",
+                    "Fetal heart tones"
+                ],
+                correct: 0,
+                rationale: "Fourth-stage assessment includes checking the perineum for lacerations, hematoma and excessive swelling, plus monitoring vital signs, uterine tone and lochia."
+            },
+            {
+                id: 26,
+                question: "Health education in the fourth stage includes teaching the mother to do which of the following?",
+                options: [
+                    "Recognize signs of excessive bleeding, perform breastfeeding techniques and understand the importance of uterine firmness",
+                    "Avoid reporting any bleeding to the staff",
+                    "Stop breastfeeding until discharge",
+                    "Stay in bed for a full week"
+                ],
+                correct: 0,
+                rationale: "Health education covers recognizing signs of excessive bleeding, breastfeeding techniques and the importance of uterine firmness, with guidance on hygiene, nutrition, rest and infection prevention using aseptic technique."
             }
         ];
-
         // --- 2. SHUFFLE & RENDER LOGIC (DO NOT EDIT) ---
         const quizData = rawQuizData.map(q => {
             const opts = q.options.map((text, i) => ({ text, isCorrect: i === q.correct }));
