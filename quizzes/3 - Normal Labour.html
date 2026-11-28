@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quiz</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&family=Noto+Sans:wght@400;600;700&display=swap');
+        body { font-family: 'Noto Sans', 'Cairo', sans-serif; background-color: #ddd6fe; }
+        .card { transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); }
+        .card:hover { transform: translateY(-4px); box-shadow: 0 12px 20px -5px rgba(109, 40, 217, 0.15); }
+        .correct-answer { background-color: #dcfce7 !important; border-color: #22c55e !important; color: #15803d !important; }
+        .wrong-answer { background-color: #fee2e2 !important; border-color: #ef4444 !important; color: #b91c1c !important; }
+        .hidden-content { display: none; }
+        .option-btn { transition: all 0.2s; }
+        .option-btn:disabled { cursor: default; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+        .animate-fade-in { animation: fadeIn 0.3s ease-out forwards; }
+    </style>
+</head>
+<body class="pb-12 bg-violet-200">
+    <div class="max-w-3xl mx-auto px-4 py-8">
+        <div class="bg-purple-100 rounded-2xl shadow-md p-8 mb-8 text-center border-t-4 border-purple-700 relative overflow-hidden">
+            <div class="absolute top-0 right-0 p-4 opacity-10"><i class="fas fa-user-md text-8xl text-purple-800"></i></div>
+
+            <h1 class="text-3xl font-bold text-purple-950 mb-2 font-cairo text-center" dir="auto">Normal Labour</h1>
+
+            <div class="flex items-center justify-center gap-2 text-purple-900 font-semibold bg-purple-300/60 w-fit mx-auto px-4 py-1 rounded-full text-sm">
+                <i class="fas fa-check-circle"></i> "تم صنع هذا الامتحان بواسطة عبدالحليم رزق"
+            </div>
+        </div>
+        <div id="quiz-container"></div>
+        <div id="result-summary" class="hidden-content bg-purple-100 rounded-2xl shadow-lg p-8 text-center mt-8 border border-purple-300">
+            <h2 class="text-2xl font-bold text-purple-950">Exam Completed</h2>
+            <div class="mt-4 text-4xl font-bold text-purple-700 mb-2">
+                <span id="score-display">0</span> <span class="text-xl text-purple-500" id="total-display"></span>
+            </div>
+            <p id="score-message" class="text-purple-800 mb-6"></p>
+            <button onclick="location.reload()" class="bg-purple-700 text-white px-8 py-3 rounded-xl hover:bg-purple-800 transition shadow-lg hover:shadow-purple-300">
+                <i class="fas fa-redo mr-2"></i> Restart Exam
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // --- 1. QUESTIONS ARRAY (GENERATE EXACTLY 20 QUESTIONS HERE) ---
+        const rawQuizData = [
+    {
+        "id": 1,
+        "question": "What is the physiological retraction ring?",
+        "options": [
+            "The junction between the upper and lower segments",
+            "The cervical os at full dilatation",
+            "The junction between the cervix and the vagina",
+            "The line at the pelvic brim"
+        ],
+        "correct": 0,
+        "rationale": "During contraction the junction between the upper and lower segments is raised but never above the symphysis pubis, and it is called the physiological retraction ring."
+    },
+    {
+        "id": 2,
+        "question": "How many centimetres does 1 finger of cervical dilatation equal?",
+        "options": [
+            "1 cm",
+            "2 cm",
+            "3 cm",
+            "5 cm"
+        ],
+        "correct": 1,
+        "rationale": "The lecture states that one finger equals 2 cm, and 10 cm means a fully dilated cervix."
+    },
+    {
+        "id": 3,
+        "question": "Where is the umbilical cord cut after delivery?",
+        "options": [
+            "Between 2 Kocher forceps 15 cm from the umbilicus",
+            "At the umbilicus with no forceps",
+            "Between 2 Kocher forceps 5 cm from the umbilicus",
+            "At the placental surface"
+        ],
+        "correct": 2,
+        "rationale": "The cord is cut between two Kocher forceps 5 cm from the umbilicus."
+    },
+    {
+        "id": 4,
+        "question": "Which sign is a sign of maternal distress?",
+        "options": [
+            "Pulse of 80 per minute",
+            "Temperature of 37 C",
+            "Moist tongue",
+            "Pulse above 120 per minute"
+        ],
+        "correct": 3,
+        "rationale": "Signs of maternal distress include pulse above 120 per minute, temperature above 38 C, irritability, dehydration, acidosis in urine, a hot dry vagina and an oedematous cervix."
+    },
+    {
+        "id": 5,
+        "question": "Traction on the cord or Dublin method may be done before signs of placental separation.",
+        "options": [
+            "True",
+            "False"
+        ],
+        "correct": 1,
+        "rationale": "This must never be done before signs of separation, to avoid uterine inversion."
+    },
+    {
+        "id": 6,
+        "question": "What fraction of the uterus forms the upper segment during labour?",
+        "options": [
+            "About 4/5",
+            "About 1/5",
+            "About 1/2",
+            "About 2/3"
+        ],
+        "correct": 0,
+        "rationale": "The upper segment forms about 4/5 of the uterus and the lower segment about 1/5."
+    },
+    {
+        "id": 7,
+        "question": "The head recedes after crowning.",
+        "options": [
+            "True",
+            "False"
+        ],
+        "correct": 1,
+        "rationale": "The lecture states that the head never recedes after crowning."
+    },
+    {
+        "id": 8,
+        "question": "The fourth stage of labour is the first hour after labour.",
+        "options": [
+            "True",
+            "False"
+        ],
+        "correct": 0,
+        "rationale": "The lecture defines the fourth stage as the first one hour after labour."
+    },
+    {
+        "id": 9,
+        "question": "Which structure forms the lower uterine segment?",
+        "options": [
+            "The fundus",
+            "The isthmus",
+            "The cornu",
+            "The corpus uteri"
+        ],
+        "correct": 1,
+        "rationale": "The lower segment is formed from the part of the non-pregnant uterus called the isthmus."
+    },
+    {
+        "id": 10,
+        "question": "Which method describes placental separation beginning at its center?",
+        "options": [
+            "Mathews Duncan method",
+            "Dublin method",
+            "Schultz method",
+            "Brandt Andrews method"
+        ],
+        "correct": 2,
+        "rationale": "In the Schultz method the placenta separates from the center and passes through the cervix like an umbrella."
+    },
+    {
+        "id": 11,
+        "question": "Which method expels the placenta by raising the uterus with one hand and applying traction on the cord with the other?",
+        "options": [
+            "Dublin method",
+            "Schultz method",
+            "Mathews Duncan method",
+            "Brandt Andrews method"
+        ],
+        "correct": 3,
+        "rationale": "Brandt Andrews method raises the uterus abdominally and applies cord traction, while Dublin method uses the uterus as a piston."
+    },
+    {
+        "id": 12,
+        "question": "Which fetal heart rate indicates bradycardia?",
+        "options": [
+            "Below 120 per minute",
+            "Above 160 per minute",
+            "Between 120 and 160 per minute",
+            "Exactly 140 per minute"
+        ],
+        "correct": 0,
+        "rationale": "A fetal heart rate above 160 per minute is tachycardia and below 120 per minute is bradycardia."
+    },
+    {
+        "id": 13,
+        "question": "A full bladder during labour may cause obstructed labour and reflex inertia.",
+        "options": [
+            "True",
+            "False"
+        ],
+        "correct": 0,
+        "rationale": "The lecture lists obstructed labour and reflex inertia with weak contractions as effects of a full bladder."
+    },
+    {
+        "id": 14,
+        "question": "When does the first stage of labour end?",
+        "options": [
+            "When the fetus is expelled",
+            "When the cervix is fully dilated",
+            "When the placenta is expelled",
+            "When the membranes rupture"
+        ],
+        "correct": 1,
+        "rationale": "The first stage runs from the beginning of labour until the cervix is fully dilated."
+    },
+    {
+        "id": 15,
+        "question": "How long does the second stage of labour take in a primigravida?",
+        "options": [
+            "30 minutes",
+            "12 to 16 hours",
+            "1 to 2 hours",
+            "8 hours"
+        ],
+        "correct": 2,
+        "rationale": "The second stage takes 1 to 2 hours in a primigravida and 1/4 to 1/2 hour in a multigravida."
+    },
+    {
+        "id": 16,
+        "question": "Which feature distinguishes true labour pains from false pains?",
+        "options": [
+            "They are stopped by pethidine",
+            "They are irregular",
+            "They have a short duration",
+            "They are not affected by pethidine"
+        ],
+        "correct": 3,
+        "rationale": "True pains are larger, more frequent, longer, rhythmic, not affected by pethidine and cause dilatation and effacement."
+    },
+    {
+        "id": 17,
+        "question": "Which sign indicates separation of the placenta?",
+        "options": [
+            "Elongation of the cord",
+            "Shortening of the cord",
+            "The uterus becomes soft and flat",
+            "The cord follows the uterus when it is raised"
+        ],
+        "correct": 0,
+        "rationale": "Signs of separation include a gush of blood, cord elongation, a smaller globular hard raised uterus and a suprapubic bulge."
+    },
+    {
+        "id": 18,
+        "question": "How long does the first stage of labour usually take in a primigravida?",
+        "options": [
+            "8 hours",
+            "12 to 16 hours",
+            "1 to 2 hours",
+            "30 minutes"
+        ],
+        "correct": 1,
+        "rationale": "The first stage takes 12 to 16 hours in a primigravida and about 8 hours in a multigravida."
+    },
+    {
+        "id": 19,
+        "question": "How does effacement differ between a primigravida and a multigravida?",
+        "options": [
+            "In a primigravida effacement occurs after dilatation",
+            "In a primigravida effacement and dilatation occur together",
+            "In a primigravida effacement occurs before dilatation",
+            "In a multigravida effacement occurs before dilatation"
+        ],
+        "correct": 2,
+        "rationale": "In a primigravida effacement occurs before dilatation, but in a multigravida they occur together."
+    },
+    {
+        "id": 20,
+        "question": "What does retraction mean?",
+        "options": [
+            "The muscles relax completely after contraction",
+            "The muscles lengthen during contraction",
+            "The muscles lose all tone after contraction",
+            "The muscles become shorter during relaxation than before"
+        ],
+        "correct": 3,
+        "rationale": "Retraction means the muscles of the upper segment become shorter during relaxation than they were before."
+    }
+];
+
+        const quizData = rawQuizData.map(q => {
+            const opts = q.options.map((text, i) => ({ text, isCorrect: i === q.correct }));
+            for (let i = opts.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [opts[i], opts[j]] = [opts[j], opts[i]];
+            }
+            return { ...q, options: opts.map(o => o.text), correct: opts.findIndex(o => o.isCorrect) };
+        });
+
+        const container = document.getElementById('quiz-container');
+        let score = 0;
+        let answeredCount = 0;
+
+        function renderQuiz() {
+            document.getElementById('total-display').innerText = `/ ${quizData.length}`;
+            container.innerHTML = quizData.map((q, index) => {
+                return `
+                <div class="card bg-purple-100 rounded-xl p-6 mb-6 border border-purple-300 shadow-sm">
+                    <div class="flex justify-between items-center mb-4 border-b border-purple-200 pb-3">
+                        <span class="bg-purple-700 text-white text-xs font-bold px-3 py-1 rounded-full">Question ${index + 1}</span>
+                        ${q.options.length === 2 ? '<span class="bg-fuchsia-700 text-white text-xs font-bold px-2 py-1 rounded-md">True/False</span>' : ''}
+                    </div>
+                    <h3 class="text-purple-950 font-bold mb-6 text-lg leading-relaxed font-cairo" style="direction: ltr; text-align: left;">${q.question}</h3>
+                    <div class="grid gap-3 ${q.options.length === 2 ? 'grid-cols-2' : ''}">
+                        ${q.options.map((opt, i) => `<button onclick="checkAnswer(${index}, ${i})" class="option-btn option-btn-${index} w-full text-left px-5 py-4 rounded-xl border border-purple-300 hover:bg-purple-200 hover:border-purple-500 focus:outline-none flex items-center justify-between group bg-purple-50"><span class="font-medium text-purple-900 group-hover:text-purple-950 font-sans">${opt}</span></button>`).join('')}
+                    </div>
+                    <div id="feedback-${index}" class="hidden-content mt-6 rounded-xl p-5 border animate-fade-in text-left">
+                        <p class="text-sm leading-relaxed"><strong>Rationale:</strong> ${q.rationale}</p>
+                    </div>
+                </div>`;
+            }).join('');
+        }
+
+        window.checkAnswer = function(qIndex, optIndex) {
+            const q = quizData[qIndex];
+            const feedback = document.getElementById(`feedback-${qIndex}`);
+            const btns = document.querySelectorAll(`.option-btn-${qIndex}`);
+            if (!feedback.classList.contains('hidden-content')) return;
+            feedback.classList.remove('hidden-content');
+            btns.forEach((btn, i) => {
+                btn.disabled = true;
+                if (i === q.correct) {
+                    btn.classList.add('correct-answer');
+                    btn.innerHTML += '<i class="fas fa-check float-right"></i>';
+                } else if (i === optIndex) {
+                    btn.classList.add('wrong-answer');
+                    btn.innerHTML += '<i class="fas fa-times float-right"></i>';
+                } else {
+                    btn.classList.add('opacity-50');
+                }
+            });
+            if (optIndex === q.correct) {
+                score++;
+                feedback.classList.add('correct-answer');
+            } else {
+                feedback.classList.add('wrong-answer');
+            }
+            answeredCount++;
+            if (answeredCount === quizData.length) {
+                document.getElementById('result-summary').classList.remove('hidden-content');
+                document.getElementById('score-display').innerText = score;
+                document.getElementById('score-message').innerText = (score / quizData.length * 100) >= 50 ? "Good Job!" : "Keep Studying";
+                setTimeout(() => window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' }), 500);
+            }
+        };
+
+        renderQuiz();
+    </script>
+</body>
+</html>
