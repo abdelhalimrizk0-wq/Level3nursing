@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quiz</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&family=Noto+Sans:wght@400;600;700&display=swap');
+        body { font-family: 'Noto Sans', 'Cairo', sans-serif; background-color: #ddd6fe; }
+        .card { transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); }
+        .card:hover { transform: translateY(-4px); box-shadow: 0 12px 20px -5px rgba(109, 40, 217, 0.15); }
+        .correct-answer { background-color: #dcfce7 !important; border-color: #22c55e !important; color: #15803d !important; }
+        .wrong-answer { background-color: #fee2e2 !important; border-color: #ef4444 !important; color: #b91c1c !important; }
+        .hidden-content { display: none; }
+        .option-btn { transition: all 0.2s; }
+        .option-btn:disabled { cursor: default; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+        .animate-fade-in { animation: fadeIn 0.3s ease-out forwards; }
+    </style>
+</head>
+<body class="pb-12 bg-violet-200">
+    <div class="max-w-3xl mx-auto px-4 py-8">
+        <div class="bg-purple-100 rounded-2xl shadow-md p-8 mb-8 text-center border-t-4 border-purple-700 relative overflow-hidden">
+            <div class="absolute top-0 right-0 p-4 opacity-10"><i class="fas fa-user-md text-8xl text-purple-800"></i></div>
+
+            <h1 class="text-3xl font-bold text-purple-950 mb-2 font-cairo text-center" dir="auto">Lecture 11: Multiple-Organ Dysfunction Syndrome</h1>
+
+            <div class="flex items-center justify-center gap-2 text-purple-900 font-semibold bg-purple-300/60 w-fit mx-auto px-4 py-1 rounded-full text-sm">
+                <i class="fas fa-check-circle"></i> "تم صنع هذا الامتحان بواسطة عبدالحليم رزق"
+            </div>
+        </div>
+        <div id="quiz-container"></div>
+        <div id="result-summary" class="hidden-content bg-purple-100 rounded-2xl shadow-lg p-8 text-center mt-8 border border-purple-300">
+            <h2 class="text-2xl font-bold text-purple-950">Exam Completed</h2>
+            <div class="mt-4 text-4xl font-bold text-purple-700 mb-2">
+                <span id="score-display">0</span> <span class="text-xl text-purple-500" id="total-display"></span>
+            </div>
+            <p id="score-message" class="text-purple-800 mb-6"></p>
+            <button onclick="location.reload()" class="bg-purple-700 text-white px-8 py-3 rounded-xl hover:bg-purple-800 transition shadow-lg hover:shadow-purple-300">
+                <i class="fas fa-redo mr-2"></i> Restart Exam
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // --- 1. QUESTIONS ARRAY (GENERATE EXACTLY 102 QUESTIONS HERE) ---
+        const rawQuizData = [
+            {"id": 1, "question": "How is MODS defined?", "options": ["Failure of a single organ", "A chronic stable disease", "A bacterial infection", "Progressive physiologic failure of several organ systems in an acutely ill patient"], "correct": 3, "rationale": "MODS is progressive physiologic failure of several organ systems in acutely ill patients."},
+            {"id": 2, "question": "What happens in MODS if no intervention is given?", "options": ["Homeostasis cannot be maintained", "Homeostasis returns by itself", "Organs recover alone", "Infection clears"], "correct": 0, "rationale": "Homeostasis cannot be maintained without intervention."},
+            {"id": 3, "question": "Which inability may result in MODS?", "options": ["Inability to eat", "Inability to maintain end-organ perfusion and oxygenation", "Inability to walk", "Inability to sleep"], "correct": 1, "rationale": "Failure to maintain perfusion and oxygenation because of SIRS or shock may result in MODS."},
+            {"id": 4, "question": "What is known about the exact cause of MODS?", "options": ["It is always bacterial", "It is always viral", "It is always traumatic", "It is unknown"], "correct": 3, "rationale": "The exact cause of MODS is unknown."},
+            {"id": 5, "question": "How is infection defined?", "options": ["Presence of fever only", "Presence of high WBC only", "Invasion of normally sterile tissue, fluid or cavity by pathogenic organisms", "Presence of low BP only"], "correct": 2, "rationale": "Infection is invasion of normally sterile sites by pathogenic or potentially pathogenic organisms."},
+            {"id": 6, "question": "What is bacteremia?", "options": ["Presence of toxins in the blood", "Presence of fungi in urine", "Presence of viable bacteria in the blood", "Presence of viruses in sputum"], "correct": 2, "rationale": "Bacteremia is the presence of viable bacteria in the blood."},
+            {"id": 7, "question": "How is hypotension defined?", "options": ["SBP below 120 mm Hg", "SBP above 140 mm Hg", "MAP above 100 mm Hg", "SBP below 90 mm Hg or a drop of more than 40 mm Hg from baseline"], "correct": 3, "rationale": "Hypotension is SBP less than 90 or a reduction of more than 40 from baseline without other causes."},
+            {"id": 8, "question": "How many SIRS criteria are needed for the diagnosis?", "options": ["One", "Two or more", "Four only", "All of them"], "correct": 1, "rationale": "SIRS is manifested by two or more criteria."},
+            {"id": 9, "question": "Which temperature meets the SIRS criterion?", "options": ["Above 37 C", "Below 37 C", "Above 40 C only", "Above 38 C or below 36 C"], "correct": 3, "rationale": "Temperature greater than 38 C or less than 36 C."},
+            {"id": 10, "question": "Which heart rate meets the SIRS criterion?", "options": ["More than 60", "More than 90 beats per minute", "More than 70", "More than 50"], "correct": 1, "rationale": "Heart rate more than 90 beats per minute."},
+            {"id": 11, "question": "Which PaCO2 meets the SIRS respiratory criterion?", "options": ["More than 45 mm Hg", "More than 60 mm Hg", "Less than 32 mm Hg", "Less than 60 mm Hg"], "correct": 2, "rationale": "PaCO2 less than 32 mm Hg."},
+            {"id": 12, "question": "Which WBC count meets the SIRS criterion?", "options": ["Between 4,000 and 12,000", "Above 50,000 only", "Below 10,000 only", "Above 12,000 or below 4,000 cells/mm3"], "correct": 3, "rationale": "WBC above 12,000, below 4,000 or above 10% bands."},
+            {"id": 13, "question": "Which band form percentage meets the SIRS WBC criterion?", "options": ["More than 1%", "More than 10%", "More than 50%", "More than 90%"], "correct": 1, "rationale": "More than 10% immature band forms."},
+            {"id": 14, "question": "How is sepsis defined?", "options": ["SIRS plus a known or suspected infection", "SIRS alone", "Infection alone", "Hypotension alone"], "correct": 0, "rationale": "Sepsis is SIRS plus a known or suspected infection."},
+            {"id": 15, "question": "How is severe sepsis defined?", "options": ["Sepsis without organ effects", "SIRS alone", "Bacteremia alone", "Sepsis with organ dysfunction, hypoperfusion or hypotension"], "correct": 3, "rationale": "Severe sepsis is sepsis associated with organ dysfunction, hypoperfusion or hypotension."},
+            {"id": 16, "question": "Which lactate level indicates hypoperfusion in severe sepsis?", "options": ["Greater than 1 mmol/L", "Less than 2 mmol/L", "Greater than 4 mmol/L", "Less than 4 mmol/L"], "correct": 2, "rationale": "Lactate greater than 4 mmol/L."},
+            {"id": 17, "question": "Which urine output indicates hypoperfusion in severe sepsis?", "options": ["Less than 5 mL/kg/h", "More than 1 mL/kg/h", "Less than 0.5 mL/kg/h for more than 2 hours", "Less than 0.5 mL/kg/h for 10 min"], "correct": 2, "rationale": "Urine output less than 0.5 mL/kg/h for more than 2 hours."},
+            {"id": 18, "question": "Which PaO2/FiO2 defines acute lung injury with pneumonia?", "options": ["Less than 200", "Less than 250", "Less than 400", "Less than 300"], "correct": 0, "rationale": "Less than 200 with pneumonia; less than 250 without pneumonia."},
+            {"id": 19, "question": "Which PaO2/FiO2 defines acute lung injury without pneumonia?", "options": ["Less than 250", "Less than 200", "Less than 100", "Less than 500"], "correct": 0, "rationale": "Less than 250 without pneumonia."},
+            {"id": 20, "question": "Which platelet count indicates hypoperfusion in severe sepsis?", "options": ["Less than 400,000", "More than 150,000", "More than 300,000", "Less than 100,000"], "correct": 3, "rationale": "Platelet count less than 100,000."},
+            {"id": 21, "question": "How is septic shock defined?", "options": ["Sepsis with fever", "SIRS with tachycardia", "Severe sepsis with hypotension despite adequate fluid resuscitation", "Infection with high WBC"], "correct": 2, "rationale": "Septic shock is severe sepsis with hypotension despite adequate fluids."},
+            {"id": 22, "question": "Why may patients on vasopressors not be hypotensive in septic shock?", "options": ["They received antibiotics", "They are on inotropic or vasopressor agents", "They are sedated", "They are fasting"], "correct": 1, "rationale": "Those on inotropes or vasopressors may not be hypotensive when perfusion abnormalities are measured."},
+            {"id": 23, "question": "What do we call systemic inflammation signs such as fever and leukocytosis?", "options": ["SIRS", "Sepsis", "MODS", "Septic shock"], "correct": 0, "rationale": "Signs of systemic inflammation are called SIRS."},
+            {"id": 24, "question": "What is SIRS resulting from infection called?", "options": ["MODS", "Bacteremia", "Shock", "Sepsis"], "correct": 3, "rationale": "SIRS due to infection is sepsis."},
+            {"id": 25, "question": "Sepsis with dysfunction in one vital organ is called what?", "options": ["Septic shock", "Severe sepsis", "MODS", "SIRS"], "correct": 1, "rationale": "It is called severe sepsis."},
+            {"id": 26, "question": "Severe sepsis with hypotension refractory to volume is called what?", "options": ["SIRS", "Sepsis", "MOF", "Septic shock"], "correct": 3, "rationale": "It is septic shock."},
+            {"id": 27, "question": "Abnormal function in more than one vital organ is called what?", "options": ["MOF", "MODS", "SIRS", "Sepsis"], "correct": 1, "rationale": "Abnormal function in more than one organ is MODS."},
+            {"id": 28, "question": "Failure of more than one organ system is called what?", "options": ["SIRS", "Sepsis", "Multiorgan failure", "Bacteremia"], "correct": 2, "rationale": "Failure of more than one organ system is MOF."},
+            {"id": 29, "question": "What triggers the inflammatory response at a local site?", "options": ["Rest", "Hydration", "An insult, chemical, traumatic or infectious", "Normal diet"], "correct": 2, "rationale": "A chemical, traumatic or infectious insult induces inflammation."},
+            {"id": 30, "question": "Which cytokines are produced in the inflammatory cascade?", "options": ["Insulin and glucagon", "TNF-alpha, IL-1, IL-6 and IL-8", "Renin and aldosterone", "ADH and oxytocin"], "correct": 1, "rationale": "The cascade produces TNF-alpha, IL-1, IL-6 and IL-8."},
+            {"id": 31, "question": "Which substance causes local vasodilation?", "options": ["Thrombin", "Insulin", "Calcium", "Nitric oxide"], "correct": 3, "rationale": "Local vasodilating substances like nitric oxide are released."},
+            {"id": 32, "question": "Why does swelling occur at the site of inflammation?", "options": ["Extravasation of protein-rich fluid into the interstitium", "Loss of blood volume", "Decreased blood flow", "Fluid evaporation"], "correct": 0, "rationale": "Protein-rich fluid leaks into the interstitium."},
+            {"id": 33, "question": "Why does heat increase at the inflamed site?", "options": ["Increased blood flow", "Decreased blood flow", "Increased sweating", "Decreased metabolism"], "correct": 0, "rationale": "Heat is mainly due to increased blood flow."},
+            {"id": 34, "question": "Which cytokines affect endothelial surfaces to promote thrombin production?", "options": ["IL-6 and IL-8", "Insulin and glucagon", "IL-1 and TNF-alpha", "Renin and ADH"], "correct": 2, "rationale": "IL-1 and TNF-alpha promote coagulation through thrombin."},
+            {"id": 35, "question": "How is fibrinolysis impaired in sepsis?", "options": ["Via heparin", "Via antithrombin", "Via plasmin", "Via plasminogen activator inhibitor-1"], "correct": 3, "rationale": "IL-1 and TNF-alpha impair fibrinolysis by producing PAI-1."},
+            {"id": 36, "question": "What complication does the coagulation cascade cause?", "options": ["Hemorrhage only", "Hypertension", "Microvascular thrombosis", "Hyperglycemia"], "correct": 2, "rationale": "It leads to microvascular thrombosis and organ dysfunction."},
+            {"id": 37, "question": "What does hypoxic hypoxia in sepsis involve?", "options": ["Excess oxygen delivery", "Normal oxygenation", "Disrupted tissue oxygenation and microcirculatory injury", "Improved perfusion"], "correct": 2, "rationale": "The septic lesion disrupts tissue oxygenation, causing microcirculatory and endothelial injury."},
+            {"id": 38, "question": "Which substances damage mitochondria in direct cytotoxicity?", "options": ["Insulin and glucose", "Endotoxin, TNF-alpha and NO", "Sodium and potassium", "Vitamins"], "correct": 1, "rationale": "Endotoxin, TNF-alpha and NO damage mitochondria."},
+            {"id": 39, "question": "What results from mitochondrial damage?", "options": ["Increased oxygen use", "Inability to utilize oxygen even when present", "Better energy production", "Improved metabolism"], "correct": 1, "rationale": "Energy metabolism is disordered with inability to use oxygen."},
+            {"id": 40, "question": "What is apoptosis?", "options": ["Cell growth", "Cell death that normally eliminates dysfunctional cells", "Cell division", "Cell repair"], "correct": 1, "rationale": "Apoptosis is the principal mechanism that eliminates dysfunctional cells."},
+            {"id": 41, "question": "What may occur when GI microcirculation fails?", "options": ["Improved absorption", "Increased motility", "Loss of gut barrier and bacterial translocation", "Reduced inflammation"], "correct": 2, "rationale": "The gut barrier may be lost, leading to bacterial translocation."},
+            {"id": 42, "question": "How does hypoperfusion damage the GI mucosa?", "options": ["By increasing mesenteric flow", "By increasing absorption", "By decreasing mesenteric blood flow", "By decreasing acid"], "correct": 2, "rationale": "Decreased mesenteric flow causes villi hypoperfusion, edema, necrosis and malabsorption."},
+            {"id": 43, "question": "Which cells in the liver detoxify inflammatory substances?", "options": ["Neurons", "Osteoclasts", "Platelets", "Kupffer cells"], "correct": 3, "rationale": "Kupffer cells are hepatic macrophages."},
+            {"id": 44, "question": "What results from failure to detoxify gram-negative bacteria?", "options": ["Endotoxemia that perpetuates SIRS", "Improved immunity", "Hypoglycemia", "Hypertension"], "correct": 0, "rationale": "It causes endotoxemia and perpetuates SIRS."},
+            {"id": 45, "question": "Which organs are extremely vulnerable to ischemic injury?", "options": ["The liver and gallbladder", "The skin and hair", "The bones", "The spleen only"], "correct": 0, "rationale": "The liver and gallbladder are very vulnerable to hypoperfusion."},
+            {"id": 46, "question": "Which organ is first affected in the progression of SIRS to MODS?", "options": ["The liver", "The kidneys", "The brain", "The lungs"], "correct": 3, "rationale": "The lungs are the first organs affected."},
+            {"id": 47, "question": "What is the pulmonary manifestation of MODS?", "options": ["Asthma", "ARDS", "Pneumothorax", "Pleural effusion"], "correct": 1, "rationale": "ARDS is the pulmonary manifestation of MODS."},
+            {"id": 48, "question": "When does ARDS usually occur after the initial insult?", "options": ["1 to 2 hours", "5 to 7 days", "2 to 4 weeks", "24 to 72 hours"], "correct": 3, "rationale": "ARDS usually occurs 24 to 72 hours after the insult."},
+            {"id": 49, "question": "Which findings are initial in ARDS with MODS?", "options": ["Low-grade fever, tachycardia, dyspnea and confusion", "Hypothermia and bradycardia", "High BP and bradypnea", "Rash and jaundice"], "correct": 0, "rationale": "Patients exhibit low-grade fever, tachycardia, dyspnea and confusion."},
+            {"id": 50, "question": "What does mediator activity cause in the lungs?", "options": ["Increased surfactant", "Decreased permeability", "Surfactant deficiency and increased capillary permeability", "Dry lungs"], "correct": 2, "rationale": "It damages endothelium and epithelium causing surfactant deficiency and noncardiogenic pulmonary edema."},
+            {"id": 51, "question": "Which kidney problem is common in MODS?", "options": ["Kidney stones", "Polycystic disease", "Nephrotic syndrome", "Acute kidney injury"], "correct": 3, "rationale": "AKI is common in MODS."},
+            {"id": 52, "question": "What causes early oliguria in MODS?", "options": ["Established kidney injury", "Decreased renal perfusion from shock", "Fluid overload", "Obstruction"], "correct": 1, "rationale": "Early oliguria is due to decreased perfusion in shock-like states."},
+            {"id": 53, "question": "What does late oliguria typically indicate?", "options": ["Normal function", "Evolving kidney injury and ischemia", "Dehydration", "Improvement"], "correct": 1, "rationale": "Late oliguria is a sign of evolving kidney injury and ischemia."},
+            {"id": 54, "question": "What is the initial cardiovascular response in SIRS or sepsis?", "options": ["Myocardial depression, decreased SVR, increased CO and heart rate", "Increased SVR and decreased CO", "Bradycardia", "Hypertension"], "correct": 0, "rationale": "The response is myocardial depression, decreased SVR, increased CO and heart rate."},
+            {"id": 55, "question": "What develops as MODS progresses?", "options": ["Hypertension", "Polycythemia", "Bradycardia", "Heart failure"], "correct": 3, "rationale": "As MODS progresses, heart failure develops."},
+            {"id": 56, "question": "Which are common hematologic manifestations?", "options": ["Thrombocytopenia, coagulation abnormalities and anemia", "Polycythemia", "Thrombocytosis", "Leukopenia only"], "correct": 0, "rationale": "Common ones are thrombocytopenia, coagulation abnormalities and anemia."},
+            {"id": 57, "question": "Which is a risk factor for sepsis and SIRS?", "options": ["Young adulthood only", "Normal immunity", "Short hospitalization", "Extremes of age"], "correct": 3, "rationale": "Extremes of age are a risk factor."},
+            {"id": 58, "question": "Which device is a risk factor for sepsis?", "options": ["Indwelling lines and catheters", "Eyeglasses", "Hearing aids", "Wristbands"], "correct": 0, "rationale": "Indwelling lines or catheters are risk factors."},
+            {"id": 59, "question": "Which is a risk factor of sepsis?", "options": ["Good nutrition", "Normal immunity", "Short stay", "Malnutrition"], "correct": 3, "rationale": "Malnutrition is a risk factor."},
+            {"id": 60, "question": "Which community infection is listed as a risk factor?", "options": ["Community acquired pneumonia", "Common cold", "Tonsillitis", "Otitis"], "correct": 0, "rationale": "Community acquired pneumonia is listed."},
+            {"id": 61, "question": "Which is a risk factor related to hospitalization?", "options": ["Early discharge", "Short stay", "Duration of hospitalization", "Day surgery only"], "correct": 2, "rationale": "Longer hospitalization is a risk factor."},
+            {"id": 62, "question": "Septic shock is characterized by hypotension despite what?", "options": ["Fluid resuscitation", "Antibiotics", "Oxygen", "Sedation"], "correct": 0, "rationale": "Septic shock is hypotension despite fluid resuscitation or hyperlactemia."},
+            {"id": 63, "question": "Which lactate level is listed in septic shock?", "options": ["1 mmol/L", "2 mmol/L", "4 mmol/L or more", "0.5 mmol/L"], "correct": 2, "rationale": "Lactate greater than or equal to 4 mmol/L."},
+            {"id": 64, "question": "Which creatinine rise is listed for organ dysfunction in severe sepsis?", "options": ["More than 0.5 mg/dL", "More than 0.05 mg/dL", "More than 5 mg/dL", "More than 50 mg/dL"], "correct": 0, "rationale": "Increase in creatinine above 0.5 mg/dL."},
+            {"id": 65, "question": "Which GI sign is listed in severe sepsis?", "options": ["Diarrhea", "Paralytic ileus", "Hyperphagia", "Hiccups"], "correct": 1, "rationale": "Paralytic ileus is listed as organ dysfunction."},
+            {"id": 66, "question": "Which is a listed complication of MODS?", "options": ["Hypertension", "Obesity", "Hyperthermia", "Disseminated intravascular coagulation"], "correct": 3, "rationale": "Complications include ARDS, DIC, ARF, intestinal bleeding, liver failure, CNS dysfunction, heart failure and death."},
+            {"id": 67, "question": "What does supportive care in MODS include?", "options": ["Fasting", "Bed rest only", "Multi-organ supports, glucose control and nutrition", "Fluid restriction only"], "correct": 2, "rationale": "Supportive care includes organ supports, glucose control and nutrition."},
+            {"id": 68, "question": "Which route is preferred for nutrition in MODS?", "options": ["Parenteral", "Enteral", "Subcutaneous", "Rectal"], "correct": 1, "rationale": "Nutrition is preferably enteral, avoiding fluid overload."},
+            {"id": 69, "question": "Which organ supports are used in MODS?", "options": ["RRT, mechanical ventilation and vasopressors", "Antacids", "Laxatives", "Vitamins"], "correct": 0, "rationale": "Organ supports include RRT, ventilation, vasopressors and extracorporeal devices."},
+            {"id": 70, "question": "Which nursing measure prevents nosocomial infection?", "options": ["Supine positioning", "Delayed oral care", "Head of bed elevation", "Reusing catheters"], "correct": 2, "rationale": "Prevention includes head of bed elevated, oral care, turning, skin, catheter and wound care."},
+            {"id": 71, "question": "Management of MODS focuses on what?", "options": ["Diet only", "Exercise", "Rest only", "Hemodynamic and metabolic derangements"], "correct": 3, "rationale": "Management focuses on treating hemodynamic and metabolic derangements."},
+            {"id": 72, "question": "How often are breath sounds auscultated?", "options": ["Every 2 to 4 hours", "Every 15 minutes", "Every 24 hours", "Once weekly"], "correct": 0, "rationale": "Breath sounds are auscultated q2 to 4 h."},
+            {"id": 73, "question": "What should be done before and after each suction pass?", "options": ["Hyperoxygenate and hyperventilate", "Stop oxygen", "Hypoventilate", "Remove the airway"], "correct": 0, "rationale": "Hyperoxygenate and hyperventilate before and after each pass."},
+            {"id": 74, "question": "How often are airway pressures monitored?", "options": ["Every 1 to 2 hours", "Every 12 hours", "Once daily", "Once weekly"], "correct": 0, "rationale": "Airway pressures are monitored q1 to 2 h."},
+            {"id": 75, "question": "How often is the patient turned side to side?", "options": ["Every 12 hours", "Every 24 hours", "Once weekly", "Every 2 hours"], "correct": 3, "rationale": "Turning is q2h."},
+            {"id": 76, "question": "What therapy is considered for oxygenation in MODS?", "options": ["Kinetic therapy", "Hypothermia", "Dialysis", "Phototherapy"], "correct": 0, "rationale": "Kinetic therapy is considered."},
+            {"id": 77, "question": "How often are vital signs assessed for circulation?", "options": ["Every 12 hours", "Every hour", "Once daily", "Every 8 hours"], "correct": 1, "rationale": "Vital signs q1h."},
+            {"id": 78, "question": "What may guide systemic perfusion?", "options": ["Gastric mucosal pH", "Urine color", "Hair growth", "Skin color only"], "correct": 0, "rationale": "Gastric mucosal pH may guide systemic perfusion."},
+            {"id": 79, "question": "How long is serum lactate monitored?", "options": ["For 1 hour only", "Once daily forever", "Until within normal limits", "Never"], "correct": 2, "rationale": "Lactate is monitored until normal."},
+            {"id": 80, "question": "What urine output is targeted?", "options": ["Above 5 mL/h", "Above 30 mL/h or 0.5 mL/kg/h", "Above 100 mL/h", "Above 300 mL/h"], "correct": 1, "rationale": "The target is above 30 mL/h or 0.5 mL/kg/h."},
+            {"id": 81, "question": "How often are intake and output monitored?", "options": ["Every 12 hours", "Once daily", "Once weekly", "Every hour"], "correct": 3, "rationale": "Intake and output q1h."},
+            {"id": 82, "question": "How often are electrolytes monitored?", "options": ["Daily", "Every 15 minutes", "Weekly", "Monthly"], "correct": 0, "rationale": "Electrolytes are monitored daily."},
+            {"id": 83, "question": "What shows the source of sepsis is eliminated?", "options": ["High fever", "Rising WBC", "Normal temperature and WBC with negative blood cultures", "Positive cultures"], "correct": 2, "rationale": "Normalization of temperature and WBC and negative cultures show sources are eliminated."},
+            {"id": 84, "question": "How are antibiotics chosen?", "options": ["Randomly", "According to culture results", "By patient request", "Never"], "correct": 1, "rationale": "Antibiotics are given as directed by culture results."},
+            {"id": 85, "question": "When should enteral nutrition begin?", "options": ["After 7 days", "Within 24 hours of onset", "After 2 weeks", "Never"], "correct": 1, "rationale": "Enteral nutrition is provided within 24 h of onset."},
+            {"id": 86, "question": "Which professional is consulted for nutrition?", "options": ["Dietitian", "Pharmacist", "Radiologist", "Dentist"], "correct": 0, "rationale": "A dietitian or nutritional support service is consulted."},
+            {"id": 87, "question": "MODS is defined as failure of a single organ system.", "options": ["True", "False"], "correct": 1, "rationale": "It is progressive failure of several organ systems."},
+            {"id": 88, "question": "Sepsis is SIRS plus a known or suspected infection.", "options": ["True", "False"], "correct": 0, "rationale": "This is the definition."},
+            {"id": 89, "question": "Septic shock is severe sepsis with hypotension despite adequate fluid resuscitation.", "options": ["True", "False"], "correct": 0, "rationale": "This is the definition."},
+            {"id": 90, "question": "The kidneys are the first organs affected in the progression of SIRS to MODS.", "options": ["True", "False"], "correct": 1, "rationale": "The lungs are the first organs affected."},
+            {"id": 91, "question": "ARDS in MODS usually occurs 24 to 72 hours after the initial insult.", "options": ["True", "False"], "correct": 0, "rationale": "This is the stated timing."},
+            {"id": 92, "question": "Kupffer cells are hepatic macrophages that detoxify inflammatory substances.", "options": ["True", "False"], "correct": 0, "rationale": "They help the liver control inflammation."},
+            {"id": 93, "question": "The exact cause of MODS is unknown.", "options": ["True", "False"], "correct": 0, "rationale": "The lecture states this."},
+            {"id": 94, "question": "IL-1 and TNF-alpha impair fibrinolysis via plasminogen activator inhibitor-1.", "options": ["True", "False"], "correct": 0, "rationale": "They also promote thrombin production."},
+            {"id": 95, "question": "Bacteremia is the presence of viable bacteria in the blood.", "options": ["True", "False"], "correct": 0, "rationale": "This is the definition."},
+            {"id": 96, "question": "SIRS requires only one criterion to be met.", "options": ["True", "False"], "correct": 1, "rationale": "Two or more criteria are required."},
+            {"id": 97, "question": "The initial cardiovascular response in sepsis includes increased SVR.", "options": ["True", "False"], "correct": 1, "rationale": "SVR decreases."},
+            {"id": 98, "question": "Enteral nutrition is provided within 24 hours of onset in MODS.", "options": ["True", "False"], "correct": 0, "rationale": "It is the preferred route."},
+            {"id": 99, "question": "Late oliguria typically indicates evolving kidney injury.", "options": ["True", "False"], "correct": 0, "rationale": "Early oliguria reflects reduced perfusion."},
+            {"id": 100, "question": "Hyperoxygenation is done before and after each suction pass.", "options": ["True", "False"], "correct": 0, "rationale": "Hyperventilation is also done."},
+            {"id": 101, "question": "Severe sepsis involves lactate greater than 4 mmol/L as a perfusion abnormality.", "options": ["True", "False"], "correct": 0, "rationale": "It is among the listed abnormalities."},
+            {"id": 102, "question": "Normalization of temperature and WBC with negative cultures shows the source is eliminated.", "options": ["True", "False"], "correct": 0, "rationale": "This is the stated evidence."}
+        ];
+
+        // --- 2. SHUFFLE & RENDER LOGIC (DO NOT EDIT) ---
+        const quizData = rawQuizData.map(q => {
+            const opts = q.options.map((text, i) => ({ text, isCorrect: i === q.correct }));
+            for (let i = opts.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [opts[i], opts[j]] = [opts[j], opts[i]];
+            }
+            return { ...q, options: opts.map(o => o.text), correct: opts.findIndex(o => o.isCorrect) };
+        });
+
+        const container = document.getElementById('quiz-container');
+        let score = 0;
+        let answeredCount = 0;
+function renderQuiz() {
+            document.getElementById('total-display').innerText = `/ ${quizData.length}`;
+            container.innerHTML = quizData.map((q, index) => {
+                return `
+                <div class="card bg-purple-100 rounded-xl p-6 mb-6 border border-purple-300 shadow-sm">
+                    <div class="flex justify-between items-center mb-4 border-b border-purple-200 pb-3">
+                        <span class="bg-purple-700 text-white text-xs font-bold px-3 py-1 rounded-full">Question ${index + 1}</span>
+                        ${q.options.length === 2 ? '<span class="bg-fuchsia-700 text-white text-xs font-bold px-2 py-1 rounded-md">True/False</span>' : ''}
+                    </div>
+                    <h3 class="text-purple-950 font-bold mb-6 text-lg leading-relaxed font-cairo" style="direction: ltr; text-align: left;">${q.question}</h3>
+                    <div class="grid gap-3 ${q.options.length === 2 ? 'grid-cols-2' : ''}">
+                        ${q.options.map((opt, i) => `<button onclick="checkAnswer(${index}, ${i})" class="option-btn option-btn-${index} w-full text-left px-5 py-4 rounded-xl border border-purple-300 hover:bg-purple-200 hover:border-purple-500 focus:outline-none flex items-center justify-between group bg-purple-50"><span class="font-medium text-purple-900 group-hover:text-purple-950 font-sans">${opt}</span></button>`).join('')}
+                    </div>
+                    <div id="feedback-${index}" class="hidden-content mt-6 rounded-xl p-5 border animate-fade-in text-left">
+                        <p class="text-sm leading-relaxed"><strong>Rationale:</strong> ${q.rationale}</p>
+                    </div>
+                </div>`;
+            }).join('');
+        }
+
+        window.checkAnswer = function(qIndex, optIndex) {
+            const q = quizData[qIndex];
+            const feedback = document.getElementById(`feedback-${qIndex}`);
+            const btns = document.querySelectorAll(`.option-btn-${qIndex}`);
+            if (!feedback.classList.contains('hidden-content')) return;
+            feedback.classList.remove('hidden-content');
+            btns.forEach((btn, i) => {
+                btn.disabled = true;
+                if (i === q.correct) {
+                    btn.classList.add('correct-answer');
+                    btn.innerHTML += '<i class="fas fa-check float-right"></i>';
+                } else if (i === optIndex) {
+                    btn.classList.add('wrong-answer');
+                    btn.innerHTML += '<i class="fas fa-times float-right"></i>';
+                } else {
+                    btn.classList.add('opacity-50');
+                }
+            });
+            if (optIndex === q.correct) {
+                score++;
+                feedback.classList.add('correct-answer');
+            } else {
+                feedback.classList.add('wrong-answer');
+            }
+            answeredCount++;
+            if (answeredCount === quizData.length) {
+                document.getElementById('result-summary').classList.remove('hidden-content');
+                document.getElementById('score-display').innerText = score;
+                document.getElementById('score-message').innerText = (score / quizData.length * 100) >= 50 ? "Good Job!" : "Keep Studying";
+                setTimeout(() => window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' }), 500);
+            }
+        };
+
+        renderQuiz();
+    </script>
+</body>
+</html>
