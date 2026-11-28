@@ -45,7 +45,7 @@
     </div>
 
     <script>
-        // --- 1. QUESTIONS ARRAY (GENERATE EXACTLY 28 QUESTIONS HERE) ---
+        // --- 1. QUESTIONS ARRAY (GENERATE EXACTLY 98 QUESTIONS HERE) ---
         const rawQuizData = [
             {
                 id: 1,
@@ -253,18 +253,6 @@
             },
             {
                 id: 18,
-                question: "What causes osteoporosis in older women according to the lecture?",
-                options: [
-                    "A decrease in estrogen and progesterone leading to decreased calcium deposition, with increased osteoclast and decreased bone forming cell activity",
-                    "An increase in estrogen leading to excessive bone formation",
-                    "A diet excessively rich in calcium and protein",
-                    "A decrease in physical activity alone"
-                ],
-                correct: 0,
-                rationale: "The lecture attributes osteoporosis to decreased estrogen and progesterone, which lead to decreased deposition of calcium because of increased osteoclast and decreased bone forming cell activity."
-            },
-            {
-                id: 19,
                 question: "Which statement describes the effect of women's entry into the labor force in the lecture?",
                 options: [
                     "It is a mixed blessing, providing income, status, and self-esteem but also exposure to occupational hazards and extra stress",
@@ -276,7 +264,7 @@
                 rationale: "The lecture calls the rise in women's labor force participation a mixed blessing: work outside the home provides income, status, and self-esteem and is generally associated with good health, but it also brings occupational hazards and additional stress, since employed women still assume nearly all responsibility for household management and childcare."
             },
             {
-                id: 20,
+                id: 19,
                 question: "Up to what proportion of women in the world report having experienced physical or sexual violence at some point in their lifetime?",
                 options: [
                     "Up to 70%",
@@ -288,7 +276,7 @@
                 rationale: "The lecture states that up to 70% of women in the world report having experienced physical and or sexual violence at some point in their lifetime."
             },
             {
-                id: 21,
+                id: 20,
                 question: "Which barrier to accessing health information and services is linked to gender inequality in the lecture?",
                 options: [
                     "Lack of access to decision-making power",
@@ -300,7 +288,7 @@
                 rationale: "The barriers listed with gender inequality include lack of access to decision-making power, lower literacy rates, discriminatory attitudes of communities and healthcare providers, and lack of training and awareness among providers about women's specific health needs."
             },
             {
-                id: 22,
+                id: 21,
                 question: "Which strategy for improving women's health is illustrated by the Ghanaian experience of 1999?",
                 options: [
                     "Assigning an equipped health care worker to a community to provide primary health care services",
@@ -312,7 +300,715 @@
                 rationale: "The lecture describes steps to enhance physical, social, geographical, linguistic, and financial coverage as applied in Ghana in 1999, by assigning an equipped health care worker to a community with primary health care services including education, vaccination, family planning, and midwives."
             },
             {
+                id: 22,
+                question: "Which cause of osteoporosis in older women does the lecture describe?",
+                options: [
+                    "Decreased estrogen and progesterone leading to decreased calcium deposition, with increased osteoclast and decreased osteoblast activity",
+                    "Increased estrogen leading to excess calcium deposition",
+                    "Decreased osteoclast activity with increased osteoblast activity",
+                    "Excess vitamin D leading to calcium loss"
+                ],
+                correct: 0,
+                rationale: "The lecture says osteoporosis occurs due to decreased estrogen and progesterone, which decrease calcium deposition because of increased osteoclast and decreased osteoblast activity (the book spells the latter \"osteoplast\")."
+            },
+            {
                 id: 23,
+                question: "Why does the lecture say women should take time to maintain their own health?",
+                options: [
+                    "Because they often focus on the health care of their spouse or children while neglecting their own needs",
+                    "Because women have no access to preventive care",
+                    "Because women are never affected by preventable illnesses",
+                    "Because children's health does not depend on the mother"
+                ],
+                correct: 0,
+                rationale: "The introduction states that because of their many roles women often focus on the health care of their spouse or children while neglecting their own needs."
+            },
+            {
+                id: 24,
+                question: "Which statement matches the lecture's first reason for the importance of women's health?",
+                options: [
+                    "Women are the backbone of families and communities, providing care, support, and nurturing",
+                    "Women are the only earners in most families",
+                    "Women do not influence community building",
+                    "Women's health affects only their own generation"
+                ],
+                correct: 0,
+                rationale: "The first reason listed is that women are the backbone of families and communities and provide care, support, and nurturing essential to children's development."
+            },
+            {
+                id: 25,
+                question: "According to the lecture, women's health will influence whom?",
+                options: [
+                    "The next generation",
+                    "Only the current generation",
+                    "Only the spouse",
+                    "Only the health system"
+                ],
+                correct: 0,
+                rationale: "The lecture states women's health will influence the next generation."
+            },
+            {
+                id: 26,
+                question: "Which special physiological changes of women are listed in the lecture?",
+                options: [
+                    "Puberty, prenatal, labor, postpartum, breastfeeding, and menopause",
+                    "Puberty and andropause",
+                    "Infancy and old age only",
+                    "Menarche only"
+                ],
+                correct: 0,
+                rationale: "The lecture lists puberty, prenatal, labor, postpartum, breastfeeding, and menopause as special physiological changes."
+            },
+            {
+                id: 27,
+                question: "Which consequence of the illness or death of a woman does the lecture describe?",
+                options: [
+                    "Serious and far-reaching consequences for the health of her children, family, and community",
+                    "Consequences limited to her own household income",
+                    "No effect on her children",
+                    "A reduction in community leadership roles only"
+                ],
+                correct: 0,
+                rationale: "The lecture states the illness or death of a woman has serious and far-reaching consequences for her children, family, and community."
+            },
+            {
+                id: 28,
+                question: "Which role do women often take in community organizations, according to the lecture?",
+                options: [
+                    "Leadership roles",
+                    "Only supporting roles",
+                    "Financial auditing only",
+                    "They are excluded"
+                ],
+                correct: 0,
+                rationale: "The lecture says women play a significant role in community building and often take on leadership roles in community organizations."
+            },
+            {
+                id: 29,
+                question: "Which item is listed among common women's health needs?",
+                options: [
+                    "Prevention and management of complications of unsafe abortion",
+                    "Elimination of all prenatal visits",
+                    "Universal conscription",
+                    "Prohibition of contraception"
+                ],
+                correct: 0,
+                rationale: "The needs include quality family planning, safe motherhood, prevention and treatment of infertility, prevention and management of complications of unsafe abortion, safe abortion services where not against the law, RTI/STI treatment, counseling, discouraging harmful practices, and functional referral."
+            },
+            {
+                id: 30,
+                question: "Safe abortion services are listed as a need of women under what condition?",
+                options: [
+                    "Where not against the law",
+                    "Only for adolescents",
+                    "Only after the second pregnancy",
+                    "Only with spousal consent"
+                ],
+                correct: 0,
+                rationale: "The lecture lists safe abortion services, where not against the law."
+            },
+            {
+                id: 31,
+                question: "Which harmful practices should be actively discouraged, according to the common women's health needs?",
+                options: [
+                    "Female genital mutilation and violence related to sexuality and reproduction",
+                    "Breastfeeding and family planning",
+                    "Postnatal visits and immunization",
+                    "Physical exercise and nutrition"
+                ],
+                correct: 0,
+                rationale: "The needs list includes active discouragement of harmful practices such as female genital mutilation and violence related to sexuality and reproduction."
+            },
+            {
+                id: 32,
+                question: "Which service is listed at the end of the common women's health needs?",
+                options: [
+                    "Functional and accessible referral",
+                    "Free transport",
+                    "Mass vaccination",
+                    "Military service"
+                ],
+                correct: 0,
+                rationale: "Functional and accessible referral is the ninth listed need."
+            },
+            {
+                id: 33,
+                question: "Which risk during intrauterine life is a genetic risk according to the lecture?",
+                options: [
+                    "Chromosomal abnormalities such as Down syndrome",
+                    "Rubella infection",
+                    "Radiation",
+                    "Tobacco use"
+                ],
+                correct: 0,
+                rationale: "The lecture gives chromosomal abnormalities such as Down syndrome as the genetic risk."
+            },
+            {
+                id: 34,
+                question: "Which maternal illnesses are named as risks during intrauterine life?",
+                options: [
+                    "Insulin-dependent diabetes mellitus and folic acid deficiency",
+                    "Asthma and eczema",
+                    "Osteoarthritis and gout",
+                    "Appendicitis and hernia"
+                ],
+                correct: 0,
+                rationale: "The lecture lists maternal illness such as insulin-dependent diabetes mellitus and folic acid deficiency."
+            },
+            {
+                id: 35,
+                question: "Which physical agent is listed as an intrauterine risk?",
+                options: [
+                    "Radiation",
+                    "Rubella",
+                    "Down syndrome",
+                    "Folic acid deficiency"
+                ],
+                correct: 0,
+                rationale: "The lecture lists radiation as the physical agent and rubella as the infectious agent."
+            },
+            {
+                id: 36,
+                question: "Which practice is listed as an intrauterine risk facing the female fetus?",
+                options: [
+                    "Female infanticide",
+                    "Breastfeeding",
+                    "Immunization",
+                    "Premarital counseling"
+                ],
+                correct: 0,
+                rationale: "Female infanticide is listed among the health risks during intrauterine life, along with medication, tobacco, and smoking."
+            },
+            {
+                id: 37,
+                question: "Which nutritional problems of childhood are listed as undernutrition effects?",
+                options: [
+                    "Stunting, rickets, and dental caries",
+                    "Obesity and hypertension",
+                    "Diabetes and hypertension",
+                    "Anorexia only"
+                ],
+                correct: 0,
+                rationale: "The lecture lists undernutrition as stunting, rickets, and dental caries, while overfeeding increases the risk for diabetes mellitus and hypertension."
+            },
+            {
+                id: 38,
+                question: "Which home accidents are listed as childhood hazards?",
+                options: [
+                    "Chemical poisoning, unintended injury, burns, and homicide",
+                    "Falls from bicycles only",
+                    "Drowning only",
+                    "Dog bites only"
+                ],
+                correct: 0,
+                rationale: "Home accidents listed are chemical poisoning, unintended injury, injury from burns at all ages, and homicide."
+            },
+            {
+                id: 39,
+                question: "Which harmful practice is described as a particular health risk for girls in childhood?",
+                options: [
+                    "Female genital mutilation and its complications",
+                    "Breastfeeding",
+                    "Early weaning",
+                    "Immunization"
+                ],
+                correct: 0,
+                rationale: "Girls face particular health risks due to harmful practices such as FGM and its complications."
+            },
+            {
+                id: 40,
+                question: "Which forms of maltreatment do many children of both sexes suffer, according to the lecture?",
+                options: [
+                    "Physical and emotional maltreatment, sexual abuse, neglect, and commercial or other exploitation",
+                    "Only physical punishment",
+                    "Only neglect",
+                    "Only exploitation"
+                ],
+                correct: 0,
+                rationale: "The lecture lists physical and emotional maltreatment, sexual abuse, neglect and negligent treatment, and commercial or other exploitation."
+            },
+            {
+                id: 41,
+                question: "What does the lecture say about the term \"moron\" regarding handicapped children?",
+                options: [
+                    "It denotes mild intellectual disability",
+                    "It denotes severe intellectual disability",
+                    "It denotes a visual deficit",
+                    "It denotes a speech deficit"
+                ],
+                correct: 0,
+                rationale: "The lecture states mentally handicapped as moron denotes mild intellectual disability, while physical handicap includes visual, auditory, and speech deficit."
+            },
+            {
+                id: 42,
+                question: "Which chronic diseases of childhood are listed in the lecture?",
+                options: [
+                    "Asthma, food allergies, diabetes mellitus, and cancer",
+                    "Osteoporosis and COPD",
+                    "Hypertension and gout",
+                    "Cirrhosis and hepatitis only"
+                ],
+                correct: 0,
+                rationale: "The lecture lists asthma, food allergies, diabetes mellitus, and cancer."
+            },
+            {
+                id: 43,
+                question: "Which of the following is a health risk during adolescence in the lecture?",
+                options: [
+                    "Acne and skin disorders",
+                    "Osteoporosis",
+                    "Dementia",
+                    "Cardiovascular disease as main killer"
+                ],
+                correct: 0,
+                rationale: "Adolescent risks include injuries, violence, mental health, alcohol and drug use, tobacco, HIV/AIDS, female circumcision, infectious diseases, early pregnancy and childbirth, nutrition deficiencies, obesity and eating disorders, early marriage, emotional problems and suicide, and acne and skin disorders."
+            },
+            {
+                id: 44,
+                question: "Which pair of conditions is listed among adolescent health risks?",
+                options: [
+                    "Emotional problems and suicide, and early marriage with unwanted pregnancy",
+                    "Osteoporosis and memory problems",
+                    "COPD and cervical cancer",
+                    "Dementia and breast cancer"
+                ],
+                correct: 0,
+                rationale: "Emotional problems and suicide, as well as early marriage and unwanted pregnancy, are listed for adolescence."
+            },
+            {
+                id: 45,
+                question: "What age ranges does the lecture give for reproductive age and adult women?",
+                options: [
+                    "Reproductive age 15 to 44 years and adult women 20 to 59 years",
+                    "Reproductive age 10 to 19 years and adult women 20 to 49 years",
+                    "Reproductive age 18 to 45 years and adult women 25 to 65 years",
+                    "Reproductive age 15 to 49 years and adult women 30 to 70 years"
+                ],
+                correct: 0,
+                rationale: "The lecture gives reproductive age as 15 to 44 years and adult women as 20 to 59 years."
+            },
+            {
+                id: 46,
+                question: "What is the main risk factor for HIV/AIDS in developing countries, according to the lecture?",
+                options: [
+                    "Unsafe sex",
+                    "Contaminated water",
+                    "Malnutrition",
+                    "Blood transfusion only"
+                ],
+                correct: 0,
+                rationale: "The lecture states unsafe sex is the main risk factor in developing countries."
+            },
+            {
+                id: 47,
+                question: "How many maternal deaths occur each year, and what remains despite contraceptive use increasing over 30 years?",
+                options: [
+                    "About half a million, with significant unmet needs in all regions",
+                    "About 10 million, with unmet needs only in Africa",
+                    "About 50,000, with no unmet needs",
+                    "About 5 million, with unmet needs only in Asia"
+                ],
+                correct: 0,
+                rationale: "The lecture states some half a million maternal deaths each year, 99% in developing countries, and significant unmet needs remain in all regions."
+            },
+            {
+                id: 48,
+                question: "Where does tuberculosis rank among women aged 20 to 59 years worldwide?",
+                options: [
+                    "Fifth",
+                    "Third",
+                    "Seventh",
+                    "Tenth"
+                ],
+                correct: 0,
+                rationale: "Tuberculosis ranks fifth worldwide among women aged 20 to 59 years, and is the third leading cause of death among women 15 to 44 in low-income countries and worldwide."
+            },
+            {
+                id: 49,
+                question: "With which infection is tuberculosis often linked, according to the lecture?",
+                options: [
+                    "HIV infection",
+                    "Rubella",
+                    "Human papillomavirus",
+                    "Malaria"
+                ],
+                correct: 0,
+                rationale: "The lecture states tuberculosis is often linked to HIV infection."
+            },
+            {
+                id: 50,
+                question: "Injuries from which cause figure among the top 10 causes of death among adult women (20 to 59 years)?",
+                options: [
+                    "Road traffic accidents",
+                    "Industrial machinery",
+                    "Drowning only",
+                    "Poisoning only"
+                ],
+                correct: 0,
+                rationale: "The lecture states injuries from road traffic accidents figure among the top 10 causes, and women suffer significantly more fire-related injuries and deaths than men."
+            },
+            {
+                id: 51,
+                question: "Virtually all cases of cervical cancer are linked to what?",
+                options: [
+                    "Genital infection with the human papillomavirus, HPV",
+                    "Chlamydia infection",
+                    "Herpes simplex infection",
+                    "Tobacco use"
+                ],
+                correct: 0,
+                rationale: "The lecture states virtually all cases of cervical cancer are linked to genital HPV infection."
+            },
+            {
+                id: 52,
+                question: "Women who have been physically or sexually abused have higher rates of which of the following than non-abused women?",
+                options: [
+                    "Mental ill-health, unintended pregnancies, abortions, and miscarriages",
+                    "Lower rates of depression",
+                    "Higher fertility",
+                    "Lower rates of miscarriage"
+                ],
+                correct: 0,
+                rationale: "The lecture states abused women have higher rates of mental ill-health, unintended pregnancies, abortions, and miscarriages."
+            },
+            {
+                id: 53,
+                question: "Which health problem is described as often thought to be a male problem but is the main killer of older women?",
+                options: [
+                    "Cardiovascular disease",
+                    "Prostate cancer",
+                    "Hemophilia",
+                    "Testicular cancer"
+                ],
+                correct: 0,
+                rationale: "Cardiovascular disease (mainly heart attacks/ischemic heart disease and stroke) is the main killer of older women."
+            },
+            {
+                id: 54,
+                question: "The lecture lists cancers of which three sites among the top ten causes of death of older women?",
+                options: [
+                    "Breast, lung, and colon",
+                    "Breast, cervix, and ovary",
+                    "Lung, liver, and thyroid",
+                    "Colon, skin, and bladder"
+                ],
+                correct: 0,
+                rationale: "The lecture states that cancers of the breast, lung, and colon are among the top ten causes of death of older women globally."
+            },
+            {
+                id: 55,
+                question: "What does the lecture say about memory problems in perimenopausal and recent postmenopausal women?",
+                options: [
+                    "Cognitive difficulties may result from sleep disruption due to nocturnal hot flushes or from hormonal changes in brain regions that influence cognition",
+                    "They are caused only by aging of the brain",
+                    "They are unrelated to hormones",
+                    "They are rare complaints in this group"
+                ],
+                correct: 0,
+                rationale: "Memory problems are common complaints and may follow sleep disruption from nocturnal hot flushes or hormonal effects on cognition, with increased risk of dementia, most commonly Alzheimer disease."
+            },
+            {
+                id: 56,
+                question: "Which causes of moodiness, anxiety, and depression in postmenopause does the lecture list?",
+                options: [
+                    "Stress, sexual tension, or other life challenges that occur during this time",
+                    "Excess estrogen only",
+                    "Diet only",
+                    "Vaccination"
+                ],
+                correct: 0,
+                rationale: "The lecture states that postmenopausal moodiness, anxiety, and depression could be caused by stress, sexual tension, or other life challenges."
+            },
+            {
+                id: 57,
+                question: "Why do poor people likely become even poorer when they get sick, according to the lecture?",
+                options: [
+                    "They miss work or lose jobs",
+                    "They receive free treatment",
+                    "They have lower stress",
+                    "They gain access to better care"
+                ],
+                correct: 0,
+                rationale: "Poor people face frequent illnesses from poor nutrition, living conditions, stress, and reduced access to health care, and when sick they miss work or lose jobs and become even poorer."
+            },
+            {
+                id: 58,
+                question: "What benefits does work outside the home provide, according to the lecture?",
+                options: [
+                    "Income, status, and self-esteem, generally associated with good health",
+                    "Freedom from household duties",
+                    "Exemption from occupational hazards",
+                    "Reduced stress"
+                ],
+                correct: 0,
+                rationale: "Work outside the home provides income, status, and self-esteem, but also brings occupational hazards and additional stress as employed women still assume nearly all household and childcare responsibility."
+            },
+            {
+                id: 59,
+                question: "What does the lecture say about the increasing proportion of older women?",
+                options: [
+                    "They have higher morbidity and report diminished quality of life in later years",
+                    "They have lower morbidity than men",
+                    "Their extra years are always lived in good health",
+                    "They need no special services"
+                ],
+                correct: 0,
+                rationale: "The lecture states older women have higher morbidity rates, and their extra years of life are not always lived in good health."
+            },
+            {
+                id: 60,
+                question: "Which of the following is listed as a negative effect of homelessness on health?",
+                options: [
+                    "Limited access to preventive care, prenatal care, or dental care",
+                    "Better access to nutrition",
+                    "Reduced violence",
+                    "Improved mental health"
+                ],
+                correct: 0,
+                rationale: "Listed effects include mental health issues, chronic problems and injuries, nutritional deficiencies affecting fetal growth, illegal substance use or unprotected sex, limited access to care, and premature death and disability."
+            },
+            {
+                id: 61,
+                question: "Homeless families commonly are victims of what, according to the lecture?",
+                options: [
+                    "Violence, and may have mental health challenges",
+                    "Overnutrition",
+                    "Excess health care",
+                    "Social leadership roles"
+                ],
+                correct: 0,
+                rationale: "The lecture states homeless families commonly are victims of violence and may have mental health challenges."
+            },
+            {
+                id: 62,
+                question: "Which community resources are mentioned as improving an individual's overall health and well-being?",
+                options: [
+                    "School programs and community centers",
+                    "Private clinics only",
+                    "Pharmacies only",
+                    "Military bases"
+                ],
+                correct: 0,
+                rationale: "The lecture states that support from school programs and community centers can improve overall health and well-being."
+            },
+            {
+                id: 63,
+                question: "Which cultural belief or practice affecting women's health is listed in the lecture?",
+                options: [
+                    "Postpartum women avoiding exposure to cold air",
+                    "Early prenatal screening",
+                    "Exclusive use of vaccines",
+                    "Frequent hospital visits"
+                ],
+                correct: 0,
+                rationale: "The lecture lists the use of healing and home remedies, belief that illness is natural with no prevention or cure, being silent during labor, and postpartum women avoiding cold air and bathing themselves for a month."
+            },
+            {
+                id: 64,
+                question: "Which lifestyle choices are listed as affecting an individual's health?",
+                options: [
+                    "Eating, exercise, use of tobacco, drugs or alcohol, and methods of coping with stress",
+                    "Only diet",
+                    "Only exercise",
+                    "Only occupation"
+                ],
+                correct: 0,
+                rationale: "The lecture lists eating, exercise, use of tobacco, drugs or alcohol, and coping with stress."
+            },
+            {
+                id: 65,
+                question: "According to the lecture, most health problems that arise today are due to what?",
+                options: [
+                    "An individual's lifestyle",
+                    "Genetic factors only",
+                    "Climate only",
+                    "Infectious agents only"
+                ],
+                correct: 0,
+                rationale: "The lecture states most health problems that arise today are due to an individual's lifestyle."
+            },
+            {
+                id: 66,
+                question: "Which stressors may decrease a person's coping ability, according to the lecture?",
+                options: [
+                    "War, terrorism, violence, and natural disasters",
+                    "Holidays",
+                    "Exercise",
+                    "Good support systems"
+                ],
+                correct: 0,
+                rationale: "The lecture lists war, terrorism, violence, and natural disasters, and also inadequate finances, family crises, inadequate support systems, or domestic violence."
+            },
+            {
+                id: 67,
+                question: "Which of the following barriers to health information and services is listed under gender inequality?",
+                options: [
+                    "Lower literacy rates",
+                    "Higher literacy rates",
+                    "Equal decision-making power",
+                    "Training of providers in women's needs"
+                ],
+                correct: 0,
+                rationale: "The barriers are lack of access to decision-making power, discriminatory attitudes of communities and providers, lack of provider training on women's needs, and lower literacy rates."
+            },
+            {
+                id: 68,
+                question: "How does the lecture define race?",
+                options: [
+                    "The physical features that distinguish members of a group, such as skin color, bone structure, or blood type",
+                    "A person's relative position in society",
+                    "A person's gender roles",
+                    "A set of cultural beliefs"
+                ],
+                correct: 0,
+                rationale: "Race refers to the physical features that distinguish members of a particular group, such as skin color, bone structure, or blood type."
+            },
+            {
+                id: 69,
+                question: "Which three major influences of society on women's health does the lecture list?",
+                options: [
+                    "Social roles, socioeconomic status, and media",
+                    "Social roles, race, and education",
+                    "Media, lifestyle, and stress",
+                    "Gender, community, and access to care"
+                ],
+                correct: 0,
+                rationale: "The lecture says major influences of society include social roles, socioeconomic status, and media."
+            },
+            {
+                id: 70,
+                question: "Social roles are generally carried out in which groups?",
+                options: [
+                    "Groups with which the individual has intimate daily contact, such as family, school, workplace, or peer groups",
+                    "Only governmental organizations",
+                    "Only religious institutions",
+                    "Only online communities"
+                ],
+                correct: 0,
+                rationale: "Social roles are generally carried out in groups with intimate daily contact such as the family, school, workplace, or peer groups, and influence a person's self-concept."
+            },
+            {
+                id: 71,
+                question: "How does the lecture define socioeconomic status?",
+                options: [
+                    "A person's relative position in society, including the family's economic, occupational, and educational levels",
+                    "The person's genetic profile",
+                    "The level of health insurance only",
+                    "The number of children in the family"
+                ],
+                correct: 0,
+                rationale: "Socioeconomic status is a person's relative position in society, including economic, occupational, and educational levels."
+            },
+            {
+                id: 72,
+                question: "Which examples of mass media does the lecture list?",
+                options: [
+                    "Television, the Internet, radio, movies, and newspapers",
+                    "Schools and clinics",
+                    "Family and peers",
+                    "Hospitals and churches"
+                ],
+                correct: 0,
+                rationale: "The lecture lists television, the Internet, radio, movies, and newspapers."
+            },
+            {
+                id: 73,
+                question: "Which factor is described as a major factor that affects access to care?",
+                options: [
+                    "Health insurance",
+                    "Climate",
+                    "Genetics",
+                    "Race"
+                ],
+                correct: 0,
+                rationale: "A major factor that affects access to care is health insurance; people without it typically cannot afford maintenance and prevention care."
+            },
+            {
+                id: 74,
+                question: "Which statement about education and women's health does the lecture make?",
+                options: [
+                    "Better-educated women improve prenatal and postnatal care, reducing infant mortality and pregnancy complications",
+                    "Education has no effect on infant mortality",
+                    "Education increases the risk of complications",
+                    "Education only affects male health"
+                ],
+                correct: 0,
+                rationale: "Education helps improve prenatal and postnatal care, reducing infant mortality and complications, leading to healthier, more stable families."
+            },
+            {
+                id: 75,
+                question: "Which forms of coverage are mentioned as steps to enhance universal health coverage?",
+                options: [
+                    "Physical, social, geographical, linguistic, and financial",
+                    "Political and military",
+                    "Only financial",
+                    "Only geographical"
+                ],
+                correct: 0,
+                rationale: "The steps to enhance coverage are physical, social, geographical, linguistic, and financial."
+            },
+            {
+                id: 76,
+                question: "Which services are listed for the adolescent girl under quality of care?",
+                options: [
+                    "Primary and secondary school education, youth centers, adolescent-friendly health services, life-skills and sex education, and HPV immunization if affordable",
+                    "Maternity leave protection",
+                    "Cancer screening and antenatal care",
+                    "Comprehensive abortion care"
+                ],
+                correct: 0,
+                rationale: "Adolescent girl measures include school education, protection against early marriage and abuse, youth centers, adolescent-friendly health care, healthy lifestyles, life-skills and sex education, livelihood skills training, and HPV immunization if affordable."
+            },
+            {
+                id: 77,
+                question: "Which services are listed for the adult woman under quality of care?",
+                options: [
+                    "Family planning, comprehensive abortion care, pregnancy care, STI screening and treatment, maternity leave protection, and cancer screening",
+                    "Primary school education",
+                    "Youth centers for girls",
+                    "Protection of the newborn only"
+                ],
+                correct: 0,
+                rationale: "Adult woman measures include family planning, comprehensive abortion care, pregnancy care (antenatal, delivery, postpartum, newborn), STI and HIV screening and treatment, maternity leave protection, protection against domestic violence, empowerment programs, and cancer screening."
+            },
+            {
+                id: 78,
+                question: "Which measure is listed for the girl child under quality of care?",
+                options: [
+                    "Protection against harmful traditional practices, gender-based violence, child abuse, trafficking, and slavery",
+                    "Maternity leave protection",
+                    "Comprehensive abortion care",
+                    "Cancer screening"
+                ],
+                correct: 0,
+                rationale: "Girl child measures are education, nutrition, protection against harmful traditional practices, gender-based violence, child abuse, trafficking and slavery, and immunization."
+            },
+            {
+                id: 79,
+                question: "Which of the following is listed among the strategies to control social factors?",
+                options: [
+                    "Shelters for homeless women",
+                    "Closing community centers",
+                    "Removing HPV vaccination",
+                    "Prohibiting counseling"
+                ],
+                correct: 0,
+                rationale: "The strategies include universal health coverage, quality of care, empowerment, prevention of unsafe abortion, management of pregnancy complications, prevention of violence, cervical and breast cancer screening, HPV vaccine, mental health support, forbidding female circumcision, and shelters for homeless women."
+            },
+            {
+                id: 80,
+                question: "Which mental health strategy is listed in the lecture?",
+                options: [
+                    "Encouraging support groups and making experienced counselors available",
+                    "Avoiding any counseling",
+                    "Isolation of affected women",
+                    "Restricting psychosocial support"
+                ],
+                correct: 0,
+                rationale: "The strategy is mental health and psychosocial support such as support groups and experienced counselors."
+            },
+            {
+                id: 81,
                 question: "Women's health is defined in the lecture as the branch of medicine that focuses on the treatment and diagnosis of diseases and conditions affecting a woman's physical and emotional well-being.",
                 options: [
                     "True",
@@ -322,7 +1018,7 @@
                 rationale: "True. That is the definition of women's health given in the lecture."
             },
             {
-                id: 24,
+                id: 82,
                 question: "Women are described in the lecture as less likely than men to develop hypertension and diabetes.",
                 options: [
                     "True",
@@ -332,7 +1028,7 @@
                 rationale: "False. The lecture states that women, compared to men, are more likely to be susceptible to hypertension, diabetes, arthritis, pain sensitivity, and irritable bowel syndrome."
             },
             {
-                id: 25,
+                id: 83,
                 question: "Suicide is the seventh top cause of death globally for women aged 20 to 59 years.",
                 options: [
                     "True",
@@ -342,7 +1038,7 @@
                 rationale: "True. The lecture states that suicide is the seventh top cause of death globally for women aged 20 to 59 years."
             },
             {
-                id: 26,
+                id: 84,
                 question: "Memory problems in perimenopausal and recent postmenopausal women may result from sleep disruption caused by nocturnal hot flushes.",
                 options: [
                     "True",
@@ -352,7 +1048,7 @@
                 rationale: "True. The lecture states that cognitive difficulties may be a consequence of sleep disruption secondary to nocturnal hot flushes or of the changing hormonal milieu in brain regions that influence cognition."
             },
             {
-                id: 27,
+                id: 85,
                 question: "Homelessness has no effect on access to preventive care and prenatal care.",
                 options: [
                     "True",
@@ -362,7 +1058,7 @@
                 rationale: "False. The lecture lists limited access to health care services such as preventive care, prenatal care, or dental care among the negative effects of homelessness."
             },
             {
-                id: 28,
+                id: 86,
                 question: "Better-educated women and girls are more likely to use contraception, delay childbirth, and wait longer between pregnancies.",
                 options: [
                     "True",
@@ -370,6 +1066,126 @@
                 ],
                 correct: 0,
                 rationale: "True. The lecture states that better-educated women and girls are more likely to use contraception, which helps them avoid diseases, to delay childbirth, and to wait longer between pregnancies."
+            },
+            {
+                id: 87,
+                question: "According to the lecture, a number of illnesses that affect women can be prevented with proper woman's care.",
+                options: [
+                    "True",
+                    "False"
+                ],
+                correct: 0,
+                rationale: "The introduction states that a number of illnesses that affect women can actually be prevented with proper woman's care."
+            },
+            {
+                id: 88,
+                question: "Women suffer significantly fewer fire-related injuries and deaths than men.",
+                options: [
+                    "True",
+                    "False"
+                ],
+                correct: 1,
+                rationale: "The lecture states women suffer significantly more fire-related injuries and deaths than men."
+            },
+            {
+                id: 89,
+                question: "Social factors are defined as the non-medical factors that influence health outcomes.",
+                options: [
+                    "True",
+                    "False"
+                ],
+                correct: 0,
+                rationale: "The lecture defines social factors as the non-medical factors that influence health outcomes: the conditions in which people are born, grow, work, and live."
+            },
+            {
+                id: 90,
+                question: "Breast cancer incidence is much higher in high-income countries than in low- and middle-income countries, but mortality is similar.",
+                options: [
+                    "True",
+                    "False"
+                ],
+                correct: 0,
+                rationale: "The lecture explains the similar mortality by better treatment availability in high-income countries."
+            },
+            {
+                id: 91,
+                question: "Women of reproductive age (15 to 44 years) have tuberculosis as the third leading cause of death in low-income countries.",
+                options: [
+                    "True",
+                    "False"
+                ],
+                correct: 0,
+                rationale: "The lecture states tuberculosis is the third leading cause of death among women of reproductive age in low-income countries and worldwide."
+            },
+            {
+                id: 92,
+                question: "The lecture states that most health problems that arise today are due to an individual's lifestyle.",
+                options: [
+                    "True",
+                    "False"
+                ],
+                correct: 0,
+                rationale: "This is stated under lifestyle as a social factor."
+            },
+            {
+                id: 93,
+                question: "Cervical cancer is the second most common cancer among women according to the lecture.",
+                options: [
+                    "True",
+                    "False"
+                ],
+                correct: 1,
+                rationale: "The lecture states cervical cancer is the fourth most common type of cancer among women."
+            },
+            {
+                id: 94,
+                question: "Cancers of the breast, lung, and colon are among the top ten causes of death of older women globally.",
+                options: [
+                    "True",
+                    "False"
+                ],
+                correct: 0,
+                rationale: "The lecture states this for older women (60 years and over)."
+            },
+            {
+                id: 95,
+                question: "The lecture states that the rapid rise in women's participation in the labor force has been a mixed blessing.",
+                options: [
+                    "True",
+                    "False"
+                ],
+                correct: 0,
+                rationale: "Work brings income, status, and self-esteem, but also occupational hazards and extra stress."
+            },
+            {
+                id: 96,
+                question: "The lecture lists asthma, food allergies, diabetes mellitus, and cancer among the chronic diseases of childhood.",
+                options: [
+                    "True",
+                    "False"
+                ],
+                correct: 0,
+                rationale: "These are listed under the health risks facing women during childhood."
+            },
+            {
+                id: 97,
+                question: "Pneumonia, diarrhea, and malaria are the main causes of death during the first five years of life.",
+                options: [
+                    "True",
+                    "False"
+                ],
+                correct: 0,
+                rationale: "The lecture states this in the childhood section."
+            },
+            {
+                id: 98,
+                question: "The lecture says that about 99% of maternal deaths occur in developed countries.",
+                options: [
+                    "True",
+                    "False"
+                ],
+                correct: 1,
+                rationale: "The lecture says 99% of some half a million maternal deaths each year occur in developing countries."
             }
         ];
 
