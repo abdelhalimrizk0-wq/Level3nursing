@@ -1,0 +1,562 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quiz</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&family=Noto+Sans:wght@400;600;700&display=swap');
+        body { font-family: 'Noto Sans', 'Cairo', sans-serif; background-color: #ddd6fe; }
+        .card { transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); }
+        .card:hover { transform: translateY(-4px); box-shadow: 0 12px 20px -5px rgba(109, 40, 217, 0.15); }
+        .correct-answer { background-color: #dcfce7 !important; border-color: #22c55e !important; color: #15803d !important; }
+        .wrong-answer { background-color: #fee2e2 !important; border-color: #ef4444 !important; color: #b91c1c !important; }
+        .hidden-content { display: none; }
+        .option-btn { transition: all 0.2s; }
+        .option-btn:disabled { cursor: default; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+        .animate-fade-in { animation: fadeIn 0.3s ease-out forwards; }
+    </style>
+</head>
+<body class="pb-12 bg-violet-200">
+    <div class="max-w-3xl mx-auto px-4 py-8">
+        <div class="bg-purple-100 rounded-2xl shadow-md p-8 mb-8 text-center border-t-4 border-purple-700 relative overflow-hidden">
+            <div class="absolute top-0 right-0 p-4 opacity-10"><i class="fas fa-user-md text-8xl text-purple-800"></i></div>
+
+            <h1 class="text-3xl font-bold text-purple-950 mb-2 font-cairo text-center" dir="auto">Health Promotion During Pregnancy</h1>
+
+            <div class="flex items-center justify-center gap-2 text-purple-900 font-semibold bg-purple-300/60 w-fit mx-auto px-4 py-1 rounded-full text-sm">
+                <i class="fas fa-check-circle"></i> "تم صنع هذا الامتحان بواسطة عبدالحليم رزق"
+            </div>
+        </div>
+        <div id="quiz-container"></div>
+        <div id="result-summary" class="hidden-content bg-purple-100 rounded-2xl shadow-lg p-8 text-center mt-8 border border-purple-300">
+            <h2 class="text-2xl font-bold text-purple-950">Exam Completed</h2>
+            <div class="mt-4 text-4xl font-bold text-purple-700 mb-2">
+                <span id="score-display">0</span> <span class="text-xl text-purple-500" id="total-display"></span>
+            </div>
+            <p id="score-message" class="text-purple-800 mb-6"></p>
+            <button onclick="location.reload()" class="bg-purple-700 text-white px-8 py-3 rounded-xl hover:bg-purple-800 transition shadow-lg hover:shadow-purple-300">
+                <i class="fas fa-redo mr-2"></i> Restart Exam
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // --- 1. QUESTIONS ARRAY (GENERATE EXACTLY 38 QUESTIONS HERE) ---
+        const rawQuizData = [
+            {
+                id: 1,
+                question: "Which condition is linked to smoking as a risk to the baby?",
+                options: [
+                    "Physiologic jaundice of the newborn",
+                    "Sudden infant death syndrome",
+                    "Neonatal hypoglycemia syndrome",
+                    "Cephalohematoma of the scalp"
+                ],
+                correct: 1,
+                rationale: "Risks to the baby include less oxygen and food, stillbirth or miscarriage, premature birth, birth defects, brain and lung damage, SIDS and childhood behavior problems."
+            },
+            {
+                id: 2,
+                question: "According to the lecture, which weeks make up the second trimester?",
+                options: [
+                    "Week 1 to week 12",
+                    "Week 13 to week 28",
+                    "Week 14 to week 26",
+                    "Week 29 to week 40"
+                ],
+                correct: 1,
+                rationale: "Pregnancy lasts about 40 weeks: first trimester weeks 1 to 12, second trimester weeks 13 to 28, third trimester weeks 29 to 40."
+            },
+            {
+                id: 3,
+                question: "Preeclampsia is defined as sudden onset of high blood pressure after which week of pregnancy?",
+                options: [
+                    "20th week",
+                    "12th week",
+                    "28th week",
+                    "34th week"
+                ],
+                correct: 0,
+                rationale: "Preeclampsia is a quick or sudden onset of high blood pressure after the 20th week. If seizures occur, it is called eclampsia."
+            },
+            {
+                id: 4,
+                question: "Pregnancy loss from natural causes before which week is considered a miscarriage?",
+                options: [
+                    "12th week",
+                    "24th week",
+                    "28th week",
+                    "20th week"
+                ],
+                correct: 3,
+                rationale: "Pregnancy loss from natural causes before the 20th week is considered a miscarriage."
+            },
+            {
+                id: 5,
+                question: "Labor before which week of pregnancy is defined as preterm labor?",
+                options: [
+                    "34 weeks",
+                    "37 weeks",
+                    "39 weeks",
+                    "40 weeks"
+                ],
+                correct: 1,
+                rationale: "Going into labor before 37 weeks is a major risk factor for complications for the infant and for future preterm births."
+            },
+            {
+                id: 6,
+                question: "Which symptom should make a pregnant woman stop exercising and call her provider?",
+                options: [
+                    "Mild sweating after warming up",
+                    "Leaking of blood from the vagina",
+                    "Increased energy and stamina",
+                    "Mild muscle fatigue next day"
+                ],
+                correct: 1,
+                rationale: "Warning symptoms include chest pain, persistent rapid heart rate or breathlessness, dizziness, headache, nausea, difficulty walking, contractions and blood or fluid leaking."
+            },
+            {
+                id: 7,
+                question: "When may airlines refuse to let a pregnant woman board a plane, according to the lecture?",
+                options: [
+                    "After 20 weeks",
+                    "After 34 weeks",
+                    "After 28 weeks",
+                    "After 40 weeks"
+                ],
+                correct: 1,
+                rationale: "After 34 weeks airlines may not let a woman board because of the possibility of unexpected delivery on the plane."
+            },
+            {
+                id: 8,
+                question: "What is the total weight a pregnant woman should gain according to the lecture?",
+                options: [
+                    "5 to 7 kg",
+                    "10 to 12 kg",
+                    "15 to 20 kg",
+                    "20 to 25 kg"
+                ],
+                correct: 1,
+                rationale: "The lecture gives 1 to 2 kg in the first trimester, 6 to 7 kg in the second and 3 to 4 kg in the third, with a total of 10 to 12 kg."
+            },
+            {
+                id: 9,
+                question: "Which finding is linked to placental abruption?",
+                options: [
+                    "Painless bleeding in the lower segment",
+                    "Absence of any symptoms or signs",
+                    "Bleeding, cramping or uterine tenderness",
+                    "Severe nausea and vomiting only"
+                ],
+                correct: 2,
+                rationale: "In placental abruption, the placenta separates from the inner uterine wall and can cause bleeding, cramping or uterine tenderness."
+            },
+            {
+                id: 10,
+                question: "Hand washing with soap is the most important hygiene action for a pregnant woman.",
+                options: [
+                    "True",
+                    "False"
+                ],
+                correct: 0,
+                rationale: "The lecture states hand washing with soap is the most important hygiene action, especially before preparing food and after using the toilet."
+            },
+            {
+                id: 11,
+                question: "How much weight is gained during the second trimester?",
+                options: [
+                    "About 6 to 7 kg",
+                    "About 1 to 2 kg",
+                    "About 3 to 4 kg",
+                    "About 8 to 9 kg"
+                ],
+                correct: 0,
+                rationale: "Weight gain is about 1 to 2 kg in the first trimester, 6 to 7 kg in the second trimester and 3 to 4 kg in the third trimester."
+            },
+            {
+                id: 12,
+                question: "Why is dental hygiene especially important during pregnancy?",
+                options: [
+                    "Decreased estrogen thins the enamel of the teeth",
+                    "Calcium is removed from the teeth by the fetus",
+                    "Hormonal changes reduce the flow of saliva daily",
+                    "Increased estrogen swells and sensitizes the gum tissues"
+                ],
+                correct: 3,
+                rationale: "Increased estrogen levels can cause swelling and increased sensitivity in gum tissues, so regular cleaning is important."
+            },
+            {
+                id: 13,
+                question: "Which is a danger sign in the third trimester that requires calling the doctor immediately?",
+                options: [
+                    "Sudden decrease in the baby's activity",
+                    "Occasional painless tightening of the uterus",
+                    "Heartburn",
+                    "Going to the bathroom more often"
+                ],
+                correct: 0,
+                rationale: "Braxton Hicks contractions, heartburn and frequent urination are expected. Painful increasing contractions, bleeding, sudden decrease in baby's activity, extreme swelling and rapid weight gain are danger signs."
+            },
+            {
+                id: 14,
+                question: "Gestational diabetes increases the risk of which two outcomes?",
+                options: [
+                    "Preterm labor and anemia",
+                    "Macrosomia and preeclampsia",
+                    "Placenta previa and abruption",
+                    "Miscarriage and hyperemesis"
+                ],
+                correct: 1,
+                rationale: "Gestational diabetes increases the risk of a baby that is too large, called macrosomia, and of preeclampsia."
+            },
+            {
+                id: 15,
+                question: "How often should a pregnant woman visit the antenatal clinic during the 7th to 8th months?",
+                options: [
+                    "Every 2 weeks",
+                    "Every month",
+                    "Every week",
+                    "Every 3 days"
+                ],
+                correct: 0,
+                rationale: "Visits are monthly in the first and second trimester, every 2 weeks in the 7th to 8th months, and every week during the 9th month."
+            },
+            {
+                id: 16,
+                question: "A pregnant woman should take any over the counter cough syrup or pain reliever freely.",
+                options: [
+                    "True",
+                    "False"
+                ],
+                correct: 1,
+                rationale: "The lecture advises avoiding non essential medicines and medicines such as cough syrups, laxatives and pain relievers not prescribed by a health worker."
+            },
+            {
+                id: 17,
+                question: "Which tip is advised for varicose veins in pregnancy?",
+                options: [
+                    "Sit with her legs crossed often",
+                    "Stand for long periods daily",
+                    "Sit with legs up as often as possible",
+                    "Gain extra weight to reduce pressure"
+                ],
+                correct: 2,
+                rationale: "The woman should avoid long standing, avoid crossing legs, avoid excess weight gain, sit with legs up and sleep with legs higher than the body."
+            },
+            {
+                id: 18,
+                question: "A pregnant woman is advised to rest for a few minutes every 1 to 2 hours if she works throughout pregnancy.",
+                options: [
+                    "True",
+                    "False"
+                ],
+                correct: 0,
+                rationale: "The lecture advises resting for a few minutes every 1 to 2 hours, which also helps her enjoy her pregnancy."
+            },
+            {
+                id: 19,
+                question: "Which daily intake of folic acid does the lecture recommend to reduce birth defects?",
+                options: [
+                    "1 mg",
+                    "5 mg",
+                    "10 mg",
+                    "0.1 mg"
+                ],
+                correct: 0,
+                rationale: "The lecture lists folic acid 1 mg per day to reduce the risk of birth defects."
+            },
+            {
+                id: 20,
+                question: "Which immunization is described as essential during antenatal care for the protection of the woman and her baby?",
+                options: [
+                    "BCG",
+                    "Oral polio",
+                    "Tetanus toxoid",
+                    "Measles"
+                ],
+                correct: 2,
+                rationale: "Tetanus toxoid immunization is the best protection against tetanus for the woman and her baby and should follow the schedule on her card."
+            },
+            {
+                id: 21,
+                question: "Which condition is described as extreme sadness or worry that can affect fetal development?",
+                options: [
+                    "Hyperemesis gravidarum",
+                    "Depression and anxiety",
+                    "Gestational diabetes",
+                    "Preeclampsia"
+                ],
+                correct: 1,
+                rationale: "Extreme sadness or worry during pregnancy or postpartum can affect fetal development, and the provider should be contacted if there are thoughts of harming the fetus or self."
+            },
+            {
+                id: 22,
+                question: "Breastfeeding provides some contraceptive protection if the woman is exclusively breastfeeding until her first menstrual period returns, though less than 100% effective.",
+                options: [
+                    "True",
+                    "False"
+                ],
+                correct: 0,
+                rationale: "The lecture states exclusive breastfeeding gives a degree of contraceptive protection, though it is less than 100% effective."
+            },
+            {
+                id: 23,
+                question: "What is the advised caffeine limit in the second trimester according to the lecture?",
+                options: [
+                    "No more than 1 cup of coffee or tea daily",
+                    "No more than 3 cups of coffee or tea daily",
+                    "No more than 5 cups of coffee or tea daily",
+                    "No caffeine at all in any form"
+                ],
+                correct: 0,
+                rationale: "In the second trimester, caffeine is limited to no more than one cup of coffee or tea per day."
+            },
+            {
+                id: 24,
+                question: "What is the most common cause of first trimester miscarriage?",
+                options: [
+                    "Chromosomal problems",
+                    "Maternal infection",
+                    "Placental abruption",
+                    "Uterine fibroids"
+                ],
+                correct: 0,
+                rationale: "The lecture states that the most common cause of first trimester miscarriage is chromosomal problems. Pregnancy loss before the 20th week is a miscarriage."
+            },
+            {
+                id: 25,
+                question: "Which clinical picture matches placenta previa in the lecture?",
+                options: [
+                    "Painful bleeding with uterine tenderness",
+                    "Bleeding with severe headache and swelling",
+                    "Bleeding with nausea and vomiting",
+                    "Painless bleeding in the second and third trimesters"
+                ],
+                correct: 3,
+                rationale: "Placenta previa occurs when the placenta implants in the lower uterine segment and can cause painless bleeding in the second and third trimesters. Abruption causes pain and tenderness."
+            },
+            {
+                id: 26,
+                question: "Infants do best when they are born before 39 weeks of pregnancy.",
+                options: [
+                    "True",
+                    "False"
+                ],
+                correct: 1,
+                rationale: "Infants do best if born after 39 or 40 weeks. The lungs, liver and brain grow crucially between 37 and 39 weeks."
+            },
+            {
+                id: 27,
+                question: "Braxton Hicks contractions are usually painful and occur at regular intervals.",
+                options: [
+                    "True",
+                    "False"
+                ],
+                correct: 1,
+                rationale: "Braxton Hicks contractions are occasional random tightening of the uterus that are usually not painful."
+            },
+            {
+                id: 28,
+                question: "Which daily iron intake does the lecture recommend during pregnancy?",
+                options: [
+                    "About 5 mg",
+                    "About 100 mg",
+                    "About 300 mg",
+                    "About 30 mg"
+                ],
+                correct: 3,
+                rationale: "Iron intake of about 30 mg per day reduces the risk of anemia later in pregnancy."
+            },
+            {
+                id: 29,
+                question: "Which infection is caused by a parasite found in cat feces and raw meat, especially pork?",
+                options: [
+                    "Cytomegalovirus",
+                    "Chickenpox",
+                    "Hepatitis",
+                    "Toxoplasmosis"
+                ],
+                correct: 3,
+                rationale: "Toxoplasmosis is caused by a parasite in cat feces and raw meat. Symptoms are mild in adults but it can harm the developing baby, especially in the first trimester."
+            },
+            {
+                id: 30,
+                question: "At which time is the glucose challenge screening test usually done to detect gestational diabetes?",
+                options: [
+                    "8 to 12 weeks",
+                    "16 to 20 weeks",
+                    "24 to 28 weeks",
+                    "34 to 36 weeks"
+                ],
+                correct: 2,
+                rationale: "Gestational diabetes is usually found by a two step procedure: the glucose challenge screening around 24 to 28 weeks, then the oral glucose tolerance test."
+            },
+            {
+                id: 31,
+                question: "Which minimum weekly exercise does ACOG recommend, as cited in the lecture?",
+                options: [
+                    "60 minutes of vigorous intensity activity",
+                    "300 minutes of light intensity activity",
+                    "150 minutes of moderate intensity aerobic activity",
+                    "90 minutes of strength training only"
+                ],
+                correct: 2,
+                rationale: "ACOG recommends at least 150 minutes of moderate intensity aerobic activity every week, after talking to the doctor."
+            },
+            {
+                id: 32,
+                question: "Which daily calorie intake does the lecture recommend for a pregnant woman?",
+                options: [
+                    "About 1500 calories",
+                    "About 2000 calories",
+                    "About 3000 calories",
+                    "About 4000 calories"
+                ],
+                correct: 2,
+                rationale: "The lecture states about 3000 calories per day to support the rapid growth of the fetus and her changing body."
+            },
+            {
+                id: 33,
+                question: "Which food should be avoided in the second trimester because of high mercury levels?",
+                options: [
+                    "Salmon, sardines and trout",
+                    "Well cooked chicken and turkey",
+                    "Hard boiled eggs and cheese",
+                    "Shark, swordfish and mackerel"
+                ],
+                correct: 3,
+                rationale: "The lecture lists shark, swordfish, mackerel and white snapper as having high levels of mercury."
+            },
+            {
+                id: 34,
+                question: "Which risk of smoking applies to the woman during pregnancy according to the lecture?",
+                options: [
+                    "Gestational diabetes",
+                    "Hyperemesis gravidarum",
+                    "Placenta previa",
+                    "Iron deficiency anemia"
+                ],
+                correct: 2,
+                rationale: "Smoking increases the woman's risk of uterine infection, high blood pressure or preeclampsia, placenta previa, premature birth and postpartum depression."
+            },
+            {
+                id: 35,
+                question: "What should a woman do if she feels faint while lying on her back?",
+                options: [
+                    "Sit up quickly",
+                    "Turn onto her right side",
+                    "Stand up immediately",
+                    "Turn onto her left side"
+                ],
+                correct: 3,
+                rationale: "If she feels faint while lying on her back she should turn onto her left side. If faint while standing, find a seat quickly."
+            },
+            {
+                id: 36,
+                question: "The flu most likely affects the developing baby more than it affects the woman.",
+                options: [
+                    "True",
+                    "False"
+                ],
+                correct: 1,
+                rationale: "The lecture says the woman is more likely to become very ill with flu, while the flu most likely will not affect the developing baby."
+            },
+            {
+                id: 37,
+                question: "Which advice helps prevent constipation in early pregnancy?",
+                options: [
+                    "Eat high fiber foods and drink plenty of water",
+                    "Reduce all fluids in the evening hours",
+                    "Avoid exercise completely during pregnancy",
+                    "Eat low fiber refined foods and sweets"
+                ],
+                correct: 0,
+                rationale: "To prevent constipation the woman should eat high fiber foods, exercise regularly and drink plenty of water."
+            },
+            {
+                id: 38,
+                question: "Hyperemesis gravidarum often lessens by the 20th week of pregnancy.",
+                options: [
+                    "True",
+                    "False"
+                ],
+                correct: 0,
+                rationale: "The lecture states that the condition of severe persistent nausea and vomiting often lessens by the 20th week."
+            }
+        ];
+
+        // --- 2. SHUFFLE & RENDER LOGIC (DO NOT EDIT) ---
+        const quizData = rawQuizData.map(q => {
+            const opts = q.options.map((text, i) => ({ text, isCorrect: i === q.correct }));
+            for (let i = opts.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [opts[i], opts[j]] = [opts[j], opts[i]];
+            }
+            return { ...q, options: opts.map(o => o.text), correct: opts.findIndex(o => o.isCorrect) };
+        });
+
+        const container = document.getElementById('quiz-container');
+        let score = 0;
+        let answeredCount = 0;
+
+        function renderQuiz() {
+            document.getElementById('total-display').innerText = `/ ${quizData.length}`;
+            container.innerHTML = quizData.map((q, index) => {
+                return `
+                <div class="card bg-purple-100 rounded-xl p-6 mb-6 border border-purple-300 shadow-sm">
+                    <div class="flex justify-between items-center mb-4 border-b border-purple-200 pb-3">
+                        <span class="bg-purple-700 text-white text-xs font-bold px-3 py-1 rounded-full">Question ${index + 1}</span>
+                        ${q.options.length === 2 ? '<span class="bg-fuchsia-700 text-white text-xs font-bold px-2 py-1 rounded-md">True/False</span>' : ''}
+                    </div>
+                    <h3 class="text-purple-950 font-bold mb-6 text-lg leading-relaxed font-cairo" style="direction: ltr; text-align: left;">${q.question}</h3>
+                    <div class="grid gap-3 ${q.options.length === 2 ? 'grid-cols-2' : ''}">
+                        ${q.options.map((opt, i) => `<button onclick="checkAnswer(${index}, ${i})" class="option-btn option-btn-${index} w-full text-left px-5 py-4 rounded-xl border border-purple-300 hover:bg-purple-200 hover:border-purple-500 focus:outline-none flex items-center justify-between group bg-purple-50"><span class="font-medium text-purple-900 group-hover:text-purple-950 font-sans">${opt}</span></button>`).join('')}
+                    </div>
+                    <div id="feedback-${index}" class="hidden-content mt-6 rounded-xl p-5 border animate-fade-in text-left">
+                        <p class="text-sm leading-relaxed"><strong>Rationale:</strong> ${q.rationale}</p>
+                    </div>
+                </div>`;
+            }).join('');
+        }
+
+        window.checkAnswer = function(qIndex, optIndex) {
+            const q = quizData[qIndex];
+            const feedback = document.getElementById(`feedback-${qIndex}`);
+            const btns = document.querySelectorAll(`.option-btn-${qIndex}`);
+            if (!feedback.classList.contains('hidden-content')) return;
+            feedback.classList.remove('hidden-content');
+            btns.forEach((btn, i) => {
+                btn.disabled = true;
+                if (i === q.correct) {
+                    btn.classList.add('correct-answer');
+                    btn.innerHTML += '<i class="fas fa-check float-right"></i>';
+                } else if (i === optIndex) {
+                    btn.classList.add('wrong-answer');
+                    btn.innerHTML += '<i class="fas fa-times float-right"></i>';
+                } else {
+                    btn.classList.add('opacity-50');
+                }
+            });
+            if (optIndex === q.correct) {
+                score++;
+                feedback.classList.add('correct-answer');
+            } else {
+                feedback.classList.add('wrong-answer');
+            }
+            answeredCount++;
+            if (answeredCount === quizData.length) {
+                document.getElementById('result-summary').classList.remove('hidden-content');
+                document.getElementById('score-display').innerText = score;
+                document.getElementById('score-message').innerText = (score / quizData.length * 100) >= 50 ? "Good Job!" : "Keep Studying";
+                setTimeout(() => window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' }), 500);
+            }
+        };
+
+        renderQuiz();
+    </script>
+</body>
+</html>
