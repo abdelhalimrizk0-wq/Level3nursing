@@ -264,7 +264,48 @@
     "emoji": "🌟",
     "color": "#fca5a5",
     "department": "obgyn",
-    "lectures": []
+    "lectures": [
+      {
+        "name": "1 - Introduction of Health Promotion",
+        "file": "quizzes/1 - Introduction of Health Promotion.html",
+        "questions": 0
+      },
+      {
+        "name": "2 - Health Promotion for Newborn and Infancy",
+        "file": "quizzes/2 - Health Promotion for Newborn and Infancy.html",
+        "questions": 0
+      },
+      {
+        "name": "3 - Health Promotion for Girl Children",
+        "file": "quizzes/3 - Health Promotion for Girl Children.html",
+        "questions": 0
+      },
+      {
+        "name": "4 - Health Promotion During Adolescence",
+        "file": "quizzes/4 - Health Promotion During Adolescence.html",
+        "questions": 0
+      },
+      {
+        "name": "5 - Health Promotion During Pregnancy",
+        "file": "quizzes/5 - Health Promotion During Pregnancy.html",
+        "questions": 0
+      },
+      {
+        "name": "6 - Health Promotion During Labor",
+        "file": "quizzes/6 - Health Promotion During Labor.html",
+        "questions": 0
+      },
+      {
+        "name": "7 - Health Promotion During Postpartum Period",
+        "file": "quizzes/7 - Health Promotion During Postpartum Period.html",
+        "questions": 0
+      },
+      {
+        "name": "8 - Health Promotion During Menopause",
+        "file": "quizzes/8 - Health Promotion During Menopause.html",
+        "questions": 0
+      }
+    ]
   },
   {
     "id": "pediatric-theory",
