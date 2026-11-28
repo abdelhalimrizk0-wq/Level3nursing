@@ -238,28 +238,58 @@
     "department": "obgyn",
     "lectures": [
       {
-        "name": "Ventilator-associated events",
-        "file": "quizzes/Ventilator-associated events.html",
+        "name": "1 - Cardiac Surgery",
+        "file": "quizzes/1 - Cardiac Surgery.html",
         "questions": 0
       },
       {
-        "name": "Cardiac Surgery",
-        "file": "quizzes/Cardiac Surgery.html",
+        "name": "2 - Rehabilitation of ICU Patients",
+        "file": "quizzes/2 - Rehabilitation of ICU Patients.html",
         "questions": 0
       },
       {
-        "name": "Acid-base disorders",
-        "file": "quizzes/Acid-base disorders.html",
+        "name": "3 - Stress Ulcer in ICU Patients",
+        "file": "quizzes/3 - Stress Ulcer in ICU Patients.html",
         "questions": 0
       },
       {
-        "name": "Stress Ulcer in ICU Patients",
-        "file": "quizzes/Stress Ulcer in ICU Patients.html",
+        "name": "4 - Disseminated Intravascular Coagulation",
+        "file": "quizzes/4 - Disseminated Intravascular Coagulation.html",
         "questions": 0
       },
       {
-        "name": "Glycemic Control in Critically Ill Patients",
-        "file": "quizzes/Glycemic Control in Critically Ill Patients.html",
+        "name": "5 - Ventilator-Associated Events",
+        "file": "quizzes/5 - Ventilator-Associated Events.html",
+        "questions": 0
+      },
+      {
+        "name": "6 - Fulminant Hepatic Failure",
+        "file": "quizzes/6 - Fulminant Hepatic Failure.html",
+        "questions": 0
+      },
+      {
+        "name": "7 - Acid-Base Disorders",
+        "file": "quizzes/7 - Acid-Base Disorders.html",
+        "questions": 0
+      },
+      {
+        "name": "8 - Nutritional Support for Critically Ill Patients",
+        "file": "quizzes/8 - Nutritional Support for Critically Ill Patients.html",
+        "questions": 0
+      },
+      {
+        "name": "9 - Guillain-Barre Syndrome and Myasthenia Gravis",
+        "file": "quizzes/9 - Guillain-Barre Syndrome and Myasthenia Gravis.html",
+        "questions": 0
+      },
+      {
+        "name": "10 - Glycemic Control in Critically Ill Patients",
+        "file": "quizzes/10 - Glycemic Control in Critically Ill Patients.html",
+        "questions": 0
+      },
+      {
+        "name": "11 - Multiple-Organ Dysfunction Syndrome",
+        "file": "quizzes/11 - Multiple-Organ Dysfunction Syndrome.html",
         "questions": 0
       },
       {
