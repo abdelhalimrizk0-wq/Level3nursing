@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quiz</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&family=Noto+Sans:wght@400;600;700&display=swap');
+        body { font-family: 'Noto Sans', 'Cairo', sans-serif; background-color: #ddd6fe; }
+        .card { transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); }
+        .card:hover { transform: translateY(-4px); box-shadow: 0 12px 20px -5px rgba(109, 40, 217, 0.15); }
+        .correct-answer { background-color: #dcfce7 !important; border-color: #22c55e !important; color: #15803d !important; }
+        .wrong-answer { background-color: #fee2e2 !important; border-color: #ef4444 !important; color: #b91c1c !important; }
+        .hidden-content { display: none; }
+        .option-btn { transition: all 0.2s; }
+        .option-btn:disabled { cursor: default; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+        .animate-fade-in { animation: fadeIn 0.3s ease-out forwards; }
+    </style>
+</head>
+<body class="pb-12 bg-violet-200">
+    <div class="max-w-3xl mx-auto px-4 py-8">
+        <div class="bg-purple-100 rounded-2xl shadow-md p-8 mb-8 text-center border-t-4 border-purple-700 relative overflow-hidden">
+            <div class="absolute top-0 right-0 p-4 opacity-10"><i class="fas fa-user-md text-8xl text-purple-800"></i></div>
+
+            <h1 class="text-3xl font-bold text-purple-950 mb-2 font-cairo text-center" dir="auto">Lecture 8: Nutritional Support for Critically Ill Patients</h1>
+
+            <div class="flex items-center justify-center gap-2 text-purple-900 font-semibold bg-purple-300/60 w-fit mx-auto px-4 py-1 rounded-full text-sm">
+                <i class="fas fa-check-circle"></i> "تم صنع هذا الامتحان بواسطة عبدالحليم رزق"
+            </div>
+        </div>
+        <div id="quiz-container"></div>
+        <div id="result-summary" class="hidden-content bg-purple-100 rounded-2xl shadow-lg p-8 text-center mt-8 border border-purple-300">
+            <h2 class="text-2xl font-bold text-purple-950">Exam Completed</h2>
+            <div class="mt-4 text-4xl font-bold text-purple-700 mb-2">
+                <span id="score-display">0</span> <span class="text-xl text-purple-500" id="total-display"></span>
+            </div>
+            <p id="score-message" class="text-purple-800 mb-6"></p>
+            <button onclick="location.reload()" class="bg-purple-700 text-white px-8 py-3 rounded-xl hover:bg-purple-800 transition shadow-lg hover:shadow-purple-300">
+                <i class="fas fa-redo mr-2"></i> Restart Exam
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // --- 1. QUESTIONS ARRAY (GENERATE EXACTLY 173 QUESTIONS HERE) ---
+        const rawQuizData = [
+            {"id": 1, "question": "What happens to the basal metabolic rate in response to critical illness stress?", "options": ["It falls, reducing energy requirements", "It stays the same", "It becomes zero", "It rises, increasing energy and protein requirements"], "correct": 3, "rationale": "In response to stress the basal metabolic rate rises, increasing energy and especially protein requirements."},
+            {"id": 2, "question": "What is the main goal of nutritional support in critically ill patients?", "options": ["To cure the underlying disease", "To replace drug therapy", "To reduce hospital stay only", "To prevent the development of malnutrition"], "correct": 3, "rationale": "Nutritional support is an adjunctive therapy whose main goal is to prevent malnutrition."},
+            {"id": 3, "question": "What determines the route of feeding, enteral or parenteral?", "options": ["Patient preference only", "Cost of the formula", "Hospital policy only", "Presence of a functioning intestine and hemodynamic status"], "correct": 3, "rationale": "The route depends on a functioning intestine and the patient's hemodynamic status."},
+            {"id": 4, "question": "Metabolism is defined as what?", "options": ["The sum of all chemical reactions within an organism", "The breakdown of food only", "The building of tissue only", "The excretion of waste"], "correct": 0, "rationale": "Metabolism is the sum of all chemical reactions in an organism."},
+            {"id": 5, "question": "A hypermetabolic state is defined as what?", "options": ["An increase in energy demands accompanying a significant insult", "A progressive loss of lean body mass", "A decrease in energy needs", "A state of building tissue"], "correct": 0, "rationale": "Hypermetabolic state is an increase in energy demands that accompanies any significant physiologic or psychologic insult."},
+            {"id": 6, "question": "A hypercatabolic state is defined as what?", "options": ["An increase in energy demands", "A state of growth and building", "Progressive loss of lean body mass in response to a significant insult", "A reduction in metabolism"], "correct": 2, "rationale": "Hypercatabolism is a progressive loss of lean body mass after a significant insult."},
+            {"id": 7, "question": "Anabolism centers around what?", "options": ["Growth and building of larger complex molecules", "Breaking down molecules for energy", "Excretion of waste", "Digestion of food only"], "correct": 0, "rationale": "Anabolism builds small simple molecules into larger complex ones."},
+            {"id": 8, "question": "Which process is an example of anabolism?", "options": ["Gluconeogenesis", "Glycolysis", "Lipolysis", "Proteolysis"], "correct": 0, "rationale": "Gluconeogenesis, producing glucose from noncarbohydrate sources, is the anabolism example."},
+            {"id": 9, "question": "Which hormone is involved in anabolism?", "options": ["Cortisol", "Glucagon", "Adrenaline", "Insulin"], "correct": 3, "rationale": "Anabolic hormones are estrogen, insulin, growth hormone and testosterone."},
+            {"id": 10, "question": "Catabolism is best described as what?", "options": ["Building small molecules into large ones", "Storing fat", "Breaking large complex molecules into smaller simple ones", "Forming new cells"], "correct": 2, "rationale": "Catabolism breaks large complex molecules into smaller simple ones for energy."},
+            {"id": 11, "question": "Which process is an example of catabolism?", "options": ["Gluconeogenesis", "Glycolysis", "Protein synthesis", "Fat storage"], "correct": 1, "rationale": "Glycolysis is the catabolism example and is almost the reverse of gluconeogenesis."},
+            {"id": 12, "question": "Which hormones are involved in catabolism?", "options": ["Estrogen, insulin and testosterone", "Growth hormone and insulin", "Estrogen and testosterone", "Adrenaline, cortisol, cytokines and glucagon"], "correct": 3, "rationale": "Catabolic hormones are adrenaline, cortisol, cytokines and glucagon."},
+            {"id": 13, "question": "How does the body respond in simple starvation?", "options": ["It reduces the basal metabolic rate and preserves protein", "It raises the basal metabolic rate and breaks down protein", "It breaks down protein first", "It stores fat"], "correct": 0, "rationale": "In simple starvation the body conserves energy and preserves protein stores as much as possible."},
+            {"id": 14, "question": "Which event causes physiological stress?", "options": ["Mild exercise", "Burns", "Normal sleep", "A short walk"], "correct": 1, "rationale": "Physiological stress occurs in response to infection, illness or injury including surgery, burns and tissue damage."},
+            {"id": 15, "question": "What is the overall effect of the stress response?", "options": ["A fall in metabolic rate", "No change in energy needs", "Reduced protein breakdown", "A rise in metabolic rate with increased energy requirement"], "correct": 3, "rationale": "The metabolic rate rises, increasing energy requirements."},
+            {"id": 16, "question": "What happens to insulin secretion during critical illness?", "options": ["It is increased", "It is unchanged", "It stops completely", "It is reduced"], "correct": 3, "rationale": "Insulin secretion is reduced while glucagon is increased."},
+            {"id": 17, "question": "Which hormone increases during critical illness to break down energy stores?", "options": ["Insulin", "Glucagon", "Estrogen", "Testosterone"], "correct": 1, "rationale": "Glucagon is responsible for catabolism of energy stores and increases."},
+            {"id": 18, "question": "Critically ill patients are at high risk of developing what?", "options": ["Hypoglycemia", "Hypercalcemia only", "Hyperglycemia", "Polycythemia"], "correct": 2, "rationale": "Reduced insulin and mobilized glucose stores cause high risk of hyperglycemia."},
+            {"id": 19, "question": "Hyperglycemia in critical illness may lead to which problem?", "options": ["Faster wound healing", "Improved immunity", "Improved electrolyte balance", "Impaired wound healing"], "correct": 3, "rationale": "Hyperglycemia may lead to impaired wound healing, fluid and electrolyte imbalance and impaired immune function."},
+            {"id": 20, "question": "Why are protein stores broken down in the stress response?", "options": ["To store protein", "To make essential proteins and glucose from amino acids", "To build muscle", "To lower glucose"], "correct": 1, "rationale": "Protein is broken down to repair tissue, make inflammatory mediators and form glucose."},
+            {"id": 21, "question": "Which inflammatory mediator is made from protein?", "options": ["Insulin", "Glucagon", "Cortisol", "C-reactive protein"], "correct": 3, "rationale": "Protein is used to manufacture inflammatory mediators such as C-reactive protein."},
+            {"id": 22, "question": "Why is muscle wasting visible in critically ill patients?", "options": ["Excess protein intake", "Excess exercise", "Low fluid intake", "Protein degradation and lack of protein synthesis"], "correct": 3, "rationale": "Protein degradation and lack of synthesis cause visible muscle wastage."},
+            {"id": 23, "question": "Which cytokine causes anorexia and loss of appetite?", "options": ["Insulin", "Cachetin", "Glucagon", "Adrenaline"], "correct": 1, "rationale": "Immune factors such as cachetin cause anorexia and loss of appetite."},
+            {"id": 24, "question": "Which hormones are counter-regulatory hormones?", "options": ["Glucagon, cortisol, catecholamines and growth hormone", "Insulin and estrogen", "Testosterone and insulin", "Estrogen and growth hormone"], "correct": 0, "rationale": "Counter-regulatory hormones are glucagon, cortisol, catecholamines and growth hormone."},
+            {"id": 25, "question": "What do counter-regulatory hormones do to glucose metabolism?", "options": ["Lower hepatic glucose production", "Improve peripheral utilization", "Increase insulin release", "Raise hepatic glucose production and impair peripheral utilization"], "correct": 3, "rationale": "They raise hepatic glucose production and impair peripheral glucose utilization."},
+            {"id": 26, "question": "What do catecholamines do to insulin release?", "options": ["They stimulate it", "They inhibit it and promote glucagon secretion", "They have no effect", "They stop glucagon"], "correct": 1, "rationale": "Catecholamines inhibit insulin release by beta cells and promote glucagon secretion."},
+            {"id": 27, "question": "How does cortisol raise blood glucose?", "options": ["By stimulating insulin release", "By stimulating gluconeogenesis and reducing glucose utilization", "By increasing glucose uptake", "By storing glycogen"], "correct": 1, "rationale": "Cortisol stimulates gluconeogenesis and reduces utilization; it also breaks down muscle protein."},
+            {"id": 28, "question": "Which cytokines increase insulin resistance?", "options": ["Insulin and glucagon", "Cortisol and adrenaline", "TNF-alpha, interleukin-1 and interleukin-6", "Estrogen and testosterone"], "correct": 2, "rationale": "Elevated TNF-alpha, IL-1 and IL-6 increase insulin resistance."},
+            {"id": 29, "question": "Malnutrition is defined as an alteration of what?", "options": ["Body temperature", "Blood pressure", "Body composition from nutrient deficiencies", "Heart rhythm"], "correct": 2, "rationale": "Malnutrition is an alteration in body composition from macro and micronutrient deficiencies reducing body cell mass."},
+            {"id": 30, "question": "Which tissue does the body break down first for energy in malnutrition?", "options": ["Adipose tissue", "Protein", "Brain tissue", "Bone"], "correct": 0, "rationale": "The body first breaks down adipose tissue and later uses protein."},
+            {"id": 31, "question": "Using protein for energy results in what?", "options": ["Negative nitrogen balance", "Positive nitrogen balance", "Balanced nitrogen", "Excess fat"], "correct": 0, "rationale": "Protein use results in negative nitrogen balance."},
+            {"id": 32, "question": "Where is loss of organ weight greatest in malnutrition?", "options": ["The liver and intestine", "The nervous system", "The heart and kidneys", "The skin"], "correct": 0, "rationale": "Loss is greatest in liver and intestine, intermediate in heart and kidneys, and least in the nervous system."},
+            {"id": 33, "question": "Where is loss of organ weight least in malnutrition?", "options": ["The liver", "The intestine", "The nervous system", "The kidneys"], "correct": 2, "rationale": "Loss is least in the nervous system."},
+            {"id": 34, "question": "How long can glycogen stores last in Phase I?", "options": ["1 to 2 hours", "3 to 5 days", "8 to 12 hours", "2 weeks"], "correct": 2, "rationale": "Glycogen stores last as long as 8 to 12 hours."},
+            {"id": 35, "question": "What does the body use after glycogen is depleted?", "options": ["Amino acids from protein and fatty acids", "Only glucose", "Only vitamins", "Only water"], "correct": 0, "rationale": "After glycogen, amino acids and fatty acids are used."},
+            {"id": 36, "question": "What is Phase II of malnutrition called?", "options": ["Initial phase", "Available opportunity", "Final phase", "Recovery"], "correct": 1, "rationale": "Phase II is the phase of available opportunity."},
+            {"id": 37, "question": "What happens to catecholamine, cortisol and glucagon in the phase of available opportunity?", "options": ["They rise while insulin drops", "All rise", "All drop", "They drop while insulin rises"], "correct": 3, "rationale": "Catecholamine, cortisol and glucagon drop and insulin rises."},
+            {"id": 38, "question": "What happens if caloric supply is inadequate in phase II?", "options": ["Anabolism begins", "Catabolism continues and multiple organ failure occurs", "Recovery occurs", "Insulin falls only"], "correct": 1, "rationale": "Without enough calories catabolism continues and leads to multiple organ failure."},
+            {"id": 39, "question": "Which is a cause of inadequate intake?", "options": ["Fever", "Dysphagia", "Diarrhea", "Enteritis"], "correct": 1, "rationale": "Inadequate intake includes anorexia, dysphagia and other eating disorders."},
+            {"id": 40, "question": "Which is a cause of increased requirements?", "options": ["Dysphagia", "Enteritis", "Vomiting", "Hyperthyroidism"], "correct": 3, "rationale": "Increased requirements include fever, infection, trauma, stress, burn, hyperthyroidism, surgery and pregnancy."},
+            {"id": 41, "question": "Which is a cause of inadequate absorption?", "options": ["Surgical removal of bowel", "Burns", "Fever", "Anorexia"], "correct": 0, "rationale": "Inadequate absorption includes chronic GI disorder, enteritis, GI tumor and bowel resection."},
+            {"id": 42, "question": "Which is a cause of increased excretion?", "options": ["Draining fistulas or abscesses", "Anorexia", "Pregnancy", "Enteritis"], "correct": 0, "rationale": "Increased excretion includes vomiting, diarrhea, draining fistulas, dialysis and blood loss."},
+            {"id": 43, "question": "Decreased respiratory muscle mass in malnutrition causes what?", "options": ["Better lung function", "Impaired lung function and prolonged mechanical ventilation", "Shorter ventilation", "Improved defense"], "correct": 1, "rationale": "Decreased respiratory muscle mass alters pulmonary defense, impairs lung function and prolongs MV."},
+            {"id": 44, "question": "Which complication results from impaired host defenses in malnutrition?", "options": ["Nosocomial infection", "Faster healing", "Better immunity", "Gut integrity"], "correct": 0, "rationale": "Impaired immune system leads to nosocomial infection."},
+            {"id": 45, "question": "Altered gut integrity allows what?", "options": ["Better absorption", "Passage of flora to the circulation", "Faster motility", "Stronger barrier"], "correct": 1, "rationale": "Altered gut integrity allows passage of flora into the circulation."},
+            {"id": 46, "question": "Overfeeding is especially likely when which type of nutrition is used?", "options": ["Parenteral nutrition", "Oral nutrition", "Enteral nutrition", "Breast milk"], "correct": 0, "rationale": "Overfeeding may occur especially if parenteral nutrition is used."},
+            {"id": 47, "question": "Excess calories from high carbohydrate feeding increase what?", "options": ["Fat breakdown", "Oxygen saturation", "Lung compliance", "Oxygen consumption and metabolic rate"], "correct": 3, "rationale": "High CHO converted to fat increases oxygen consumption and metabolic rate."},
+            {"id": 48, "question": "High carbohydrate feeding may cause what in the respiratory system?", "options": ["Improved ventilation", "Respiratory muscle fatigue or failure", "Reduced CO2", "Lower ventilation needs"], "correct": 1, "rationale": "High CHO increases ventilation requirements and may cause respiratory muscle fatigue or failure."},
+            {"id": 49, "question": "Hyperglycemia causes hyperinsulinemia with increased transport of what into cells?", "options": ["Sodium and chloride", "Calcium and magnesium", "Iron and zinc", "Potassium and phosphate"], "correct": 3, "rationale": "It increases transport of potassium and phosphate into the cells."},
+            {"id": 50, "question": "What load of total energy expenditure causes fatty deposition, cholestasis and hepatomegaly?", "options": ["More than 50%", "More than 20%", "More than 150%", "More than 10%"], "correct": 2, "rationale": "A fat or carbohydrate load greater than 150% of energy expenditure causes these."},
+            {"id": 51, "question": "Excess lipid administration leads to an increase in what?", "options": ["Serum triglycerides", "Serum urea", "Serum albumin", "Serum sodium"], "correct": 0, "rationale": "Excess lipid increases serum triglycerides."},
+            {"id": 52, "question": "Excess protein administration leads to an increase in what?", "options": ["Serum triglycerides", "Serum glucose", "Production of urea", "Serum albumin"], "correct": 2, "rationale": "Excess protein increases urea production."},
+            {"id": 53, "question": "Which is a goal of nutritional management?", "options": ["Preserving body mass", "Increasing catabolism", "Increasing infection", "Reducing gut function"], "correct": 0, "rationale": "Goals include preserving body mass, decreasing catabolism, maintaining organ function and gut function, improving wound healing and decreasing infection."},
+            {"id": 54, "question": "What is the first step of nutritional management?", "options": ["Determine the feeding route", "Assess nutritional status", "Determine timing", "Determine supplements"], "correct": 1, "rationale": "The first step is nutritional assessment."},
+            {"id": 55, "question": "Within how long should all hospitalized patients be screened for malnutrition?", "options": ["24 hours of admission", "1 week of admission", "1 month of admission", "At discharge"], "correct": 0, "rationale": "All hospitalized patients are screened within 24 hours of admission."},
+            {"id": 56, "question": "Which is a goal of nutritional assessment?", "options": ["To identify patients at risk of malnutrition", "To prescribe antibiotics", "To measure blood pressure", "To check vision"], "correct": 0, "rationale": "Goals are to identify those with or at risk of malnutrition, quantify its degree and monitor adequacy of therapy."},
+            {"id": 57, "question": "Recent unintentional weight loss of 10% to 20% indicates what?", "options": ["Mild malnutrition", "Severe malnutrition", "Normal weight change", "Moderate protein-calorie malnutrition"], "correct": 3, "rationale": "Loss of 10 to 20% indicates moderate and more than 20% severe protein-calorie malnutrition."},
+            {"id": 58, "question": "Weight loss of more than 20% indicates what?", "options": ["Moderate malnutrition", "Mild malnutrition", "Severe protein-calorie malnutrition", "Normal change"], "correct": 2, "rationale": "More than 20% indicates severe protein-calorie malnutrition."},
+            {"id": 59, "question": "Over what period are weight changes asked in the dietary history?", "options": ["The past 1 day", "The past 1 week", "The past 6 months", "The past 10 years"], "correct": 2, "rationale": "Weight changes over the past 6 months are assessed."},
+            {"id": 60, "question": "Where is muscle wasting usually first evidenced?", "options": ["Biceps", "Calf", "Forearm", "Quadriceps"], "correct": 3, "rationale": "Muscle wasting is usually first evidenced in quadriceps wasting."},
+            {"id": 61, "question": "Which is a physical cue of malnutrition?", "options": ["Shiny hair", "Glossitis and cracking at the mouth edges", "Clear eyes", "Smooth firm skin"], "correct": 1, "rationale": "Cues include glossitis and cracking at mouth edges, hair loss, chronic infections and poor healing."},
+            {"id": 62, "question": "How is ideal body weight for males calculated?", "options": ["Height minus 100 minus the quantity height minus 150 divided by 4", "Height minus 100 minus the quantity height minus 150 divided by 2.5", "Height minus 50", "Height divided by 2"], "correct": 0, "rationale": "For males IBW is height minus 100 minus the quantity of height minus 150 divided by 4."},
+            {"id": 63, "question": "How is ideal body weight for females calculated?", "options": ["Height minus 100 minus the quantity height minus 150 divided by 2.5", "Height minus 100 minus the quantity height minus 150 divided by 4", "Height minus 100 plus 4", "Height divided by 3"], "correct": 0, "rationale": "For females IBW divides by 2.5."},
+            {"id": 64, "question": "What percent of IBW indicates mild malnutrition?", "options": ["70 to 80%", "Less than 70%", "More than 120%", "80 to 90%"], "correct": 3, "rationale": "80 to 90% of IBW is mild malnutrition."},
+            {"id": 65, "question": "What percent of IBW indicates moderate malnutrition?", "options": ["80 to 90%", "Less than 70%", "More than 120%", "70 to 80%"], "correct": 3, "rationale": "70 to 80% of IBW is moderate malnutrition."},
+            {"id": 66, "question": "What percent of IBW indicates severe malnutrition?", "options": ["70 to 80%", "80 to 90%", "More than 120%", "Less than 70%"], "correct": 3, "rationale": "Less than 70% of IBW is severe malnutrition."},
+            {"id": 67, "question": "What percent of IBW indicates obesity?", "options": ["More than 120%", "More than 90%", "More than 100%", "More than 80%"], "correct": 0, "rationale": "More than 120% of IBW is obesity."},
+            {"id": 68, "question": "How is body mass index calculated?", "options": ["Height divided by weight", "Weight in kg divided by height in meters squared", "Weight in kg divided by height in cm", "Weight multiplied by height"], "correct": 1, "rationale": "BMI is weight in kg divided by height in m squared."},
+            {"id": 69, "question": "Which BMI indicates underweight?", "options": ["Less than 18.5", "18.5 to 24.9", "25 to 29.9", "30 to 39.9"], "correct": 0, "rationale": "BMI under 18.5 is underweight."},
+            {"id": 70, "question": "Which BMI is normal weight?", "options": ["18.5 to 24.9", "Less than 18.5", "25 to 29.9", "30 to 39.9"], "correct": 0, "rationale": "Normal BMI is 18.5 to 24.9."},
+            {"id": 71, "question": "Which BMI is overweight?", "options": ["18.5 to 24.9", "25 to 29.9", "30 to 39.9", "40 or more"], "correct": 1, "rationale": "Overweight is 25 to 29.9."},
+            {"id": 72, "question": "Which BMI is obesity?", "options": ["25 to 29.9", "30 to 39.9", "18.5 to 24.9", "40 or more"], "correct": 1, "rationale": "Obesity is 30 to 39.9."},
+            {"id": 73, "question": "Which BMI is extreme obesity?", "options": ["30 to 39.9", "40 or more", "25 to 29.9", "Less than 18.5"], "correct": 1, "rationale": "Extreme obesity is 40 or more."},
+            {"id": 74, "question": "Triceps skin fold 10% over standard indicates what?", "options": ["Under nutrition", "Normal nutrition", "Over nutrition", "Severe malnutrition"], "correct": 2, "rationale": "10% over standard is over nutrition; 10% below is under nutrition."},
+            {"id": 75, "question": "Which plasma protein is most abundant?", "options": ["Albumin", "Transferrin", "Prealbumin", "Globulin"], "correct": 0, "rationale": "Serum albumin is the most abundant plasma protein."},
+            {"id": 76, "question": "What is the half-life of serum albumin?", "options": ["12 hours", "3 weeks", "8 to 10 days", "2 days"], "correct": 1, "rationale": "Albumin has a half-life of 3 weeks and is slow to reflect nutrition changes."},
+            {"id": 77, "question": "What is the half-life of transferrin?", "options": ["8 to 10 days", "3 weeks", "12 hours", "1 hour"], "correct": 0, "rationale": "Transferrin has a half-life of 8 to 10 days."},
+            {"id": 78, "question": "Transferrin levels do what as iron deficiency worsens?", "options": ["Fall", "Rise", "Stay constant", "Disappear"], "correct": 1, "rationale": "Levels rise as iron deficiency worsens and fall as iron status improves."},
+            {"id": 79, "question": "What is the half-life of prealbumin?", "options": ["3 weeks", "8 to 10 days", "1 month", "12 hours to 2 days"], "correct": 3, "rationale": "Prealbumin has a half-life of 12 hours to 2 days."},
+            {"id": 80, "question": "Which protein is more sensitive than albumin to changes in protein status?", "options": ["Transferrin", "Prealbumin", "Globulin", "Fibrinogen"], "correct": 1, "rationale": "Prealbumin responds quickly to changes in protein intake."},
+            {"id": 81, "question": "Why is prealbumin not routinely included in assessment?", "options": ["It is inaccurate", "It is slow to change", "It is more expensive to measure than albumin", "It is always normal"], "correct": 2, "rationale": "Prealbumin is more expensive than albumin so not routinely included."},
+            {"id": 82, "question": "A serum albumin below what value suggests PEM or reduced liver function?", "options": ["3.5 g/dl", "5 g/dl", "7 g/dl", "10 g/dl"], "correct": 0, "rationale": "Serum albumin below 3.5 g/dl suggests PEM, over hydration or reduced liver function."},
+            {"id": 83, "question": "A prealbumin below what value indicates severe protein depletion?", "options": ["Less than 15 mg/dl", "Less than 5 mg/dl", "Less than 50 mg/dl", "Less than 100 mg/dl"], "correct": 1, "rationale": "Prealbumin less than 5 mg/dl is severe depletion."},
+            {"id": 84, "question": "A transferrin below what value indicates severe protein deficiency?", "options": ["Less than 150 mg/dl", "Less than 100 mg/dl", "Less than 170 mg/dl", "Less than 300 mg/dl"], "correct": 1, "rationale": "Transferrin under 100 mg/dl indicates severe protein deficiency."},
+            {"id": 85, "question": "A total lymphocyte count below what indicates impaired immune function?", "options": ["10,000 per mm3", "5,000 per mm3", "20,000 per mm3", "1,500 per mm3"], "correct": 3, "rationale": "A TLC under 1,500 per mm3 is associated with impaired immune function."},
+            {"id": 86, "question": "How is total lymphocyte count calculated?", "options": ["Percent neutrophils times WBC count", "Percent lymphocytes times WBC count", "WBC count divided by lymphocytes", "RBC count times WBC"], "correct": 1, "rationale": "TLC is percent lymphocytes multiplied by the WBC count."},
+            {"id": 87, "question": "Nitrogen balance equals protein intake divided by what?", "options": ["6.25 plus 24-hour urinary urea nitrogen", "6.25 minus 24-hour urinary urea nitrogen plus 4", "4 minus 24-hour urinary urea nitrogen", "2.5 minus 24-hour urinary urea nitrogen"], "correct": 1, "rationale": "Nitrogen balance is protein intake in grams divided by 6.25 minus the UUN plus 4."},
+            {"id": 88, "question": "A positive nitrogen balance means what?", "options": ["Protein catabolism", "Nitrogen balance is present", "Protein synthesis is occurring", "Starvation"], "correct": 2, "rationale": "A positive number means protein synthesis is occurring."},
+            {"id": 89, "question": "A negative nitrogen balance means what?", "options": ["Protein synthesis", "Protein catabolism", "Balance", "Overfeeding"], "correct": 1, "rationale": "A negative number indicates protein catabolism."},
+            {"id": 90, "question": "A nitrogen balance of zero means what?", "options": ["Nitrogen balance is present", "Protein catabolism", "Protein synthesis", "Starvation"], "correct": 0, "rationale": "If it equals zero, nitrogen balance is present."},
+            {"id": 91, "question": "What does the Harris Benedict equation estimate?", "options": ["Basal energy expenditure", "Total protein need", "Fluid requirement", "Vitamin need"], "correct": 0, "rationale": "The equation estimates basal energy expenditure."},
+            {"id": 92, "question": "Basal energy expenditure refers to what?", "options": ["Energy used during exercise", "Energy from food", "Energy stored", "Energy expended in 24 hours to maintain life processes at complete rest"], "correct": 3, "rationale": "BEE is energy expended in 24 hours to maintain life processes at rest."},
+            {"id": 93, "question": "Total energy expenditure is calculated as BEE times what?", "options": ["Activity level times stress factors", "Weight times height", "Age times weight", "Protein times fat"], "correct": 0, "rationale": "TEE equals BEE times activity level times stress factors."},
+            {"id": 94, "question": "What is the activity factor for bed rest?", "options": ["1.15", "1.5", "2.0", "0.85"], "correct": 0, "rationale": "The activity factor for bed rest is 1.15."},
+            {"id": 95, "question": "What is the stress factor for simple starvation?", "options": ["1.15", "1.5", "0.85", "2.0"], "correct": 2, "rationale": "Simple starvation has a stress factor of 0.85."},
+            {"id": 96, "question": "What is the stress factor for multiple trauma, sepsis and SIRS?", "options": ["1.2 to 1.5", "0.85", "1.1 to 1.2", "Less than 1.0"], "correct": 0, "rationale": "Multiple trauma, closed head injury, sepsis and SIRS have 1.2 to 1.5."},
+            {"id": 97, "question": "What is the stress factor for each degree above 37 C?", "options": ["1.5", "1.13", "0.85", "2.0"], "correct": 1, "rationale": "Each degree above 37 C is 1.13."},
+            {"id": 98, "question": "What does indirect calorimetry measure?", "options": ["Oxygen consumption and carbon dioxide production", "Blood glucose", "Nitrogen balance", "Skin fold"], "correct": 0, "rationale": "A metabolic cart measures oxygen consumption and carbon dioxide production."},
+            {"id": 99, "question": "Indirect calorimetry is used mainly for which patients?", "options": ["Mechanically ventilated patients", "Ambulatory patients", "Outpatients", "Pediatric patients"], "correct": 0, "rationale": "It is used mainly for mechanically ventilated patients."},
+            {"id": 100, "question": "How many kcal per kg IBW per day does a multiple trauma patient initially require?", "options": ["5 to 10", "50 to 60", "100 to 120", "25 to 30"], "correct": 3, "rationale": "A typical multiple trauma patient requires about 25 to 30 kcal per kg IBW per day."},
+            {"id": 101, "question": "Macronutrients include which group?", "options": ["Vitamins and trace elements", "Water and electrolytes", "Carbohydrates, proteins and fat", "Zinc and copper"], "correct": 2, "rationale": "Macronutrients are energy providers: carbohydrates, proteins and fat."},
+            {"id": 102, "question": "What share of total calories should carbohydrates provide?", "options": ["15 to 20%", "45 to 65%", "20 to 50%", "5 to 10%"], "correct": 1, "rationale": "Carbohydrates provide 45 to 65% of total caloric intake."},
+            {"id": 103, "question": "What is the primary fuel for CNS and RBC?", "options": ["Fat", "Protein", "Vitamins", "Glucose"], "correct": 3, "rationale": "Glucose is the primary fuel for CNS, RBCs, renal medulla and intestinal mucosa."},
+            {"id": 104, "question": "What is the minimum amount of glucose to support these functions?", "options": ["150 to 200 g per day", "10 to 20 g per day", "500 to 600 g per day", "1000 g per day"], "correct": 0, "rationale": "The minimum is 150 to 200 g, which is 600 to 800 kcal per day."},
+            {"id": 105, "question": "Why may insulin be required in critical illness?", "options": ["Insulin deficiency from diet", "Excess glucose intake", "Low glucagon", "Insulin resistance is part of the stress response"], "correct": 3, "rationale": "Insulin may be required because insulin resistance is part of the stress response."},
+            {"id": 106, "question": "What share of total calories should fat provide?", "options": ["45 to 65%", "15 to 20%", "20 to 50%", "1 to 2%"], "correct": 2, "rationale": "Fat provides 20 to 50% of total calories."},
+            {"id": 107, "question": "What share of calories should triglycerides provide to prevent fatty acid deficiency?", "options": ["7%", "50%", "25%", "90%"], "correct": 0, "rationale": "Triglycerides should provide 7% of total calories."},
+            {"id": 108, "question": "Which fatty acid prevents essential fatty acid deficiency?", "options": ["Omega-6 polyunsaturated fatty acids", "Saturated fatty acids", "Trans fatty acids", "Cholesterol"], "correct": 0, "rationale": "Omega-6 PUFA triglycerides prevent essential fatty acid deficiency."},
+            {"id": 109, "question": "What share of total calories should protein provide?", "options": ["45 to 65%", "20 to 50%", "1 to 2%", "15 to 20%"], "correct": 3, "rationale": "Proteins provide 15 to 20% of total calories."},
+            {"id": 110, "question": "How much protein do critically ill patients require?", "options": ["0.1 to 0.2 g per kg", "5 to 10 g per kg", "0.5 g per kg", "1.5 to 2 g per kg body weight"], "correct": 3, "rationale": "They require 1.5 to 2 g per kg to counteract protein catabolism."},
+            {"id": 111, "question": "Adult multivitamin preparations contain all vitamins except which one?", "options": ["Vitamin A", "Vitamin K", "Vitamin C", "Vitamin D"], "correct": 1, "rationale": "Multivitamins contain daily requirements for all vitamins except vitamin K."},
+            {"id": 112, "question": "How is parenteral vitamin K given?", "options": ["Daily by mouth", "Hourly by IV", "Weekly by subcutaneous or intramuscular injection", "Never"], "correct": 2, "rationale": "Vitamin K needs are met weekly by subcutaneous or IM injections."},
+            {"id": 113, "question": "Which vitamins are important antioxidants?", "options": ["Vitamin A and vitamin D", "Vitamin B1 and B2", "Vitamin K and B12", "Vitamin C and vitamin E"], "correct": 3, "rationale": "Vitamin C and E are important antioxidants."},
+            {"id": 114, "question": "What is the enteral dose of vitamin C?", "options": ["60 mg", "600 mg", "6 mg", "6 g"], "correct": 0, "rationale": "The enteral dose of vitamin C is 60 mg and parenteral 100 mg."},
+            {"id": 115, "question": "What is the enteral dose of folate?", "options": ["4 micrograms", "40 micrograms", "4,000 micrograms", "400 micrograms"], "correct": 3, "rationale": "Folate is 400 micrograms enteral and parenteral."},
+            {"id": 116, "question": "Why may the oral electrolyte dose exceed the parenteral dose?", "options": ["GI absorption exceeds 100%", "Parenteral is toxic", "Oral is cheaper", "GI absorption can be less than 100%"], "correct": 3, "rationale": "Absorption from the GI tract can be less than 100%."},
+            {"id": 117, "question": "What is the sodium requirement per day?", "options": ["10 to 20 mEq per kg", "50 to 60 mEq per kg", "100 mEq per kg", "1 to 2 mEq per kg"], "correct": 3, "rationale": "Sodium need is 1 to 2 mEq per kg."},
+            {"id": 118, "question": "Which are listed trace elements?", "options": ["Sodium and potassium", "Calcium and magnesium", "Vitamin C and E", "Zinc and copper"], "correct": 3, "rationale": "Trace elements include zinc and copper."},
+            {"id": 119, "question": "How much vitamin C can be given with each oral iron dose to increase absorption?", "options": ["250 to 500 mg", "10 to 20 mg", "1 to 2 g", "5 to 10 mg"], "correct": 0, "rationale": "250 to 500 mg of vitamin C is given."},
+            {"id": 120, "question": "What should not be taken at the same time as iron?", "options": ["Calcium", "Vitamin C", "Water", "Protein"], "correct": 0, "rationale": "Avoid taking iron and calcium at the same time."},
+            {"id": 121, "question": "Iron may decrease absorption of which element?", "options": ["Calcium", "Sodium", "Potassium", "Zinc"], "correct": 3, "rationale": "Iron may decrease zinc absorption."},
+            {"id": 122, "question": "What are fluid requirements for critically ill patients without organ disease?", "options": ["500 to 1,000 ml per day", "5,000 to 6,000 ml per day", "2,500 to 3,000 ml per day", "100 ml per day"], "correct": 2, "rationale": "Fluid requirements are approximately 2,500 to 3,000 ml per day."},
+            {"id": 123, "question": "Early nutrition refers to feeding started within what time?", "options": ["24 to 72 hours after injury or illness", "1 to 2 hours", "5 to 7 days", "2 weeks"], "correct": 0, "rationale": "Early nutrition is initiated within the first 24 to 72 hours."},
+            {"id": 124, "question": "Which is long-term enteral nutrition?", "options": ["Gastrostomy", "Nasogastric feeding", "Nasoduodenal feeding", "Nasojejunal feeding"], "correct": 0, "rationale": "Long-term enteral nutrition includes gastrostomy and jejunostomy."},
+            {"id": 125, "question": "Which is short-term enteral nutrition?", "options": ["Nasojejunal feeding", "Gastrostomy", "Jejunostomy", "Colostomy"], "correct": 0, "rationale": "Short-term routes are nasogastric, nasoduodenal and nasojejunal."},
+            {"id": 126, "question": "How is continuous drip feeding administered?", "options": ["At 4 to 6 intervals", "At a constant steady rate over 24 hours", "By rapid syringe", "By mouth"], "correct": 1, "rationale": "Continuous drip is a constant rate usually over 24 hours."},
+            {"id": 127, "question": "Why is an infusion pump recommended for continuous drip?", "options": ["It is cheaper", "It is faster", "Accuracy of volume delivered is assured", "It is quieter"], "correct": 2, "rationale": "The pump assures accuracy of volume."},
+            {"id": 128, "question": "How is intermittent feeding given?", "options": ["Equal portions 4 to 6 times a day over 30 minutes to 1 hour", "One large feed daily", "Continuously over 24 hours", "Rapid push by syringe"], "correct": 0, "rationale": "Volume is divided into equal portions given 4 to 6 times daily by gravity over 30 minutes to 1 hour."},
+            {"id": 129, "question": "What is bolus feeding?", "options": ["Slow pump infusion", "Rapid instillation by syringe or funnel", "Feeding by mouth", "Parenteral feeding"], "correct": 1, "rationale": "Bolus is rapid instillation into the GI tract by syringe or funnel."},
+            {"id": 130, "question": "How should tube feeding be started?", "options": ["At full volume and strength", "At night only", "After surgery only", "In small volumes with diluted formula advanced slowly"], "correct": 3, "rationale": "Feeding is initiated in small volumes advanced slowly, diluted then full strength."},
+            {"id": 131, "question": "Which is an advantage of enteral nutrition?", "options": ["Increased cost", "Increased complications", "Decreased risk of infection", "Loss of gut function"], "correct": 2, "rationale": "EN decreases cost, infection risk and metabolic complications and supports gut function."},
+            {"id": 132, "question": "How often should GRV be checked during continuous feeding?", "options": ["Every 4 hours", "Every 24 hours", "Every hour", "Once weekly"], "correct": 0, "rationale": "GRV is checked every 4 hours during continuous feeding and before each intermittent feeding."},
+            {"id": 133, "question": "To what angle is the head elevated during feeding?", "options": ["10 degrees", "45 degrees", "0 degrees", "90 degrees"], "correct": 1, "rationale": "The head is elevated to 45 degrees unless contraindicated."},
+            {"id": 134, "question": "Which position is preferred when head elevation is contraindicated?", "options": ["Left lateral", "Supine", "Prone", "Right lateral"], "correct": 3, "rationale": "The right lateral position is preferable."},
+            {"id": 135, "question": "What should be done to the ETT cuff before feeding?", "options": ["Keep it inflated", "Deflate it", "Remove it", "Change it"], "correct": 0, "rationale": "The cuff is kept inflated before feeding."},
+            {"id": 136, "question": "How often is feeding tolerance evaluated?", "options": ["Every 24 hours", "Once a week", "Every 2 hours", "Every 12 hours"], "correct": 2, "rationale": "Tolerance is evaluated every 2 hours."},
+            {"id": 137, "question": "Which sign shows feeding intolerance?", "options": ["Passing flatus", "Active bowel sounds", "Abdominal distention and pain", "Soft abdomen"], "correct": 2, "rationale": "Intolerance shows as distention, pain, absent bowel sounds, tense abdomen, no flatus or stool, nausea and vomiting."},
+            {"id": 138, "question": "When is parenteral nutrition used?", "options": ["When needs cannot be met through the GIT", "When the gut works fully", "When the patient eats well", "When the patient is stable"], "correct": 0, "rationale": "PN provides support for patients unable to meet needs through the GIT."},
+            {"id": 139, "question": "Peripheral parenteral nutrition is appropriate for patients with what?", "options": ["Large calorie needs", "No needs", "High protein needs only", "Relatively lower caloric needs"], "correct": 3, "rationale": "PPN suits relatively lower caloric needs; central TPN suits large calories and protein."},
+            {"id": 140, "question": "Central venous nutrition is used for patients who need what?", "options": ["Low calories", "No calories", "Large amounts of calories and protein", "Fluid only"], "correct": 2, "rationale": "TPN is for patients needing large amounts of calories and protein."},
+            {"id": 141, "question": "How long is cycled parenteral nutrition given?", "options": ["2 to 4 hours", "24 hours", "48 hours", "12 to 14 hours"], "correct": 3, "rationale": "Cycled PN runs 12 to 14 hours to provide a rest period."},
+            {"id": 142, "question": "Which monitoring is done before, during and after PN fluids?", "options": ["Peak flow", "Central venous pressure", "Gastric pH", "Intracranial pressure"], "correct": 1, "rationale": "CVP is checked before, during and after fluid administration."},
+            {"id": 143, "question": "Which protein form is in parenteral infusions?", "options": ["Crystalline amino acids", "Whole protein", "Collagen", "Casein"], "correct": 0, "rationale": "Protein is given as crystalline amino acids."},
+            {"id": 144, "question": "How often should the nurse monitor temperature and vital signs during TPN?", "options": ["Once daily", "Once weekly", "Every 4 hours", "Every 12 hours"], "correct": 2, "rationale": "Temperature and vital signs are monitored every 4 hours."},
+            {"id": 145, "question": "How should the catheter be flushed after discontinuing TPN?", "options": ["With heparin only", "With dextrose", "With normal saline", "With air"], "correct": 2, "rationale": "The catheter is flushed with normal saline after TPN or lipid."},
+            {"id": 146, "question": "How often are serum electrolytes monitored after TPN initiation?", "options": ["Hourly", "Once a month", "Three times a week", "Never"], "correct": 2, "rationale": "Electrolytes are monitored daily at initiation and three times a week thereafter."},
+            {"id": 147, "question": "How often are liver function tests monitored after TPN initiation?", "options": ["Every hour", "Every day for months", "Never", "Every week"], "correct": 3, "rationale": "Liver function tests are daily at initiation then every week."},
+            {"id": 148, "question": "Which patients with acute renal failure may need up to 2.5 g/kg/day protein?", "options": ["Those not on dialysis", "Those with chronic kidney disease", "Those receiving dialysis or CRRT", "Those with no kidney disease"], "correct": 2, "rationale": "Protein needs may be as high as 2.5 g/kg/day on dialysis or CRRT."},
+            {"id": 149, "question": "Do patients with acute renal failure need protein restriction?", "options": ["Yes always", "No, unlike chronic kidney disease", "Only on dialysis", "Only if oliguric"], "correct": 1, "rationale": "Unlike CKD, acute renal failure does not require protein restriction."},
+            {"id": 150, "question": "Which diet is used in hepatic failure to avoid encephalopathy?", "options": ["High protein", "High potassium", "Low protein", "Low calorie"], "correct": 2, "rationale": "Low protein avoids encephalopathy and hyperammonemia."},
+            {"id": 151, "question": "Which amino acids are used in hepatic failure?", "options": ["Aromatic amino acids", "Essential only", "Branched-chain amino acids", "Sulfur amino acids"], "correct": 2, "rationale": "Branched-chain amino acids are used."},
+            {"id": 152, "question": "Which insulin regimen is used initially in diabetic patients?", "options": ["Long-acting insulin", "Oral drugs only", "No insulin", "Short-acting insulin"], "correct": 3, "rationale": "Short-acting insulin regimens are used initially."},
+            {"id": 153, "question": "What can accompany elevated serum glucose in diabetic patients?", "options": ["Hypernatremia", "Hyperkalemia", "Hypocalcemia", "Pseudohyponatremia"], "correct": 3, "rationale": "Monitor for pseudohyponatremia."},
+            {"id": 154, "question": "Basal metabolic rate falls during critical illness.", "options": ["True", "False"], "correct": 1, "rationale": "It rises, increasing energy and protein requirements."},
+            {"id": 155, "question": "Gluconeogenesis is an example of anabolism.", "options": ["True", "False"], "correct": 0, "rationale": "It builds glucose from noncarbohydrate sources."},
+            {"id": 156, "question": "Glycolysis is an example of catabolism.", "options": ["True", "False"], "correct": 0, "rationale": "It is almost the reverse of gluconeogenesis."},
+            {"id": 157, "question": "Insulin secretion is increased during critical illness.", "options": ["True", "False"], "correct": 1, "rationale": "Insulin secretion is reduced while glucagon increases."},
+            {"id": 158, "question": "Cachetin causes anorexia and loss of appetite.", "options": ["True", "False"], "correct": 0, "rationale": "It is a cytokine released in injury and infection."},
+            {"id": 159, "question": "Glycogen stores last about 8 to 12 hours in the initial stress phase.", "options": ["True", "False"], "correct": 0, "rationale": "After this amino acids and fatty acids are used."},
+            {"id": 160, "question": "Overfeeding is a particular problem in the early days of parenteral nutrition.", "options": ["True", "False"], "correct": 0, "rationale": "It is a listed challenge."},
+            {"id": 161, "question": "Excess protein administration leads to increased urea production.", "options": ["True", "False"], "correct": 0, "rationale": "This is a complication of overfeeding."},
+            {"id": 162, "question": "Serum albumin quickly reflects changes in nutrition status.", "options": ["True", "False"], "correct": 1, "rationale": "It is slow to reflect changes with a half-life of 3 weeks."},
+            {"id": 163, "question": "Prealbumin responds quickly to changes in protein intake.", "options": ["True", "False"], "correct": 0, "rationale": "Its half-life is 12 hours to 2 days."},
+            {"id": 164, "question": "A positive nitrogen balance indicates protein catabolism.", "options": ["True", "False"], "correct": 1, "rationale": "It indicates protein synthesis; negative indicates catabolism."},
+            {"id": 165, "question": "Adult multivitamin preparations contain vitamin K.", "options": ["True", "False"], "correct": 1, "rationale": "They contain all vitamins except vitamin K."},
+            {"id": 166, "question": "Iron and calcium should be taken at the same time.", "options": ["True", "False"], "correct": 1, "rationale": "They should be avoided together."},
+            {"id": 167, "question": "Early nutrition refers to feeding within 24 to 72 hours of injury or illness.", "options": ["True", "False"], "correct": 0, "rationale": "This is the definition given."},
+            {"id": 168, "question": "The head should be elevated to 45 degrees during tube feeding unless contraindicated.", "options": ["True", "False"], "correct": 0, "rationale": "This prevents aspiration."},
+            {"id": 169, "question": "Peripheral parenteral nutrition is for patients needing large amounts of calories.", "options": ["True", "False"], "correct": 1, "rationale": "Central venous nutrition is for large calories; PPN is for lower needs."},
+            {"id": 170, "question": "Patients with acute renal failure always require protein restriction.", "options": ["True", "False"], "correct": 1, "rationale": "Unlike chronic kidney disease, they do not require restriction."},
+            {"id": 171, "question": "Hepatic failure patients are given a low protein diet to avoid encephalopathy.", "options": ["True", "False"], "correct": 0, "rationale": "Low protein avoids hyperammonemia."},
+            {"id": 172, "question": "BMI of 30 to 39.9 is classified as obesity.", "options": ["True", "False"], "correct": 0, "rationale": "40 or more is extreme obesity."},
+            {"id": 173, "question": "The ETT cuff should be deflated before feeding.", "options": ["True", "False"], "correct": 1, "rationale": "It is kept inflated before feeding."}
+        ];
+
+        // --- 2. SHUFFLE & RENDER LOGIC (DO NOT EDIT) ---
+        const quizData = rawQuizData.map(q => {
+            const opts = q.options.map((text, i) => ({ text, isCorrect: i === q.correct }));
+            for (let i = opts.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [opts[i], opts[j]] = [opts[j], opts[i]];
+            }
+            return { ...q, options: opts.map(o => o.text), correct: opts.findIndex(o => o.isCorrect) };
+        });
+
+        const container = document.getElementById('quiz-container');
+        let score = 0;
+        let answeredCount = 0;
+function renderQuiz() {
+            document.getElementById('total-display').innerText = `/ ${quizData.length}`;
+            container.innerHTML = quizData.map((q, index) => {
+                return `
+                <div class="card bg-purple-100 rounded-xl p-6 mb-6 border border-purple-300 shadow-sm">
+                    <div class="flex justify-between items-center mb-4 border-b border-purple-200 pb-3">
+                        <span class="bg-purple-700 text-white text-xs font-bold px-3 py-1 rounded-full">Question ${index + 1}</span>
+                        ${q.options.length === 2 ? '<span class="bg-fuchsia-700 text-white text-xs font-bold px-2 py-1 rounded-md">True/False</span>' : ''}
+                    </div>
+                    <h3 class="text-purple-950 font-bold mb-6 text-lg leading-relaxed font-cairo" style="direction: ltr; text-align: left;">${q.question}</h3>
+                    <div class="grid gap-3 ${q.options.length === 2 ? 'grid-cols-2' : ''}">
+                        ${q.options.map((opt, i) => `<button onclick="checkAnswer(${index}, ${i})" class="option-btn option-btn-${index} w-full text-left px-5 py-4 rounded-xl border border-purple-300 hover:bg-purple-200 hover:border-purple-500 focus:outline-none flex items-center justify-between group bg-purple-50"><span class="font-medium text-purple-900 group-hover:text-purple-950 font-sans">${opt}</span></button>`).join('')}
+                    </div>
+                    <div id="feedback-${index}" class="hidden-content mt-6 rounded-xl p-5 border animate-fade-in text-left">
+                        <p class="text-sm leading-relaxed"><strong>Rationale:</strong> ${q.rationale}</p>
+                    </div>
+                </div>`;
+            }).join('');
+        }
+
+        window.checkAnswer = function(qIndex, optIndex) {
+            const q = quizData[qIndex];
+            const feedback = document.getElementById(`feedback-${qIndex}`);
+            const btns = document.querySelectorAll(`.option-btn-${qIndex}`);
+            if (!feedback.classList.contains('hidden-content')) return;
+            feedback.classList.remove('hidden-content');
+            btns.forEach((btn, i) => {
+                btn.disabled = true;
+                if (i === q.correct) {
+                    btn.classList.add('correct-answer');
+                    btn.innerHTML += '<i class="fas fa-check float-right"></i>';
+                } else if (i === optIndex) {
+                    btn.classList.add('wrong-answer');
+                    btn.innerHTML += '<i class="fas fa-times float-right"></i>';
+                } else {
+                    btn.classList.add('opacity-50');
+                }
+            });
+            if (optIndex === q.correct) {
+                score++;
+                feedback.classList.add('correct-answer');
+            } else {
+                feedback.classList.add('wrong-answer');
+            }
+            answeredCount++;
+            if (answeredCount === quizData.length) {
+                document.getElementById('result-summary').classList.remove('hidden-content');
+                document.getElementById('score-display').innerText = score;
+                document.getElementById('score-message').innerText = (score / quizData.length * 100) >= 50 ? "Good Job!" : "Keep Studying";
+                setTimeout(() => window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' }), 500);
+            }
+        };
+
+        renderQuiz();
+    </script>
+</body>
+</html>
