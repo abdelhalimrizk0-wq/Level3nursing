@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quiz</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&family=Noto+Sans:wght@400;600;700&display=swap');
+        body { font-family: 'Noto Sans', 'Cairo', sans-serif; background-color: #ddd6fe; }
+        .card { transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); }
+        .card:hover { transform: translateY(-4px); box-shadow: 0 12px 20px -5px rgba(109, 40, 217, 0.15); }
+        .correct-answer { background-color: #dcfce7 !important; border-color: #22c55e !important; color: #15803d !important; }
+        .wrong-answer { background-color: #fee2e2 !important; border-color: #ef4444 !important; color: #b91c1c !important; }
+        .hidden-content { display: none; }
+        .option-btn { transition: all 0.2s; }
+        .option-btn:disabled { cursor: default; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+        .animate-fade-in { animation: fadeIn 0.3s ease-out forwards; }
+    </style>
+</head>
+<body class="pb-12 bg-violet-200">
+    <div class="max-w-3xl mx-auto px-4 py-8">
+        <div class="bg-purple-100 rounded-2xl shadow-md p-8 mb-8 text-center border-t-4 border-purple-700 relative overflow-hidden">
+            <div class="absolute top-0 right-0 p-4 opacity-10"><i class="fas fa-user-md text-8xl text-purple-800"></i></div>
+
+            <h1 class="text-3xl font-bold text-purple-950 mb-2 font-cairo text-center" dir="auto">Social Factors and Women's Health</h1>
+
+            <div class="flex items-center justify-center gap-2 text-purple-900 font-semibold bg-purple-300/60 w-fit mx-auto px-4 py-1 rounded-full text-sm">
+                <i class="fas fa-check-circle"></i> "تم صنع هذا الامتحان بواسطة عبدالحليم رزق"
+            </div>
+        </div>
+        <div id="quiz-container"></div>
+        <div id="result-summary" class="hidden-content bg-purple-100 rounded-2xl shadow-lg p-8 text-center mt-8 border border-purple-300">
+            <h2 class="text-2xl font-bold text-purple-950">Exam Completed</h2>
+            <div class="mt-4 text-4xl font-bold text-purple-700 mb-2">
+                <span id="score-display">0</span> <span class="text-xl text-purple-500" id="total-display"></span>
+            </div>
+            <p id="score-message" class="text-purple-800 mb-6"></p>
+            <button onclick="location.reload()" class="bg-purple-700 text-white px-8 py-3 rounded-xl hover:bg-purple-800 transition shadow-lg hover:shadow-purple-300">
+                <i class="fas fa-redo mr-2"></i> Restart Exam
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // --- 1. QUESTIONS ARRAY (GENERATE EXACTLY 28 QUESTIONS HERE) ---
+        const rawQuizData = [
+            {
+                id: 1,
+                question: "Which slogan opens the lecture on social factors and women's health?",
+                options: [
+                    "Healthy Women, Healthy World",
+                    "Women First, Health Always",
+                    "Every Woman, Every Time",
+                    "Healthy Mothers, Healthy Nations"
+                ],
+                correct: 0,
+                rationale: "The introduction cites the slogan Healthy Women, Healthy World and notes that women play a critical role in maintaining the health and well-being of their communities."
+            },
+            {
+                id: 2,
+                question: "How does the lecture define social factors?",
+                options: [
+                    "The non-medical factors that influence health outcomes, namely the conditions in which people are born, grow, work, and live",
+                    "The biological differences between men and women that determine disease patterns",
+                    "The health services provided by the ministry of health to a community",
+                    "The genetic and chromosomal abnormalities present at birth"
+                ],
+                correct: 0,
+                rationale: "Social factors are defined as the non-medical factors that influence health outcomes, the conditions in which people are born, grow, work, and live."
+            },
+            {
+                id: 3,
+                question: "Compared with men, women are described as more susceptible to which group of conditions?",
+                options: [
+                    "Hypertension, diabetes, arthritis, pain sensitivity, and irritable bowel syndrome",
+                    "Lung cancer, tuberculosis, and malaria",
+                    "Hemophilia and color blindness",
+                    "Peptic ulcer and liver cirrhosis"
+                ],
+                correct: 0,
+                rationale: "The lecture states that women, compared to men, are more likely to be susceptible to hypertension, diabetes, arthritis, pain sensitivity, and irritable bowel syndrome."
+            },
+            {
+                id: 4,
+                question: "According to the lecture, how many women endure life-threatening complications during pregnancy and childbirth every year?",
+                options: [
+                    "About 10 million",
+                    "About 1 million",
+                    "About 500000",
+                    "About 100 million"
+                ],
+                correct: 0,
+                rationale: "The lecture states that every year about 10 million women endure life-threatening complications during pregnancy and childbirth, sometimes leading to long term disability."
+            },
+            {
+                id: 5,
+                question: "Which risk is listed for women during intrauterine life?",
+                options: [
+                    "Rubella infection",
+                    "Pneumonia",
+                    "Road traffic injury",
+                    "Osteoporosis"
+                ],
+                correct: 0,
+                rationale: "Health risks during intrauterine life include genetic risks such as Down syndrome, maternal illness such as insulin dependent diabetes mellitus and folic acid deficiency, medication and tobacco use, infectious agents such as rubella, physical agents such as radiation, and female infanticide."
+            },
+            {
+                id: 6,
+                question: "Which three conditions are named as the main causes of death during the first five years of life?",
+                options: [
+                    "Pneumonia, diarrhea, and malaria",
+                    "Measles, tetanus, and polio",
+                    "Asthma, diabetes, and cancer",
+                    "Malnutrition, rickets, and anemia"
+                ],
+                correct: 0,
+                rationale: "The lecture states that pneumonia, diarrhea, and malaria are the main causes of death during the first five years of life."
+            },
+            {
+                id: 7,
+                question: "What does the lecture say about overfeeding in early childhood?",
+                options: [
+                    "It increases the infant's risk of diabetes mellitus and hypertension",
+                    "It protects the child against stunting and rickets",
+                    "It has no effect on later health",
+                    "It reduces the risk of dental caries"
+                ],
+                correct: 0,
+                rationale: "Nutritional problems in childhood include overfeeding, which increases the infant risk for diabetes mellitus and hypertension, and undernutrition, which causes stunting, rickets, and dental caries."
+            },
+            {
+                id: 8,
+                question: "Which age range does the lecture give for adolescence?",
+                options: [
+                    "10 to 19 years",
+                    "15 to 24 years",
+                    "5 to 15 years",
+                    "12 to 18 years"
+                ],
+                correct: 0,
+                rationale: "The lecture titles the section on adolescence as 10 to 19 years."
+            },
+            {
+                id: 9,
+                question: "Which condition is described as the leading cause of death and disease worldwide among women of reproductive age?",
+                options: [
+                    "HIV/AIDS",
+                    "Cervical cancer",
+                    "Tuberculosis",
+                    "Depression"
+                ],
+                correct: 0,
+                rationale: "The lecture states that HIV/AIDS is the leading cause of death and disease worldwide, while unsafe sex is the main risk factor in developing countries."
+            },
+            {
+                id: 10,
+                question: "What share of the world's maternal deaths occurs in developing countries according to the lecture?",
+                options: [
+                    "99%",
+                    "70%",
+                    "50%",
+                    "85%"
+                ],
+                correct: 0,
+                rationale: "The lecture states that every year 99% of some half a million maternal deaths occur in developing countries."
+            },
+            {
+                id: 11,
+                question: "Where does tuberculosis rank as a cause of death among women of reproductive age in low-income countries?",
+                options: [
+                    "Third",
+                    "First",
+                    "Seventh",
+                    "Tenth"
+                ],
+                correct: 0,
+                rationale: "Tuberculosis is often linked to HIV infection and is the third leading cause of death among women of reproductive age, 15 to 44 years, in low-income countries, and it ranks fifth worldwide among women aged 20 to 59 years."
+            },
+            {
+                id: 12,
+                question: "Cervical cancer ranks where among the most common cancers in women, and with which infection is it linked?",
+                options: [
+                    "Fourth most common, linked to human papillomavirus",
+                    "Second most common, linked to herpes simplex virus",
+                    "Fourth most common, linked to Epstein-Barr virus",
+                    "Sixth most common, linked to hepatitis B virus"
+                ],
+                correct: 0,
+                rationale: "The lecture states that cervical cancer is the fourth most common type of cancer among women, with virtually all cases linked to genital infection with the human papillomavirus."
+            },
+            {
+                id: 13,
+                question: "Who perpetrates most violence against women according to the lecture?",
+                options: [
+                    "An intimate male partner",
+                    "A stranger",
+                    "A health care provider",
+                    "A coworker"
+                ],
+                correct: 0,
+                rationale: "The lecture states that most violence against women is perpetrated by an intimate male partner, and that abused women have higher rates of mental ill-health, unintended pregnancies, abortions, and miscarriages."
+            },
+            {
+                id: 14,
+                question: "What percentage of women are estimated to be affected by mental disorders following childbirth within a year of delivery?",
+                options: [
+                    "About 13%",
+                    "About 3%",
+                    "About 30%",
+                    "About 50%"
+                ],
+                correct: 0,
+                rationale: "The lecture states that mental disorders following childbirth, including depression, are estimated to affect about 13% of women within a year of delivery."
+            },
+            {
+                id: 15,
+                question: "Which two factors are named as the primary risk factors for chronic obstructive pulmonary disease in women?",
+                options: [
+                    "Tobacco use and burning of solid fuels for indoor heating and cooking",
+                    "Air pollution and occupational dust only",
+                    "Genetic deficiency and aging",
+                    "Obesity and physical inactivity"
+                ],
+                correct: 0,
+                rationale: "The lecture states that tobacco use and the burning of solid fuels for indoor heating and cooking are the primary risk factors for chronic obstructive pulmonary disease."
+            },
+            {
+                id: 16,
+                question: "Which condition is described as the main killer of older women?",
+                options: [
+                    "Cardiovascular disease, mainly heart attacks and stroke",
+                    "Breast cancer",
+                    "Osteoporosis",
+                    "Alzheimer disease"
+                ],
+                correct: 0,
+                rationale: "The lecture states that cardiovascular disease, mainly heart attacks and ischemic heart disease and stroke, often thought to be a male problem, is the main killer of older women."
+            },
+            {
+                id: 17,
+                question: "Why is breast cancer mortality similar in high-income and low- and middle-income countries despite a higher incidence in high-income countries?",
+                options: [
+                    "Better treatment is available in high-income countries",
+                    "Breast cancer is diagnosed earlier in low- and middle-income countries",
+                    "Incidence is actually higher in low- and middle-income countries",
+                    "Mortality data are not collected in low- and middle-income countries"
+                ],
+                correct: 0,
+                rationale: "The lecture states that the incidence of breast cancer is much higher in high-income countries but mortality is similar, due to the availability of better treatment in high-income countries."
+            },
+            {
+                id: 18,
+                question: "What causes osteoporosis in older women according to the lecture?",
+                options: [
+                    "A decrease in estrogen and progesterone leading to decreased calcium deposition, with increased osteoclast and decreased bone forming cell activity",
+                    "An increase in estrogen leading to excessive bone formation",
+                    "A diet excessively rich in calcium and protein",
+                    "A decrease in physical activity alone"
+                ],
+                correct: 0,
+                rationale: "The lecture attributes osteoporosis to decreased estrogen and progesterone, which lead to decreased deposition of calcium because of increased osteoclast and decreased bone forming cell activity."
+            },
+            {
+                id: 19,
+                question: "Which statement describes the effect of women's entry into the labor force in the lecture?",
+                options: [
+                    "It is a mixed blessing, providing income, status, and self-esteem but also exposure to occupational hazards and extra stress",
+                    "It has only negative effects on women's health",
+                    "It has only positive effects on women's health",
+                    "It has no effect on health because household work is shared equally"
+                ],
+                correct: 0,
+                rationale: "The lecture calls the rise in women's labor force participation a mixed blessing: work outside the home provides income, status, and self-esteem and is generally associated with good health, but it also brings occupational hazards and additional stress, since employed women still assume nearly all responsibility for household management and childcare."
+            },
+            {
+                id: 20,
+                question: "Up to what proportion of women in the world report having experienced physical or sexual violence at some point in their lifetime?",
+                options: [
+                    "Up to 70%",
+                    "Up to 20%",
+                    "Up to 40%",
+                    "Up to 90%"
+                ],
+                correct: 0,
+                rationale: "The lecture states that up to 70% of women in the world report having experienced physical and or sexual violence at some point in their lifetime."
+            },
+            {
+                id: 21,
+                question: "Which barrier to accessing health information and services is linked to gender inequality in the lecture?",
+                options: [
+                    "Lack of access to decision-making power",
+                    "Shortage of hospital beds",
+                    "High cost of medicines",
+                    "Long waiting lists for surgery"
+                ],
+                correct: 0,
+                rationale: "The barriers listed with gender inequality include lack of access to decision-making power, lower literacy rates, discriminatory attitudes of communities and healthcare providers, and lack of training and awareness among providers about women's specific health needs."
+            },
+            {
+                id: 22,
+                question: "Which strategy for improving women's health is illustrated by the Ghanaian experience of 1999?",
+                options: [
+                    "Assigning an equipped health care worker to a community to provide primary health care services",
+                    "Building specialized cardiac centers for older women",
+                    "Providing free cancer surgery to all women",
+                    "Introducing compulsory health insurance for men"
+                ],
+                correct: 0,
+                rationale: "The lecture describes steps to enhance physical, social, geographical, linguistic, and financial coverage as applied in Ghana in 1999, by assigning an equipped health care worker to a community with primary health care services including education, vaccination, family planning, and midwives."
+            },
+            {
+                id: 23,
+                question: "Women's health is defined in the lecture as the branch of medicine that focuses on the treatment and diagnosis of diseases and conditions affecting a woman's physical and emotional well-being.",
+                options: [
+                    "True",
+                    "False"
+                ],
+                correct: 0,
+                rationale: "True. That is the definition of women's health given in the lecture."
+            },
+            {
+                id: 24,
+                question: "Women are described in the lecture as less likely than men to develop hypertension and diabetes.",
+                options: [
+                    "True",
+                    "False"
+                ],
+                correct: 1,
+                rationale: "False. The lecture states that women, compared to men, are more likely to be susceptible to hypertension, diabetes, arthritis, pain sensitivity, and irritable bowel syndrome."
+            },
+            {
+                id: 25,
+                question: "Suicide is the seventh top cause of death globally for women aged 20 to 59 years.",
+                options: [
+                    "True",
+                    "False"
+                ],
+                correct: 0,
+                rationale: "True. The lecture states that suicide is the seventh top cause of death globally for women aged 20 to 59 years."
+            },
+            {
+                id: 26,
+                question: "Memory problems in perimenopausal and recent postmenopausal women may result from sleep disruption caused by nocturnal hot flushes.",
+                options: [
+                    "True",
+                    "False"
+                ],
+                correct: 0,
+                rationale: "True. The lecture states that cognitive difficulties may be a consequence of sleep disruption secondary to nocturnal hot flushes or of the changing hormonal milieu in brain regions that influence cognition."
+            },
+            {
+                id: 27,
+                question: "Homelessness has no effect on access to preventive care and prenatal care.",
+                options: [
+                    "True",
+                    "False"
+                ],
+                correct: 1,
+                rationale: "False. The lecture lists limited access to health care services such as preventive care, prenatal care, or dental care among the negative effects of homelessness."
+            },
+            {
+                id: 28,
+                question: "Better-educated women and girls are more likely to use contraception, delay childbirth, and wait longer between pregnancies.",
+                options: [
+                    "True",
+                    "False"
+                ],
+                correct: 0,
+                rationale: "True. The lecture states that better-educated women and girls are more likely to use contraception, which helps them avoid diseases, to delay childbirth, and to wait longer between pregnancies."
+            }
+        ];
+
+        // --- 2. SHUFFLE & RENDER LOGIC (DO NOT EDIT) ---
+        const quizData = rawQuizData.map(q => {
+            const opts = q.options.map((text, i) => ({ text, isCorrect: i === q.correct }));
+            for (let i = opts.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [opts[i], opts[j]] = [opts[j], opts[i]];
+            }
+            return { ...q, options: opts.map(o => o.text), correct: opts.findIndex(o => o.isCorrect) };
+        });
+
+        const container = document.getElementById('quiz-container');
+        let score = 0;
+        let answeredCount = 0;
+
+        function renderQuiz() {
+            document.getElementById('total-display').innerText = `/ ${quizData.length}`;
+            container.innerHTML = quizData.map((q, index) => {
+                return `
+                <div class="card bg-purple-100 rounded-xl p-6 mb-6 border border-purple-300 shadow-sm">
+                    <div class="flex justify-between items-center mb-4 border-b border-purple-200 pb-3">
+                        <span class="bg-purple-700 text-white text-xs font-bold px-3 py-1 rounded-full">Question ${index + 1}</span>
+                        ${q.options.length === 2 ? '<span class="bg-fuchsia-700 text-white text-xs font-bold px-2 py-1 rounded-md">True/False</span>' : ''}
+                    </div>
+                    <h3 class="text-purple-950 font-bold mb-6 text-lg leading-relaxed font-cairo" style="direction: ltr; text-align: left;">${q.question}</h3>
+                    <div class="grid gap-3 ${q.options.length === 2 ? 'grid-cols-2' : ''}">
+                        ${q.options.map((opt, i) => `<button onclick="checkAnswer(${index}, ${i})" class="option-btn option-btn-${index} w-full text-left px-5 py-4 rounded-xl border border-purple-300 hover:bg-purple-200 hover:border-purple-500 focus:outline-none flex items-center justify-between group bg-purple-50"><span class="font-medium text-purple-900 group-hover:text-purple-950 font-sans">${opt}</span></button>`).join('')}
+                    </div>
+                    <div id="feedback-${index}" class="hidden-content mt-6 rounded-xl p-5 border animate-fade-in text-left">
+                        <p class="text-sm leading-relaxed"><strong>Rationale:</strong> ${q.rationale}</p>
+                    </div>
+                </div>`;
+            }).join('');
+        }
+
+        window.checkAnswer = function(qIndex, optIndex) {
+            const q = quizData[qIndex];
+            const feedback = document.getElementById(`feedback-${qIndex}`);
+            const btns = document.querySelectorAll(`.option-btn-${qIndex}`);
+            if (!feedback.classList.contains('hidden-content')) return;
+            feedback.classList.remove('hidden-content');
+            btns.forEach((btn, i) => {
+                btn.disabled = true;
+                if (i === q.correct) {
+                    btn.classList.add('correct-answer');
+                    btn.innerHTML += '<i class="fas fa-check float-right"></i>';
+                } else if (i === optIndex) {
+                    btn.classList.add('wrong-answer');
+                    btn.innerHTML += '<i class="fas fa-times float-right"></i>';
+                } else {
+                    btn.classList.add('opacity-50');
+                }
+            });
+            if (optIndex === q.correct) {
+                score++;
+                feedback.classList.add('correct-answer');
+            } else {
+                feedback.classList.add('wrong-answer');
+            }
+            answeredCount++;
+            if (answeredCount === quizData.length) {
+                document.getElementById('result-summary').classList.remove('hidden-content');
+                document.getElementById('score-display').innerText = score;
+                document.getElementById('score-message').innerText = (score / quizData.length * 100) >= 50 ? "Good Job!" : "Keep Studying";
+                setTimeout(() => window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' }), 500);
+            }
+        };
+
+        renderQuiz();
+    </script>
+</body>
+</html>
