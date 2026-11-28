@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quiz</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&family=Noto+Sans:wght@400;600;700&display=swap');
+        body { font-family: 'Noto Sans', 'Cairo', sans-serif; background-color: #ddd6fe; }
+        .card { transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); }
+        .card:hover { transform: translateY(-4px); box-shadow: 0 12px 20px -5px rgba(109, 40, 217, 0.15); }
+        .correct-answer { background-color: #dcfce7 !important; border-color: #22c55e !important; color: #15803d !important; }
+        .wrong-answer { background-color: #fee2e2 !important; border-color: #ef4444 !important; color: #b91c1c !important; }
+        .hidden-content { display: none; }
+        .option-btn { transition: all 0.2s; }
+        .option-btn:disabled { cursor: default; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+        .animate-fade-in { animation: fadeIn 0.3s ease-out forwards; }
+    </style>
+</head>
+<body class="pb-12 bg-violet-200">
+    <div class="max-w-3xl mx-auto px-4 py-8">
+        <div class="bg-purple-100 rounded-2xl shadow-md p-8 mb-8 text-center border-t-4 border-purple-700 relative overflow-hidden">
+            <div class="absolute top-0 right-0 p-4 opacity-10"><i class="fas fa-user-md text-8xl text-purple-800"></i></div>
+
+            <h1 class="text-3xl font-bold text-purple-950 mb-2 font-cairo text-center" dir="auto">Lecture 4: Disseminated Intravascular Coagulation</h1>
+
+            <div class="flex items-center justify-center gap-2 text-purple-900 font-semibold bg-purple-300/60 w-fit mx-auto px-4 py-1 rounded-full text-sm">
+                <i class="fas fa-check-circle"></i> "تم صنع هذا الامتحان بواسطة عبدالحليم رزق"
+            </div>
+        </div>
+        <div id="quiz-container"></div>
+        <div id="result-summary" class="hidden-content bg-purple-100 rounded-2xl shadow-lg p-8 text-center mt-8 border border-purple-300">
+            <h2 class="text-2xl font-bold text-purple-950">Exam Completed</h2>
+            <div class="mt-4 text-4xl font-bold text-purple-700 mb-2">
+                <span id="score-display">0</span> <span class="text-xl text-purple-500" id="total-display"></span>
+            </div>
+            <p id="score-message" class="text-purple-800 mb-6"></p>
+            <button onclick="location.reload()" class="bg-purple-700 text-white px-8 py-3 rounded-xl hover:bg-purple-800 transition shadow-lg hover:shadow-purple-300">
+                <i class="fas fa-redo mr-2"></i> Restart Exam
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // --- 1. QUESTIONS ARRAY (GENERATE EXACTLY 75 QUESTIONS HERE) ---
+        const rawQuizData = [
+            {"id": 1, "question": "Patients in the ICU frequently develop DIC secondary to which problem?", "options": ["Renal stones or urinary infection", "Asthma or chronic bronchitis", "Hypertension or obesity", "Liver dysfunction or acquired vitamin K deficiency"], "correct": 3, "rationale": "The lecture says DIC often follows liver dysfunction or acquired vitamin K deficiency."},
+            {"id": 2, "question": "DIC is best described as what?", "options": ["A primary disease of the bone marrow", "A hereditary clotting factor deficiency", "An isolated disorder of platelets", "A syndrome arising as a complication of other serious conditions"], "correct": 3, "rationale": "DIC arises as a complication of other serious or life-threatening conditions."},
+            {"id": 3, "question": "DIC is characterized by which two events?", "options": ["Edema and ascites", "Fever and rash", "Bleeding and thrombosis", "Anemia and jaundice"], "correct": 2, "rationale": "DIC is characterized by bleeding and thrombosis from depletion of clotting factors, platelets and RBCs."},
+            {"id": 4, "question": "What happens if DIC is not treated quickly?", "options": ["Spontaneous resolution within days", "Progression to multiple organ failure and death", "Conversion to chronic anemia", "Development of hemophilia"], "correct": 1, "rationale": "Untreated DIC progresses to multiple organ failure and death."},
+            {"id": 5, "question": "Which of the following is a massive tissue injury cause of DIC?", "options": ["Malaria", "Abruptio placenta", "Heat stroke", "Acute leukaemia"], "correct": 2, "rationale": "Massive tissue injury includes extensive surgery, crush and CNS injuries, heat stroke, burns, hemolytic transfusion reaction and transplant rejection."},
+            {"id": 6, "question": "Which transfusion problem can cause DIC?", "options": ["Allergic transfusion reaction", "Febrile non-hemolytic reaction", "Fluid overload", "Hemolytic transfusion reaction"], "correct": 3, "rationale": "Hemolytic transfusion reaction is listed under massive tissue injury."},
+            {"id": 7, "question": "Which infection is listed as a cause of DIC?", "options": ["Malaria", "Measles", "Mumps", "Tetanus"], "correct": 0, "rationale": "Infections include gram-negative and gram-positive sepsis, malaria, fungi and viruses."},
+            {"id": 8, "question": "Which obstetric complication is a cause of DIC?", "options": ["Normal delivery", "Retained dead fetus", "Mild nausea", "Gestational diabetes"], "correct": 1, "rationale": "Obstetric causes include abruptio placenta, placenta previa, retained dead fetus, septic abortion, amniotic fluid embolism and severe preeclampsia."},
+            {"id": 9, "question": "Which of the following is an obstetric cause of DIC?", "options": ["Amniotic fluid embolism", "Ovarian cyst", "Uterine fibroid", "Mastitis"], "correct": 0, "rationale": "Amniotic fluid embolism is listed among obstetric complications."},
+            {"id": 10, "question": "Which neoplasm is listed as a cause of DIC?", "options": ["Carcinoma of the pancreas", "Basal cell carcinoma of the skin", "Benign lipoma", "Thyroid adenoma"], "correct": 0, "rationale": "Carcinomas of pancreas, prostate, lung and stomach, acute leukaemia and tumor lysis syndrome are listed."},
+            {"id": 11, "question": "Which is a miscellaneous cause of DIC?", "options": ["Common cold", "Snakebite", "Migraine", "Dehydration"], "correct": 1, "rationale": "Miscellaneous causes include cardiac arrest, liver disease, shock, snakebite, aortic aneurysm and near drowning."},
+            {"id": 12, "question": "Which of the following is also a miscellaneous cause of DIC?", "options": ["Mild anemia", "Near drowning", "Seasonal allergy", "Muscle strain"], "correct": 1, "rationale": "Near drowning is in the miscellaneous list."},
+            {"id": 13, "question": "What is the common thread in the development of DIC?", "options": ["Excess production of platelets", "Deficiency of red blood cells", "Damage to the endothelium that activates coagulation", "Overactivity of the liver"], "correct": 2, "rationale": "The common thread is endothelial damage resulting in activation of coagulation."},
+            {"id": 14, "question": "Direct endothelial damage releases which substance?", "options": ["Fibrinogen", "Tissue factor", "Plasmin", "Heparin"], "correct": 1, "rationale": "Direct damage releases tissue factor and activates the intrinsic and extrinsic pathways."},
+            {"id": 15, "question": "Excessive thrombin formation results in what?", "options": ["Rapid consumption of coagulation factors", "Rapid production of clotting factors", "Reduced fibrin formation", "Increased platelet count"], "correct": 0, "rationale": "Excess thrombin rapidly consumes coagulation factors."},
+            {"id": 16, "question": "Thrombi forming along damaged walls cause what?", "options": ["Dilation of the vessels", "Healing of the endothelium", "Occlusion of the vessels", "Increased blood flow"], "correct": 2, "rationale": "Thrombi continue to form and occlude vessels, causing tissue ischemia."},
+            {"id": 17, "question": "Which system is activated in response to clot formation?", "options": ["The complement system", "The renin system", "The fibrinolytic system", "The lymphatic system"], "correct": 2, "rationale": "The fibrinolytic system is activated in response to clots."},
+            {"id": 18, "question": "Which enzyme breaks down fibrin clots?", "options": ["Thrombin", "Heparin", "Plasmin", "Fibrinogen"], "correct": 2, "rationale": "Plasmin breaks down fibrin clots releasing fibrin split products."},
+            {"id": 19, "question": "Fibrin split products act as what?", "options": ["Procoagulants", "Platelet activators", "Anticoagulants", "Vasoconstrictors"], "correct": 2, "rationale": "Fibrin split products act as anticoagulants and with factor depletion cause excessive bleeding."},
+            {"id": 20, "question": "What is the end result of the destructive cycle in DIC?", "options": ["Shock and further tissue ischemia", "Hypertension and polycythemia", "Fever and leukocytosis", "Edema and weight gain"], "correct": 0, "rationale": "The end result is shock and further tissue ischemia aggravating end-organ failure."},
+            {"id": 21, "question": "Which sign of hemorrhage is seen in the integumentary system in DIC?", "options": ["Peripheral cyanosis", "Bleeding from gums and surgical sites", "Oliguria", "Dysrhythmias"], "correct": 1, "rationale": "Bleeding from gums, surgical sites, epistaxis and ecchymosis are hemorrhagic signs; peripheral cyanosis is thrombotic."},
+            {"id": 22, "question": "Which integumentary sign is related to thrombi?", "options": ["Peripheral cyanosis", "Epistaxis", "Ecchymosis", "Gum bleeding"], "correct": 0, "rationale": "Peripheral cyanosis is the thrombotic sign in the integumentary system."},
+            {"id": 23, "question": "Which cardiopulmonary sign is related to hemorrhage?", "options": ["Dysrhythmias", "Pulmonary embolus only", "Hemoptysis", "Chest pain only"], "correct": 2, "rationale": "Hemoptysis is the hemorrhagic cardiopulmonary sign."},
+            {"id": 24, "question": "Which cardiopulmonary sign is related to thrombi?", "options": ["Pulmonary embolus", "Hemoptysis", "Epistaxis", "Hematuria"], "correct": 0, "rationale": "Thrombotic signs include dysrhythmias, chest pain, acute MI, pulmonary embolus and respiratory failure."},
+            {"id": 25, "question": "Which renal sign is related to hemorrhage?", "options": ["Oliguria", "Renal failure", "Hematuria", "Anuria"], "correct": 2, "rationale": "Hematuria is the hemorrhagic renal sign."},
+            {"id": 26, "question": "Which renal sign is related to thrombi?", "options": ["Hematuria", "Epistaxis", "Oliguria", "Ecchymosis"], "correct": 2, "rationale": "Oliguria, acute kidney injury and renal failure relate to thrombi."},
+            {"id": 27, "question": "Which gastrointestinal sign is related to thrombi?", "options": ["Abdominal distention", "Hematemesis", "Melena", "Bowel infarct"], "correct": 3, "rationale": "Thrombotic GI signs include diarrhoea, constipation and bowel infarct."},
+            {"id": 28, "question": "Which neurological sign is related to thrombi?", "options": ["Intracerebral hemorrhage", "Epistaxis", "Gum bleeding", "Altered level of consciousness"], "correct": 3, "rationale": "Altered level of consciousness and ischemic stroke relate to thrombi."},
+            {"id": 29, "question": "Which coagulation values are elevated in DIC?", "options": ["PT, aPTT and INR", "Platelet count and fibrinogen", "Hemoglobin and hematocrit", "Albumin and calcium"], "correct": 0, "rationale": "PT, aPTT and INR are elevated in DIC."},
+            {"id": 30, "question": "What platelet change occurs in DIC?", "options": ["An unexpected drop of at least 50%", "A rise of at least 50%", "No significant change", "A rise of 10%"], "correct": 0, "rationale": "The platelet count shows an unexpected drop of at least 50%."},
+            {"id": 31, "question": "What happens to fibrinogen in DIC?", "options": ["It drops as more clots form", "It rises as more clots form", "It stays constant", "It doubles in value"], "correct": 0, "rationale": "Fibrinogen levels drop as more and more clots are formed."},
+            {"id": 32, "question": "Why are fragmented RBCs seen in DIC?", "options": ["RBCs are produced too rapidly", "RBCs are forced through narrowed small vessels with thrombi", "RBCs are destroyed by antibodies", "RBCs lack hemoglobin"], "correct": 1, "rationale": "Thrombi in small vessels narrow the lumen forcing RBCs to squeeze through."},
+            {"id": 33, "question": "Which product is markedly elevated in DIC?", "options": ["Fibrinogen", "Fibrin degradation products", "Platelets", "Albumin"], "correct": 1, "rationale": "Fibrin degradation products are markedly elevated."},
+            {"id": 34, "question": "D-dimers result only from what?", "options": ["Dissolution of clots", "Formation of clots", "Platelet aggregation", "Fibrinogen synthesis"], "correct": 0, "rationale": "D-dimers exclusively indicate clot degradation."},
+            {"id": 35, "question": "Which finding indicates liver failure in advanced DIC?", "options": ["Rising creatinine", "Abnormal ABG", "Low platelet count", "Increasing liver enzymes"], "correct": 3, "rationale": "Liver failure is indicated by increasing liver enzymes."},
+            {"id": 36, "question": "Which finding indicates renal impairment in advanced DIC?", "options": ["Increasing liver enzymes", "Rising BUN and creatinine", "Abnormal ABG", "Prolonged PT"], "correct": 1, "rationale": "Renal impairment is indicated by rising BUN and creatinine."},
+            {"id": 37, "question": "Respiratory failure in advanced DIC is shown by what?", "options": ["Rising creatinine", "Abnormal arterial blood gas levels", "Increasing liver enzymes", "Falling platelets"], "correct": 1, "rationale": "Respiratory failure is indicated by abnormal ABG levels."},
+            {"id": 38, "question": "What is the backbone of DIC therapy?", "options": ["Eliminating the causative agent", "Giving heparin to all patients", "Transfusing platelets routinely", "Starting steroids early"], "correct": 0, "rationale": "The backbone of therapy is eliminating the causative agent."},
+            {"id": 39, "question": "Which is a general treatment principle for DIC?", "options": ["Encouraging vasoconstriction to raise pressure", "Restricting fluid volume strictly", "Avoiding vasoconstriction that may worsen perfusion defects", "Adding drugs that enhance bleeding"], "correct": 2, "rationale": "General principles include avoiding vasoconstriction, maintaining fluid volume and eliminating drugs that enhance bleeding."},
+            {"id": 40, "question": "Platelet transfusion is often indicated when platelets fall below what value with severe hemorrhage?", "options": ["150,000 per mm3", "100,000 per mm3", "50,000 per mm3", "200,000 per mm3"], "correct": 2, "rationale": "Platelet transfusions are indicated with severe depletion below 50,000 per mm3 and severe hemorrhage."},
+            {"id": 41, "question": "Cryoprecipitate is given when fibrinogen falls below what?", "options": ["50 mg/dL", "100 mg/dL", "200 mg/dL", "400 mg/dL"], "correct": 1, "rationale": "Cryoprecipitate is given if fibrinogen is below 100 mg/dL."},
+            {"id": 42, "question": "Fresh-frozen plasma is given in the presence of what?", "options": ["Low hemoglobin", "High fibrinogen", "Prolonged PT", "High platelet count"], "correct": 2, "rationale": "Fresh-frozen plasma is given in the presence of prolonged PT."},
+            {"id": 43, "question": "Which drug slows consumption of coagulation factors?", "options": ["Aspirin", "Warfarin", "Low-molecular-weight heparin", "Streptokinase"], "correct": 2, "rationale": "Heparin, particularly LMWH, inhibits clot formation processes."},
+            {"id": 44, "question": "In which patients is LMWH contraindicated?", "options": ["DIC with retained placenta", "DIC with recent surgery or GI or CNS bleeding", "DIC with severe arterial occlusion", "DIC with micro emboli"], "correct": 1, "rationale": "LMWH is contraindicated in DIC with recent surgery or GI or CNS bleeding."},
+            {"id": 45, "question": "In which situation has LMWH been beneficial?", "options": ["Recent brain surgery", "Active gastrointestinal bleeding", "Obstetric emergencies such as retained placenta", "Intracranial hemorrhage"], "correct": 2, "rationale": "LMWH benefits obstetric emergencies, severe arterial occlusions and MODS caused by micro emboli."},
+            {"id": 46, "question": "Recombinant activated protein C is gaining popularity especially in which setting?", "options": ["Severe trauma", "Severe sepsis", "Severe burns", "Severe anemia"], "correct": 1, "rationale": "It is gaining popularity especially in severe sepsis."},
+            {"id": 47, "question": "How does activated protein C act?", "options": ["As a procoagulant promoting clot formation", "As a platelet stimulant", "As a vasopressor", "As an anticoagulant restoring normal inhibition of coagulation"], "correct": 3, "rationale": "Activated protein C acts as an anticoagulant and restores normal inhibition of coagulation pathways."},
+            {"id": 48, "question": "Which scale is used to assess neurologic status in DIC?", "options": ["APACHE", "GCS", "Apgar", "Braden"], "correct": 1, "rationale": "Neurologic status is assessed through the GCS."},
+            {"id": 49, "question": "How is renal function assessed in DIC?", "options": ["Monitoring BUN, creatinine and intake and output", "Monitoring ABG and pulse oximetry", "Monitoring PT and PTT", "Monitoring GCS and pupils"], "correct": 0, "rationale": "Renal function is assessed through BUN, creatinine and intake and output."},
+            {"id": 50, "question": "Which action belongs to initiating bleeding precautions?", "options": ["Using a firm toothbrush for oral care", "Using a soft toothbrush for oral care", "Using routine automatic cuffs", "Using high-level suction"], "correct": 1, "rationale": "A soft toothbrush is recommended."},
+            {"id": 51, "question": "How should blood samples be drawn to avoid venipuncture?", "options": ["From new peripheral sites each time", "From the femoral vein only", "From the jugular vein only", "From existing arterial or venous lines"], "correct": 3, "rationale": "Unnecessary venipuncture is avoided by using existing lines."},
+            {"id": 52, "question": "Which suction level is recommended for tracheal or oral suctioning in DIC?", "options": ["Low-level suction", "High-level suction", "Continuous high suction", "No suction at all"], "correct": 0, "rationale": "Low-level suction is recommended."},
+            {"id": 53, "question": "Which blood pressure measurement is preferred in DIC?", "options": ["Frequent automatic cuff readings", "Avoiding manual or automatic cuffs whenever possible", "Hourly manual cuff readings", "Cuff readings every 5 minutes"], "correct": 1, "rationale": "Use of manual or automatic cuffs is avoided whenever possible."},
+            {"id": 54, "question": "Which skin care is advised in DIC?", "options": ["Keeping the skin dry and using hard mattresses", "Keeping the skin moist and using specialty mattresses", "Scrubbing the skin vigorously", "Leaving the skin exposed"], "correct": 1, "rationale": "Meticulous skin care includes moist skin and specialty mattresses."},
+            {"id": 55, "question": "How should constipation be avoided in DIC?", "options": ["Restricting fluids and giving laxatives", "Using enemas daily", "Encouraging fluids and giving stool softeners", "Giving suppositories routinely"], "correct": 2, "rationale": "Fluid intake and stool softeners are advised."},
+            {"id": 56, "question": "Which position/activity is maintained during active bleeding?", "options": ["Ambulation", "Active exercise", "Sitting in a chair", "Bed rest"], "correct": 3, "rationale": "Bed rest is maintained during active bleeding."},
+            {"id": 57, "question": "Which monitoring is part of bleeding precautions?", "options": ["Daily weights only", "Urine culture", "Orthostatic vital signs", "Chest film"], "correct": 2, "rationale": "Orthostatic vital signs, including blood pressure, are monitored."},
+            {"id": 58, "question": "Emotional support in DIC includes what?", "options": ["Detailed technical explanations", "Calm reassurance and uncomplicated explanations", "Limiting questions", "Minimizing contact"], "correct": 1, "rationale": "Calm reassurance and simple explanations help reduce anxiety."},
+            {"id": 59, "question": "Which of the following is a complication to monitor in DIC?", "options": ["Hypertension", "Polycythemia", "Cataract", "Hypovolemic shock"], "correct": 3, "rationale": "Complications include hypovolemic shock, peripheral ischemia, central ischemia and MODS."},
+            {"id": 60, "question": "Which of the following is a nursing intervention category in DIC?", "options": ["Prescribing anticoagulants", "Performing surgery", "Ordering imaging", "Maintaining surveillance for complications"], "correct": 3, "rationale": "Nursing interventions are supporting vital functions, bleeding precautions, comfort and support, and surveillance for complications."},
+            {"id": 61, "question": "DIC is a primary disease that occurs on its own.", "options": ["True", "False"], "correct": 1, "rationale": "DIC is a syndrome that arises as a complication of other serious conditions."},
+            {"id": 62, "question": "Both bleeding and thrombosis occur in DIC.", "options": ["True", "False"], "correct": 0, "rationale": "DIC is characterized by bleeding and thrombosis."},
+            {"id": 63, "question": "Acute leukaemia is a neoplastic cause of DIC.", "options": ["True", "False"], "correct": 0, "rationale": "Acute leukaemia is in the neoplasm list."},
+            {"id": 64, "question": "Plasmin breaks down fibrin clots in DIC.", "options": ["True", "False"], "correct": 0, "rationale": "Plasmin breaks fibrin clots down, releasing fibrin split products."},
+            {"id": 65, "question": "Fibrin split products act as procoagulants.", "options": ["True", "False"], "correct": 1, "rationale": "They act as anticoagulants."},
+            {"id": 66, "question": "Fibrinogen levels rise in DIC as clots form.", "options": ["True", "False"], "correct": 1, "rationale": "Fibrinogen levels drop as more clots are formed."},
+            {"id": 67, "question": "D-dimers indicate clot degradation.", "options": ["True", "False"], "correct": 0, "rationale": "D-dimers result only from dissolution of clots."},
+            {"id": 68, "question": "Platelet transfusion is indicated when the platelet count is above 150,000 per mm3.", "options": ["True", "False"], "correct": 1, "rationale": "It is indicated with severe depletion below 50,000 per mm3 plus severe hemorrhage."},
+            {"id": 69, "question": "LMWH is contraindicated in DIC with recent surgery.", "options": ["True", "False"], "correct": 0, "rationale": "It is contraindicated with recent surgery or GI or CNS bleeding."},
+            {"id": 70, "question": "Activated protein C acts as an anticoagulant.", "options": ["True", "False"], "correct": 0, "rationale": "It restores normal inhibition of coagulation pathways."},
+            {"id": 71, "question": "High-level suction is recommended in DIC.", "options": ["True", "False"], "correct": 1, "rationale": "Low-level suction is recommended."},
+            {"id": 72, "question": "Blood should be drawn from existing lines to avoid unnecessary venipuncture.", "options": ["True", "False"], "correct": 0, "rationale": "This prevents bleeding, bruising and hematomas."},
+            {"id": 73, "question": "Heat stroke and burns are massive tissue injury causes of DIC.", "options": ["True", "False"], "correct": 0, "rationale": "Both are listed under massive tissue injury."},
+            {"id": 74, "question": "Tumor lysis syndrome is a cause of DIC.", "options": ["True", "False"], "correct": 0, "rationale": "It is listed under neoplasms."},
+            {"id": 75, "question": "PT, aPTT and INR are decreased in DIC.", "options": ["True", "False"], "correct": 1, "rationale": "They are elevated."}
+        ];
+
+        // --- 2. SHUFFLE & RENDER LOGIC (DO NOT EDIT) ---
+        const quizData = rawQuizData.map(q => {
+            const opts = q.options.map((text, i) => ({ text, isCorrect: i === q.correct }));
+            for (let i = opts.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [opts[i], opts[j]] = [opts[j], opts[i]];
+            }
+            return { ...q, options: opts.map(o => o.text), correct: opts.findIndex(o => o.isCorrect) };
+        });
+
+        const container = document.getElementById('quiz-container');
+        let score = 0;
+        let answeredCount = 0;
+function renderQuiz() {
+            document.getElementById('total-display').innerText = `/ ${quizData.length}`;
+            container.innerHTML = quizData.map((q, index) => {
+                return `
+                <div class="card bg-purple-100 rounded-xl p-6 mb-6 border border-purple-300 shadow-sm">
+                    <div class="flex justify-between items-center mb-4 border-b border-purple-200 pb-3">
+                        <span class="bg-purple-700 text-white text-xs font-bold px-3 py-1 rounded-full">Question ${index + 1}</span>
+                        ${q.options.length === 2 ? '<span class="bg-fuchsia-700 text-white text-xs font-bold px-2 py-1 rounded-md">True/False</span>' : ''}
+                    </div>
+                    <h3 class="text-purple-950 font-bold mb-6 text-lg leading-relaxed font-cairo" style="direction: ltr; text-align: left;">${q.question}</h3>
+                    <div class="grid gap-3 ${q.options.length === 2 ? 'grid-cols-2' : ''}">
+                        ${q.options.map((opt, i) => `<button onclick="checkAnswer(${index}, ${i})" class="option-btn option-btn-${index} w-full text-left px-5 py-4 rounded-xl border border-purple-300 hover:bg-purple-200 hover:border-purple-500 focus:outline-none flex items-center justify-between group bg-purple-50"><span class="font-medium text-purple-900 group-hover:text-purple-950 font-sans">${opt}</span></button>`).join('')}
+                    </div>
+                    <div id="feedback-${index}" class="hidden-content mt-6 rounded-xl p-5 border animate-fade-in text-left">
+                        <p class="text-sm leading-relaxed"><strong>Rationale:</strong> ${q.rationale}</p>
+                    </div>
+                </div>`;
+            }).join('');
+        }
+
+        window.checkAnswer = function(qIndex, optIndex) {
+            const q = quizData[qIndex];
+            const feedback = document.getElementById(`feedback-${qIndex}`);
+            const btns = document.querySelectorAll(`.option-btn-${qIndex}`);
+            if (!feedback.classList.contains('hidden-content')) return;
+            feedback.classList.remove('hidden-content');
+            btns.forEach((btn, i) => {
+                btn.disabled = true;
+                if (i === q.correct) {
+                    btn.classList.add('correct-answer');
+                    btn.innerHTML += '<i class="fas fa-check float-right"></i>';
+                } else if (i === optIndex) {
+                    btn.classList.add('wrong-answer');
+                    btn.innerHTML += '<i class="fas fa-times float-right"></i>';
+                } else {
+                    btn.classList.add('opacity-50');
+                }
+            });
+            if (optIndex === q.correct) {
+                score++;
+                feedback.classList.add('correct-answer');
+            } else {
+                feedback.classList.add('wrong-answer');
+            }
+            answeredCount++;
+            if (answeredCount === quizData.length) {
+                document.getElementById('result-summary').classList.remove('hidden-content');
+                document.getElementById('score-display').innerText = score;
+                document.getElementById('score-message').innerText = (score / quizData.length * 100) >= 50 ? "Good Job!" : "Keep Studying";
+                setTimeout(() => window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' }), 500);
+            }
+        };
+
+        renderQuiz();
+    </script>
+</body>
+</html>
