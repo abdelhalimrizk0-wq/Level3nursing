@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quiz</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&family=Noto+Sans:wght@400;600;700&display=swap');
+        body { font-family: 'Noto Sans', 'Cairo', sans-serif; background-color: #ddd6fe; }
+        .card { transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); }
+        .card:hover { transform: translateY(-4px); box-shadow: 0 12px 20px -5px rgba(109, 40, 217, 0.15); }
+        .correct-answer { background-color: #dcfce7 !important; border-color: #22c55e !important; color: #15803d !important; }
+        .wrong-answer { background-color: #fee2e2 !important; border-color: #ef4444 !important; color: #b91c1c !important; }
+        .hidden-content { display: none; }
+        .option-btn { transition: all 0.2s; }
+        .option-btn:disabled { cursor: default; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+        .animate-fade-in { animation: fadeIn 0.3s ease-out forwards; }
+    </style>
+</head>
+<body class="pb-12 bg-violet-200">
+    <div class="max-w-3xl mx-auto px-4 py-8">
+        <div class="bg-purple-100 rounded-2xl shadow-md p-8 mb-8 text-center border-t-4 border-purple-700 relative overflow-hidden">
+            <div class="absolute top-0 right-0 p-4 opacity-10"><i class="fas fa-user-md text-8xl text-purple-800"></i></div>
+
+            <h1 class="text-3xl font-bold text-purple-950 mb-2 font-cairo text-center" dir="auto">Lecture 3: Stress Ulcer in ICU Patients</h1>
+
+            <div class="flex items-center justify-center gap-2 text-purple-900 font-semibold bg-purple-300/60 w-fit mx-auto px-4 py-1 rounded-full text-sm">
+                <i class="fas fa-check-circle"></i> "تم صنع هذا الامتحان بواسطة عبدالحليم رزق"
+            </div>
+        </div>
+        <div id="quiz-container"></div>
+        <div id="result-summary" class="hidden-content bg-purple-100 rounded-2xl shadow-lg p-8 text-center mt-8 border border-purple-300">
+            <h2 class="text-2xl font-bold text-purple-950">Exam Completed</h2>
+            <div class="mt-4 text-4xl font-bold text-purple-700 mb-2">
+                <span id="score-display">0</span> <span class="text-xl text-purple-500" id="total-display"></span>
+            </div>
+            <p id="score-message" class="text-purple-800 mb-6"></p>
+            <button onclick="location.reload()" class="bg-purple-700 text-white px-8 py-3 rounded-xl hover:bg-purple-800 transition shadow-lg hover:shadow-purple-300">
+                <i class="fas fa-redo mr-2"></i> Restart Exam
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // --- 1. QUESTIONS ARRAY (GENERATE EXACTLY 64 QUESTIONS HERE) ---
+        const rawQuizData = [
+            {"id": 1, "question": "Stress ulcers are also called which of the following?", "options": ["Chronic atrophic gastritis", "Zollinger-Ellison syndrome", "Helicobacter gastritis", "Stress-related erosive syndrome"], "correct": 3, "rationale": "The lecture lists stress-related erosive syndrome, erosive gastritis and hemorrhagic gastritis as other names for stress ulcer."},
+            {"id": 2, "question": "In critically ill patients, stress ulcer is a common cause of which problem?", "options": ["Chronic constipation", "Acute gastrointestinal bleeding", "Acute pancreatitis", "Esophageal varices"], "correct": 1, "rationale": "Stress ulcer is described as a common cause of acute GIT bleeding in critically ill patients."},
+            {"id": 3, "question": "How do stress ulcers differ from peptic ulcer disease?", "options": ["They are fewer, deeper and more localized", "They are more numerous, shallower and more diffuse", "They are single, deep and well demarcated", "They are larger, chronic and recurrent"], "correct": 1, "rationale": "The lecture states stress ulcers tend to be more numerous, shallower and more diffuse than peptic ulcers."},
+            {"id": 4, "question": "Stress ulcers develop within how long of ICU admission?", "options": ["Within hours", "Within 2 weeks", "Within 1 month", "Within 6 months"], "correct": 0, "rationale": "The lecture says these ulcers develop within hours of ICU admission."},
+            {"id": 5, "question": "With serial endoscopic examination, stress ulceration can be demonstrated in what share of critically ill patients?", "options": ["10 to 20%", "70 to 100%", "30 to 40%", "50 to 55%"], "correct": 1, "rationale": "The lecture gives 70 to 100% depending on disease and severity of illness."},
+            {"id": 6, "question": "Stress ulcer is best defined as a spectrum of pathology caused by which insult?", "options": ["Acute erosive inflammatory insult to the upper GI tract in critical illness", "Chronic bacterial infection of the duodenum", "Autoimmune destruction of gastric parietal cells", "Congenital malformation of the gastric mucosa"], "correct": 0, "rationale": "The definition describes an acute, erosive, inflammatory insult to the upper GI tract associated with critical illness."},
+            {"id": 7, "question": "Which finding is on the stress ulcer continuum as the mildest end?", "options": ["Asymptomatic superficial lesions found incidentally at endoscopy", "Clinically significant gastrointestinal bleeding", "Gastric perforation with peritonitis", "Overt bleeding with shock"], "correct": 0, "rationale": "The continuum starts with asymptomatic superficial lesions found incidentally during endoscopy."},
+            {"id": 8, "question": "Which of the following is the first protective mechanism of the gastric mucosa?", "options": ["Prostaglandins that stimulate bicarbonate secretion", "A glycoprotein mucous barrier that shields the epithelium from hydrogen ions", "Tight junctions between epithelial cells", "Nitric oxide that inhibits acid secretion"], "correct": 1, "rationale": "The first listed mechanism is the glycoprotein mucous barrier that protects the epithelium from hydrogen ions."},
+            {"id": 9, "question": "Which factor is necessary to maintain the mucosal barrier function?", "options": ["High gastric acid output", "Adequate gastric mucosal blood flow", "Low mucosal pH", "Increased pepsin secretion"], "correct": 1, "rationale": "The lecture says adequate gastric mucosal blood flow is necessary to maintain the mucosal barrier."},
+            {"id": 10, "question": "What protects gastroduodenal epithelial cells structurally against acid and pepsin?", "options": ["Heat-shock proteins in the stomach lumen", "Increased gastric emptying", "Tight junctions that prevent acid penetration", "Bile salts in the duodenum"], "correct": 2, "rationale": "Epithelial cells are connected by tight junctions that help prevent acid penetration."},
+            {"id": 11, "question": "Which substances protect the mucosal barrier by stimulating mucus and bicarbonate secretion?", "options": ["Histamine and gastrin", "Acetylcholine and pepsin", "Prostaglandins and nitric oxide", "Cortisol and epinephrine"], "correct": 2, "rationale": "Prostaglandins and nitric oxide stimulate mucus and bicarbonate secretion and inhibit acid secretion."},
+            {"id": 12, "question": "Which pair of changes disrupts gastric mucosal resistance in stress ulcer?", "options": ["Decreased acid production and increased blood flow", "Increased acid production and decreased mucosal blood flow", "Increased mucus and decreased acid", "Increased bicarbonate and increased perfusion"], "correct": 1, "rationale": "The pathophysiologic mechanism is increased acid production with decreased mucosal blood flow causing ischemia and degeneration."},
+            {"id": 13, "question": "Decreased mucosal blood flow in stress ulcer results in what?", "options": ["Ischemia and degeneration of the mucosal lining", "Hypertrophy of the gastric glands", "Increased mucus production", "Enhanced mucosal regeneration"], "correct": 0, "rationale": "Decreased blood flow leads to ischemia and degeneration of the mucosal lining."},
+            {"id": 14, "question": "Which of the following is a high physiological stress situation that puts a patient at risk?", "options": ["Mild seasonal allergy", "Controlled hypertension", "Extensive burns", "Elective routine checkup"], "correct": 2, "rationale": "Mechanical ventilation, extensive burns, severe trauma, major surgery, shock and sepsis are listed as risk situations."},
+            {"id": 15, "question": "Which surgery duration is listed as a risk factor for stress ulcer?", "options": ["Any surgery lasting more than 30 minutes", "Surgery lasting more than 1 hour", "Major surgery lasting more than 4 hours", "Surgery lasting more than 10 hours"], "correct": 2, "rationale": "The risk factor is major surgery lasting more than 4 hours."},
+            {"id": 16, "question": "Which feeding status is a risk factor for stress ulcer?", "options": ["Early enteral feeding", "Adequate caloric intake", "Oral diet tolerance", "Lack of enteral feeding"], "correct": 3, "rationale": "Lack of enteral feedings is listed as a risk factor."},
+            {"id": 17, "question": "Which drug group is listed among risk factors for stress ulcer?", "options": ["Antihistamines", "Vasopressors and cardiac inotropes", "Vitamin supplements", "Proton pump inhibitors"], "correct": 1, "rationale": "Use of vasopressors and cardiac inotropes is listed as a risk factor."},
+            {"id": 18, "question": "Which injuries are listed as risk factors for stress ulcer?", "options": ["Isolated finger fracture", "Minor skin abrasion", "Head or spinal cord injury", "Mild ankle sprain"], "correct": 2, "rationale": "Head or spinal cord injury and multiple or severe trauma are listed."},
+            {"id": 19, "question": "What is the common feature of the stress ulcer risk factors?", "options": ["Their relationship to infection", "Their relationship to physiological stress", "Their relationship to old age", "Their relationship to diet"], "correct": 1, "rationale": "The N.B. says the common feature is the relationship to physiological stress."},
+            {"id": 20, "question": "What is probably the main mechanism of ulcer development?", "options": ["Increased gastric emptying", "Decreased perfusion of the stomach mucosa", "Excess dietary fat", "Bacterial overgrowth"], "correct": 1, "rationale": "The lecture says decreased perfusion of stomach mucosa is probably the main mechanism."},
+            {"id": 21, "question": "Decreased mucosal perfusion contributes to which of the following?", "options": ["Increased mucus secretion and high pH", "Faster mucosal regeneration", "Impaired mucus secretion and low mucosal pH", "Greater tolerance to acid"], "correct": 2, "rationale": "It contributes to impaired mucus secretion, low mucosal pH, poor cell regeneration and decreased tolerance to acid."},
+            {"id": 22, "question": "Which stool test detects occult blood in stress ulcer?", "options": ["Stool culture", "Ova and parasite test", "Fecal fat test", "Guaiac test"], "correct": 3, "rationale": "The stool guaiac test or gFOBT detects fecal occult blood."},
+            {"id": 23, "question": "What is applied to guaiac paper with the fecal sample to produce a reaction?", "options": ["Hydrogen peroxide", "Sodium chloride", "Acetic acid", "Distilled water"], "correct": 0, "rationale": "Hydrogen peroxide is applied and yields a blue reaction product in the presence of blood."},
+            {"id": 24, "question": "What color does a positive guaiac test give?", "options": ["Red", "Yellow", "Blue", "Green"], "correct": 2, "rationale": "In the presence of blood the test yields a blue reaction product within seconds."},
+            {"id": 25, "question": "Guaiac paper contains a phenolic compound extracted from which source?", "options": ["The bark of cinchona trees", "The leaves of tea plants", "The wood resin of Guaiacum trees", "The roots of ginger"], "correct": 2, "rationale": "The compound alpha-glaucomic acid is extracted from the wood resin of Guaiacum trees."},
+            {"id": 26, "question": "Which of the following is a sign of overt bleeding?", "options": ["Positive guaiac test only", "Coffee ground emesis", "Mild anemia only", "Asymptomatic erosions"], "correct": 1, "rationale": "Overt bleeding includes hematemesis, coffee ground emesis, melena and bloody nasogastric aspirate."},
+            {"id": 27, "question": "Which finding is overt bleeding?", "options": ["Bloody nasogastric aspirate", "Fecal occult blood", "Slight pallor", "Mild fatigue"], "correct": 0, "rationale": "Bloody nasogastric aspirate is listed under overt bleeding."},
+            {"id": 28, "question": "Clinically important bleeding is defined as overt bleeding plus which finding?", "options": ["A drop in temperature of 1 degree within 24 hours", "A rise in blood glucose of 20 mg/dl", "A drop in blood pressure of 20 mmHg or more within 24 hours", "A fall in urine output of 20 ml"], "correct": 2, "rationale": "It requires overt bleeding plus a spontaneous drop of systolic or diastolic pressure of 20 mmHg or more within 24 hours, or other listed findings."},
+            {"id": 29, "question": "Which orthostatic change defines clinically important bleeding?", "options": ["Pulse fall of 10 beats per minute and systolic rise of 20 mmHg", "Pulse rise of 10 beats per minute and systolic fall of 20 mmHg", "Pulse rise of 20 beats per minute and systolic fall of 10 mmHg", "Pulse rise of 40 beats per minute and systolic fall of 5 mmHg"], "correct": 2, "rationale": "The lecture gives an orthostatic pulse increase of 20 beats per minute with a systolic decrease of 10 mmHg."},
+            {"id": 30, "question": "Which hemoglobin change counts toward clinically important bleeding?", "options": ["A decrease of at least 0.5 g/dl in 24 hours", "An increase of at least 2 g/dl in 24 hours", "A decrease of at least 2 g/dl in 24 hours", "A decrease of at least 5 g/dl in 1 week"], "correct": 2, "rationale": "A decrease of at least 2 g/dl in 24 hours, or transfusion of 2 units packed red cells, is listed."},
+            {"id": 31, "question": "How many units of packed red blood cells within 24 hours count as clinically important bleeding?", "options": ["1 unit", "2 units", "5 units", "10 units"], "correct": 1, "rationale": "The criterion is transfusion of 2U packed red blood cells within 24 hours of bleeding."},
+            {"id": 32, "question": "Which procedure is used to diagnose stress ulcer directly?", "options": ["Chest X-ray", "Electrocardiogram", "Lumbar puncture", "Gastrointestinal endoscopy"], "correct": 3, "rationale": "Diagnosis includes clinical manifestations and gastrointestinal endoscopy."},
+            {"id": 33, "question": "Which measure belongs to prevention of stress ulcer in the ICU?", "options": ["Restricting enteral feeding", "Reducing oxygen supply", "Avoiding hemodynamic monitoring", "Control of gastric pH"], "correct": 3, "rationale": "Prevention includes assessing risk factors, controlling gastric pH, enteral feeding, hemodynamic management and oxygen supplement."},
+            {"id": 34, "question": "Which drug class is used for pharmacological prophylaxis of stress ulcer?", "options": ["Beta blockers", "Loop diuretics", "Proton pump inhibitors", "Anticoagulants"], "correct": 2, "rationale": "Proton pump inhibitors and H2 receptor antagonists are the listed regimens."},
+            {"id": 35, "question": "Which drug is a proton pump inhibitor in the lecture?", "options": ["Ranitidine", "Cimetidine", "Pantoprazole", "Sucralfate"], "correct": 2, "rationale": "Omeprazole, lansoprazole, dexlansoprazole and pantoprazole are the listed PPIs."},
+            {"id": 36, "question": "Which drug is a histamine-2 receptor antagonist in the lecture?", "options": ["Omeprazole", "Lansoprazole", "Pantoprazole", "Cimetidine"], "correct": 3, "rationale": "Ranitidine and cimetidine are the listed H2RAs."},
+            {"id": 37, "question": "How often should gastric pH be assessed in high-risk patients?", "options": ["Every 12 hours", "Once daily", "Every 2 to 4 hours", "Once weekly"], "correct": 2, "rationale": "The nurse assesses gastric pH every 2 to 4 hours using pH paper or a pH sensor."},
+            {"id": 38, "question": "Which tools can be used to assess gastric pH?", "options": ["Urine dipstick", "pH paper or a pH sensor", "Pulse oximeter", "Blood glucose meter"], "correct": 1, "rationale": "Gastric pH is assessed by either pH paper or a pH sensor."},
+            {"id": 39, "question": "Which laboratory measure is part of frequent assessment in stress ulcer risk?", "options": ["Serum amylase only", "Hemoglobin and hematocrit", "Urine ketones only", "Sputum culture only"], "correct": 1, "rationale": "Laboratory assessment includes hemoglobin, hematocrit, white blood cell counts and serum electrolytes."},
+            {"id": 40, "question": "Which factor determines the patient nutritional requirements?", "options": ["Marital status", "Educational level", "Clinical condition of the critically ill patient", "Religion"], "correct": 2, "rationale": "Requirements depend on age, sex, clinical condition, body weight, nutritional status and therapeutic requirements."},
+            {"id": 41, "question": "According to ASPEN, early enteral feeding means starting within how long of admission?", "options": ["24 to 48 hours", "2 to 4 hours", "5 to 7 days", "2 to 3 weeks"], "correct": 0, "rationale": "ASPEN defines early enteral feeding as introduction within 24 to 48 hours of admission."},
+            {"id": 42, "question": "Early enteral feeding should deliver what share of the daily caloric requirement?", "options": ["20 to 30%", "40 to 50%", "90 to 110%", "60 to 70%"], "correct": 2, "rationale": "The lecture states delivery of 90 to 110% of the daily caloric requirement."},
+            {"id": 43, "question": "What minimum share of recommended daily protein intake should early enteral feeding reach?", "options": ["20%", "40%", "80%", "100%"], "correct": 2, "rationale": "At least 80% of the recommended daily protein intake is required."},
+            {"id": 44, "question": "How does adequate early enteral feeding help prevent stress ulcer?", "options": ["By increasing gastric acid secretion", "By reducing splanchnic blood flow", "By suppressing mucosal immunity", "By preventing bacterial translocation across the gut wall"], "correct": 3, "rationale": "It prevents bacterial translocation, optimizes splanchnic blood flow and enhances mucosal immunity."},
+            {"id": 45, "question": "Early enteral feeding enhances mucosal immunity through stimulation of what?", "options": ["Gut-associated lymphoid tissue", "Bone marrow", "Thymus gland", "Adrenal cortex"], "correct": 0, "rationale": "It enhances mucosal immunity via stimulation of gut-associated lymphoid tissue."},
+            {"id": 46, "question": "What should be monitored during fluid resuscitation in clinically significant bleeding?", "options": ["CVP value and the intake and output chart", "Only body weight", "Only skin temperature", "Only pupil size"], "correct": 0, "rationale": "The nurse monitors CVP and the intake and output chart and maintains positive balance."},
+            {"id": 47, "question": "How is coagulopathy reversed in stress ulcer bleeding?", "options": ["Heparin infusion", "Platelet or fresh frozen plasma transfusion", "Aspirin administration", "Vitamin C infusion"], "correct": 1, "rationale": "Coagulopathy is reversed by platelets transfusion or fresh frozen plasma."},
+            {"id": 48, "question": "What is the purpose of gastric lavage with room temperature saline?", "options": ["To increase gastric acidity", "To deliver enteral nutrition", "To break down and remove clots and reduce gastric distention", "To induce vomiting"], "correct": 2, "rationale": "Lavage through a large bore tube removes clots and reduces distention, minimizing aspiration risk."},
+            {"id": 49, "question": "What type of tube is used for gastric lavage in stress ulcer bleeding?", "options": ["A fine bore feeding tube", "A urinary catheter", "A chest tube", "A large bore tube"], "correct": 3, "rationale": "Lavage is done through a large bore tube with room temperature saline."},
+            {"id": 50, "question": "What is the most common and life-threatening complication of stress ulcer?", "options": ["Perforation", "Obstruction", "Gastrointestinal bleeding", "Fistula formation"], "correct": 2, "rationale": "GI bleeding is the most common and potentially life-threatening complication."},
+            {"id": 51, "question": "What was the mortality of patients with stress ulcer bleeding?", "options": ["9%", "25%", "75%", "49%"], "correct": 3, "rationale": "Mortality was 49% in patients with stress ulcer bleeding compared with 9% without GI bleeding."},
+            {"id": 52, "question": "What was the mortality in patients without an episode of GI bleeding?", "options": ["49%", "9%", "19%", "29%"], "correct": 1, "rationale": "The lecture compares 49% with bleeding to 9% without bleeding."},
+            {"id": 53, "question": "Perforation of a stress ulcer can lead to which condition?", "options": ["Pancreatitis", "Cholecystitis", "Appendicitis", "Peritonitis"], "correct": 3, "rationale": "Though rare, ulcers can perforate the stomach wall leading to peritonitis."},
+            {"id": 54, "question": "Which complication of stress ulcer is gastric outlet obstruction?", "options": ["Obstruction caused by tumor", "Obstruction caused by adhesions", "Obstruction caused by hernia", "Obstruction caused by ulceration"], "correct": 3, "rationale": "Ulceration may lead to gastric outlet obstruction."},
+            {"id": 55, "question": "Stress ulcers are the same as peptic ulcer disease.", "options": ["True", "False"], "correct": 1, "rationale": "Stress ulcers differ from peptic ulcers because they are more numerous, shallower and more diffuse."},
+            {"id": 56, "question": "Stress ulcers can develop within hours of ICU admission.", "options": ["True", "False"], "correct": 0, "rationale": "The lecture states these ulcers develop within hours of ICU admission."},
+            {"id": 57, "question": "Tight junctions between gastroduodenal epithelial cells help prevent acid penetration.", "options": ["True", "False"], "correct": 0, "rationale": "Tight junctions protect the epithelial cells structurally from acid and pepsin."},
+            {"id": 58, "question": "Increased mucosal blood flow is the pathophysiologic mechanism of stress ulcer.", "options": ["True", "False"], "correct": 1, "rationale": "The mechanism is increased acid production and decreased mucosal blood flow."},
+            {"id": 59, "question": "A positive guaiac test indicates overt bleeding visible in the stool.", "options": ["True", "False"], "correct": 1, "rationale": "The guaiac test detects occult blood, which is blood invisible in the feces."},
+            {"id": 60, "question": "Melena is a sign of overt bleeding in stress ulcer.", "options": ["True", "False"], "correct": 0, "rationale": "Overt bleeding includes hematemesis, coffee ground emesis, melena and bloody nasogastric aspirate."},
+            {"id": 61, "question": "Early enteral feeding is believed to increase the occurrence of stress ulcer.", "options": ["True", "False"], "correct": 1, "rationale": "Early enteral feeding is suggested to be beneficial in preventing stress ulcer."},
+            {"id": 62, "question": "Gastric lavage is done once resuscitation is under way.", "options": ["True", "False"], "correct": 0, "rationale": "The lecture says lavage is performed once appropriate resuscitation is under way."},
+            {"id": 63, "question": "Aseptic technique is part of preventing infection in critically ill patients.", "options": ["True", "False"], "correct": 0, "rationale": "Nursing care includes aseptic techniques and ICU infection control measures."},
+            {"id": 64, "question": "Gastric perforation is the most common complication of stress ulcer.", "options": ["True", "False"], "correct": 1, "rationale": "GI bleeding is the most common complication, while perforation is rare."}
+        ];
+
+        // --- 2. SHUFFLE & RENDER LOGIC (DO NOT EDIT) ---
+        const quizData = rawQuizData.map(q => {
+            const opts = q.options.map((text, i) => ({ text, isCorrect: i === q.correct }));
+            for (let i = opts.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [opts[i], opts[j]] = [opts[j], opts[i]];
+            }
+            return { ...q, options: opts.map(o => o.text), correct: opts.findIndex(o => o.isCorrect) };
+        });
+
+        const container = document.getElementById('quiz-container');
+        let score = 0;
+        let answeredCount = 0;
+function renderQuiz() {
+            document.getElementById('total-display').innerText = `/ ${quizData.length}`;
+            container.innerHTML = quizData.map((q, index) => {
+                return `
+                <div class="card bg-purple-100 rounded-xl p-6 mb-6 border border-purple-300 shadow-sm">
+                    <div class="flex justify-between items-center mb-4 border-b border-purple-200 pb-3">
+                        <span class="bg-purple-700 text-white text-xs font-bold px-3 py-1 rounded-full">Question ${index + 1}</span>
+                        ${q.options.length === 2 ? '<span class="bg-fuchsia-700 text-white text-xs font-bold px-2 py-1 rounded-md">True/False</span>' : ''}
+                    </div>
+                    <h3 class="text-purple-950 font-bold mb-6 text-lg leading-relaxed font-cairo" style="direction: ltr; text-align: left;">${q.question}</h3>
+                    <div class="grid gap-3 ${q.options.length === 2 ? 'grid-cols-2' : ''}">
+                        ${q.options.map((opt, i) => `<button onclick="checkAnswer(${index}, ${i})" class="option-btn option-btn-${index} w-full text-left px-5 py-4 rounded-xl border border-purple-300 hover:bg-purple-200 hover:border-purple-500 focus:outline-none flex items-center justify-between group bg-purple-50"><span class="font-medium text-purple-900 group-hover:text-purple-950 font-sans">${opt}</span></button>`).join('')}
+                    </div>
+                    <div id="feedback-${index}" class="hidden-content mt-6 rounded-xl p-5 border animate-fade-in text-left">
+                        <p class="text-sm leading-relaxed"><strong>Rationale:</strong> ${q.rationale}</p>
+                    </div>
+                </div>`;
+            }).join('');
+        }
+
+        window.checkAnswer = function(qIndex, optIndex) {
+            const q = quizData[qIndex];
+            const feedback = document.getElementById(`feedback-${qIndex}`);
+            const btns = document.querySelectorAll(`.option-btn-${qIndex}`);
+            if (!feedback.classList.contains('hidden-content')) return;
+            feedback.classList.remove('hidden-content');
+            btns.forEach((btn, i) => {
+                btn.disabled = true;
+                if (i === q.correct) {
+                    btn.classList.add('correct-answer');
+                    btn.innerHTML += '<i class="fas fa-check float-right"></i>';
+                } else if (i === optIndex) {
+                    btn.classList.add('wrong-answer');
+                    btn.innerHTML += '<i class="fas fa-times float-right"></i>';
+                } else {
+                    btn.classList.add('opacity-50');
+                }
+            });
+            if (optIndex === q.correct) {
+                score++;
+                feedback.classList.add('correct-answer');
+            } else {
+                feedback.classList.add('wrong-answer');
+            }
+            answeredCount++;
+            if (answeredCount === quizData.length) {
+                document.getElementById('result-summary').classList.remove('hidden-content');
+                document.getElementById('score-display').innerText = score;
+                document.getElementById('score-message').innerText = (score / quizData.length * 100) >= 50 ? "Good Job!" : "Keep Studying";
+                setTimeout(() => window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' }), 500);
+            }
+        };
+
+        renderQuiz();
+    </script>
+</body>
+</html>
