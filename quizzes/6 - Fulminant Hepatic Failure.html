@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quiz</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&family=Noto+Sans:wght@400;600;700&display=swap');
+        body { font-family: 'Noto Sans', 'Cairo', sans-serif; background-color: #ddd6fe; }
+        .card { transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); }
+        .card:hover { transform: translateY(-4px); box-shadow: 0 12px 20px -5px rgba(109, 40, 217, 0.15); }
+        .correct-answer { background-color: #dcfce7 !important; border-color: #22c55e !important; color: #15803d !important; }
+        .wrong-answer { background-color: #fee2e2 !important; border-color: #ef4444 !important; color: #b91c1c !important; }
+        .hidden-content { display: none; }
+        .option-btn { transition: all 0.2s; }
+        .option-btn:disabled { cursor: default; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+        .animate-fade-in { animation: fadeIn 0.3s ease-out forwards; }
+    </style>
+</head>
+<body class="pb-12 bg-violet-200">
+    <div class="max-w-3xl mx-auto px-4 py-8">
+        <div class="bg-purple-100 rounded-2xl shadow-md p-8 mb-8 text-center border-t-4 border-purple-700 relative overflow-hidden">
+            <div class="absolute top-0 right-0 p-4 opacity-10"><i class="fas fa-user-md text-8xl text-purple-800"></i></div>
+
+            <h1 class="text-3xl font-bold text-purple-950 mb-2 font-cairo text-center" dir="auto">Lecture 6: Fulminant Hepatic Failure</h1>
+
+            <div class="flex items-center justify-center gap-2 text-purple-900 font-semibold bg-purple-300/60 w-fit mx-auto px-4 py-1 rounded-full text-sm">
+                <i class="fas fa-check-circle"></i> "تم صنع هذا الامتحان بواسطة عبدالحليم رزق"
+            </div>
+        </div>
+        <div id="quiz-container"></div>
+        <div id="result-summary" class="hidden-content bg-purple-100 rounded-2xl shadow-lg p-8 text-center mt-8 border border-purple-300">
+            <h2 class="text-2xl font-bold text-purple-950">Exam Completed</h2>
+            <div class="mt-4 text-4xl font-bold text-purple-700 mb-2">
+                <span id="score-display">0</span> <span class="text-xl text-purple-500" id="total-display"></span>
+            </div>
+            <p id="score-message" class="text-purple-800 mb-6"></p>
+            <button onclick="location.reload()" class="bg-purple-700 text-white px-8 py-3 rounded-xl hover:bg-purple-800 transition shadow-lg hover:shadow-purple-300">
+                <i class="fas fa-redo mr-2"></i> Restart Exam
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // --- 1. QUESTIONS ARRAY (GENERATE EXACTLY 119 QUESTIONS HERE) ---
+        const rawQuizData = [
+            {"id": 1, "question": "Fulminant hepatic failure is characterized by which triad?", "options": ["Chronic fibrosis, ascites and portal hypertension", "Severe sudden liver cell dysfunction, coagulopathy and hepatic encephalopathy", "Jaundice, fever and abdominal pain", "Hepatomegaly, steatosis and elevated enzymes"], "correct": 1, "rationale": "FHF has severe sudden liver cell dysfunction, coagulopathy with INR 1.5 or higher and hepatic encephalopathy."},
+            {"id": 2, "question": "Coagulopathy in FHF is defined by which INR value?", "options": ["0.5 or lower", "1.5 or higher", "1.0 exactly", "Less than 1.0"], "correct": 1, "rationale": "The lecture defines coagulopathy as INR of 1.5 or higher."},
+            {"id": 3, "question": "FHF is associated with a mortality rate as high as what?", "options": ["10%", "80%", "25%", "40%"], "correct": 1, "rationale": "Although rare, FHF has a mortality rate as high as 80%."},
+            {"id": 4, "question": "In which patients does FHF generally occur?", "options": ["Patients with chronic cirrhosis", "Patients with known hepatitis for years", "Patients without preexisting liver disease", "Patients with alcoholic liver disease"], "correct": 2, "rationale": "FHF generally occurs in patients without preexisting liver disease."},
+            {"id": 5, "question": "What is the only effective therapy for FHF?", "options": ["Plasma exchange", "Corticosteroids", "Liver transplantation", "Dialysis"], "correct": 2, "rationale": "Patients should be transferred for liver transplantation, the only effective therapy."},
+            {"id": 6, "question": "FHF involves hepatic encephalopathy within how long of symptom onset?", "options": ["7 days", "2 days", "6 months", "28 days"], "correct": 3, "rationale": "The definition states rapid onset of encephalopathy and decline in synthetic function within 28 days of symptom onset."},
+            {"id": 7, "question": "Hepatic failure occurs when what share of hepatocytes is lost?", "options": ["60%", "20%", "30%", "10%"], "correct": 0, "rationale": "Hepatic failure occurs when there is a loss of 60% of hepatocytes."},
+            {"id": 8, "question": "Symptoms are usually detectable after what share of hepatocytes is injured or killed?", "options": ["25% or more", "40% or more", "75% or more", "10% or more"], "correct": 2, "rationale": "Symptoms are usually detectable after 75% or more of hepatocytes are injured or killed."},
+            {"id": 9, "question": "Which are the predominant causes of acute liver failure?", "options": ["Surgery and metabolic disorders", "Hypoperfusion and heat stroke", "Viral hepatitis and medication-induced liver damage", "Autoimmune hepatitis and cancer"], "correct": 2, "rationale": "Viral hepatitis and medication-induced damage predominate."},
+            {"id": 10, "question": "Which drug is listed as a cause of FHF?", "options": ["Insulin", "Atenolol", "Isoniazid", "Paracetamol at normal dose"], "correct": 2, "rationale": "Isoniazid is among the listed medications; acetaminophen toxicity is also a cause."},
+            {"id": 11, "question": "Which anesthetic agent is listed as a drug cause of FHF?", "options": ["Digoxin", "Furosemide", "Halothane", "Aspirin"], "correct": 2, "rationale": "Halothane is in the medication list."},
+            {"id": 12, "question": "Which toxin from mushrooms causes FHF?", "options": ["Aspergillus flavus", "Clostridium botulinum", "Amanita phalloides", "Salmonella typhi"], "correct": 2, "rationale": "Amanita phalloides mushrooms are listed under toxins."},
+            {"id": 13, "question": "Aflatoxin is a toxic metabolite of what?", "options": ["A bacterium", "A virus", "A plant", "A fungus"], "correct": 3, "rationale": "Aflatoxin is a toxic metabolite of fungus."},
+            {"id": 14, "question": "Which industrial substance is a cause of FHF?", "options": ["Silica", "Phosphorus", "Copper wire", "Sodium chloride"], "correct": 1, "rationale": "Industrial substances include chlorinated hydrocarbons and phosphorus."},
+            {"id": 15, "question": "Which virus is listed as an infectious cause of FHF?", "options": ["Influenza virus", "Rhinovirus", "Rift Valley fever virus", "Measles virus"], "correct": 2, "rationale": "Rift Valley fever virus, Epstein-Barr virus and herpes simplex are listed."},
+            {"id": 16, "question": "Which hypoperfusion condition causes FHF?", "options": ["Wilson disease", "Galactosemia", "Budd-Chiari syndrome", "Tyrosinemia"], "correct": 2, "rationale": "Hypoperfusion causes include venous obstructions, Budd-Chiari syndrome, veno-occlusive disease and ischemia."},
+            {"id": 17, "question": "Which metabolic disorder is a cause of FHF?", "options": ["Gout", "Phenylketonuria", "Wilson disease", "Cystic fibrosis"], "correct": 2, "rationale": "Metabolic causes include Wilson disease, tyrosinemia, heat stroke and galactosemia."},
+            {"id": 18, "question": "Which surgery is listed as a cause of FHF?", "options": ["Appendectomy", "Jejunoileal bypass", "Cholecystectomy", "Hernia repair"], "correct": 1, "rationale": "Surgical causes include jejunoileal bypass, partial hepatectomy and transplant failure."},
+            {"id": 19, "question": "Which of the following is among other causes of FHF?", "options": ["Gestational diabetes", "Pregnancy anemia", "Morning sickness", "Acute fatty liver of pregnancy"], "correct": 3, "rationale": "Acute fatty liver of pregnancy, massive malignant infiltration and autoimmune hepatitis are listed."},
+            {"id": 20, "question": "The liver is responsible for which metabolic function?", "options": ["Only protein metabolism", "Only vitamin storage", "Carbohydrate, fat and protein metabolism", "Only bile excretion"], "correct": 2, "rationale": "The liver handles carbohydrate, fat and protein metabolism, vitamin storage and activation, and detoxification."},
+            {"id": 21, "question": "After exposure to a virus or poison, what occurs in the liver?", "options": ["Chronic fibrosis with bile duct dilation causing cholestasis", "Fat deposition with enzyme induction causing steatosis", "Acute inflammation with hepatic vascular occlusion causing ischemia and hypoxia", "Cyst formation with abscess drainage causing fever"], "correct": 2, "rationale": "An acute inflammatory reaction with vascular occlusion leads to ischemia and hypoxia of the parenchyma."},
+            {"id": 22, "question": "The mortality rate of liver failure despite intensive treatment is about what?", "options": ["10% to 20%", "5% to 10%", "60% to 85%", "30% to 40%"], "correct": 2, "rationale": "The lecture states mortality is extremely high at 60% to 85%."},
+            {"id": 23, "question": "Which hormones are elevated because the diseased liver cannot deactivate them?", "options": ["Insulin, thyroxine and estrogen", "Oxytocin, prolactin and growth hormone", "Glucagon, epinephrine and cortisol", "Aldosterone, renin and angiotensin"], "correct": 2, "rationale": "Elevated glucagon, epinephrine and cortisol promote catabolism and exhaust glycogen."},
+            {"id": 24, "question": "Inadequate bile salt production causes what?", "options": ["Increased fat absorption", "Increased glycogen storage", "Malabsorption of fat", "Decreased ammonia"], "correct": 2, "rationale": "Inadequate bile salts result in malabsorption of dietary fat, so body proteins are used for energy."},
+            {"id": 25, "question": "Ammonia accumulates in which organ in liver failure?", "options": ["The kidney", "The brain", "The lung", "The heart"], "correct": 1, "rationale": "Ammonia accumulates in the brain contributing to encephalopathy and brain edema."},
+            {"id": 26, "question": "What are the hallmarks of FHF?", "options": ["Jaundice and ascites", "Hepatic encephalopathy and severe coagulopathy", "Fever and hepatomegaly", "Anemia and leukopenia"], "correct": 1, "rationale": "Encephalopathy and severe coagulopathy are the hallmarks."},
+            {"id": 27, "question": "Which accumulates to cause encephalopathy in FHF?", "options": ["Conjugated bilirubin and urea", "Glucose and lactate", "Unconjugated bilirubin and ammonia", "Sodium and chloride"], "correct": 2, "rationale": "Hallmarks are due to accumulation of unconjugated bilirubin and ammonia and depletion of clotting factors."},
+            {"id": 28, "question": "What often precedes the evolution of encephalopathy to coma?", "options": ["Severe coagulopathy", "Severe hypoglycemia", "Severe anemia", "Severe fever"], "correct": 0, "rationale": "Severe coagulopathy often precedes progression of encephalopathy to coma."},
+            {"id": 29, "question": "Which signs are found in stage I hepatic encephalopathy?", "options": ["Euphoria or depression, mild confusion and slight asterixis", "Lethargy and marked asterixis", "Marked confusion and incoherent speech", "Coma with no asterixis"], "correct": 0, "rationale": "Stage I shows euphoria or depression, mild confusion, slurred speech, disordered sleep, slight asterixis and normal EEG."},
+            {"id": 30, "question": "Which EEG finding is seen in stage I?", "options": ["Abnormal EEG", "Flat EEG", "Absent EEG", "Normal EEG"], "correct": 3, "rationale": "Stage I has a normal EEG."},
+            {"id": 31, "question": "Which signs are found in stage II?", "options": ["Lethargy, moderate confusion and marked asterixis", "Euphoria and slight asterixis", "Coma and absent asterixis", "Incoherent speech and sleeping"], "correct": 0, "rationale": "Stage II shows lethargy, moderate confusion, marked asterixis and abnormal EEG."},
+            {"id": 32, "question": "Which signs are found in stage III?", "options": ["Mild confusion and euphoria", "Lethargy and moderate confusion", "Coma unresponsive to pain", "Marked confusion, incoherent speech, sleeping but arousable"], "correct": 3, "rationale": "Stage III has marked confusion, incoherent speech, sleeping but arousable, asterixis and abnormal EEG."},
+            {"id": 33, "question": "Which signs are found in stage IV?", "options": ["Coma with marked asterixis", "Lethargy with marked asterixis", "Confusion with slight asterixis", "Coma with absent asterixis"], "correct": 3, "rationale": "Stage IV is coma, responsive to noxious stimuli then unresponsive, asterixis absent and abnormal EEG."},
+            {"id": 34, "question": "Asterixis is best described as what?", "options": ["A flapping tremor usually of the hands", "A resting tremor of the legs", "A sudden jerk of the face", "A slow writhing of the arms"], "correct": 0, "rationale": "Asterixis is a flapping tremor, usually of the hands."},
+            {"id": 35, "question": "Fever in FHF is caused by what?", "options": ["Loss of clotting factors", "Accumulation of metabolites and viral toxins", "Low albumin levels", "Excess bilirubin"], "correct": 1, "rationale": "Fever results from accumulation of metabolites and viral toxins."},
+            {"id": 36, "question": "Generalized weakness and malnutrition result from what?", "options": ["Inability to metabolize nutrients", "Excess bile salts", "High albumin", "Portal hypertension"], "correct": 0, "rationale": "Weakness and malnutrition are due to inability to metabolize nutrients."},
+            {"id": 37, "question": "Right upper quadrant pain in FHF is related to what?", "options": ["Splenomegaly", "Ascites", "Peritonitis", "Hepatomegaly from liver congestion"], "correct": 3, "rationale": "RUQ pain is hepatomegaly due to congestion and portal hypertension."},
+            {"id": 38, "question": "Left upper quadrant pain in FHF is related to what?", "options": ["Splenomegaly", "Hepatomegaly", "Cholecystitis", "Pancreatitis"], "correct": 0, "rationale": "LUQ pain is splenomegaly."},
+            {"id": 39, "question": "Clay-colored feces are called what?", "options": ["Melena", "Steatorrhea", "Hematochezia", "Diarrhea"], "correct": 1, "rationale": "Clay-colored feces reflect inability to absorb dietary fat."},
+            {"id": 40, "question": "Melena and hematochezia are caused by what?", "options": ["Low albumin and edema", "Bile salt deficiency", "Portal hypertension and variceal hemorrhage", "Ammonia accumulation"], "correct": 2, "rationale": "They are due to portal hypertension and variceal hemorrhage."},
+            {"id": 41, "question": "Dyspnea in FHF results from what?", "options": ["Increased surfactant", "High albumin", "Ascites decreasing lung and diaphragmatic expansion", "Hypertension"], "correct": 2, "rationale": "Shortness of breath results from ascites reducing lung and diaphragmatic expansion."},
+            {"id": 42, "question": "Tachycardia and hypotension in FHF result from what?", "options": ["Excess albumin", "Increased blood volume", "Polycythemia", "Sequestration of fluid in the liver and spleen"], "correct": 3, "rationale": "Fluid is sequestered in the liver and spleen causing third spacing."},
+            {"id": 43, "question": "Peripheral edema results from what?", "options": ["Excess plasma proteins", "Increased urine output", "Depletion of plasma proteins such as albumin", "Low sodium"], "correct": 2, "rationale": "Peripheral edema is due to depletion of plasma proteins and decreased protein metabolism."},
+            {"id": 44, "question": "Dysrhythmias in FHF are caused by what?", "options": ["Electrolyte disturbances", "Excess albumin", "High bile salts", "Bruising"], "correct": 0, "rationale": "Dysrhythmias result from electrolyte disturbances."},
+            {"id": 45, "question": "Decreased urinary output in FHF is caused by what?", "options": ["Increased circulating volume", "Excess bilirubin excretion", "High aldosterone breakdown", "Decreased circulating volume and impaired renal perfusion"], "correct": 3, "rationale": "Oliguria is due to decreased circulating volume and impaired renal perfusion."},
+            {"id": 46, "question": "Frothy, dark amber urine results from what?", "options": ["Excess albumin", "Passage of excess unconjugated bilirubin", "Excess glucose", "Excess ammonia only"], "correct": 1, "rationale": "Dark urine is due to excess bilirubin passing into urine."},
+            {"id": 47, "question": "Jaundice is caused by what?", "options": ["Excess clotting factors", "Excess albumin", "Low glucose", "Inability to conjugate bilirubin for excretion"], "correct": 3, "rationale": "Jaundice results from inability to conjugate bilirubin."},
+            {"id": 48, "question": "Pruritus is caused by what?", "options": ["Low clotting factors", "Bile salts deposited in the skin", "Excess albumin", "High sodium"], "correct": 1, "rationale": "Pruritus is due to accumulation of bile salts deposited in the skin."},
+            {"id": 49, "question": "Bruising and ecchymosis are caused by what?", "options": ["Excess platelets", "Impaired synthesis of clotting factors", "High albumin", "Excess bile salts"], "correct": 1, "rationale": "Bruising is due to impaired ability to synthesize clotting factors including vitamin K dependent ones."},
+            {"id": 50, "question": "Spider nevi and caput medusa are caused by what?", "options": ["Low albumin", "Portal hypertension", "Low sodium", "High glucose"], "correct": 1, "rationale": "Spider nevi and caput medusa reflect portal hypertension."},
+            {"id": 51, "question": "Palmar erythema is caused by what?", "options": ["Excess albumin", "Excess clotting factors", "High bile salts", "Inability to break down aldosterone and hyperdynamic circulation"], "correct": 3, "rationale": "Palmar erythema is due to inability to break down aldosterone and hormones."},
+            {"id": 52, "question": "Hypoglycemia in FHF is due to what?", "options": ["Excess insulin from the pancreas", "Excess glucagon", "Impaired glucose metabolism and storage", "High albumin"], "correct": 2, "rationale": "Hypoglycemia is from impaired glucose metabolism and storage."},
+            {"id": 53, "question": "Weight gain in FHF is due to what?", "options": ["Increased appetite", "Increased muscle mass", "Ascites and third spacing of fluid", "Increased fat intake"], "correct": 2, "rationale": "Weight gain is due to ascites and third spacing."},
+            {"id": 54, "question": "Gynecomastia and testicular atrophy in men result from what?", "options": ["Inability to metabolize hormones such as estrogens", "Excess testosterone", "Excess albumin", "Low bile salts"], "correct": 0, "rationale": "They result from impaired hormone metabolism, for example estrogens."},
+            {"id": 55, "question": "Spontaneous bacterial peritonitis results from impaired function of which cells?", "options": ["Hepatocytes", "Beta cells", "Kupffer cells", "Goblet cells"], "correct": 2, "rationale": "Impaired Kupffer cell function and splenomegaly cause infection."},
+            {"id": 56, "question": "Which sign in women is bleeding related?", "options": ["Amenorrhea", "Menorrhagia", "Dysmenorrhea", "Oligomenorrhea"], "correct": 1, "rationale": "Menorrhagia is excessive menstrual bleeding due to impaired clotting factor synthesis."},
+            {"id": 57, "question": "Liver function tests in FHF show what?", "options": ["High albumin and low globulin", "Low globulin and high albumin", "Normal albumin and globulin", "Low serum albumin and increased globulin"], "correct": 3, "rationale": "Liver function tests indicate low serum albumin and increased serum globulin."},
+            {"id": 58, "question": "Which enzymes may decrease with liver cell damage?", "options": ["Serum alkaline phosphatase and cholinesterase", "Amylase and lipase", "Creatine kinase and troponin", "Lactate and pyruvate"], "correct": 0, "rationale": "Serum alkaline phosphatase and cholinesterase levels may decrease."},
+            {"id": 59, "question": "What do bilirubin tests measure?", "options": ["Bile excretion or retention", "Protein synthesis", "Clot formation", "Kidney clearance"], "correct": 0, "rationale": "Bilirubin tests measure bile excretion or retention."},
+            {"id": 60, "question": "Which coagulation test result is expected in FHF?", "options": ["Decreased PT and INR below 1", "Increased PT and INR above 1.5", "Normal PT with INR 1.0", "Decreased INR below 0.5"], "correct": 1, "rationale": "Coagulation tests show increased prothrombin time and INR more than 1.5."},
+            {"id": 61, "question": "Which urine finding may be seen in FHF?", "options": ["Excess glucose", "Excess albumin", "Excess ammonia and other metabolites", "Excess calcium"], "correct": 2, "rationale": "Urine may reveal excess ammonia and other metabolites."},
+            {"id": 62, "question": "Ultrasound in FHF is used to measure what?", "options": ["The blood flow in the portal vein", "The bile duct diameter", "The size of the spleen", "The density difference between parenchymal cells and scar tissue"], "correct": 3, "rationale": "Ultrasound measures the density difference between parenchymal cells and scar tissue."},
+            {"id": 63, "question": "CT and MRI give information on what?", "options": ["Bilirubin levels", "Liver size, hepatic blood flow and obstruction", "Clotting time", "Ammonia levels"], "correct": 1, "rationale": "CT and MRI show liver size, hepatic blood flow and obstruction."},
+            {"id": 64, "question": "Which diuretic is used to decrease ascites while conserving potassium?", "options": ["Furosemide", "Mannitol", "Spironolactone", "Hydrochlorothiazide"], "correct": 2, "rationale": "Spironolactone is a potassium sparing diuretic used to reduce ascites and edema."},
+            {"id": 65, "question": "Which drug reduces the risk of stress ulcer bleeding in FHF?", "options": ["Spironolactone", "Neomycin", "Cimetidine", "Mannitol"], "correct": 2, "rationale": "Antacids and H2 receptor antagonists such as cimetidine reduce stress ulcer bleeding."},
+            {"id": 66, "question": "Which drug manages cerebral edema in FHF?", "options": ["Cimetidine", "Neomycin", "Dextran", "Mannitol"], "correct": 3, "rationale": "Mannitol is a cerebral diuretic."},
+            {"id": 67, "question": "Which vitamins are given in FHF?", "options": ["D, E and calcium", "Only B12", "A, B complex, C and K", "Only folic acid"], "correct": 2, "rationale": "Vitamins A, B complex, C and K are given to improve mucosal integrity and prothrombin levels."},
+            {"id": 68, "question": "Why is vitamin K given in FHF?", "options": ["To lower ammonia", "To reduce ascites", "To increase prothrombin levels for coagulation", "To control seizures"], "correct": 2, "rationale": "Vitamin K increases prothrombin levels for proper coagulation."},
+            {"id": 69, "question": "Which antibiotics are given orally for 5 to 7 days?", "options": ["Gentamicin or amikacin", "Vancomycin or linezolid", "Ciprofloxacin or rifampin", "Cloxacillin or amoxicillin"], "correct": 3, "rationale": "Cloxacillin or amoxicillin orally for 5 to 7 days treat suspected bacterial infection."},
+            {"id": 70, "question": "Neomycin 500 mg orally is given for what purpose?", "options": ["To suppress intestinal bacteria and prevent ammonia intoxication", "To treat peritonitis", "To reduce fever", "To treat edema"], "correct": 0, "rationale": "Neomycin suppresses intestinal bacteria so protein absorption is blocked, preventing ammonia intoxication."},
+            {"id": 71, "question": "Which procedure is done to decrease ascites?", "options": ["Lumbar puncture", "Thoracentesis", "Liver biopsy", "Abdominal paracentesis"], "correct": 3, "rationale": "Abdominal paracentesis decreases ascites."},
+            {"id": 72, "question": "The goal of treatment in FHF is to do what?", "options": ["Remove the liver immediately", "Replace all hepatocytes with drugs", "Avoid any diet", "Preserve whatever part of the liver is still viable"], "correct": 3, "rationale": "The goal is to preserve the viable part of the liver."},
+            {"id": 73, "question": "How often are vital signs observed in FHF?", "options": ["Every 12 hours", "Once daily", "Every 4 hours", "Once weekly"], "correct": 2, "rationale": "Vital signs are observed 4 hourly."},
+            {"id": 74, "question": "Increasing dyspnea or coughing may indicate what?", "options": ["Renal failure", "Gastric ulcer", "Biliary obstruction", "Pulmonary compromise"], "correct": 3, "rationale": "These may indicate evidence of pulmonary compromise."},
+            {"id": 75, "question": "How is hepatomegaly assessed?", "options": ["By chest percussion", "By abdominal palpation", "By pulse oximetry", "By urine test"], "correct": 1, "rationale": "Hepatomegaly is assessed by abdominal palpation."},
+            {"id": 76, "question": "Urine and stool color are observed to determine what?", "options": ["The degree of ascites", "The level of ammonia", "The severity of jaundice", "The clotting time"], "correct": 2, "rationale": "Urine and stool color indicate severity of jaundice."},
+            {"id": 77, "question": "Which nursing diagnosis is related to alterations in preload?", "options": ["Ineffective breathing pattern", "Impaired gas exchange", "Decreased cardiac output", "Risk for infection"], "correct": 2, "rationale": "Decreased cardiac output is related to alterations in preload."},
+            {"id": 78, "question": "Impaired gas exchange is related to what?", "options": ["Ventilation perfusion mismatching or intrapulmonary shunting", "Decreased lung expansion", "Alterations in preload", "Lack of nutrients"], "correct": 0, "rationale": "Impaired gas exchange relates to V/Q mismatch or intrapulmonary shunting."},
+            {"id": 79, "question": "Ineffective breathing pattern is related to what?", "options": ["Intrapulmonary shunting", "Altered preload", "Lack of knowledge", "Decreased lung expansion"], "correct": 3, "rationale": "Ineffective breathing pattern relates to decreased lung expansion."},
+            {"id": 80, "question": "Decreased intracranial adaptive capacity is related to what?", "options": ["Lack of exogenous nutrients", "Failure of normal compensatory mechanisms", "Alterations in preload", "Lack of previous exposure to information"], "correct": 1, "rationale": "It is related to failure of normal compensatory mechanisms."},
+            {"id": 81, "question": "Why is rest important in FHF?", "options": ["It increases liver demands", "It reduces blood supply to the liver", "It raises ammonia levels", "It allows the liver to reestablish its function"], "correct": 3, "rationale": "Rest permits the liver to reestablish function and reduces its demands."},
+            {"id": 82, "question": "How should nursing procedures be done?", "options": ["Continuously", "Every hour", "At random", "In blocks"], "correct": 3, "rationale": "Procedures are done in blocks to promote rest."},
+            {"id": 83, "question": "Which diet is given when there is no ascites, edema or impending coma?", "options": ["High-protein diet", "Nutritious low-protein diet with vitamins", "High-fat diet", "Fluid only diet"], "correct": 1, "rationale": "A nutritious low-protein diet supplemented with vitamins is given."},
+            {"id": 84, "question": "Why is the patient encouraged to eat sitting up?", "options": ["To reduce vomiting only", "To increase absorption only", "To promote sleep", "To prevent feeling of fullness especially with ascites"], "correct": 3, "rationale": "Sitting up prevents the feeling of fullness especially if ascites is present."},
+            {"id": 85, "question": "Why are sodium and protein restricted in severe cases?", "options": ["To increase appetite", "To raise albumin", "To reduce vitamin loss", "To prevent edema, ascites and raised ammonia"], "correct": 3, "rationale": "Restriction prevents edema, ascites and ammonia rise."},
+            {"id": 86, "question": "Which items should be avoided to prevent skin trauma?", "options": ["Mild soap", "Irritating soaps and adhesive tapes", "Soothing lotion", "Short nails"], "correct": 1, "rationale": "Irritating soaps and adhesive tapes are avoided."},
+            {"id": 87, "question": "Why are nails kept short?", "options": ["To improve circulation", "To reduce infection in the hands only", "To prevent skin injury from scratching", "To help with grooming"], "correct": 2, "rationale": "Pruritus causes scratching, so nails are kept short to prevent skin injury."},
+            {"id": 88, "question": "Which toothbrush is used in FHF?", "options": ["Firm-bristled", "Soft-bristled", "Electric", "No brushing"], "correct": 1, "rationale": "A soft-bristled brush minimizes gum bleeding."},
+            {"id": 89, "question": "Why is the patient nursed with side rails?", "options": ["To prevent ambulation", "To protect from falls if agitated or restless", "To limit visitors", "To measure weight"], "correct": 1, "rationale": "Side rails protect from falls and injuries if the patient is agitated."},
+            {"id": 90, "question": "Why should any injury be evaluated carefully?", "options": ["Possibility of internal bleeding", "Possibility of allergy", "Possibility of hypothermia", "Possibility of fever"], "correct": 0, "rationale": "Any injury could cause internal bleeding."},
+            {"id": 91, "question": "How is ascites reduction assessed?", "options": ["Daily urine color", "Daily abdominal girth measurement", "Daily ECG", "Daily pulse oximetry"], "correct": 1, "rationale": "Abdominal girth is assessed daily."},
+            {"id": 92, "question": "What is dextran given for?", "options": ["To maintain oncotic pressure", "To lower ammonia", "To treat infection", "To improve blood flow in stasis areas by reducing cellular aggregation"], "correct": 3, "rationale": "Dextran improves flow in stasis areas by reducing cellular aggregation."},
+            {"id": 93, "question": "What is albumin given for?", "options": ["To maintain plasma oncotic pressure and reduce edema", "To reduce clotting", "To lower bilirubin", "To treat infection"], "correct": 0, "rationale": "Albumin maintains plasma oncotic pressure reducing edema."},
+            {"id": 94, "question": "Why are visitors restricted?", "options": ["To save nurses time", "To avoid noise only", "To limit costs", "Immunity is low and infection is easy to contract"], "correct": 3, "rationale": "Visitors are restricted because immunity is low."},
+            {"id": 95, "question": "Which advice is part of patient education at discharge?", "options": ["Avoid alcohol and non-prescribed drugs", "Take any over-the-counter drug", "Eat a high-fat diet", "Skip follow up"], "correct": 0, "rationale": "Patients are advised to avoid alcohol and non-prescribed drugs."},
+            {"id": 96, "question": "What is hepatorenal syndrome?", "options": ["Liver failure in severe kidney disease", "Infection of ascitic fluid", "Kidney failure in severe liver disease without other renal cause", "Encephalopathy in kidney failure"], "correct": 2, "rationale": "HRS is kidney failure in severe liver disease absent any other cause."},
+            {"id": 97, "question": "Which findings occur in hepatorenal syndrome?", "options": ["Polyuria and hypertension", "Ascites, jaundice, hypotension and oliguria", "Diarrhea and fever", "Cough and wheeze"], "correct": 1, "rationale": "Clinical findings include ascites, jaundice, hypotension and oliguria."},
+            {"id": 98, "question": "What is the urine sodium in hepatorenal syndrome?", "options": ["More than 40 mEq/L", "Exactly 140 mEq/L", "More than 100 mEq/L", "Less than 10 mEq/L"], "correct": 3, "rationale": "Urine sodium is typically less than 10 mEq/L."},
+            {"id": 99, "question": "Type 1 hepatorenal syndrome has what creatinine level?", "options": ["Less than 1 mg/dL", "More than 2.5 mg/dL", "Exactly 1.2 mg/dL", "Less than 0.5 mg/dL"], "correct": 1, "rationale": "Type 1 shows creatinine above 2.5 mg/dL or 50% reduction in creatinine clearance to below 20 mL/min within 2 weeks."},
+            {"id": 100, "question": "What is the mortality of type 1 hepatorenal syndrome at 2 weeks?", "options": ["80%", "10%", "30%", "50%"], "correct": 0, "rationale": "Mortality is 80% at 2 weeks."},
+            {"id": 101, "question": "Type 2 hepatorenal syndrome usually occurs in which patients?", "options": ["Those with acute liver failure", "Those with diuretic-resistant ascites", "Those with alcoholic hepatitis", "Those with hemorrhage"], "correct": 1, "rationale": "Type 2 occurs with diuretic-resistant ascites and insidious onset."},
+            {"id": 102, "question": "Spontaneous bacterial peritonitis is defined as what?", "options": ["Infection of the bile duct", "Infection of the pancreas", "Infection of the liver abscess", "Acute bacterial infection of ascitic fluid without identifiable abdominal source"], "correct": 3, "rationale": "SBP is infection of ascitic fluid with no identifiable intra-abdominal source."},
+            {"id": 103, "question": "Which sign is rare in spontaneous bacterial peritonitis?", "options": ["Fever", "Chills", "Abdominal pain", "Rebound tenderness"], "correct": 3, "rationale": "Tenderness is present but rarely with rebound tenderness."},
+            {"id": 104, "question": "How is SBP treated pending culture?", "options": ["Diuretics", "Broad-spectrum antibiotics", "Mannitol", "Albumin alone"], "correct": 1, "rationale": "Patients are treated with broad-spectrum antibiotics pending culture results."},
+            {"id": 105, "question": "FHF generally occurs in patients with preexisting liver disease.", "options": ["True", "False"], "correct": 1, "rationale": "It generally occurs in patients without preexisting liver disease."},
+            {"id": 106, "question": "Liver transplantation is the only effective therapy for FHF.", "options": ["True", "False"], "correct": 0, "rationale": "The lecture states this directly."},
+            {"id": 107, "question": "Hepatic failure occurs when 60% of hepatocytes are lost.", "options": ["True", "False"], "correct": 0, "rationale": "Symptoms are detectable after 75% or more are injured."},
+            {"id": 108, "question": "Stage IV hepatic encephalopathy has absent asterixis.", "options": ["True", "False"], "correct": 0, "rationale": "Stage IV is coma with absent asterixis and abnormal EEG."},
+            {"id": 109, "question": "Stage I hepatic encephalopathy has an abnormal EEG.", "options": ["True", "False"], "correct": 1, "rationale": "Stage I has a normal EEG."},
+            {"id": 110, "question": "Spironolactone is a potassium wasting diuretic.", "options": ["True", "False"], "correct": 1, "rationale": "It is potassium sparing."},
+            {"id": 111, "question": "Neomycin is given to suppress intestinal bacteria and prevent ammonia intoxication.", "options": ["True", "False"], "correct": 0, "rationale": "It blocks protein absorption by suppressing intestinal bacteria."},
+            {"id": 112, "question": "Patients with severe FHF should receive a high-protein diet.", "options": ["True", "False"], "correct": 1, "rationale": "Protein is restricted in severe cases to avoid raised ammonia."},
+            {"id": 113, "question": "Dextran is given to maintain plasma oncotic pressure.", "options": ["True", "False"], "correct": 1, "rationale": "Albumin maintains oncotic pressure; dextran improves flow by reducing cellular aggregation."},
+            {"id": 114, "question": "Type 1 hepatorenal syndrome has rapid onset.", "options": ["True", "False"], "correct": 0, "rationale": "Type 2 is insidious over months."},
+            {"id": 115, "question": "Rebound tenderness is common in spontaneous bacterial peritonitis.", "options": ["True", "False"], "correct": 1, "rationale": "It is rarely present."},
+            {"id": 116, "question": "Soft-bristled toothbrushes are used to minimize gum bleeding.", "options": ["True", "False"], "correct": 0, "rationale": "This is part of reducing risk of injury."},
+            {"id": 117, "question": "Clay-colored feces reflect inability to absorb dietary fat.", "options": ["True", "False"], "correct": 0, "rationale": "They are described as steatorrhea."},
+            {"id": 118, "question": "Mannitol is used to manage cerebral edema.", "options": ["True", "False"], "correct": 0, "rationale": "Mannitol is a cerebral diuretic."},
+            {"id": 119, "question": "The nurse should do procedures in blocks to promote rest.", "options": ["True", "False"], "correct": 0, "rationale": "This reduces demands on the liver."}
+        ];
+
+        // --- 2. SHUFFLE & RENDER LOGIC (DO NOT EDIT) ---
+        const quizData = rawQuizData.map(q => {
+            const opts = q.options.map((text, i) => ({ text, isCorrect: i === q.correct }));
+            for (let i = opts.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [opts[i], opts[j]] = [opts[j], opts[i]];
+            }
+            return { ...q, options: opts.map(o => o.text), correct: opts.findIndex(o => o.isCorrect) };
+        });
+
+        const container = document.getElementById('quiz-container');
+        let score = 0;
+        let answeredCount = 0;
+function renderQuiz() {
+            document.getElementById('total-display').innerText = `/ ${quizData.length}`;
+            container.innerHTML = quizData.map((q, index) => {
+                return `
+                <div class="card bg-purple-100 rounded-xl p-6 mb-6 border border-purple-300 shadow-sm">
+                    <div class="flex justify-between items-center mb-4 border-b border-purple-200 pb-3">
+                        <span class="bg-purple-700 text-white text-xs font-bold px-3 py-1 rounded-full">Question ${index + 1}</span>
+                        ${q.options.length === 2 ? '<span class="bg-fuchsia-700 text-white text-xs font-bold px-2 py-1 rounded-md">True/False</span>' : ''}
+                    </div>
+                    <h3 class="text-purple-950 font-bold mb-6 text-lg leading-relaxed font-cairo" style="direction: ltr; text-align: left;">${q.question}</h3>
+                    <div class="grid gap-3 ${q.options.length === 2 ? 'grid-cols-2' : ''}">
+                        ${q.options.map((opt, i) => `<button onclick="checkAnswer(${index}, ${i})" class="option-btn option-btn-${index} w-full text-left px-5 py-4 rounded-xl border border-purple-300 hover:bg-purple-200 hover:border-purple-500 focus:outline-none flex items-center justify-between group bg-purple-50"><span class="font-medium text-purple-900 group-hover:text-purple-950 font-sans">${opt}</span></button>`).join('')}
+                    </div>
+                    <div id="feedback-${index}" class="hidden-content mt-6 rounded-xl p-5 border animate-fade-in text-left">
+                        <p class="text-sm leading-relaxed"><strong>Rationale:</strong> ${q.rationale}</p>
+                    </div>
+                </div>`;
+            }).join('');
+        }
+
+        window.checkAnswer = function(qIndex, optIndex) {
+            const q = quizData[qIndex];
+            const feedback = document.getElementById(`feedback-${qIndex}`);
+            const btns = document.querySelectorAll(`.option-btn-${qIndex}`);
+            if (!feedback.classList.contains('hidden-content')) return;
+            feedback.classList.remove('hidden-content');
+            btns.forEach((btn, i) => {
+                btn.disabled = true;
+                if (i === q.correct) {
+                    btn.classList.add('correct-answer');
+                    btn.innerHTML += '<i class="fas fa-check float-right"></i>';
+                } else if (i === optIndex) {
+                    btn.classList.add('wrong-answer');
+                    btn.innerHTML += '<i class="fas fa-times float-right"></i>';
+                } else {
+                    btn.classList.add('opacity-50');
+                }
+            });
+            if (optIndex === q.correct) {
+                score++;
+                feedback.classList.add('correct-answer');
+            } else {
+                feedback.classList.add('wrong-answer');
+            }
+            answeredCount++;
+            if (answeredCount === quizData.length) {
+                document.getElementById('result-summary').classList.remove('hidden-content');
+                document.getElementById('score-display').innerText = score;
+                document.getElementById('score-message').innerText = (score / quizData.length * 100) >= 50 ? "Good Job!" : "Keep Studying";
+                setTimeout(() => window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' }), 500);
+            }
+        };
+
+        renderQuiz();
+    </script>
+</body>
+</html>
