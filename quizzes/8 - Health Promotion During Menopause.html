@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quiz</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&family=Noto+Sans:wght@400;600;700&display=swap');
+        body { font-family: 'Noto Sans', 'Cairo', sans-serif; background-color: #ddd6fe; }
+        .card { transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); }
+        .card:hover { transform: translateY(-4px); box-shadow: 0 12px 20px -5px rgba(109, 40, 217, 0.15); }
+        .correct-answer { background-color: #dcfce7 !important; border-color: #22c55e !important; color: #15803d !important; }
+        .wrong-answer { background-color: #fee2e2 !important; border-color: #ef4444 !important; color: #b91c1c !important; }
+        .hidden-content { display: none; }
+        .option-btn { transition: all 0.2s; }
+        .option-btn:disabled { cursor: default; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+        .animate-fade-in { animation: fadeIn 0.3s ease-out forwards; }
+    </style>
+</head>
+<body class="pb-12 bg-violet-200">
+    <div class="max-w-3xl mx-auto px-4 py-8">
+        <div class="bg-purple-100 rounded-2xl shadow-md p-8 mb-8 text-center border-t-4 border-purple-700 relative overflow-hidden">
+            <div class="absolute top-0 right-0 p-4 opacity-10"><i class="fas fa-user-md text-8xl text-purple-800"></i></div>
+
+            <h1 class="text-3xl font-bold text-purple-950 mb-2 font-cairo text-center" dir="auto">Health Promotion During Menopause</h1>
+
+            <div class="flex items-center justify-center gap-2 text-purple-900 font-semibold bg-purple-300/60 w-fit mx-auto px-4 py-1 rounded-full text-sm">
+                <i class="fas fa-check-circle"></i> "تم صنع هذا الامتحان بواسطة عبدالحليم رزق"
+            </div>
+        </div>
+        <div id="quiz-container"></div>
+        <div id="result-summary" class="hidden-content bg-purple-100 rounded-2xl shadow-lg p-8 text-center mt-8 border border-purple-300">
+            <h2 class="text-2xl font-bold text-purple-950">Exam Completed</h2>
+            <div class="mt-4 text-4xl font-bold text-purple-700 mb-2">
+                <span id="score-display">0</span> <span class="text-xl text-purple-500" id="total-display"></span>
+            </div>
+            <p id="score-message" class="text-purple-800 mb-6"></p>
+            <button onclick="location.reload()" class="bg-purple-700 text-white px-8 py-3 rounded-xl hover:bg-purple-800 transition shadow-lg hover:shadow-purple-300">
+                <i class="fas fa-redo mr-2"></i> Restart Exam
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // --- 1. QUESTIONS ARRAY (GENERATE EXACTLY 35 QUESTIONS HERE) ---
+        const rawQuizData = [
+            {
+                id: 1,
+                question: "Which management significantly improves vaginal dryness according to the lecture?",
+                options: [
+                    "Oral antibiotics",
+                    "Cold sitz baths",
+                    "Intravaginal estrogen",
+                    "Calcium supplements"
+                ],
+                correct: 2,
+                rationale: "Intravaginal estrogen significantly improves dryness. Vaginal moisturizers and soy isoflavones are also listed."
+            },
+            {
+                id: 2,
+                question: "Smoking can bring on early menopause and increase hot flashes.",
+                options: [
+                    "True",
+                    "False"
+                ],
+                correct: 0,
+                rationale: "Under health education the lecture states smoking can bring on early menopause and increase hot flashes."
+            },
+            {
+                id: 3,
+                question: "A diet rich in calcium and vitamin D helps manage osteoporosis.",
+                options: [
+                    "True",
+                    "False"
+                ],
+                correct: 0,
+                rationale: "The management of osteoporosis includes a balanced diet rich in calcium and vitamin D, physical activity, no smoking and avoiding excessive alcohol."
+            },
+            {
+                id: 4,
+                question: "About how many calories per day does the older woman need on average?",
+                options: [
+                    "1600 calories",
+                    "1000 calories",
+                    "2400 calories",
+                    "3000 calories"
+                ],
+                correct: 0,
+                rationale: "Metabolism slows down and caloric needs decrease. On average the older woman needs about 1600 calories per day."
+            },
+            {
+                id: 5,
+                question: "How often is a mammogram recommended for menopausal women according to the lecture?",
+                options: [
+                    "Once every 5 years",
+                    "Once every year",
+                    "Once every 10 years",
+                    "Once every 3 years"
+                ],
+                correct: 1,
+                rationale: "The lecture lists a clinical breast exam annually, a mammogram once every year and an annual pelvic exam with Pap smear."
+            },
+            {
+                id: 6,
+                question: "What rate of sleep problems is reported during menopause?",
+                options: [
+                    "10% to 20%",
+                    "60% to 80%",
+                    "5% to 10%",
+                    "40% to 56%"
+                ],
+                correct: 3,
+                rationale: "Sleep difficulties are self reported at a rate of between 40% and 56% during menopause."
+            },
+            {
+                id: 7,
+                question: "Which factor is a risk for cervical cancer according to the lecture?",
+                options: [
+                    "Late age at menarche",
+                    "Having no children at all",
+                    "Early or late menopause",
+                    "Human papillomavirus infection"
+                ],
+                correct: 3,
+                rationale: "Cervical cancer risks include early first intercourse, cigarette smoking, HPV infection and multiple sexual partners."
+            },
+            {
+                id: 8,
+                question: "Which of the following is a role of the nurse regarding violence against menopausal women?",
+                options: [
+                    "Advise the woman not to report abuse",
+                    "Encourage domestic violence screening programs",
+                    "Treat only the physical injuries found",
+                    "Refer the case back to the spouse"
+                ],
+                correct: 1,
+                rationale: "The nurse can educate women that abuse violates their rights, facilitate access to protective and legal services, and encourage domestic violence screening programs."
+            },
+            {
+                id: 9,
+                question: "Which cancer is the most common malignancy of the reproductive system?",
+                options: [
+                    "Endometrial cancer",
+                    "Cervical cancer",
+                    "Ovarian cancer",
+                    "Breast cancer"
+                ],
+                correct: 0,
+                rationale: "The lecture states that endometrial cancer is the most common malignancy of the reproductive system."
+            },
+            {
+                id: 10,
+                question: "Which risk factors apply to breast cancer in the lecture?",
+                options: [
+                    "Early menopause and high parity",
+                    "Late menarche and breastfeeding",
+                    "Family history and early menarche",
+                    "Multiple pregnancies at a young age"
+                ],
+                correct: 2,
+                rationale: "Breast cancer risk factors include family history, early menarche, late menopause and having children later in life."
+            },
+            {
+                id: 11,
+                question: "Which alternative to the yearly fecal occult blood test is mentioned for colon cancer screening?",
+                options: [
+                    "Colonoscopy every 10 years",
+                    "Colonoscopy every year",
+                    "Barium enema every 2 years",
+                    "Stool culture every 5 years"
+                ],
+                correct: 0,
+                rationale: "Fecal occult blood is typically used every year, and a colonoscopy may be recommended every 10 years as an alternative."
+            },
+            {
+                id: 12,
+                question: "Which estimated daily calcium intake does the lecture recommend for menopausal women?",
+                options: [
+                    "300 to 500 mg",
+                    "1000 to 1200 mg",
+                    "2000 to 2500 mg",
+                    "100 to 200 mg"
+                ],
+                correct: 1,
+                rationale: "The lecture recommends a goal of 1000 to 1200 mg of calcium daily, preferably from dietary sources."
+            },
+            {
+                id: 13,
+                question: "Which symptom is a vasomotor symptom of the menopausal transition?",
+                options: [
+                    "Vaginal dryness",
+                    "Urinary incontinence",
+                    "Hot flashes",
+                    "Mood swings"
+                ],
+                correct: 2,
+                rationale: "Hot flashes are vasomotor symptoms: a sudden feeling of heat with the face and neck turning red and sweaty."
+            },
+            {
+                id: 14,
+                question: "What is the main reason for urinary incontinence in menopause?",
+                options: [
+                    "Increased progesterone relaxes the bladder wall",
+                    "Lack of estrogen weakens control over urination",
+                    "Recurrent bladder infection from poor hygiene",
+                    "Increased elasticity of the urethral tissues"
+                ],
+                correct: 1,
+                rationale: "Lack of estrogen reduces control of urination, tissues of the vagina and urethra lose elasticity and the lining thins, and pelvic muscles may weaken."
+            },
+            {
+                id: 15,
+                question: "Which statement about caffeine is true in the lecture?",
+                options: [
+                    "It decreases the pulse rate",
+                    "It increases calcium excretion",
+                    "It lowers motor activity",
+                    "It stimulates the parasympathetic system"
+                ],
+                correct: 1,
+                rationale: "Caffeine is a mood elevator, stimulates the sympathetic nervous system, increases motor activity, alertness, pulse and calcium excretion."
+            },
+            {
+                id: 16,
+                question: "Which exercise helps prevent urinary incontinence in menopause?",
+                options: [
+                    "Kegel exercises",
+                    "Abdominal crunches",
+                    "Aerobic running",
+                    "Weight lifting"
+                ],
+                correct: 0,
+                rationale: "Strengthening the pelvic floor muscles with Kegel exercises helps prevent incontinence."
+            },
+            {
+                id: 17,
+                question: "After what time of day should caffeine be avoided to improve sleep, according to the lecture?",
+                options: [
+                    "12 noon",
+                    "8 pm",
+                    "4 pm",
+                    "10 pm"
+                ],
+                correct: 2,
+                rationale: "The lecture advises avoiding caffeine after 4 pm and not drinking more than two cups of caffeine type drinks each day."
+            },
+            {
+                id: 18,
+                question: "How much fatty fish is recommended weekly for omega 3 fatty acids?",
+                options: [
+                    "1 serving of 1 ounce",
+                    "5 servings of 6 ounces",
+                    "7 servings of 8 ounces",
+                    "2 servings of 3.5 ounces"
+                ],
+                correct: 3,
+                rationale: "Omega 3 fatty acids are recommended by eating two 3.5 ounce servings of fatty fish a week."
+            },
+            {
+                id: 19,
+                question: "According to the lecture, menopause is defined by how long without a menstrual period?",
+                options: [
+                    "12 consecutive months",
+                    "3 consecutive months",
+                    "6 consecutive months",
+                    "24 consecutive months"
+                ],
+                correct: 0,
+                rationale: "Menopause is the cessation of menstrual periods for a year in succession, when no other cause such as pregnancy or illness is responsible."
+            },
+            {
+                id: 20,
+                question: "Why is using alcohol to help sleep discouraged?",
+                options: [
+                    "It prolongs deep sleep through the night",
+                    "It causes less deep sleep and frequent waking",
+                    "It increases nighttime melatonin release",
+                    "It treats hot flashes at night"
+                ],
+                correct: 1,
+                rationale: "As alcohol breaks down it causes the woman to sleep less deeply and wake up more frequently."
+            },
+            {
+                id: 21,
+                question: "Which activity is part of tertiary prevention in menopause?",
+                options: [
+                    "Early detection",
+                    "Specific immunization",
+                    "Genetic counseling",
+                    "Rehabilitation"
+                ],
+                correct: 3,
+                rationale: "Tertiary prevention includes rehabilitation and interventions to prevent the sequelae of complications. Early detection is secondary and immunization is primary."
+            },
+            {
+                id: 22,
+                question: "Menopausal women should never review their medicines with a doctor or pharmacist.",
+                options: [
+                    "True",
+                    "False"
+                ],
+                correct: 1,
+                rationale: "The lecture advises reviewing medicines frequently with the doctor or pharmacist and whenever a new medication is started."
+            },
+            {
+                id: 23,
+                question: "Which exercise is prescribed for most days of the week in menopause?",
+                options: [
+                    "Vigorous exercise for 2 hours",
+                    "Light stretching for 5 minutes",
+                    "Moderate exercise for at least 30 minutes",
+                    "Strength training for 90 minutes"
+                ],
+                correct: 2,
+                rationale: "The lecture prescribes moderate exercise for at least 30 minutes on most days, including muscle strengthening, weight bearing activities and yoga or tai chi."
+            },
+            {
+                id: 24,
+                question: "Which of the following is a primary level preventive intervention?",
+                options: [
+                    "Case finding measures",
+                    "Intervention to prevent complications",
+                    "Protection from carcinogens",
+                    "Early diagnosis"
+                ],
+                correct: 2,
+                rationale: "Primary prevention includes health education, sex education, genetic counseling, immunization, sanitation and protection from carcinogens. Case finding, early diagnosis and intervention to prevent complications are secondary."
+            },
+            {
+                id: 25,
+                question: "Which daily dose of red clover supplementation improved hot flashes and vaginal dryness?",
+                options: [
+                    "80 mg",
+                    "20 mg",
+                    "200 mg",
+                    "500 mg"
+                ],
+                correct: 0,
+                rationale: "Red clover contains isoflavones, a phytoestrogen. A supplementation of 80 mg daily improved frequency of hot flashes and vaginal dryness."
+            },
+            {
+                id: 26,
+                question: "Osteoporosis is a condition where bones become strong and rarely break.",
+                options: [
+                    "True",
+                    "False"
+                ],
+                correct: 1,
+                rationale: "Osteoporosis is a condition where bones become weak and break easily, due to loss of estrogen."
+            },
+            {
+                id: 27,
+                question: "Hot drinks, spicy foods and alcohol are common triggers of hot flashes.",
+                options: [
+                    "True",
+                    "False"
+                ],
+                correct: 0,
+                rationale: "The lecture lists hot drinks, spicy foods, alcohol and warmer temperatures as common triggers."
+            },
+            {
+                id: 28,
+                question: "Which stage of menopause is marked by fluctuating hormone levels and changing periods?",
+                options: [
+                    "Post menopause",
+                    "Menopause",
+                    "Premenopause",
+                    "Perimenopause"
+                ],
+                correct: 3,
+                rationale: "Perimenopause is when hormone levels start to fluctuate, symptoms begin, and periods can become heavier, lighter, closer together or further apart."
+            },
+            {
+                id: 29,
+                question: "Which herb with estrogen like properties is listed for the management of hot flashes?",
+                options: [
+                    "St. John's wort",
+                    "Black cohosh",
+                    "Valerian root",
+                    "Ginseng root"
+                ],
+                correct: 1,
+                rationale: "Black cohosh is an herb with estrogen like properties. St. John's wort is mentioned for mood."
+            },
+            {
+                id: 30,
+                question: "To avoid scalds, to which temperature should the water heater be set?",
+                options: [
+                    "120 degrees Fahrenheit or below",
+                    "140 degrees Fahrenheit",
+                    "160 degrees Fahrenheit",
+                    "180 degrees Fahrenheit"
+                ],
+                correct: 0,
+                rationale: "Under bathroom safety, the lecture says to turn the water heater to 120 degrees Fahrenheit or below to avoid scalds."
+            },
+            {
+                id: 31,
+                question: "How often is the tetanus and diphtheria vaccine recommended?",
+                options: [
+                    "Every year",
+                    "Every 5 years",
+                    "Every 10 years",
+                    "Every 20 years"
+                ],
+                correct: 2,
+                rationale: "The lecture lists tetanus and diphtheria vaccine every 10 years for women aged 50 and above."
+            },
+            {
+                id: 32,
+                question: "Which herb is commonly used for depression and mood in menopausal women?",
+                options: [
+                    "Black cohosh",
+                    "Red clover",
+                    "Evening primrose",
+                    "St. John's wort"
+                ],
+                correct: 3,
+                rationale: "St. John's wort is commonly used for depression and has been shown to improve mood and climacteric complaints."
+            },
+            {
+                id: 33,
+                question: "Which vaccine is recommended once at age 65 for older women?",
+                options: [
+                    "Shingles vaccine",
+                    "Tetanus and diphtheria",
+                    "Seasonal influenza vaccine",
+                    "Pneumococcal vaccine"
+                ],
+                correct: 3,
+                rationale: "Pneumococcal vaccination is given once at age 65. Tetanus and diphtheria are every 10 years and flu yearly."
+            },
+            {
+                id: 34,
+                question: "Menopause can be a starting point of domestic violence due to misconceptions about menopause and decreased sexual intercourse.",
+                options: [
+                    "True",
+                    "False"
+                ],
+                correct: 0,
+                rationale: "The lecture states these factors, together with the spouse's abnormal feelings, can start domestic violence."
+            },
+            {
+                id: 35,
+                question: "Falls, burns and poisoning are among the most common safety problems in menopausal women.",
+                options: [
+                    "True",
+                    "False"
+                ],
+                correct: 0,
+                rationale: "Safety measures state falls, burns, poisoning and accidents are the most common problems."
+            }
+        ];
+
+        // --- 2. SHUFFLE & RENDER LOGIC (DO NOT EDIT) ---
+        const quizData = rawQuizData.map(q => {
+            const opts = q.options.map((text, i) => ({ text, isCorrect: i === q.correct }));
+            for (let i = opts.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [opts[i], opts[j]] = [opts[j], opts[i]];
+            }
+            return { ...q, options: opts.map(o => o.text), correct: opts.findIndex(o => o.isCorrect) };
+        });
+
+        const container = document.getElementById('quiz-container');
+        let score = 0;
+        let answeredCount = 0;
+
+        function renderQuiz() {
+            document.getElementById('total-display').innerText = `/ ${quizData.length}`;
+            container.innerHTML = quizData.map((q, index) => {
+                return `
+                <div class="card bg-purple-100 rounded-xl p-6 mb-6 border border-purple-300 shadow-sm">
+                    <div class="flex justify-between items-center mb-4 border-b border-purple-200 pb-3">
+                        <span class="bg-purple-700 text-white text-xs font-bold px-3 py-1 rounded-full">Question ${index + 1}</span>
+                        ${q.options.length === 2 ? '<span class="bg-fuchsia-700 text-white text-xs font-bold px-2 py-1 rounded-md">True/False</span>' : ''}
+                    </div>
+                    <h3 class="text-purple-950 font-bold mb-6 text-lg leading-relaxed font-cairo" style="direction: ltr; text-align: left;">${q.question}</h3>
+                    <div class="grid gap-3 ${q.options.length === 2 ? 'grid-cols-2' : ''}">
+                        ${q.options.map((opt, i) => `<button onclick="checkAnswer(${index}, ${i})" class="option-btn option-btn-${index} w-full text-left px-5 py-4 rounded-xl border border-purple-300 hover:bg-purple-200 hover:border-purple-500 focus:outline-none flex items-center justify-between group bg-purple-50"><span class="font-medium text-purple-900 group-hover:text-purple-950 font-sans">${opt}</span></button>`).join('')}
+                    </div>
+                    <div id="feedback-${index}" class="hidden-content mt-6 rounded-xl p-5 border animate-fade-in text-left">
+                        <p class="text-sm leading-relaxed"><strong>Rationale:</strong> ${q.rationale}</p>
+                    </div>
+                </div>`;
+            }).join('');
+        }
+
+        window.checkAnswer = function(qIndex, optIndex) {
+            const q = quizData[qIndex];
+            const feedback = document.getElementById(`feedback-${qIndex}`);
+            const btns = document.querySelectorAll(`.option-btn-${qIndex}`);
+            if (!feedback.classList.contains('hidden-content')) return;
+            feedback.classList.remove('hidden-content');
+            btns.forEach((btn, i) => {
+                btn.disabled = true;
+                if (i === q.correct) {
+                    btn.classList.add('correct-answer');
+                    btn.innerHTML += '<i class="fas fa-check float-right"></i>';
+                } else if (i === optIndex) {
+                    btn.classList.add('wrong-answer');
+                    btn.innerHTML += '<i class="fas fa-times float-right"></i>';
+                } else {
+                    btn.classList.add('opacity-50');
+                }
+            });
+            if (optIndex === q.correct) {
+                score++;
+                feedback.classList.add('correct-answer');
+            } else {
+                feedback.classList.add('wrong-answer');
+            }
+            answeredCount++;
+            if (answeredCount === quizData.length) {
+                document.getElementById('result-summary').classList.remove('hidden-content');
+                document.getElementById('score-display').innerText = score;
+                document.getElementById('score-message').innerText = (score / quizData.length * 100) >= 50 ? "Good Job!" : "Keep Studying";
+                setTimeout(() => window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' }), 500);
+            }
+        };
+
+        renderQuiz();
+    </script>
+</body>
+</html>
