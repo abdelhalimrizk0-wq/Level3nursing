@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quiz</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&family=Noto+Sans:wght@400;600;700&display=swap');
+        body { font-family: 'Noto Sans', 'Cairo', sans-serif; background-color: #ddd6fe; }
+        .card { transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); }
+        .card:hover { transform: translateY(-4px); box-shadow: 0 12px 20px -5px rgba(109, 40, 217, 0.15); }
+        .correct-answer { background-color: #dcfce7 !important; border-color: #22c55e !important; color: #15803d !important; }
+        .wrong-answer { background-color: #fee2e2 !important; border-color: #ef4444 !important; color: #b91c1c !important; }
+        .hidden-content { display: none; }
+        .option-btn { transition: all 0.2s; }
+        .option-btn:disabled { cursor: default; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+        .animate-fade-in { animation: fadeIn 0.3s ease-out forwards; }
+    </style>
+</head>
+<body class="pb-12 bg-violet-200">
+    <div class="max-w-3xl mx-auto px-4 py-8">
+        <div class="bg-purple-100 rounded-2xl shadow-md p-8 mb-8 text-center border-t-4 border-purple-700 relative overflow-hidden">
+            <div class="absolute top-0 right-0 p-4 opacity-10"><i class="fas fa-user-md text-8xl text-purple-800"></i></div>
+
+            <h1 class="text-3xl font-bold text-purple-950 mb-2 font-cairo text-center" dir="auto">Political Factors and Woman Health</h1>
+
+            <div class="flex items-center justify-center gap-2 text-purple-900 font-semibold bg-purple-300/60 w-fit mx-auto px-4 py-1 rounded-full text-sm">
+                <i class="fas fa-check-circle"></i> "تم صنع هذا الامتحان بواسطة عبدالحليم رزق"
+            </div>
+        </div>
+        <div id="quiz-container"></div>
+        <div id="result-summary" class="hidden-content bg-purple-100 rounded-2xl shadow-lg p-8 text-center mt-8 border border-purple-300">
+            <h2 class="text-2xl font-bold text-purple-950">Exam Completed</h2>
+            <div class="mt-4 text-4xl font-bold text-purple-700 mb-2">
+                <span id="score-display">0</span> <span class="text-xl text-purple-500" id="total-display"></span>
+            </div>
+            <p id="score-message" class="text-purple-800 mb-6"></p>
+            <button onclick="location.reload()" class="bg-purple-700 text-white px-8 py-3 rounded-xl hover:bg-purple-800 transition shadow-lg hover:shadow-purple-300">
+                <i class="fas fa-redo mr-2"></i> Restart Exam
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // --- 1. QUESTIONS ARRAY (GENERATE EXACTLY 20 QUESTIONS HERE) ---
+        const rawQuizData = [
+            {
+                id: 1,
+                question: "How does the lecture define political factors in relation to women's health?",
+                options: [
+                    "An activity related to government policy and its administrative practices that can affect women's health",
+                    "The personal beliefs of health care providers about women's roles",
+                    "The biological and genetic determinants of women's health",
+                    "The cultural traditions practiced inside families"
+                ],
+                correct: 0,
+                rationale: "Political factors are defined as an activity related to government policy and its administrative practices that can have an effect on women health."
+            },
+            {
+                id: 2,
+                question: "What is a policy according to the lecture?",
+                options: [
+                    "A set of statements of principles, values, and intent that outlines expectations and provides a basis for consistent decision-making and resource allocation",
+                    "A law enforced by courts through penalties",
+                    "A plan prepared by a hospital for its annual budget",
+                    "A written contract between a government and an international agency"
+                ],
+                correct: 0,
+                rationale: "The lecture defines policy as a set of statements of principles, values, and intent that outlines expectations and provides a basis for consistent decision-making and resource allocation."
+            },
+            {
+                id: 3,
+                question: "Which of the following is one of the five elements of women's empowerment in the National Strategy for the Empowerment of Egyptian Women 2030?",
+                options: [
+                    "Women have the right to access resources and opportunities",
+                    "Women receive free housing from the state",
+                    "Women are exempt from military service",
+                    "Women must obtain permission for employment"
+                ],
+                correct: 0,
+                rationale: "The five elements are self-appreciation and confidence in their capabilities, the right to choose among available options, the right to access resources and opportunities, the right and ability to control their lives, and the ability to influence and direct positive social change."
+            },
+            {
+                id: 4,
+                question: "What is the vision of the National Strategy for the Empowerment of Egyptian Women 2030?",
+                options: [
+                    "Egyptian women will become active contributors to sustainable development in a nation that guarantees their constitutional rights, ensures their full protection, and provides equal political, social, and economic opportunities",
+                    "Egyptian women will achieve full employment in the public sector by 2030",
+                    "Egyptian women will receive free health insurance for life",
+                    "Egyptian women will hold half of all government positions by 2030"
+                ],
+                correct: 0,
+                rationale: "The vision states that by 2030 Egyptian women will become active contributors to the achievement of sustainable development in a nation that guarantees their constitutional rights, ensures their full protection, and provides, without discrimination, political, social, and economic opportunities."
+            },
+            {
+                id: 5,
+                question: "Which of the following are the four pillars of the National Strategy for the Empowerment of Egyptian Women 2030?",
+                options: [
+                    "Political empowerment and leadership, economic empowerment, social empowerment, and protection",
+                    "Education, health, housing, and employment",
+                    "Political empowerment, education, nutrition, and security",
+                    "Economic empowerment, health insurance, education, and justice"
+                ],
+                correct: 0,
+                rationale: "The pillars are political empowerment and leadership, economic empowerment, social empowerment, and protection."
+            },
+            {
+                id: 6,
+                question: "Which intervention is listed under strengthening women's leadership roles and political empowerment?",
+                options: [
+                    "Expanding the issuance of national identification cards for all women in all governorates",
+                    "Building new courts in rural areas",
+                    "Reducing the number of women in parliament to improve efficiency",
+                    "Restricting women's participation in local elections"
+                ],
+                correct: 0,
+                rationale: "Political empowerment interventions include promoting the role of women as voters by expanding the issuance of national identification cards for all women in all governorates, increasing representation in parliament, and increasing opportunities in judicial bodies and state executive bodies."
+            },
+            {
+                id: 7,
+                question: "Which measure is proposed to challenge community culture opposed to women's appointment to senior positions?",
+                options: [
+                    "Producing TV programs, songs, books, and plays and using social media and electronic games to support gender equality",
+                    "Banning all media content that discusses women's roles",
+                    "Restricting women from appearing on television",
+                    "Requiring women to obtain community approval before applying for senior posts"
+                ],
+                correct: 0,
+                rationale: "The lecture lists producing TV programs, songs, books, and plays that employ social media and electronic games to support gender equality and women's empowerment and to establish a culture of non-discrimination."
+            },
+            {
+                id: 8,
+                question: "Which intervention supports the economic empowerment of Egyptian women?",
+                options: [
+                    "Developing banking and non-banking financial services targeting women",
+                    "Increasing taxes on women-owned businesses",
+                    "Limiting women's access to vocational training",
+                    "Requiring women to work only in the public sector"
+                ],
+                correct: 0,
+                rationale: "Economic empowerment interventions include activating policies that encourage women to set up private businesses and developing banking and non-banking financial services targeting women."
+            },
+            {
+                id: 9,
+                question: "Which services are to be provided for working women pursuant to Article 11 of the Constitution?",
+                options: [
+                    "Childcare services such as time for breastfeeding and daycare, plus protection in the work environment and beyond",
+                    "Free transportation to and from work",
+                    "Housing allowances for married women",
+                    "Paid study leave for higher degrees"
+                ],
+                correct: 0,
+                rationale: "The lecture states that support services for working women pursuant to Article 11 of the Constitution include childcare services such as time for breastfeeding and daycare, and providing protection both in the work environment and beyond."
+            },
+            {
+                id: 10,
+                question: "Which intervention appears under the social empowerment of Egyptian women?",
+                options: [
+                    "Establishing a network of legal aid offices to support women's access to justice, especially the poorest of the poor",
+                    "Building new sports stadiums for women",
+                    "Providing free university education for all women",
+                    "Establishing women-only banks"
+                ],
+                correct: 0,
+                rationale: "Social empowerment interventions include enhancing women's access to justice services by establishing a network of legal aid offices to support women's access to justice, particularly the poorest of the poor, through raising their awareness and supporting them to gain their rights by virtue of law."
+            },
+            {
+                id: 11,
+                question: "What does the social empowerment section propose for mothers of children with disabilities?",
+                options: [
+                    "Expanding rehabilitation and physiotherapy centers in all areas to facilitate access",
+                    "Providing monthly cash payments only",
+                    "Establishing separate schools for their children",
+                    "Giving them priority in government housing"
+                ],
+                correct: 0,
+                rationale: "The lecture states that rehabilitation and physiotherapy centers are to be expanded in all areas in order to facilitate access for mothers of children with disabilities."
+            },
+            {
+                id: 12,
+                question: "What does the social empowerment section propose for female prisoners?",
+                options: [
+                    "Providing necessary health care, particularly for the elderly, and simplifying visits with their children, especially those under 15 years",
+                    "Transferring all female prisoners to separate cities",
+                    "Cancelling all visitation rights for security reasons",
+                    "Providing vocational training only for prisoners over 60"
+                ],
+                correct: 0,
+                rationale: "The lecture states that necessary health care is to be provided for female prisoners, particularly the elderly, and that the visitation process is to be simplified and facilitated for female prisoners to see their children, especially those with children under the age of 15 years."
+            },
+            {
+                id: 13,
+                question: "Which intervention belongs to the protection pillar of the strategy?",
+                options: [
+                    "Enacting laws that stipulate compulsory distribution of inheritance immediately after a death",
+                    "Reducing maternity leave in the private sector",
+                    "Raising the cost of legal aid services",
+                    "Limiting the role of women as voters"
+                ],
+                correct: 0,
+                rationale: "The protection pillar includes eliminating sexual harassment, protecting women from all forms of violence, combating early and unregistered marriage and FGM, and protecting women's right to access inheritance by enacting laws that stipulate compulsory distribution of inheritance immediately after a death."
+            },
+            {
+                id: 14,
+                question: "Which programs are to be expanded to empower female-headed households?",
+                options: [
+                    "The Takaful and Karama programs",
+                    "The National Identification Program",
+                    "The Youth Centers Program",
+                    "The Rural Sanitation Program"
+                ],
+                correct: 0,
+                rationale: "The lecture states that the Takaful and Karama programs are to be expanded to empower more female-headed households and extend support to marginalized women across Egypt."
+            },
+            {
+                id: 15,
+                question: "Which right is included among the twelve human rights key to reproductive rights?",
+                options: [
+                    "The right to consent to marriage and to equality in marriage",
+                    "The right to free housing",
+                    "The right to employment in the public sector",
+                    "The right to a university scholarship"
+                ],
+                correct: 0,
+                rationale: "The twelve rights include the right to life, liberty and security of person, health including sexual and reproductive health, deciding the number and spacing of children, consent to marriage and equality in marriage, privacy, equality and non-discrimination, freedom from harmful practices, freedom from torture, freedom from sexual and gender-based violence, access to sexual and reproductive health education and family planning information, and enjoyment of scientific progress."
+            },
+            {
+                id: 16,
+                question: "According to the lecture, attaining sustainable and equitable development requires that individuals can exercise control over what?",
+                options: [
+                    "Their sexual and reproductive lives",
+                    "Their household income only",
+                    "Their choice of employment only",
+                    "Their religious practice only"
+                ],
+                correct: 0,
+                rationale: "The lecture states that attaining the goals of sustainable, equitable development requires that individuals are able to exercise control over their sexual and reproductive lives."
+            },
+            {
+                id: 17,
+                question: "Governments today are legally obligated to introduce gender-sensitive laws and policies, allocate financial resources, and create mechanisms to monitor enforcement.",
+                options: [
+                    "True",
+                    "False"
+                ],
+                correct: 0,
+                rationale: "True. The introduction states that governments are legally obligated to uphold global commitments to women's health and human rights by introducing gender-sensitive laws and policies, allocating financial resources, and creating monitoring mechanisms."
+            },
+            {
+                id: 18,
+                question: "The National Strategy for the Empowerment of Egyptian Women 2030 is built on five pillars.",
+                options: [
+                    "True",
+                    "False"
+                ],
+                correct: 1,
+                rationale: "False. The strategy has four pillars: political empowerment and leadership, economic empowerment, social empowerment, and protection."
+            },
+            {
+                id: 19,
+                question: "Combating early and unregistered marriage is part of the protection pillar of the strategy.",
+                options: [
+                    "True",
+                    "False"
+                ],
+                correct: 0,
+                rationale: "True. The protection interventions include eliminating sexual harassment, protecting women from all forms of violence, and combating early and unregistered marriage and female genital mutilation."
+            },
+            {
+                id: 20,
+                question: "Reproductive rights include freedom from sexual violence and coercion and the right to privacy.",
+                options: [
+                    "True",
+                    "False"
+                ],
+                correct: 0,
+                rationale: "True. The lecture lists sexual and reproductive security, including freedom from sexual violence and coercion and the right to privacy, among reproductive rights."
+            }
+        ];
+
+        // --- 2. SHUFFLE & RENDER LOGIC (DO NOT EDIT) ---
+        const quizData = rawQuizData.map(q => {
+            const opts = q.options.map((text, i) => ({ text, isCorrect: i === q.correct }));
+            for (let i = opts.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [opts[i], opts[j]] = [opts[j], opts[i]];
+            }
+            return { ...q, options: opts.map(o => o.text), correct: opts.findIndex(o => o.isCorrect) };
+        });
+
+        const container = document.getElementById('quiz-container');
+        let score = 0;
+        let answeredCount = 0;
+
+        function renderQuiz() {
+            document.getElementById('total-display').innerText = `/ ${quizData.length}`;
+            container.innerHTML = quizData.map((q, index) => {
+                return `
+                <div class="card bg-purple-100 rounded-xl p-6 mb-6 border border-purple-300 shadow-sm">
+                    <div class="flex justify-between items-center mb-4 border-b border-purple-200 pb-3">
+                        <span class="bg-purple-700 text-white text-xs font-bold px-3 py-1 rounded-full">Question ${index + 1}</span>
+                        ${q.options.length === 2 ? '<span class="bg-fuchsia-700 text-white text-xs font-bold px-2 py-1 rounded-md">True/False</span>' : ''}
+                    </div>
+                    <h3 class="text-purple-950 font-bold mb-6 text-lg leading-relaxed font-cairo" style="direction: ltr; text-align: left;">${q.question}</h3>
+                    <div class="grid gap-3 ${q.options.length === 2 ? 'grid-cols-2' : ''}">
+                        ${q.options.map((opt, i) => `<button onclick="checkAnswer(${index}, ${i})" class="option-btn option-btn-${index} w-full text-left px-5 py-4 rounded-xl border border-purple-300 hover:bg-purple-200 hover:border-purple-500 focus:outline-none flex items-center justify-between group bg-purple-50"><span class="font-medium text-purple-900 group-hover:text-purple-950 font-sans">${opt}</span></button>`).join('')}
+                    </div>
+                    <div id="feedback-${index}" class="hidden-content mt-6 rounded-xl p-5 border animate-fade-in text-left">
+                        <p class="text-sm leading-relaxed"><strong>Rationale:</strong> ${q.rationale}</p>
+                    </div>
+                </div>`;
+            }).join('');
+        }
+
+        window.checkAnswer = function(qIndex, optIndex) {
+            const q = quizData[qIndex];
+            const feedback = document.getElementById(`feedback-${qIndex}`);
+            const btns = document.querySelectorAll(`.option-btn-${qIndex}`);
+            if (!feedback.classList.contains('hidden-content')) return;
+            feedback.classList.remove('hidden-content');
+            btns.forEach((btn, i) => {
+                btn.disabled = true;
+                if (i === q.correct) {
+                    btn.classList.add('correct-answer');
+                    btn.innerHTML += '<i class="fas fa-check float-right"></i>';
+                } else if (i === optIndex) {
+                    btn.classList.add('wrong-answer');
+                    btn.innerHTML += '<i class="fas fa-times float-right"></i>';
+                } else {
+                    btn.classList.add('opacity-50');
+                }
+            });
+            if (optIndex === q.correct) {
+                score++;
+                feedback.classList.add('correct-answer');
+            } else {
+                feedback.classList.add('wrong-answer');
+            }
+            answeredCount++;
+            if (answeredCount === quizData.length) {
+                document.getElementById('result-summary').classList.remove('hidden-content');
+                document.getElementById('score-display').innerText = score;
+                document.getElementById('score-message').innerText = (score / quizData.length * 100) >= 50 ? "Good Job!" : "Keep Studying";
+                setTimeout(() => window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' }), 500);
+            }
+        };
+
+        renderQuiz();
+    </script>
+</body>
+</html>
