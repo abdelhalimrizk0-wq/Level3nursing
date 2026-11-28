@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quiz</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&family=Noto+Sans:wght@400;600;700&display=swap');
+        body { font-family: 'Noto Sans', 'Cairo', sans-serif; background-color: #ddd6fe; }
+        .card { transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); }
+        .card:hover { transform: translateY(-4px); box-shadow: 0 12px 20px -5px rgba(109, 40, 217, 0.15); }
+        .correct-answer { background-color: #dcfce7 !important; border-color: #22c55e !important; color: #15803d !important; }
+        .wrong-answer { background-color: #fee2e2 !important; border-color: #ef4444 !important; color: #b91c1c !important; }
+        .hidden-content { display: none; }
+        .option-btn { transition: all 0.2s; }
+        .option-btn:disabled { cursor: default; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+        .animate-fade-in { animation: fadeIn 0.3s ease-out forwards; }
+    </style>
+</head>
+<body class="pb-12 bg-violet-200">
+    <div class="max-w-3xl mx-auto px-4 py-8">
+        <div class="bg-purple-100 rounded-2xl shadow-md p-8 mb-8 text-center border-t-4 border-purple-700 relative overflow-hidden">
+            <div class="absolute top-0 right-0 p-4 opacity-10"><i class="fas fa-user-md text-8xl text-purple-800"></i></div>
+
+            <h1 class="text-3xl font-bold text-purple-950 mb-2 font-cairo text-center" dir="auto">Introduction to Reproductive Health and Women's Health</h1>
+
+            <div class="flex items-center justify-center gap-2 text-purple-900 font-semibold bg-purple-300/60 w-fit mx-auto px-4 py-1 rounded-full text-sm">
+                <i class="fas fa-check-circle"></i> "تم صنع هذا الامتحان بواسطة عبدالحليم رزق"
+            </div>
+        </div>
+        <div id="quiz-container"></div>
+        <div id="result-summary" class="hidden-content bg-purple-100 rounded-2xl shadow-lg p-8 text-center mt-8 border border-purple-300">
+            <h2 class="text-2xl font-bold text-purple-950">Exam Completed</h2>
+            <div class="mt-4 text-4xl font-bold text-purple-700 mb-2">
+                <span id="score-display">0</span> <span class="text-xl text-purple-500" id="total-display"></span>
+            </div>
+            <p id="score-message" class="text-purple-800 mb-6"></p>
+            <button onclick="location.reload()" class="bg-purple-700 text-white px-8 py-3 rounded-xl hover:bg-purple-800 transition shadow-lg hover:shadow-purple-300">
+                <i class="fas fa-redo mr-2"></i> Restart Exam
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // --- 1. QUESTIONS ARRAY (GENERATE EXACTLY 18 QUESTIONS HERE) ---
+        const rawQuizData = [
+            {
+                id: 1,
+                question: "How does the lecture define health?",
+                options: [
+                    "A state of complete physical, mental, and social well-being, not merely the absence of disease or infirmity",
+                    "The proper functioning of the reproductive organs during the reproductive years",
+                    "The absence of any diagnosed disease or physical disability",
+                    "A state of emotional balance maintained by regular medical follow-up"
+                ],
+                correct: 0,
+                rationale: "The lecture defines health as a state of complete physical, mental, and social well-being and not merely the absence of disease or infirmity."
+            },
+            {
+                id: 2,
+                question: "Which description matches the lecture's definition of reproductive health?",
+                options: [
+                    "A state of physical, mental, and total well-being with proper functioning of the reproductive organs in all phases of reproduction",
+                    "The branch of medicine concerned with the diagnosis and treatment of diseases of the female genital tract",
+                    "The set of services that prevent and solve problems arising only during pregnancy and childbirth",
+                    "The absence of sexually transmitted infection and infertility at any stage of life"
+                ],
+                correct: 0,
+                rationale: "Reproductive health is defined as a state of physical, mental, total well-being and proper functioning of reproductive organs in all phases of reproduction."
+            },
+            {
+                id: 3,
+                question: "Before the 1978 Alma-Ata Conference, what was the main focus of maternal services?",
+                options: [
+                    "Family planning for mothers",
+                    "Reduction of maternal mortality",
+                    "Cervical cancer screening",
+                    "Comprehensive sexuality education"
+                ],
+                correct: 0,
+                rationale: "The lecture states that before the 1978 Alma-Ata Conference, MCH services started with more emphasis on child survival and family planning was the main focus for mothers."
+            },
+            {
+                id: 4,
+                question: "The safe motherhood initiative of 1987 placed its emphasis on which two aims?",
+                options: [
+                    "Maternal health and reduction of maternal mortality",
+                    "Child survival and family planning",
+                    "Sexual health information and abortion services",
+                    "Fertility workup and antenatal care"
+                ],
+                correct: 0,
+                rationale: "The safe motherhood initiative in 1987 emphasized maternal health and the reduction of maternal mortality."
+            },
+            {
+                id: 5,
+                question: "The 1994 International Conference on Population and Development that transformed global thinking on population and development was held in which city?",
+                options: [
+                    "Cairo",
+                    "Alma-Ata",
+                    "Geneva",
+                    "Nairobi"
+                ],
+                correct: 0,
+                rationale: "The lecture states that in 1994 the landmark ICPD, held in Cairo, transformed global thinking on population and development issues."
+            },
+            {
+                id: 6,
+                question: "Which of the following was one of the final goals of the 1994 Cairo Conference?",
+                options: [
+                    "Empowering women and promoting reproductive health and family planning",
+                    "Expanding basic health services in clinics and health centers",
+                    "Reducing child mortality through immunization campaigns",
+                    "Introducing human papillomavirus vaccination into school programs"
+                ],
+                correct: 0,
+                rationale: "The final goals of the 1994 Cairo Conference were to empower women, promote reproductive health and family planning, and advance sustainable development while integrating population and development policies."
+            },
+            {
+                id: 7,
+                question: "Which item is one of the ICPD recommendations listed in the lecture?",
+                options: [
+                    "Eliminating violence against women and girls and securing universal access to critical services for survivors of gender-based violence",
+                    "Providing free contraceptive methods to all married women",
+                    "Making antenatal care compulsory for every pregnancy",
+                    "Restricting sexuality education to students inside schools"
+                ],
+                correct: 0,
+                rationale: "The ICPD recommendations include eliminating violence against women and girls and securing universal access to critical services for all victims and survivors of gender-based violence."
+            },
+            {
+                id: 8,
+                question: "Which of the following is listed among the barriers to accessing reproductive health services?",
+                options: [
+                    "Stock outs",
+                    "Excess funding",
+                    "A large number of skilled service providers",
+                    "Short distance to the health service point"
+                ],
+                correct: 0,
+                rationale: "The barriers listed are gender inequality, stock outs, lack of funding, lack of skilled service providers, distance to health service point, misinformation in communities, service provider bias, legislative and legal barriers, and cultural norms and traditions."
+            },
+            {
+                id: 9,
+                question: "According to the lecture, what percentage of infertility is caused by being underweight or overweight?",
+                options: [
+                    "30%",
+                    "10%",
+                    "50%",
+                    "70%"
+                ],
+                correct: 0,
+                rationale: "Under the strategy of maintaining a healthy weight, the lecture states that 30% of infertility is caused by being underweight or overweight."
+            },
+            {
+                id: 10,
+                question: "What does the lecture state about the current guideline for Pap smears?",
+                options: [
+                    "Every three years for women once they reach 21 years",
+                    "Every year for all women once they reach 18 years",
+                    "Every five years for women once they reach 30 years",
+                    "Once only, at the first antenatal visit"
+                ],
+                correct: 0,
+                rationale: "The lecture states that Pap smears test for cancerous and precancerous cells on the cervix and that current guidelines are every three years for women once they reach 21 years."
+            },
+            {
+                id: 11,
+                question: "Which group does the CDC recommend should have yearly STI screening?",
+                options: [
+                    "All sexually active women under age 25 and at-risk older women, even without symptoms",
+                    "All women over age 45 regardless of risk",
+                    "Only women who report symptoms of infection",
+                    "Only pregnant women at their first antenatal visit"
+                ],
+                correct: 0,
+                rationale: "The CDC recommends yearly STI screening for all sexually active women under age 25 and at-risk older women, even if there are no symptoms."
+            },
+            {
+                id: 12,
+                question: "Which concern belongs to the adolescence stage of the reproductive health life cycle?",
+                options: [
+                    "Early marriage",
+                    "Menopause",
+                    "Osteoporosis",
+                    "Feticide resulting from sex selection"
+                ],
+                correct: 0,
+                rationale: "Adolescence, 10 to 19 years, is associated with physiological changes, early marriage, abortion, infectious disease, anemia, abuse or violence, and gender discrimination."
+            },
+            {
+                id: 13,
+                question: "Family planning, as an element of reproductive health, is achieved through which two measures?",
+                options: [
+                    "Use of contraceptive methods and treatment of involuntary infertility",
+                    "Sex education and premarital counseling",
+                    "Antenatal care and safe abortion",
+                    "Pap smears and STI screening"
+                ],
+                correct: 0,
+                rationale: "The lecture states that family planning is achieved through the use of contraceptive methods and the treatment of involuntary infertility."
+            },
+            {
+                id: 14,
+                question: "Which service is listed under planning a pregnancy?",
+                options: [
+                    "Manual breast examination",
+                    "Premarital counseling",
+                    "Human papillomavirus vaccination",
+                    "Post-exposure prophylaxis"
+                ],
+                correct: 0,
+                rationale: "Planning a pregnancy includes fertility workup, antenatal and postnatal care, and manual breast examination. Premarital counseling belongs to sexual health information and support, while vaccination and post-exposure prophylaxis belong to cervical screening services."
+            },
+            {
+                id: 15,
+                question: "Health is defined in the lecture as the absence of disease or infirmity.",
+                options: [
+                    "True",
+                    "False"
+                ],
+                correct: 1,
+                rationale: "False. Health is a state of complete physical, mental, and social well-being, not merely the absence of disease or infirmity."
+            },
+            {
+                id: 16,
+                question: "The safe motherhood initiative was launched in 1987.",
+                options: [
+                    "True",
+                    "False"
+                ],
+                correct: 0,
+                rationale: "True. The lecture dates the safe motherhood initiative to 1987, with emphasis on maternal health and reduction of maternal mortality."
+            },
+            {
+                id: 17,
+                question: "Premarital counseling and sex education are listed among services offering sexual health information and support.",
+                options: [
+                    "True",
+                    "False"
+                ],
+                correct: 0,
+                rationale: "True. The first group of reproductive health services is services offering sexual health information and support, which lists premarital counseling and sex education."
+            },
+            {
+                id: 18,
+                question: "In the reproductive health life cycle, the reproductive period covers 18 to 45 years.",
+                options: [
+                    "True",
+                    "False"
+                ],
+                correct: 0,
+                rationale: "True. The lecture gives the reproductive period as 18 to 45 years, with problems such as forced marriage, unplanned pregnancy, sexually transmitted diseases, infertility, malnutrition, pregnancy complications, violence, and abuse."
+            }
+        ];
+
+        // --- 2. SHUFFLE & RENDER LOGIC (DO NOT EDIT) ---
+        const quizData = rawQuizData.map(q => {
+            const opts = q.options.map((text, i) => ({ text, isCorrect: i === q.correct }));
+            for (let i = opts.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [opts[i], opts[j]] = [opts[j], opts[i]];
+            }
+            return { ...q, options: opts.map(o => o.text), correct: opts.findIndex(o => o.isCorrect) };
+        });
+
+        const container = document.getElementById('quiz-container');
+        let score = 0;
+        let answeredCount = 0;
+
+        function renderQuiz() {
+            document.getElementById('total-display').innerText = `/ ${quizData.length}`;
+            container.innerHTML = quizData.map((q, index) => {
+                return `
+                <div class="card bg-purple-100 rounded-xl p-6 mb-6 border border-purple-300 shadow-sm">
+                    <div class="flex justify-between items-center mb-4 border-b border-purple-200 pb-3">
+                        <span class="bg-purple-700 text-white text-xs font-bold px-3 py-1 rounded-full">Question ${index + 1}</span>
+                        ${q.options.length === 2 ? '<span class="bg-fuchsia-700 text-white text-xs font-bold px-2 py-1 rounded-md">True/False</span>' : ''}
+                    </div>
+                    <h3 class="text-purple-950 font-bold mb-6 text-lg leading-relaxed font-cairo" style="direction: ltr; text-align: left;">${q.question}</h3>
+                    <div class="grid gap-3 ${q.options.length === 2 ? 'grid-cols-2' : ''}">
+                        ${q.options.map((opt, i) => `<button onclick="checkAnswer(${index}, ${i})" class="option-btn option-btn-${index} w-full text-left px-5 py-4 rounded-xl border border-purple-300 hover:bg-purple-200 hover:border-purple-500 focus:outline-none flex items-center justify-between group bg-purple-50"><span class="font-medium text-purple-900 group-hover:text-purple-950 font-sans">${opt}</span></button>`).join('')}
+                    </div>
+                    <div id="feedback-${index}" class="hidden-content mt-6 rounded-xl p-5 border animate-fade-in text-left">
+                        <p class="text-sm leading-relaxed"><strong>Rationale:</strong> ${q.rationale}</p>
+                    </div>
+                </div>`;
+            }).join('');
+        }
+
+        window.checkAnswer = function(qIndex, optIndex) {
+            const q = quizData[qIndex];
+            const feedback = document.getElementById(`feedback-${qIndex}`);
+            const btns = document.querySelectorAll(`.option-btn-${qIndex}`);
+            if (!feedback.classList.contains('hidden-content')) return;
+            feedback.classList.remove('hidden-content');
+            btns.forEach((btn, i) => {
+                btn.disabled = true;
+                if (i === q.correct) {
+                    btn.classList.add('correct-answer');
+                    btn.innerHTML += '<i class="fas fa-check float-right"></i>';
+                } else if (i === optIndex) {
+                    btn.classList.add('wrong-answer');
+                    btn.innerHTML += '<i class="fas fa-times float-right"></i>';
+                } else {
+                    btn.classList.add('opacity-50');
+                }
+            });
+            if (optIndex === q.correct) {
+                score++;
+                feedback.classList.add('correct-answer');
+            } else {
+                feedback.classList.add('wrong-answer');
+            }
+            answeredCount++;
+            if (answeredCount === quizData.length) {
+                document.getElementById('result-summary').classList.remove('hidden-content');
+                document.getElementById('score-display').innerText = score;
+                document.getElementById('score-message').innerText = (score / quizData.length * 100) >= 50 ? "Good Job!" : "Keep Studying";
+                setTimeout(() => window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' }), 500);
+            }
+        };
+
+        renderQuiz();
+    </script>
+</body>
+</html>
