@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quiz</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&family=Noto+Sans:wght@400;600;700&display=swap');
+        body { font-family: 'Noto Sans', 'Cairo', sans-serif; background-color: #ddd6fe; }
+        .card { transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); }
+        .card:hover { transform: translateY(-4px); box-shadow: 0 12px 20px -5px rgba(109, 40, 217, 0.15); }
+        .correct-answer { background-color: #dcfce7 !important; border-color: #22c55e !important; color: #15803d !important; }
+        .wrong-answer { background-color: #fee2e2 !important; border-color: #ef4444 !important; color: #b91c1c !important; }
+        .hidden-content { display: none; }
+        .option-btn { transition: all 0.2s; }
+        .option-btn:disabled { cursor: default; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+        .animate-fade-in { animation: fadeIn 0.3s ease-out forwards; }
+    </style>
+</head>
+<body class="pb-12 bg-violet-200">
+    <div class="max-w-3xl mx-auto px-4 py-8">
+        <div class="bg-purple-100 rounded-2xl shadow-md p-8 mb-8 text-center border-t-4 border-purple-700 relative overflow-hidden">
+            <div class="absolute top-0 right-0 p-4 opacity-10"><i class="fas fa-user-md text-8xl text-purple-800"></i></div>
+
+            <h1 class="text-3xl font-bold text-purple-950 mb-2 font-cairo text-center" dir="auto">Lecture 7: Acid-Base Disorders</h1>
+
+            <div class="flex items-center justify-center gap-2 text-purple-900 font-semibold bg-purple-300/60 w-fit mx-auto px-4 py-1 rounded-full text-sm">
+                <i class="fas fa-check-circle"></i> "تم صنع هذا الامتحان بواسطة عبدالحليم رزق"
+            </div>
+        </div>
+        <div id="quiz-container"></div>
+        <div id="result-summary" class="hidden-content bg-purple-100 rounded-2xl shadow-lg p-8 text-center mt-8 border border-purple-300">
+            <h2 class="text-2xl font-bold text-purple-950">Exam Completed</h2>
+            <div class="mt-4 text-4xl font-bold text-purple-700 mb-2">
+                <span id="score-display">0</span> <span class="text-xl text-purple-500" id="total-display"></span>
+            </div>
+            <p id="score-message" class="text-purple-800 mb-6"></p>
+            <button onclick="location.reload()" class="bg-purple-700 text-white px-8 py-3 rounded-xl hover:bg-purple-800 transition shadow-lg hover:shadow-purple-300">
+                <i class="fas fa-redo mr-2"></i> Restart Exam
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // --- 1. QUESTIONS ARRAY (GENERATE EXACTLY 88 QUESTIONS HERE) ---
+        const rawQuizData = [
+            {"id": 1, "question": "Which condition can disturb the body's ability to defend pH in critically ill patients?", "options": ["Sepsis", "Mild headache", "Seasonal cold", "Muscle soreness"], "correct": 0, "rationale": "Sepsis, diabetes, kidney failure, drug overdoses, hepatic dysfunction and compromised respiratory function disturb pH defense."},
+            {"id": 2, "question": "Changes in blood pH in either direction are associated with what?", "options": ["Lower mortality", "Faster recovery", "Higher mortality", "Shorter ICU stay"], "correct": 2, "rationale": "The lecture states pH changes in either direction are associated with higher mortality."},
+            {"id": 3, "question": "How do the kidneys and lungs work together?", "options": ["The kidneys replace the lungs entirely", "The lungs replace the kidneys entirely", "Each compensates for the shortcomings of the other", "They work against each other"], "correct": 2, "rationale": "The kidneys compensate for the lungs and the lungs compensate for the kidneys."},
+            {"id": 4, "question": "An acid is a substance that can do what?", "options": ["Accept hydrogen ions", "Donate hydroxide ions only", "Accept electrons only", "Donate hydrogen ions"], "correct": 3, "rationale": "An acid donates hydrogen ions."},
+            {"id": 5, "question": "A base is a substance that can do what?", "options": ["Donate hydrogen ions", "Accept hydrogen ions", "Remove oxygen", "Donate carbon dioxide"], "correct": 1, "rationale": "A base accepts hydrogen ions and all bases are alkaline substances."},
+            {"id": 6, "question": "Acidemia is defined by which pH?", "options": ["Above 7.45", "Exactly 7.40", "Between 7.35 and 7.45", "Below 7.35"], "correct": 3, "rationale": "Acidemia is blood pH below 7.35."},
+            {"id": 7, "question": "Alkalemia is defined by which pH?", "options": ["Below 7.35", "Exactly 7.0", "Above 7.45", "Between 7.35 and 7.45"], "correct": 2, "rationale": "Alkalemia is blood pH above 7.45."},
+            {"id": 8, "question": "Acidosis is defined as what?", "options": ["The condition of blood with pH above 7.45", "The loss of hydrogen ions", "The process causing acidemia", "The process causing alkalemia"], "correct": 2, "rationale": "Acidosis is the process causing acidemia; alkalosis causes alkalemia."},
+            {"id": 9, "question": "How many lines of response maintain pH homeostasis?", "options": ["2", "4", "3", "5"], "correct": 2, "rationale": "The three lines are chemical buffers, respiratory regulation and renal regulation."},
+            {"id": 10, "question": "Which factor determines the method used to achieve homeostasis?", "options": ["The length of time of the imbalance", "The age of the patient only", "The gender of the patient", "The time of day"], "correct": 0, "rationale": "The factors are length of imbalance, baseline organ function and the underlying condition."},
+            {"id": 11, "question": "In acidosis, what happens to the respiratory rate?", "options": ["It decreases to retain CO2", "It stays constant", "It increases quickly to eliminate CO2", "It stops"], "correct": 2, "rationale": "In acidosis the respiratory rate rapidly increases to eliminate acid as CO2."},
+            {"id": 12, "question": "In acidosis, what do the kidneys do?", "options": ["Excrete bicarbonate and retain hydrogen ions", "Excrete hydrogen ions and retain bicarbonate", "Excrete both equally", "Retain both"], "correct": 1, "rationale": "The kidneys excrete hydrogen ions in urine and retain bicarbonate."},
+            {"id": 13, "question": "In alkalosis, what happens to the respiratory rate?", "options": ["It increases to eliminate CO2", "It stays constant", "It becomes irregular", "It decreases to retain CO2"], "correct": 3, "rationale": "In alkalosis the respiratory rate decreases to retain acid as CO2."},
+            {"id": 14, "question": "In alkalosis, what do the kidneys do?", "options": ["Excrete hydrogen ions and retain bicarbonate", "Excrete bicarbonate and retain hydrogen ions", "Retain both", "Excrete both"], "correct": 1, "rationale": "The kidneys excrete bicarbonate and retain hydrogen ions."},
+            {"id": 15, "question": "How do the lungs regulate acid-base balance?", "options": ["By excreting bicarbonate", "By producing hydrogen ions", "By storing bases", "By eliminating or retaining carbon dioxide"], "correct": 3, "rationale": "The lungs eliminate or retain CO2 by altering rate and depth of respirations."},
+            {"id": 16, "question": "How fast does the respiratory system act to regulate pH?", "options": ["Within minutes", "Within days", "Within weeks", "Within months"], "correct": 0, "rationale": "The respiratory system acts rapidly, within minutes."},
+            {"id": 17, "question": "How can a problem caused by hypoventilation be corrected quickly?", "options": ["By hypoventilation", "By hyperventilation", "By fluid restriction", "By dialysis"], "correct": 1, "rationale": "A problem from hypoventilation is corrected by increasing ventilation."},
+            {"id": 18, "question": "An anxious hyperventilating patient may be asked to do what in the example?", "options": ["Lie flat", "Drink water", "Breathe into a paper bag", "Run in place"], "correct": 2, "rationale": "The example has the patient rebreathe CO2 by breathing into a paper bag."},
+            {"id": 19, "question": "A postoperative patient hypoventilating from morphine is asked to do what?", "options": ["Rest quietly", "Take more morphine", "Hold the breath", "Cough and deep breathe"], "correct": 3, "rationale": "The patient is asked to cough and deep breathe to blow off more CO2."},
+            {"id": 20, "question": "Which organs are the long-term regulators of acid-base balance?", "options": ["The kidneys", "The lungs", "The heart", "The liver"], "correct": 0, "rationale": "Kidneys are the long-term regulator and respond in hours or days."},
+            {"id": 21, "question": "How do the kidneys respond if pH becomes acidic?", "options": ["They excrete bicarbonate", "They retain carbon dioxide", "They excrete oxygen", "They retain bicarbonate"], "correct": 3, "rationale": "If pH is acidic the kidneys retain HCO3 to raise the pH."},
+            {"id": 22, "question": "How do the kidneys respond if pH becomes alkalotic?", "options": ["They excrete more bicarbonate", "They retain more bicarbonate", "They retain hydrogen only", "They excrete oxygen"], "correct": 0, "rationale": "In alkalosis the kidneys excrete more HCO3 so the pH decreases."},
+            {"id": 23, "question": "The pH of blood measures what?", "options": ["Oxygen concentration", "Bicarbonate only", "Carbon dioxide only", "Hydrogen ion concentration"], "correct": 3, "rationale": "pH is a measure of hydrogen ion concentration."},
+            {"id": 24, "question": "What is the neutral pH?", "options": ["7", "0", "14", "7.4"], "correct": 0, "rationale": "Neutral pH is 7, the same as water."},
+            {"id": 25, "question": "What is the normal blood pH range?", "options": ["6.35 to 6.45", "7.35 to 7.45", "7.55 to 7.65", "8.35 to 8.45"], "correct": 1, "rationale": "The normal blood pH is between 7.35 and 7.45."},
+            {"id": 26, "question": "Hydrogen ions are by-products of metabolism of which substances?", "options": ["Water and salt", "Vitamins and minerals", "Proteins, fats and carbohydrates", "Oxygen and nitrogen"], "correct": 2, "rationale": "They are by-products of metabolism of proteins, fats and carbohydrates."},
+            {"id": 27, "question": "What is the normal PaCO2?", "options": ["35 to 45 mmHg", "22 to 26 mmHg", "60 to 80 mmHg", "95 to 100 mmHg"], "correct": 0, "rationale": "Normal PaCO2 is 35 to 45 mmHg."},
+            {"id": 28, "question": "When respiratory rate increases, what happens to the blood?", "options": ["Less CO2 is removed and the blood becomes more acidic", "More CO2 is removed and the blood becomes more alkaline", "More CO2 is retained and pH falls", "Oxygen falls and pH is unchanged"], "correct": 1, "rationale": "Faster deeper breathing washes out CO2 reducing acid and raising pH."},
+            {"id": 29, "question": "When respiratory rate decreases or becomes shallow, what happens?", "options": ["CO2 is removed and the blood becomes more alkaline", "Oxygen rises and pH rises", "CO2 is retained and the blood becomes more acidic", "CO2 falls and pH is unchanged"], "correct": 2, "rationale": "Retained CO2 increases H+ and decreases pH."},
+            {"id": 30, "question": "What is the normal HCO3 range?", "options": ["35 to 45 mEq/L", "22 to 26 mEq/L", "7.35 to 7.45 mEq/L", "10 to 15 mEq/L"], "correct": 1, "rationale": "Normal bicarbonate is 22 to 26 mEq/L."},
+            {"id": 31, "question": "Which organ manages bicarbonate?", "options": ["The lungs", "The heart", "The kidneys", "The brain"], "correct": 2, "rationale": "HCO3 is a base managed by the kidneys."},
+            {"id": 32, "question": "Respiratory acidosis develops when what builds up?", "options": ["Carbon dioxide", "Bicarbonate", "Oxygen", "Potassium"], "correct": 0, "rationale": "Respiratory acidosis develops when CO2 builds up, called hypercapnia."},
+            {"id": 33, "question": "Respiratory acidosis is defined by which values?", "options": ["pH above 7.45 and PaCO2 below 35", "pH below 7.35 and HCO3 below 22", "pH below 7.35 and PaCO2 above 45", "pH above 7.45 and HCO3 above 26"], "correct": 2, "rationale": "Respiratory acidosis has pH below 7.35 with PaCO2 above 45 mmHg."},
+            {"id": 34, "question": "Which condition causes respiratory acidosis?", "options": ["Anxiety attack", "COPD", "Salicylate overdose", "Pain"], "correct": 1, "rationale": "COPD, acute asthma exacerbation, acute heart failure with pulmonary edema, anesthesia, alcohol, opioids and sedatives cause it."},
+            {"id": 35, "question": "Which drugs cause respiratory acidosis through decreased ventilation?", "options": ["Antibiotics", "Vitamins", "Opioids and sedatives", "Antacids"], "correct": 2, "rationale": "Opioids and sedatives decrease ventilation."},
+            {"id": 36, "question": "Which symptoms occur in mild to moderate hypercapnia?", "options": ["Delirium, seizures and coma", "Tetany and palpitations", "Anxiety, mild dyspnea, headaches and hypersomnolence", "Paresthesias and chest tightness"], "correct": 2, "rationale": "Mild to moderate hypercapnia causes anxiety, dyspnea, daytime sluggishness, headaches or hypersomnolence."},
+            {"id": 37, "question": "Which symptoms occur in rapidly developing hypercapnia?", "options": ["Light-headedness and dizziness", "Hypertonic muscles", "Slow shallow breathing", "Delirium, paranoia, confusion and coma"], "correct": 3, "rationale": "Higher or rapid CO2 gives delirium, paranoia, depression, confusion, seizures and coma."},
+            {"id": 38, "question": "What device gives noninvasive positive pressure ventilation?", "options": ["T-piece", "BiPAP or CPAP", "Nasal cannula", "Simple face mask"], "correct": 1, "rationale": "BiPAP and CPAP provide noninvasive positive pressure ventilation."},
+            {"id": 39, "question": "What is done if noninvasive interventions fail in respiratory acidosis?", "options": ["Dialysis", "Intubation and mechanical ventilation", "Bicarbonate infusion", "Paper bag rebreathing"], "correct": 1, "rationale": "The patient is intubated and placed on mechanical ventilation."},
+            {"id": 40, "question": "Respiratory alkalosis develops when the body removes too much of what?", "options": ["Carbon dioxide", "Bicarbonate", "Oxygen", "Potassium"], "correct": 0, "rationale": "Respiratory alkalosis occurs when too much CO2 is removed through respiration."},
+            {"id": 41, "question": "Respiratory alkalosis is defined by which values?", "options": ["pH above 7.45 and PaCO2 below 35", "pH below 7.35 and PaCO2 above 45", "pH above 7.45 and HCO3 above 26", "pH below 7.35 and HCO3 below 22"], "correct": 0, "rationale": "Respiratory alkalosis has pH above 7.45 and PaCO2 below 35."},
+            {"id": 42, "question": "Which cause leads to hyperventilation in respiratory alkalosis?", "options": ["Anxiety and panic attacks", "COPD", "Opioid overdose", "Obesity"], "correct": 0, "rationale": "Hyperventilation results from anxiety, panic, pain, fear, head injury or mechanical ventilation."},
+            {"id": 43, "question": "Salicylate overdose causes which acid-base sequence?", "options": ["Respiratory acidosis then metabolic alkalosis", "Respiratory alkalosis then metabolic acidosis", "Metabolic alkalosis only", "Respiratory acidosis only"], "correct": 1, "rationale": "Salicylate overdose causes respiratory alkalosis initially then often metabolic acidosis."},
+            {"id": 44, "question": "Why does asthma or pulmonary embolism later cause respiratory acidosis?", "options": ["The kidneys retain bicarbonate", "The lungs overexpand", "Oxygen levels rise", "Respiratory muscles tire and CO2 builds up"], "correct": 3, "rationale": "Respiratory muscles tire and CO2 builds up in the blood."},
+            {"id": 45, "question": "Which symptoms occur in respiratory alkalosis?", "options": ["Delirium and coma", "Dizziness, paresthesias and palpitations", "Kussmaul breathing", "Tetany only"], "correct": 1, "rationale": "Symptoms include shortness of breath, dizziness, chest tightness, paresthesias and palpitations."},
+            {"id": 46, "question": "What is the first priority in treating respiratory alkalosis?", "options": ["Treating the underlying cause of hyperventilation", "Giving bicarbonate", "Giving oxygen only", "Starting dialysis"], "correct": 0, "rationale": "Treatment begins with the underlying cause of the hyperventilation."},
+            {"id": 47, "question": "Breathing retraining focuses the patient on what?", "options": ["Chest breathing", "Rapid breathing", "Abdominal diaphragmatic breathing", "Breath holding"], "correct": 2, "rationale": "Breathing retraining focuses on abdominal breathing."},
+            {"id": 48, "question": "How many breathing cycles bring a sense of calmness?", "options": ["5 to 10", "50 to 100", "1 to 2", "20 to 30"], "correct": 0, "rationale": "After 5 to 10 cycles the patient should feel calmer."},
+            {"id": 49, "question": "Which drug may be prescribed if retraining fails?", "options": ["Short-acting benzodiazepine such as lorazepam", "Morphine", "Furosemide", "Epinephrine"], "correct": 0, "rationale": "A small dose of lorazepam 0.5 to 1 mg may be prescribed."},
+            {"id": 50, "question": "Why is paper bag rebreathing no longer recommended?", "options": ["It increases pH", "It causes alkalosis", "It can cause significant hypoxemia", "It is too slow"], "correct": 2, "rationale": "Rebreathing can cause significant hypoxemia and complications."},
+            {"id": 51, "question": "Metabolic acidosis is characterized by which values?", "options": ["pH above 7.45 and HCO3 above 26", "pH below 7.35 and PaCO2 above 45", "pH below 7.35 and HCO3 below 22", "pH above 7.45 and PaCO2 below 35"], "correct": 2, "rationale": "Metabolic acidosis has pH below 7.35 and HCO3 below 22 mEq/L."},
+            {"id": 52, "question": "Metabolic acidosis occurs with accumulation of acids or loss of what?", "options": ["Bases", "Water", "Oxygen", "Potassium"], "correct": 0, "rationale": "It occurs with accumulation of acids or loss of bicarbonate."},
+            {"id": 53, "question": "When do the kidneys fail in buffering metabolic acidosis?", "options": ["When they retain too much water", "When they cannot excrete and neutralize excess acid", "When they produce too much urine", "When they filter too much sodium"], "correct": 1, "rationale": "Metabolic acidosis results when kidneys cannot excrete and neutralize the acid load."},
+            {"id": 54, "question": "Which condition causes accumulation of ketones in metabolic acidosis?", "options": ["Lactic acidosis", "Diabetic ketoacidosis", "Uremia", "Starvation"], "correct": 1, "rationale": "DKA builds ketones when blood sugar is extremely elevated."},
+            {"id": 55, "question": "Lactic acidosis can be caused by what?", "options": ["Excess oxygenation", "Impaired tissue oxygenation", "Excess bicarbonate", "High glucose only"], "correct": 1, "rationale": "Lactic acidosis can be caused by impaired tissue oxygenation."},
+            {"id": 56, "question": "Which toxin causes metabolic acidosis?", "options": ["Caffeine", "Nicotine", "Methanol", "Iron"], "correct": 2, "rationale": "Methanol, salicylates and alcohol intoxication are listed."},
+            {"id": 57, "question": "Which is a gastrointestinal bicarbonate loss cause?", "options": ["Vomiting", "Pancreatic or biliary fistula", "Nasogastric suctioning", "Antacid use"], "correct": 1, "rationale": "GI bicarbonate loss includes diarrhea, pancreatic or biliary fistula, ileostomy, small bowel drains and ureterosigmoidostomy."},
+            {"id": 58, "question": "Which breathing pattern is seen in metabolic acidosis?", "options": ["Slow shallow breathing", "Cheyne-Stokes breathing", "Rapid deep breathing called Kussmaul breathing", "Apnea"], "correct": 2, "rationale": "Kussmaul breathing is rapid deep breathing that removes excess CO2."},
+            {"id": 59, "question": "Which electrolyte disturbance occurs in metabolic acidosis?", "options": ["Hypokalemia", "Hypernatremia", "Hypocalcemia", "Hyperkalemia"], "correct": 3, "rationale": "Hyperkalemia is listed among the signs."},
+            {"id": 60, "question": "At which pH is IV sodium bicarbonate often prescribed?", "options": ["Below 7.35", "Below 7.1", "Below 7.45", "Below 7.5"], "correct": 1, "rationale": "IV sodium bicarbonate is often prescribed when pH drops below 7.1."},
+            {"id": 61, "question": "What does the lecture say is more important than the actual pH in metabolic acidosis?", "options": ["The time of day", "The patient age", "The room temperature", "The cause of the acidosis"], "correct": 3, "rationale": "Acidemia from sepsis has a different outcome than from DKA, so the cause matters more than the pH."},
+            {"id": 62, "question": "Which respiratory complication occurs in metabolic acidosis?", "options": ["Respiratory muscle fatigue", "Respiratory muscle hypertrophy", "Decreased minute ventilation", "Hyperoxia"], "correct": 0, "rationale": "Complications include increased minute ventilation, dyspnea and respiratory muscle fatigue."},
+            {"id": 63, "question": "Which metabolic complication is listed for metabolic acidosis?", "options": ["Hypophosphatemia", "Hyponatremia", "Hyperphosphatemia", "Hypoglycemia"], "correct": 2, "rationale": "Hyperkalemia and hyperphosphatemia are listed."},
+            {"id": 64, "question": "Metabolic alkalosis is defined by which values?", "options": ["pH below 7.35 and HCO3 below 22", "pH above 7.45 and PaCO2 below 35", "pH above 7.45 and HCO3 above 26", "pH below 7.35 and PaCO2 above 45"], "correct": 2, "rationale": "Metabolic alkalosis has pH above 7.45 and HCO3 above 26 mEq/L."},
+            {"id": 65, "question": "Metabolic alkalosis occurs with excess bicarbonate or loss of what?", "options": ["Water", "Oxygen", "Acid", "Sodium"], "correct": 2, "rationale": "It occurs with too much HCO3 or excessive loss of acid."},
+            {"id": 66, "question": "Which cause leads to hydrogen ion loss in metabolic alkalosis?", "options": ["Diarrhea", "Ileostomy", "Prolonged vomiting or nasogastric suctioning", "Renal failure"], "correct": 2, "rationale": "Gastric secretions have high hydrogen ion levels so their loss raises pH."},
+            {"id": 67, "question": "Which drugs cause metabolic alkalosis by urine loss of hydrogen ions?", "options": ["Antibiotics", "Opioids", "Sedatives", "Diuretics"], "correct": 3, "rationale": "Diuretics or excess mineralocorticoids cause urine loss of hydrogen ions."},
+            {"id": 68, "question": "When do calcium antacids cause metabolic alkalosis?", "options": ["When given alone", "When given with Kayexalate", "When given with water", "When given with food"], "correct": 1, "rationale": "It occurs only if they are administered concurrently with Kayexalate."},
+            {"id": 69, "question": "Which electrolyte disturbance shifts hydrogen ions into cells?", "options": ["Hyperkalemia", "Hypokalemia", "Hypernatremia", "Hypercalcemia"], "correct": 1, "rationale": "Hypokalemia moves potassium out of cells and hydrogen ions into cells."},
+            {"id": 70, "question": "Which breathing pattern is a compensatory sign of metabolic alkalosis?", "options": ["Slow shallow respiration", "Rapid deep respiration", "Kussmaul breathing", "Cheyne-Stokes breathing"], "correct": 0, "rationale": "Slow shallow respiration is the compensatory sign."},
+            {"id": 71, "question": "Which muscle sign occurs in metabolic alkalosis?", "options": ["Hypertonic muscles with tetany", "Flaccid muscles", "Muscle atrophy", "Muscle hypertrophy"], "correct": 0, "rationale": "Hypertonic muscles with tetany occur."},
+            {"id": 72, "question": "How is metabolic alkalosis treated with ongoing nasogastric suction?", "options": ["Increase the suctioning", "Stop the suctioning", "Give bicarbonate", "Give diuretics"], "correct": 1, "rationale": "Management includes stopping the GI suctioning, diuretics or bicarbonate administration."},
+            {"id": 73, "question": "Which patients may require dialysis for metabolic alkalosis?", "options": ["Those with asthma", "Those with anxiety", "Those with diarrhea", "Those with kidney disease"], "correct": 3, "rationale": "Patients with kidney disease may require dialysis."},
+            {"id": 74, "question": "Acidemia means blood pH is above 7.45.", "options": ["True", "False"], "correct": 1, "rationale": "Acidemia is pH below 7.35."},
+            {"id": 75, "question": "The kidneys respond to acid-base problems more slowly than the lungs.", "options": ["True", "False"], "correct": 0, "rationale": "Kidneys take hours or days, while lungs act within minutes."},
+            {"id": 76, "question": "Respiratory acidosis has a PaCO2 above 45 mmHg.", "options": ["True", "False"], "correct": 0, "rationale": "Respiratory acidosis is pH below 7.35 with PaCO2 above 45."},
+            {"id": 77, "question": "Respiratory alkalosis is usually fatal.", "options": ["True", "False"], "correct": 1, "rationale": "It is not fatal but its underlying causes can be life-threatening."},
+            {"id": 78, "question": "Paper bag rebreathing is the recommended treatment for hyperventilation.", "options": ["True", "False"], "correct": 1, "rationale": "It can cause significant hypoxemia and is no longer recommended."},
+            {"id": 79, "question": "Kussmaul breathing occurs in metabolic acidosis.", "options": ["True", "False"], "correct": 0, "rationale": "It is rapid deep breathing that removes CO2."},
+            {"id": 80, "question": "Metabolic acidosis is extremely common in the ICU.", "options": ["True", "False"], "correct": 0, "rationale": "It is often present on admission."},
+            {"id": 81, "question": "Vomiting can cause metabolic alkalosis.", "options": ["True", "False"], "correct": 0, "rationale": "Loss of gastric acid increases blood pH."},
+            {"id": 82, "question": "Metabolic alkalosis is defined by HCO3 below 22 mEq/L.", "options": ["True", "False"], "correct": 1, "rationale": "It is HCO3 above 26 mEq/L."},
+            {"id": 83, "question": "Slow shallow respiration is a compensatory sign in metabolic alkalosis.", "options": ["True", "False"], "correct": 0, "rationale": "The lungs retain CO2 to compensate."},
+            {"id": 84, "question": "In acidosis the kidneys excrete bicarbonate.", "options": ["True", "False"], "correct": 1, "rationale": "They retain bicarbonate and excrete hydrogen ions."},
+            {"id": 85, "question": "BiPAP and CPAP increase the depth of respiration.", "options": ["True", "False"], "correct": 0, "rationale": "They provide noninvasive positive pressure ventilation."},
+            {"id": 86, "question": "DKA causes metabolic alkalosis.", "options": ["True", "False"], "correct": 1, "rationale": "DKA causes metabolic acidosis through ketone accumulation."},
+            {"id": 87, "question": "HCO3 is a base managed by the kidneys.", "options": ["True", "False"], "correct": 0, "rationale": "Normal range 22 to 26 mEq/L."},
+            {"id": 88, "question": "Breathing retraining focuses on abdominal breathing.", "options": ["True", "False"], "correct": 0, "rationale": "It calms the patient after 5 to 10 cycles."}
+        ];
+
+        // --- 2. SHUFFLE & RENDER LOGIC (DO NOT EDIT) ---
+        const quizData = rawQuizData.map(q => {
+            const opts = q.options.map((text, i) => ({ text, isCorrect: i === q.correct }));
+            for (let i = opts.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [opts[i], opts[j]] = [opts[j], opts[i]];
+            }
+            return { ...q, options: opts.map(o => o.text), correct: opts.findIndex(o => o.isCorrect) };
+        });
+
+        const container = document.getElementById('quiz-container');
+        let score = 0;
+        let answeredCount = 0;
+function renderQuiz() {
+            document.getElementById('total-display').innerText = `/ ${quizData.length}`;
+            container.innerHTML = quizData.map((q, index) => {
+                return `
+                <div class="card bg-purple-100 rounded-xl p-6 mb-6 border border-purple-300 shadow-sm">
+                    <div class="flex justify-between items-center mb-4 border-b border-purple-200 pb-3">
+                        <span class="bg-purple-700 text-white text-xs font-bold px-3 py-1 rounded-full">Question ${index + 1}</span>
+                        ${q.options.length === 2 ? '<span class="bg-fuchsia-700 text-white text-xs font-bold px-2 py-1 rounded-md">True/False</span>' : ''}
+                    </div>
+                    <h3 class="text-purple-950 font-bold mb-6 text-lg leading-relaxed font-cairo" style="direction: ltr; text-align: left;">${q.question}</h3>
+                    <div class="grid gap-3 ${q.options.length === 2 ? 'grid-cols-2' : ''}">
+                        ${q.options.map((opt, i) => `<button onclick="checkAnswer(${index}, ${i})" class="option-btn option-btn-${index} w-full text-left px-5 py-4 rounded-xl border border-purple-300 hover:bg-purple-200 hover:border-purple-500 focus:outline-none flex items-center justify-between group bg-purple-50"><span class="font-medium text-purple-900 group-hover:text-purple-950 font-sans">${opt}</span></button>`).join('')}
+                    </div>
+                    <div id="feedback-${index}" class="hidden-content mt-6 rounded-xl p-5 border animate-fade-in text-left">
+                        <p class="text-sm leading-relaxed"><strong>Rationale:</strong> ${q.rationale}</p>
+                    </div>
+                </div>`;
+            }).join('');
+        }
+
+        window.checkAnswer = function(qIndex, optIndex) {
+            const q = quizData[qIndex];
+            const feedback = document.getElementById(`feedback-${qIndex}`);
+            const btns = document.querySelectorAll(`.option-btn-${qIndex}`);
+            if (!feedback.classList.contains('hidden-content')) return;
+            feedback.classList.remove('hidden-content');
+            btns.forEach((btn, i) => {
+                btn.disabled = true;
+                if (i === q.correct) {
+                    btn.classList.add('correct-answer');
+                    btn.innerHTML += '<i class="fas fa-check float-right"></i>';
+                } else if (i === optIndex) {
+                    btn.classList.add('wrong-answer');
+                    btn.innerHTML += '<i class="fas fa-times float-right"></i>';
+                } else {
+                    btn.classList.add('opacity-50');
+                }
+            });
+            if (optIndex === q.correct) {
+                score++;
+                feedback.classList.add('correct-answer');
+            } else {
+                feedback.classList.add('wrong-answer');
+            }
+            answeredCount++;
+            if (answeredCount === quizData.length) {
+                document.getElementById('result-summary').classList.remove('hidden-content');
+                document.getElementById('score-display').innerText = score;
+                document.getElementById('score-message').innerText = (score / quizData.length * 100) >= 50 ? "Good Job!" : "Keep Studying";
+                setTimeout(() => window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' }), 500);
+            }
+        };
+
+        renderQuiz();
+    </script>
+</body>
+</html>
