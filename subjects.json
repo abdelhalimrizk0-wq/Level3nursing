@@ -96,7 +96,63 @@
     "emoji": "🧬",
     "color": "#f43f5e",
     "department": "obgyn",
-    "lectures": []
+    "lectures": [
+      {
+        "name": "1 - Introduction to Reproductive Health and Women's Health",
+        "file": "quizzes/1 - Introduction to Reproductive Health and Women's Health.html",
+        "questions": 0
+      },
+      {
+        "name": "2 - Environmental Factors and Woman's Health",
+        "file": "quizzes/2 - Environmental Factors and Woman's Health.html",
+        "questions": 0
+      },
+      {
+        "name": "3 - Social Factors and Women's Health",
+        "file": "quizzes/3 - Social Factors and Women's Health.html",
+        "questions": 0
+      },
+      {
+        "name": "4 - Political Factors and Woman Health",
+        "file": "quizzes/4 - Political Factors and Woman Health.html",
+        "questions": 0
+      },
+      {
+        "name": "5 - Gender Equity and Equality",
+        "file": "quizzes/5 - Gender Equity and Equality.html",
+        "questions": 0
+      },
+      {
+        "name": "6 - Maternal Mortality and Morbidity",
+        "file": "quizzes/6 - Maternal Mortality and Morbidity.html",
+        "questions": 0
+      },
+      {
+        "name": "7 - Violence against Women and Reproductive Health",
+        "file": "quizzes/7 - Violence against Women and Reproductive Health.html",
+        "questions": 0
+      },
+      {
+        "name": "8 - Safe Motherhood Initiative",
+        "file": "quizzes/8 - Safe Motherhood Initiative.html",
+        "questions": 0
+      },
+      {
+        "name": "9 - Male Involvement in Safe Motherhood",
+        "file": "quizzes/9 - Male Involvement in Safe Motherhood.html",
+        "questions": 0
+      },
+      {
+        "name": "10 - Monitoring Indicators for Woman's Health",
+        "file": "quizzes/10 - Monitoring Indicators for Woman's Health.html",
+        "questions": 0
+      },
+      {
+        "name": "11 - Reproductive Health and Sustainable Development Goals",
+        "file": "quizzes/11 - Reproductive Health and Sustainable Development Goals.html",
+        "questions": 0
+      }
+    ]
   },
   {
     "id": "obgyn-medicine",
