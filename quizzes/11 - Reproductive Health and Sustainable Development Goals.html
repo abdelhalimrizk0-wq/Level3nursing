@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quiz</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&family=Noto+Sans:wght@400;600;700&display=swap');
+        body { font-family: 'Noto Sans', 'Cairo', sans-serif; background-color: #ddd6fe; }
+        .card { transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); }
+        .card:hover { transform: translateY(-4px); box-shadow: 0 12px 20px -5px rgba(109, 40, 217, 0.15); }
+        .correct-answer { background-color: #dcfce7 !important; border-color: #22c55e !important; color: #15803d !important; }
+        .wrong-answer { background-color: #fee2e2 !important; border-color: #ef4444 !important; color: #b91c1c !important; }
+        .hidden-content { display: none; }
+        .option-btn { transition: all 0.2s; }
+        .option-btn:disabled { cursor: default; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+        .animate-fade-in { animation: fadeIn 0.3s ease-out forwards; }
+    </style>
+</head>
+<body class="pb-12 bg-violet-200">
+    <div class="max-w-3xl mx-auto px-4 py-8">
+        <div class="bg-purple-100 rounded-2xl shadow-md p-8 mb-8 text-center border-t-4 border-purple-700 relative overflow-hidden">
+            <div class="absolute top-0 right-0 p-4 opacity-10"><i class="fas fa-user-md text-8xl text-purple-800"></i></div>
+
+            <h1 class="text-3xl font-bold text-purple-950 mb-2 font-cairo text-center" dir="auto">Reproductive Health and Sustainable Development Goals</h1>
+
+            <div class="flex items-center justify-center gap-2 text-purple-900 font-semibold bg-purple-300/60 w-fit mx-auto px-4 py-1 rounded-full text-sm">
+                <i class="fas fa-check-circle"></i> "تم صنع هذا الامتحان بواسطة عبدالحليم رزق"
+            </div>
+        </div>
+        <div id="quiz-container"></div>
+        <div id="result-summary" class="hidden-content bg-purple-100 rounded-2xl shadow-lg p-8 text-center mt-8 border border-purple-300">
+            <h2 class="text-2xl font-bold text-purple-950">Exam Completed</h2>
+            <div class="mt-4 text-4xl font-bold text-purple-700 mb-2">
+                <span id="score-display">0</span> <span class="text-xl text-purple-500" id="total-display"></span>
+            </div>
+            <p id="score-message" class="text-purple-800 mb-6"></p>
+            <button onclick="location.reload()" class="bg-purple-700 text-white px-8 py-3 rounded-xl hover:bg-purple-800 transition shadow-lg hover:shadow-purple-300">
+                <i class="fas fa-redo mr-2"></i> Restart Exam
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // --- 1. QUESTIONS ARRAY (GENERATE EXACTLY 18 QUESTIONS HERE) ---
+        const rawQuizData = [
+            {
+                id: 1,
+                question: "When and where did member states adopt the global development agenda known as the Sustainable Development Goals?",
+                options: [
+                    "At the United Nations General Assembly gathering in September 2015",
+                    "At the International Conference on Population and Development in 1994",
+                    "At the Alma-Ata Conference in 1978",
+                    "At the World Health Assembly in 2000"
+                ],
+                correct: 0,
+                rationale: "The lecture states that at the United Nations General Assembly gathering in September 2015, member states held a special summit to consider and adopt a global development agenda for the next 15 years, a plan of action for people, planet, and prosperity entitled the Sustainable Development Goals."
+            },
+            {
+                id: 2,
+                question: "How many interlinked global goals make up the Sustainable Development Goals?",
+                options: [
+                    "17",
+                    "12",
+                    "8",
+                    "25"
+                ],
+                correct: 0,
+                rationale: "The SDGs, also known as the Global Goals, are a collection of 17 interlinked global goals designed to be a blueprint to achieve a better and more sustainable future for all."
+            },
+            {
+                id: 3,
+                question: "By which year are the Sustainable Development Goals intended to be achieved?",
+                options: [
+                    "2030",
+                    "2025",
+                    "2040",
+                    "2020"
+                ],
+                correct: 0,
+                rationale: "The lecture states that the SDGs were set up in 2015 by the United Nations General Assembly and are intended to be achieved by the year 2030."
+            },
+            {
+                id: 4,
+                question: "At which conference were the Sustainable Development Goals developed in 2012?",
+                options: [
+                    "The United Nations Conference on Sustainable Development in Rio de Janeiro, Brazil",
+                    "The International Conference on Population and Development in Cairo",
+                    "The World Summit on Social Development in Copenhagen",
+                    "The Climate Conference in Paris"
+                ],
+                correct: 0,
+                rationale: "The lecture states that the SDGs were developed at the United Nations Conference on Sustainable Development, held in Rio de Janeiro, Brazil, in 2012, to create a set of global goals related to the environmental, political, and economic challenges facing humanity."
+            },
+            {
+                id: 5,
+                question: "Which goal is described as ensuring healthy lives and promoting well-being for all at all ages?",
+                options: [
+                    "Goal 3",
+                    "Goal 4",
+                    "Goal 5",
+                    "Goal 1"
+                ],
+                correct: 0,
+                rationale: "Goal 3 is to ensure healthy lives and promote well-being for all at all ages, Goal 4 concerns inclusive and equitable quality education, and Goal 5 concerns gender equality and empowering all women and girls."
+            },
+            {
+                id: 6,
+                question: "What maternal mortality target does Goal 3 set for 2030?",
+                options: [
+                    "Reduce the global maternal mortality ratio to less than 70 per 100000 live births",
+                    "Reduce the global maternal mortality ratio to less than 100 per 100000 live births",
+                    "Reduce the global maternal mortality ratio to less than 70 per 1000 live births",
+                    "Reduce the global maternal mortality ratio by one third"
+                ],
+                correct: 0,
+                rationale: "Goal 3 targets reducing the global maternal mortality ratio to less than 70 per 100000 live births by 2030."
+            },
+            {
+                id: 7,
+                question: "What neonatal mortality target does Goal 3 set for all countries?",
+                options: [
+                    "Reduce neonatal mortality to at least 12 per 1000 live births",
+                    "Reduce neonatal mortality to at least 25 per 1000 live births",
+                    "Reduce neonatal mortality to at least 5 per 1000 live births",
+                    "Reduce neonatal mortality to at least 70 per 1000 live births"
+                ],
+                correct: 0,
+                rationale: "Goal 3 aims to end preventable deaths of newborns and children under 5 years of age, with all countries aiming to reduce neonatal mortality to at least 12 per 1000 live births and under 5 mortality to at least 25 per 1000 live births."
+            },
+            {
+                id: 8,
+                question: "Which goal addresses inclusive and equitable quality education and lifelong learning opportunities for all?",
+                options: [
+                    "Goal 4",
+                    "Goal 3",
+                    "Goal 5",
+                    "Goal 6"
+                ],
+                correct: 0,
+                rationale: "Goal 4 is to ensure inclusive and equitable quality education and promote lifelong learning opportunities for all."
+            },
+            {
+                id: 9,
+                question: "Which target belongs to Goal 5 on gender equality?",
+                options: [
+                    "Eliminate all harmful practices, such as child and forced marriage and female genital mutilation",
+                    "End the epidemics of AIDS, tuberculosis, and malaria",
+                    "Ensure universal health coverage",
+                    "Reduce deaths from hazardous chemicals"
+                ],
+                correct: 0,
+                rationale: "Goal 5 targets include ending all forms of discrimination against all women and girls, eliminating all forms of violence against them in public and private spheres, eliminating harmful practices such as child and forced marriage and female genital mutilation, recognizing and valuing unpaid care and domestic work, ensuring full and effective participation and equal opportunities for leadership, and ensuring universal access to sexual and reproductive health and reproductive rights."
+            },
+            {
+                id: 10,
+                question: "What are the three core concepts or pillars of sustainability according to the lecture?",
+                options: [
+                    "Economic, environmental, and social",
+                    "Political, cultural, and economic",
+                    "Environmental, political, and technological",
+                    "Social, medical, and economic"
+                ],
+                correct: 0,
+                rationale: "The lecture states that sustainability is often broken into three core concepts: economic, environmental, and social."
+            },
+            {
+                id: 11,
+                question: "What does social sustainability focus on?",
+                options: [
+                    "The well-being of people and communities, promoting equity, human rights, access to education and health care, and decent work",
+                    "The reduction of greenhouse gas emissions",
+                    "The financial stability of macro-level institutions",
+                    "The efficiency of enterprises and innovation"
+                ],
+                correct: 0,
+                rationale: "Social sustainability involves a focus on the well-being of people and communities, promoting equity, human rights, access to education and health care, and decent work."
+            },
+            {
+                id: 12,
+                question: "What does economic sustainability aim to balance according to the lecture?",
+                options: [
+                    "Economic growth, resource efficiency, social equity, and financial stability",
+                    "Population growth, employment, and taxation",
+                    "Imports, exports, and currency value",
+                    "Agricultural output, industrial output, and services"
+                ],
+                correct: 0,
+                rationale: "Economic sustainability is the approach whereby economic activities are conducted to preserve and promote long-term economic well-being, and in practice it aims to create a balance between economic growth, resource efficiency, social equity, and financial stability."
+            },
+            {
+                id: 13,
+                question: "Which challenge to achieving the SDGs is illustrated by the war in Ukraine?",
+                options: [
+                    "Wars and instability",
+                    "Population growth",
+                    "Suitability and availability",
+                    "The global economy"
+                ],
+                correct: 0,
+                rationale: "The lecture states that when there is turmoil, instability, and war between nations, sustainable development cannot occur, and gives the war in Ukraine as an example."
+            },
+            {
+                id: 14,
+                question: "Which challenge is linked to the financial crisis that occurred after the coronavirus pandemic?",
+                options: [
+                    "The global economy",
+                    "Governmental issues",
+                    "Population growth",
+                    "Suitability and availability"
+                ],
+                correct: 0,
+                rationale: "The lecture states that the financial crisis that occurred post-coronavirus has had a negative impact on the sustainable development goals, and that whenever there are global financial issues the poorest people are at risk of being affected."
+            },
+            {
+                id: 15,
+                question: "Population growth is described as a challenge because the larger the world's population, the more resources are needed to keep people out of poverty and provide utilities such as fresh water and electricity.",
+                options: [
+                    "True",
+                    "False"
+                ],
+                correct: 0,
+                rationale: "True. The lecture lists population growth among the challenges, noting that the larger the world's population, the more resources are needed to ensure people remain out of poverty and have utilities such as fresh water and electricity."
+            },
+            {
+                id: 16,
+                question: "The Sustainable Development Goals were developed at a conference held in Cairo in 2012.",
+                options: [
+                    "True",
+                    "False"
+                ],
+                correct: 1,
+                rationale: "False. The SDGs were developed at the United Nations Conference on Sustainable Development held in Rio de Janeiro, Brazil, in 2012. Cairo hosted the International Conference on Population and Development in 1994."
+            },
+            {
+                id: 17,
+                question: "Goal 5 includes ensuring universal access to sexual and reproductive health and reproductive rights.",
+                options: [
+                    "True",
+                    "False"
+                ],
+                correct: 0,
+                rationale: "True. Goal 5 targets include ensuring universal access to sexual and reproductive health and reproductive rights."
+            },
+            {
+                id: 18,
+                question: "The three pillars of sustainability exclude the social dimension.",
+                options: [
+                    "True",
+                    "False"
+                ],
+                correct: 1,
+                rationale: "False. The three core concepts of sustainability are economic, environmental, and social, so the social dimension is included."
+            }
+        ];
+
+        // --- 2. SHUFFLE & RENDER LOGIC (DO NOT EDIT) ---
+        const quizData = rawQuizData.map(q => {
+            const opts = q.options.map((text, i) => ({ text, isCorrect: i === q.correct }));
+            for (let i = opts.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [opts[i], opts[j]] = [opts[j], opts[i]];
+            }
+            return { ...q, options: opts.map(o => o.text), correct: opts.findIndex(o => o.isCorrect) };
+        });
+
+        const container = document.getElementById('quiz-container');
+        let score = 0;
+        let answeredCount = 0;
+
+        function renderQuiz() {
+            document.getElementById('total-display').innerText = `/ ${quizData.length}`;
+            container.innerHTML = quizData.map((q, index) => {
+                return `
+                <div class="card bg-purple-100 rounded-xl p-6 mb-6 border border-purple-300 shadow-sm">
+                    <div class="flex justify-between items-center mb-4 border-b border-purple-200 pb-3">
+                        <span class="bg-purple-700 text-white text-xs font-bold px-3 py-1 rounded-full">Question ${index + 1}</span>
+                        ${q.options.length === 2 ? '<span class="bg-fuchsia-700 text-white text-xs font-bold px-2 py-1 rounded-md">True/False</span>' : ''}
+                    </div>
+                    <h3 class="text-purple-950 font-bold mb-6 text-lg leading-relaxed font-cairo" style="direction: ltr; text-align: left;">${q.question}</h3>
+                    <div class="grid gap-3 ${q.options.length === 2 ? 'grid-cols-2' : ''}">
+                        ${q.options.map((opt, i) => `<button onclick="checkAnswer(${index}, ${i})" class="option-btn option-btn-${index} w-full text-left px-5 py-4 rounded-xl border border-purple-300 hover:bg-purple-200 hover:border-purple-500 focus:outline-none flex items-center justify-between group bg-purple-50"><span class="font-medium text-purple-900 group-hover:text-purple-950 font-sans">${opt}</span></button>`).join('')}
+                    </div>
+                    <div id="feedback-${index}" class="hidden-content mt-6 rounded-xl p-5 border animate-fade-in text-left">
+                        <p class="text-sm leading-relaxed"><strong>Rationale:</strong> ${q.rationale}</p>
+                    </div>
+                </div>`;
+            }).join('');
+        }
+
+        window.checkAnswer = function(qIndex, optIndex) {
+            const q = quizData[qIndex];
+            const feedback = document.getElementById(`feedback-${qIndex}`);
+            const btns = document.querySelectorAll(`.option-btn-${qIndex}`);
+            if (!feedback.classList.contains('hidden-content')) return;
+            feedback.classList.remove('hidden-content');
+            btns.forEach((btn, i) => {
+                btn.disabled = true;
+                if (i === q.correct) {
+                    btn.classList.add('correct-answer');
+                    btn.innerHTML += '<i class="fas fa-check float-right"></i>';
+                } else if (i === optIndex) {
+                    btn.classList.add('wrong-answer');
+                    btn.innerHTML += '<i class="fas fa-times float-right"></i>';
+                } else {
+                    btn.classList.add('opacity-50');
+                }
+            });
+            if (optIndex === q.correct) {
+                score++;
+                feedback.classList.add('correct-answer');
+            } else {
+                feedback.classList.add('wrong-answer');
+            }
+            answeredCount++;
+            if (answeredCount === quizData.length) {
+                document.getElementById('result-summary').classList.remove('hidden-content');
+                document.getElementById('score-display').innerText = score;
+                document.getElementById('score-message').innerText = (score / quizData.length * 100) >= 50 ? "Good Job!" : "Keep Studying";
+                setTimeout(() => window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' }), 500);
+            }
+        };
+
+        renderQuiz();
+    </script>
+</body>
+</html>
