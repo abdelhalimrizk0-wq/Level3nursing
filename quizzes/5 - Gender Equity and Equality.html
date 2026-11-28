@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quiz</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&family=Noto+Sans:wght@400;600;700&display=swap');
+        body { font-family: 'Noto Sans', 'Cairo', sans-serif; background-color: #ddd6fe; }
+        .card { transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); }
+        .card:hover { transform: translateY(-4px); box-shadow: 0 12px 20px -5px rgba(109, 40, 217, 0.15); }
+        .correct-answer { background-color: #dcfce7 !important; border-color: #22c55e !important; color: #15803d !important; }
+        .wrong-answer { background-color: #fee2e2 !important; border-color: #ef4444 !important; color: #b91c1c !important; }
+        .hidden-content { display: none; }
+        .option-btn { transition: all 0.2s; }
+        .option-btn:disabled { cursor: default; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+        .animate-fade-in { animation: fadeIn 0.3s ease-out forwards; }
+    </style>
+</head>
+<body class="pb-12 bg-violet-200">
+    <div class="max-w-3xl mx-auto px-4 py-8">
+        <div class="bg-purple-100 rounded-2xl shadow-md p-8 mb-8 text-center border-t-4 border-purple-700 relative overflow-hidden">
+            <div class="absolute top-0 right-0 p-4 opacity-10"><i class="fas fa-user-md text-8xl text-purple-800"></i></div>
+
+            <h1 class="text-3xl font-bold text-purple-950 mb-2 font-cairo text-center" dir="auto">Gender Equity and Equality</h1>
+
+            <div class="flex items-center justify-center gap-2 text-purple-900 font-semibold bg-purple-300/60 w-fit mx-auto px-4 py-1 rounded-full text-sm">
+                <i class="fas fa-check-circle"></i> "تم صنع هذا الامتحان بواسطة عبدالحليم رزق"
+            </div>
+        </div>
+        <div id="quiz-container"></div>
+        <div id="result-summary" class="hidden-content bg-purple-100 rounded-2xl shadow-lg p-8 text-center mt-8 border border-purple-300">
+            <h2 class="text-2xl font-bold text-purple-950">Exam Completed</h2>
+            <div class="mt-4 text-4xl font-bold text-purple-700 mb-2">
+                <span id="score-display">0</span> <span class="text-xl text-purple-500" id="total-display"></span>
+            </div>
+            <p id="score-message" class="text-purple-800 mb-6"></p>
+            <button onclick="location.reload()" class="bg-purple-700 text-white px-8 py-3 rounded-xl hover:bg-purple-800 transition shadow-lg hover:shadow-purple-300">
+                <i class="fas fa-redo mr-2"></i> Restart Exam
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // --- 1. QUESTIONS ARRAY (GENERATE EXACTLY 18 QUESTIONS HERE) ---
+        const rawQuizData = [
+            {
+                id: 1,
+                question: "Which international agreement from 1979 is named in the lecture as one of the key agreements that use the concept of gender equality?",
+                options: [
+                    "The Convention on the Elimination of All Forms of Discrimination Against Women",
+                    "The International Conference on Population and Development",
+                    "The Alma-Ata Declaration",
+                    "The Beijing Platform for Action"
+                ],
+                correct: 0,
+                rationale: "The lecture states that the concept of gender equality is used in all key international agreements, from the Convention on the Elimination of All Forms of Discrimination Against Women in 1979 to the Sustainable Development Goals in 2030."
+            },
+            {
+                id: 2,
+                question: "How does the lecture define sex?",
+                options: [
+                    "The biological differences between women and men, which are generally permanent and universal",
+                    "The socially constructed roles assigned to women and men",
+                    "The legal rights granted to women and men by the state",
+                    "The economic differences between women and men"
+                ],
+                correct: 0,
+                rationale: "Sex refers to the biological differences between women and men, which are generally permanent and universal."
+            },
+            {
+                id: 3,
+                question: "How is gender equality defined in the lecture?",
+                options: [
+                    "The absence of discrimination based on a person's sex in opportunities, in the allocation of resources or benefits, or in access to services",
+                    "Fairness and justice in the distribution of benefits and responsibilities between women and men",
+                    "The ability to recognize gender issues and different perceptions of men and women",
+                    "The set of behavioral norms associated with males or females in a social group"
+                ],
+                correct: 0,
+                rationale: "Gender equality is defined as the absence of discrimination, based on a person's sex, in opportunities, in the allocation of resources or benefits, or access to services."
+            },
+            {
+                id: 4,
+                question: "How is gender equity defined in the lecture?",
+                options: [
+                    "Fairness and justice in the distribution of benefits and responsibilities between women and men, often requiring women-specific projects and programs to end existing inequalities",
+                    "The absence of discrimination based on sex in opportunities and access to services",
+                    "The biological differences between women and men that are permanent and universal",
+                    "The ability to recognize gender issues in a community"
+                ],
+                correct: 0,
+                rationale: "Gender equity refers to fairness and justice in the distribution of benefits and responsibilities between women and men, and often requires women-specific projects and programs to end existing inequalities."
+            },
+            {
+                id: 5,
+                question: "What does gender sensitivity mean according to the lecture?",
+                options: [
+                    "The ability to recognize gender issues, especially the different perceptions, interests, and expectations of men and women arising from their different social and economic roles",
+                    "The ability to apply the law equally to men and women",
+                    "The biological capacity to bear children",
+                    "The equal representation of women in parliament"
+                ],
+                correct: 0,
+                rationale: "Gender sensitivity is the ability to recognize gender issues and especially the ability to recognize both men's and women's different perceptions, interests, and expectations arising from their different social and economic roles, responsibilities, and constraints."
+            },
+            {
+                id: 6,
+                question: "In the Parsons model, what does Model A, total role segregation, say about decision making?",
+                options: [
+                    "In case of conflict the man has the last say, for example in choosing the place to live or the school for children",
+                    "Neither partner dominates and the status quo is maintained if disagreement occurs",
+                    "Decisions are always made by the eldest family member",
+                    "Decisions are made by community leaders"
+                ],
+                correct: 0,
+                rationale: "In Model A, total role segregation, in case of conflict the man has the last say, for example in choosing the place to live, choice of school for children, or buying decisions. In Model B neither partner dominates."
+            },
+            {
+                id: 7,
+                question: "In Model B of the Parsons model, how is housework organized?",
+                options: [
+                    "All housework is done by both parties in equal shares",
+                    "Housework is the primary function of the woman",
+                    "Housework is performed by paid domestic workers",
+                    "Housework is shared only when the woman works outside the home"
+                ],
+                correct: 0,
+                rationale: "Model B, total disintegration of roles, states that all housework is done by both parties to the marriage in equal shares. In Model A housekeeping and child care are the primary functions of the woman."
+            },
+            {
+                id: 8,
+                question: "How does the lecture describe child marriage?",
+                options: [
+                    "A form of gender-based violence and both a result and driver of gender inequality and gender discrimination",
+                    "A private family matter with no health consequences",
+                    "A practice limited to high-income countries",
+                    "A legal arrangement that protects girls from poverty"
+                ],
+                correct: 0,
+                rationale: "The lecture describes child marriage as a form of gender-based violence and a result and driver of gender inequality and gender discrimination."
+            },
+            {
+                id: 9,
+                question: "Which practice is included in the lecture's list of gender-based violence?",
+                options: [
+                    "Dowry killing",
+                    "Illiteracy",
+                    "Child labor",
+                    "Unemployment"
+                ],
+                correct: 0,
+                rationale: "Gender-based violence includes prenatal sex selection, female infanticide, neglect, female genital mutilation, rape, child marriage, forced prostitution, honor killing, and dowry killing."
+            },
+            {
+                id: 10,
+                question: "According to the lecture, what share of men's rights do most economies give women?",
+                options: [
+                    "Three quarters",
+                    "One half",
+                    "One quarter",
+                    "Full equality"
+                ],
+                correct: 0,
+                rationale: "Under economic independence as a cause of gender inequality, the lecture states that most economies give women only three quarters the rights of men."
+            },
+            {
+                id: 11,
+                question: "Which consequence does the lecture link to a lack of political representation of women?",
+                options: [
+                    "Issues that female politicians tend to raise, such as parental leave, childcare, pensions, and gender-based violence, are often neglected",
+                    "Women lose the right to vote in national elections",
+                    "Women are excluded from paid employment",
+                    "Girls are excluded from primary education"
+                ],
+                correct: 0,
+                rationale: "The lecture states that a lack of political representation means that issues female politicians tend to bring up, such as parental leave and childcare, pensions, gender equality laws, and gender-based violence, are often neglected."
+            },
+            {
+                id: 12,
+                question: "In the process of women's empowerment, which stage involves a shift in mindset and understanding of structural inequalities?",
+                options: [
+                    "Conscientization",
+                    "Welfare",
+                    "Access",
+                    "Control"
+                ],
+                correct: 0,
+                rationale: "The five stages are welfare, access, conscientization, mobilization, and control. Conscientization involves a shift in mindset and understanding of structural inequalities."
+            },
+            {
+                id: 13,
+                question: "Which stage of women's empowerment involves women coming together to identify strategies to overcome discriminatory practices through collective action?",
+                options: [
+                    "Mobilization",
+                    "Welfare",
+                    "Conscientization",
+                    "Access"
+                ],
+                correct: 0,
+                rationale: "Mobilization means women come together to identify strategies to overcome discriminatory practices through collective action, organizing and advocating for change to address gender disparities."
+            },
+            {
+                id: 14,
+                question: "Which item is listed among the management measures for gender inequity and inequality?",
+                options: [
+                    "Confronting gender stereotyping by the popular and news media",
+                    "Reducing government funding for daycare",
+                    "Limiting mentorship programs for women",
+                    "Reducing enforcement of laws against employment discrimination"
+                ],
+                correct: 0,
+                rationale: "The management list includes reducing socialization into traditional gender roles, confronting gender stereotyping by the popular and news media, increasing public consciousness of rape and sexual assault, increasing enforcement of laws against gender-based employment discrimination and sexual harassment, increasing funding of rape crisis centers, increasing government funding of high-quality daycare, and increasing mentorship to boost the number of women in traditionally male occupations and political leadership."
+            },
+            {
+                id: 15,
+                question: "Sex refers to socially constructed norms and behaviors, while gender refers to biological differences.",
+                options: [
+                    "True",
+                    "False"
+                ],
+                correct: 1,
+                rationale: "False. The lecture states the opposite: sex refers to the biological differences between women and men, which are generally permanent and universal, while gender refers to the socially constructed characteristics, norms, behaviors, and roles."
+            },
+            {
+                id: 16,
+                question: "Gender equity often requires women-specific projects and programs to end existing inequalities.",
+                options: [
+                    "True",
+                    "False"
+                ],
+                correct: 0,
+                rationale: "True. The definition of gender equity states that it often requires women-specific projects and programs to end existing inequalities."
+            },
+            {
+                id: 17,
+                question: "According to the lecture, gender equality can reduce human trafficking and can lead to peace.",
+                options: [
+                    "True",
+                    "False"
+                ],
+                correct: 0,
+                rationale: "True. The importance list states that gender equity and equality reduce human trafficking and can lead to peace, among other benefits such as saving lives, better health care, and reducing poverty."
+            },
+            {
+                id: 18,
+                question: "In the Parsons model, Model A expects men and women to share childcare and education equally.",
+                options: [
+                    "True",
+                    "False"
+                ],
+                correct: 1,
+                rationale: "False. In Model A the woman takes care of the largest part of childcare and education functions, while in Model B man and woman share these functions equally."
+            }
+        ];
+
+        // --- 2. SHUFFLE & RENDER LOGIC (DO NOT EDIT) ---
+        const quizData = rawQuizData.map(q => {
+            const opts = q.options.map((text, i) => ({ text, isCorrect: i === q.correct }));
+            for (let i = opts.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [opts[i], opts[j]] = [opts[j], opts[i]];
+            }
+            return { ...q, options: opts.map(o => o.text), correct: opts.findIndex(o => o.isCorrect) };
+        });
+
+        const container = document.getElementById('quiz-container');
+        let score = 0;
+        let answeredCount = 0;
+
+        function renderQuiz() {
+            document.getElementById('total-display').innerText = `/ ${quizData.length}`;
+            container.innerHTML = quizData.map((q, index) => {
+                return `
+                <div class="card bg-purple-100 rounded-xl p-6 mb-6 border border-purple-300 shadow-sm">
+                    <div class="flex justify-between items-center mb-4 border-b border-purple-200 pb-3">
+                        <span class="bg-purple-700 text-white text-xs font-bold px-3 py-1 rounded-full">Question ${index + 1}</span>
+                        ${q.options.length === 2 ? '<span class="bg-fuchsia-700 text-white text-xs font-bold px-2 py-1 rounded-md">True/False</span>' : ''}
+                    </div>
+                    <h3 class="text-purple-950 font-bold mb-6 text-lg leading-relaxed font-cairo" style="direction: ltr; text-align: left;">${q.question}</h3>
+                    <div class="grid gap-3 ${q.options.length === 2 ? 'grid-cols-2' : ''}">
+                        ${q.options.map((opt, i) => `<button onclick="checkAnswer(${index}, ${i})" class="option-btn option-btn-${index} w-full text-left px-5 py-4 rounded-xl border border-purple-300 hover:bg-purple-200 hover:border-purple-500 focus:outline-none flex items-center justify-between group bg-purple-50"><span class="font-medium text-purple-900 group-hover:text-purple-950 font-sans">${opt}</span></button>`).join('')}
+                    </div>
+                    <div id="feedback-${index}" class="hidden-content mt-6 rounded-xl p-5 border animate-fade-in text-left">
+                        <p class="text-sm leading-relaxed"><strong>Rationale:</strong> ${q.rationale}</p>
+                    </div>
+                </div>`;
+            }).join('');
+        }
+
+        window.checkAnswer = function(qIndex, optIndex) {
+            const q = quizData[qIndex];
+            const feedback = document.getElementById(`feedback-${qIndex}`);
+            const btns = document.querySelectorAll(`.option-btn-${qIndex}`);
+            if (!feedback.classList.contains('hidden-content')) return;
+            feedback.classList.remove('hidden-content');
+            btns.forEach((btn, i) => {
+                btn.disabled = true;
+                if (i === q.correct) {
+                    btn.classList.add('correct-answer');
+                    btn.innerHTML += '<i class="fas fa-check float-right"></i>';
+                } else if (i === optIndex) {
+                    btn.classList.add('wrong-answer');
+                    btn.innerHTML += '<i class="fas fa-times float-right"></i>';
+                } else {
+                    btn.classList.add('opacity-50');
+                }
+            });
+            if (optIndex === q.correct) {
+                score++;
+                feedback.classList.add('correct-answer');
+            } else {
+                feedback.classList.add('wrong-answer');
+            }
+            answeredCount++;
+            if (answeredCount === quizData.length) {
+                document.getElementById('result-summary').classList.remove('hidden-content');
+                document.getElementById('score-display').innerText = score;
+                document.getElementById('score-message').innerText = (score / quizData.length * 100) >= 50 ? "Good Job!" : "Keep Studying";
+                setTimeout(() => window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' }), 500);
+            }
+        };
+
+        renderQuiz();
+    </script>
+</body>
+</html>
