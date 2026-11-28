@@ -45,7 +45,7 @@
     </div>
 
     <script>
-        // --- 1. QUESTIONS ARRAY (GENERATE EXACTLY 20 QUESTIONS HERE) ---
+        // --- 1. QUESTIONS ARRAY (GENERATE EXACTLY 79 QUESTIONS HERE) ---
         const rawQuizData = [
             {
                 id: 1,
@@ -241,6 +241,582 @@
             },
             {
                 id: 17,
+                question: "Where is male involvement in maternal and child health often not optimal, according to the introduction?",
+                options: [
+                    "In low- and middle-income countries, where women may lack economic resources and decision-making power",
+                    "In high-income countries",
+                    "Only in urban areas",
+                    "Only among educated couples"
+                ],
+                correct: 0,
+                rationale: "The introduction says the practice is not always optimal, especially in low- and middle-income countries where women may not have access to economic resources and decision-making power."
+            },
+            {
+                id: 18,
+                question: "What association does the lecture describe between male involvement and health outcomes?",
+                options: [
+                    "A positive association with better maternal and child health outcomes",
+                    "A negative association",
+                    "No association",
+                    "An association with worse outcomes"
+                ],
+                correct: 0,
+                rationale: "A positive association exists between male involvement and better maternal and child health outcomes."
+            },
+            {
+                id: 19,
+                question: "Which of the following is a benefit of male involvement for family wellbeing and health?",
+                options: [
+                    "More love, respect, and trust between man and wife, peace of mind for the mother, and women doing fewer household chores",
+                    "More household chores for the wife",
+                    "Less planning for pregnancy",
+                    "Reduced communication between partners"
+                ],
+                correct: 0,
+                rationale: "Benefits include a healthy mother, baby, and man, more love, respect and trust, peace of mind for the mother, fewer household chores for women, and better planning for pregnancy."
+            },
+            {
+                id: 20,
+                question: "How does male involvement improve health care services utilization?",
+                options: [
+                    "The man is more likely to encourage the partner to attend skilled health care at the facility, increasing utilization and improving maternal and newborn outcomes",
+                    "It reduces the use of health facilities",
+                    "It replaces skilled care with home care",
+                    "It has no effect on utilization"
+                ],
+                correct: 0,
+                rationale: "The lecture states that the man is more likely to encourage the partner to attend skilled health care."
+            },
+            {
+                id: 21,
+                question: "How does male involvement lead to community improvement and prosperity?",
+                options: [
+                    "Pregnancy risks are reduced or addressed early, reducing health expenses so that other developments can occur",
+                    "It increases health expenses",
+                    "It decreases community participation",
+                    "It has no community effect"
+                ],
+                correct: 0,
+                rationale: "When men take care of their wives, risks are reduced or cared for early, reducing expenses on health so other developments occur."
+            },
+            {
+                id: 22,
+                question: "Which role of the father is described as working hard to earn money so there is food every day?",
+                options: [
+                    "Provider",
+                    "Protector",
+                    "Disciplinarian",
+                    "Role model"
+                ],
+                correct: 0,
+                rationale: "A father is a provider: works hard to earn money so that they can have food every day."
+            },
+            {
+                id: 23,
+                question: "Which role of the father is described as making children feel safe?",
+                options: [
+                    "Protector",
+                    "Provider",
+                    "Friend",
+                    "Role model"
+                ],
+                correct: 0,
+                rationale: "A father is a protector: kids feel safe and look for their fathers when they need protection."
+            },
+            {
+                id: 24,
+                question: "Which role of the father is described as encouraging children to follow his steps to succeed?",
+                options: [
+                    "Role model",
+                    "Provider",
+                    "Disciplinarian",
+                    "Protector"
+                ],
+                correct: 0,
+                rationale: "A father is a role model: kids observe parents and a successful father encourages children to follow his steps."
+            },
+            {
+                id: 25,
+                question: "Which role of the father is linked to showing affection through words, smiles, and actions?",
+                options: [
+                    "Provider of unconditional love",
+                    "Disciplinarian",
+                    "Protector",
+                    "Provider of financial support"
+                ],
+                correct: 0,
+                rationale: "The father who provides unconditional love communicates in ways the child understands and shows affection through words, smiles, and actions."
+            },
+            {
+                id: 26,
+                question: "In which ways do effective fathers provide support to their children?",
+                options: [
+                    "Financially, emotionally, mentally, physically, socially, and spiritually",
+                    "Financially only",
+                    "Emotionally only",
+                    "Physically and legally"
+                ],
+                correct: 0,
+                rationale: "Effective fathers provide support financially, emotionally, mentally, physically, socially, and spiritually."
+            },
+            {
+                id: 27,
+                question: "Which role of the father is described as the first coach for learning to ride a bicycle or play a sport?",
+                options: [
+                    "Friend",
+                    "Provider",
+                    "Disciplinarian",
+                    "Protector"
+                ],
+                correct: 0,
+                rationale: "A father is a friend: fathers are normally good at physical activities and are the first coach for their kids."
+            },
+            {
+                id: 28,
+                question: "As partners in reproductive health, which roles may men play?",
+                options: [
+                    "Decision makers, promoters, and/or providers",
+                    "Only decision makers",
+                    "Only providers",
+                    "Only observers"
+                ],
+                correct: 0,
+                rationale: "Men as partners may be decision makers, promoters, and/or providers, with traditionally the role of decision makers."
+            },
+            {
+                id: 29,
+                question: "At the family level, which role do men have as communicators?",
+                options: [
+                    "Discussing reproductive health issues with family members",
+                    "Providing medical treatment",
+                    "Delivering babies",
+                    "Teaching clinical skills"
+                ],
+                correct: 0,
+                rationale: "Men are communicators responsible for discussing reproductive health issues with family members."
+            },
+            {
+                id: 30,
+                question: "At the family level, men are often what?",
+                options: [
+                    "The heads and holders of economic power in the family",
+                    "The minor decision makers",
+                    "The caregivers of infants only",
+                    "Excluded from upbringing of children"
+                ],
+                correct: 0,
+                rationale: "Men are often the heads and holders of economic power in the family and have a role in the upbringing of children."
+            },
+            {
+                id: 31,
+                question: "Which of the following can men do at the community level as opinion leaders?",
+                options: [
+                    "Initiate and implement community health projects and contribute to the expansion of reproductive health services",
+                    "Close health centers",
+                    "Discourage health projects",
+                    "Restrict women's mobility"
+                ],
+                correct: 0,
+                rationale: "Men can mobilize community resources, counter unfavorable cultural practices, initiate and implement health projects, and contribute to the expansion of reproductive health services."
+            },
+            {
+                id: 32,
+                question: "What role do men play at the national level?",
+                options: [
+                    "Advocating for institutional changes favorable to reproductive health",
+                    "Delivering health services",
+                    "Teaching in schools",
+                    "Auditing hospitals"
+                ],
+                correct: 0,
+                rationale: "At the national level men play a role in advocating for institutional changes favorable to reproductive health."
+            },
+            {
+                id: 33,
+                question: "Which of the following are specifically male-oriented products and services listed in the lecture?",
+                options: [
+                    "Condom and vasectomy, infertility, STD/HIV/AIDS prevention and treatment, prostate cancer, and treatment of sexual dysfunction",
+                    "Oral contraceptive pills",
+                    "Antenatal care",
+                    "Cesarean section"
+                ],
+                correct: 0,
+                rationale: "Men are potential users of contraception (condom and vasectomy), infertility services, STD/HIV/AIDS prevention and treatment, treatment of reproductive organ diseases particularly prostate cancer, and sexual dysfunction treatment."
+            },
+            {
+                id: 34,
+                question: "Which cancer is highlighted among diseases of the male reproductive organs?",
+                options: [
+                    "Prostate cancer",
+                    "Cervical cancer",
+                    "Ovarian cancer",
+                    "Breast cancer"
+                ],
+                correct: 0,
+                rationale: "The lecture names prostate cancer as the particular disease of the reproductive organs."
+            },
+            {
+                id: 35,
+                question: "What does the lecture say about pregnancy risk?",
+                options: [
+                    "Every pregnancy carries potential risks for women, even for women who appear healthy and at low risk",
+                    "Healthy women face no risk",
+                    "Only adolescents are at risk",
+                    "Risks apply only in the third trimester"
+                ],
+                correct: 0,
+                rationale: "Every pregnancy carries potential risks for women, even those who appear healthy and at low risk."
+            },
+            {
+                id: 36,
+                question: "How can men support contraceptive use?",
+                options: [
+                    "Encourage their wives to seek help if side effects occur and endorse trying another method if one proves unsatisfactory",
+                    "Discourage the use of contraception",
+                    "Choose the method without consulting the wife",
+                    "Stop family planning after one side effect"
+                ],
+                correct: 0,
+                rationale: "Men can encourage wives to seek help from a provider if side effects occur and endorse trying another method."
+            },
+            {
+                id: 37,
+                question: "How can a man make sure his pregnant wife gets proper antenatal care?",
+                options: [
+                    "By providing transportation or funds for her visits and accompanying her",
+                    "By visiting the clinic alone",
+                    "By avoiding antenatal visits",
+                    "By paying only for delivery"
+                ],
+                correct: 0,
+                rationale: "He can provide transportation or funds for visits and accompany her."
+            },
+            {
+                id: 38,
+                question: "Which of the following can men do during pregnancy according to the lecture?",
+                options: [
+                    "Encourage antenatal exercises, help with household activities, attend childbirth preparation classes, and shop for a crib and baby clothes",
+                    "Leave all preparations to the wife",
+                    "Avoid the clinic",
+                    "Avoid childbirth classes"
+                ],
+                correct: 0,
+                rationale: "The lecture lists encouraging antenatal exercises, helping with household activities, reading about pregnancy, going to checkups and childbirth preparation classes, and shopping for a crib and clothes."
+            },
+            {
+                id: 39,
+                question: "Which decision about delivery can men be involved in?",
+                options: [
+                    "Choosing the birth attendants, midwives, or doctor and where the baby will be born",
+                    "Choosing the baby's name only",
+                    "Choosing the school for the baby",
+                    "Choosing a vaccination schedule"
+                ],
+                correct: 0,
+                rationale: "Men may help choose the birth attendants, midwives, or doctor and the place of birth."
+            },
+            {
+                id: 40,
+                question: "During labor and delivery, men can arrange for what in advance?",
+                options: [
+                    "Transportation, and buy supplies if necessary",
+                    "Only the baby's name",
+                    "Only a visitor schedule",
+                    "Only cesarean section"
+                ],
+                correct: 0,
+                rationale: "Men can arrange for a trained attendant, pay for services, arrange transportation ahead of time, and buy supplies if necessary."
+            },
+            {
+                id: 41,
+                question: "Men are often the ones who decide what during labor?",
+                options: [
+                    "When a woman's condition is serious enough to seek medical care, and how they will be transported to the clinic",
+                    "The method of delivery",
+                    "Which medications to use",
+                    "The baby's feeding method"
+                ],
+                correct: 0,
+                rationale: "Men often decide when a condition is serious enough to seek care and how to transport her to the clinic."
+            },
+            {
+                id: 42,
+                question: "What should men do in the postnatal period according to the lecture?",
+                options: [
+                    "Learn about postpartum complications, be ready to seek help, ensure good nutrition, and help with housework and childcare",
+                    "Leave all tasks to the wife",
+                    "Avoid learning about complications",
+                    "Discourage breastfeeding"
+                ],
+                correct: 0,
+                rationale: "Men learn about complications, make sure women get good nutrition, help with heavy housework, take care of other children and newborns, and encourage family planning."
+            },
+            {
+                id: 43,
+                question: "Why do breastfeeding women need extra vitamin A?",
+                options: [
+                    "To pass enough of the vitamin to their infants",
+                    "To prevent anemia",
+                    "To increase appetite",
+                    "To reduce labor pain"
+                ],
+                correct: 0,
+                rationale: "While breastfeeding women need extra vitamin A to ensure they pass enough of it to their infants."
+            },
+            {
+                id: 44,
+                question: "How can fathers help their children's healthy development?",
+                options: [
+                    "By ensuring they receive all the needed immunizations",
+                    "By delaying vaccination",
+                    "By avoiding health services",
+                    "By teaching only discipline"
+                ],
+                correct: 0,
+                rationale: "Responsible fathers help healthy development by ensuring all needed immunizations."
+            },
+            {
+                id: 45,
+                question: "Which of the following are examples of responsible father behaviors toward children as role models?",
+                options: [
+                    "Teaching sons to respect women and treat them as equals, and supporting daughters' school attendance",
+                    "Teaching sons to dominate women",
+                    "Discouraging school for daughters",
+                    "Avoiding any involvement"
+                ],
+                correct: 0,
+                rationale: "Fathers can teach sons to respect women and treat them as equals and support daughters' school attendance."
+            },
+            {
+                id: 46,
+                question: "Which of the following is a reproductive health need of men listed in the lecture?",
+                options: [
+                    "Regular check for HIV and other STIs",
+                    "Antenatal care",
+                    "Postpartum visits",
+                    "Breastfeeding counseling"
+                ],
+                correct: 0,
+                rationale: "Men's needs include using a barrier method, avoiding misusing drugs and alcohol, and regular checks for HIV and other STIs."
+            },
+            {
+                id: 47,
+                question: "Why should men avoid misusing drugs and alcohol, according to the lecture?",
+                options: [
+                    "It can impair decision-making and lead to contracting or transmitting HIV, including sex without a barrier method",
+                    "It lowers their income only",
+                    "It makes them taller",
+                    "It improves communication"
+                ],
+                correct: 0,
+                rationale: "Misusing alcohol or drugs impairs decision-making and can lead to HIV risk and sex without a barrier method."
+            },
+            {
+                id: 48,
+                question: "Which of the following is an individual barrier to male involvement?",
+                options: [
+                    "Lack of awareness of resources in reproductive health in their communities",
+                    "Limited communication media",
+                    "Excessive waiting times",
+                    "Over-centralization"
+                ],
+                correct: 0,
+                rationale: "Individual barriers include lack of awareness of resources, bias against providers, lack of motivation to become clients, negative attitudes, poor understanding of roles, low priority toward family planning or MCH among young men, and lack of support for spouse's use of modern contraception."
+            },
+            {
+                id: 49,
+                question: "Which of the following is an individual barrier to male involvement?",
+                options: [
+                    "Lack of support for spouse using modern contraception",
+                    "Poor location of service sites",
+                    "Weak coordination of men's issues",
+                    "Under financed institutions"
+                ],
+                correct: 0,
+                rationale: "Lack of support for spouse using modern contraception is an individual barrier."
+            },
+            {
+                id: 50,
+                question: "Which of the following is a social and cultural barrier?",
+                options: [
+                    "Strong misconceptions about men's reproductive health needs",
+                    "Excessive waiting times",
+                    "Over-centralization",
+                    "Untrained personnel"
+                ],
+                correct: 0,
+                rationale: "Social and cultural barriers include misconceptions about men's needs, women's business perception, failure of providers to understand the culture, and limited communication media."
+            },
+            {
+                id: 51,
+                question: "Which of the following is a social and cultural barrier?",
+                options: [
+                    "Failure of service providers to understand the culture",
+                    "Limited contraceptive options for men",
+                    "Excessive waiting times",
+                    "Weak coordination"
+                ],
+                correct: 0,
+                rationale: "Failure of service providers to understand the culture is a social and cultural barrier."
+            },
+            {
+                id: 52,
+                question: "Which of the following is an institutional and organizational barrier?",
+                options: [
+                    "Excessive waiting times",
+                    "Lack of motivation to become clients",
+                    "Reproductive health roles seen as women's business",
+                    "Low priority to financing communication programs"
+                ],
+                correct: 0,
+                rationale: "Institutional barriers include under financed institutions, negative staff attitudes toward men, poor location and transportation difficulties, inadequate communication, ineffective management, limited contraceptive options for men, excessive waiting times, inadequate follow-up, and untrained personnel."
+            },
+            {
+                id: 53,
+                question: "Which of the following is an institutional and organizational barrier?",
+                options: [
+                    "Limited contraceptive options for men",
+                    "Strong misconceptions about men's needs",
+                    "Lack of motivation to become clients",
+                    "Lack of support for spouse using modern contraception"
+                ],
+                correct: 0,
+                rationale: "Limited contraceptive options for men is an institutional barrier."
+            },
+            {
+                id: 54,
+                question: "Which of the following is an institutional and organizational barrier?",
+                options: [
+                    "Negative staff attitudes and behavior toward men at service delivery points",
+                    "Reproductive health roles as women's business",
+                    "Low priority toward family planning among young men",
+                    "Weak coordination of men's issues"
+                ],
+                correct: 0,
+                rationale: "Negative staff attitudes and behavior toward men is an institutional and organizational barrier."
+            },
+            {
+                id: 55,
+                question: "Which of the following is a policy barrier?",
+                options: [
+                    "Over-centralization of program activities and lack of policy support",
+                    "Excessive waiting times",
+                    "Negative staff attitudes",
+                    "Misconceptions about men's needs"
+                ],
+                correct: 0,
+                rationale: "Policy barriers include low priority to financing communication programs for men, weak coordination of men's issues at various levels, over-centralization, and lack of policy support."
+            },
+            {
+                id: 56,
+                question: "Which of the following is a policy barrier?",
+                options: [
+                    "Weak coordination of men's issues at various levels",
+                    "Limited communication media",
+                    "Lack of motivation",
+                    "Excessive waiting times"
+                ],
+                correct: 0,
+                rationale: "Weak coordination of men's issues at various levels is a policy barrier."
+            },
+            {
+                id: 57,
+                question: "How many categories of barriers to male involvement does the lecture list?",
+                options: [
+                    "Four: individual, social and cultural, institutional and organizational, and policy",
+                    "Two: individual and policy",
+                    "Three: individual, cultural, and policy",
+                    "Five: individual, family, community, institutional, policy"
+                ],
+                correct: 0,
+                rationale: "The lecture lists individual, social and cultural, institutional and organizational, and policy barriers."
+            },
+            {
+                id: 58,
+                question: "Which action to improve male involvement concerns community awareness?",
+                options: [
+                    "Creating community awareness and sensitization to challenge norms that view reproductive health as solely a woman's responsibility",
+                    "Limiting messages to women",
+                    "Avoiding community discussions",
+                    "Targeting only schools"
+                ],
+                correct: 0,
+                rationale: "The lecture recommends community awareness and sensitization to challenge cultural norms viewing reproductive health as a woman's responsibility."
+            },
+            {
+                id: 59,
+                question: "Which action to improve male involvement concerns clinic participation?",
+                options: [
+                    "Engaging men directly in MCH services, inviting them to clinics and involving them in counseling and education",
+                    "Banning men from clinics",
+                    "Restricting counseling to women",
+                    "Reducing clinic hours"
+                ],
+                correct: 0,
+                rationale: "Engage men directly in MCH services, invite them to clinics, and involve them in counseling and education."
+            },
+            {
+                id: 60,
+                question: "Which action to improve male involvement concerns barriers to men's participation?",
+                options: [
+                    "Reducing long waiting times and inconvenient clinic hours and providing male-focused health services",
+                    "Increasing waiting times",
+                    "Reducing male-focused services",
+                    "Restricting clinic hours"
+                ],
+                correct: 0,
+                rationale: "Reduce barriers such as long waiting times, inconvenient clinic hours, and lack of male-focused health services."
+            },
+            {
+                id: 61,
+                question: "Which action to improve male involvement concerns education?",
+                options: [
+                    "Reproductive health education targeting men in the community and through school curricula, starting at an early age",
+                    "Educating women only",
+                    "Delaying education until adulthood",
+                    "Educating only health workers"
+                ],
+                correct: 0,
+                rationale: "Provide reproductive health education targeting men, both in the community and through school curricula, starting at an early age."
+            },
+            {
+                id: 62,
+                question: "Which action to improve male involvement concerns leaders?",
+                options: [
+                    "Using male champions and community leaders to promote positive attitudes and model involvement",
+                    "Avoiding leaders",
+                    "Using only female leaders",
+                    "Using only health workers"
+                ],
+                correct: 0,
+                rationale: "Use male champions and community leaders to promote positive attitudes and model involvement."
+            },
+            {
+                id: 63,
+                question: "Which action to improve male involvement concerns couples?",
+                options: [
+                    "Encouraging couple communication and joint decision-making regarding family planning and reproductive health",
+                    "Encouraging separate decisions",
+                    "Encouraging decision-making by men only",
+                    "Discouraging communication"
+                ],
+                correct: 0,
+                rationale: "Encourage couple communication and joint decision-making regarding family planning and reproductive health."
+            },
+            {
+                id: 64,
+                question: "Which action to improve male involvement concerns men's own needs?",
+                options: [
+                    "Incorporating male-specific health needs into reproductive health programs",
+                    "Ignoring men's health needs",
+                    "Removing men's services",
+                    "Restricting programs to mothers"
+                ],
+                correct: 0,
+                rationale: "Incorporate male-specific health needs into reproductive health programs to address men's own wellbeing alongside their partners'."
+            },
+            {
+                id: 65,
                 question: "Fatherhood is defined in the lecture as the state of being a father or having the qualities of a father.",
                 options: [
                     "True",
@@ -250,7 +826,7 @@
                 rationale: "True. The lecture defines fatherhood as the state of being a father or having the qualities of a father, with the father-child relationship as the defining factor."
             },
             {
-                id: 18,
+                id: 66,
                 question: "Traditionally, men have played the role of promoters rather than decision makers in reproductive health.",
                 options: [
                     "True",
@@ -260,7 +836,7 @@
                 rationale: "False. The lecture states that men may be decision makers, promoters, and providers, and that traditionally men have played the role of decision makers."
             },
             {
-                id: 19,
+                id: 67,
                 question: "Emotional support from the husband during pregnancy makes it easier for the wife to adjust to pregnancy and enjoy it.",
                 options: [
                     "True",
@@ -270,7 +846,7 @@
                 rationale: "True. The lecture states that emotional support from the husband during pregnancy makes it easier for the wife to adjust to pregnancy and enjoy it."
             },
             {
-                id: 20,
+                id: 68,
                 question: "Men can avoid delays during labor by learning the symptoms of imminent delivery and complications.",
                 options: [
                     "True",
@@ -278,6 +854,116 @@
                 ],
                 correct: 0,
                 rationale: "True. The lecture states that men can avoid delays by learning the symptoms of imminent delivery and complications, since they are often the ones who decide when a woman's condition is serious enough to seek medical care."
+            },
+            {
+                id: 69,
+                question: "The lecture states that the father-child relationship is the defining factor in the role of fatherhood.",
+                options: [
+                    "True",
+                    "False"
+                ],
+                correct: 0,
+                rationale: "The lecture says the father-child relationship is the defining factor."
+            },
+            {
+                id: 70,
+                question: "The lecture states that traditionally men have played the role of decision makers.",
+                options: [
+                    "True",
+                    "False"
+                ],
+                correct: 0,
+                rationale: "Traditionally, men have played the role of decision makers in reproductive health."
+            },
+            {
+                id: 71,
+                question: "Condoms are used as a barrier method to prevent the transmission of HIV and other STIs.",
+                options: [
+                    "True",
+                    "False"
+                ],
+                correct: 0,
+                rationale: "The lecture lists using a barrier method during sex among men's reproductive health needs."
+            },
+            {
+                id: 72,
+                question: "Excessive waiting times are listed as a social and cultural barrier to male involvement.",
+                options: [
+                    "True",
+                    "False"
+                ],
+                correct: 1,
+                rationale: "Excessive waiting times are an institutional and organizational barrier."
+            },
+            {
+                id: 73,
+                question: "The father who is a friend is described as normally good at physical activities and the first coach for children.",
+                options: [
+                    "True",
+                    "False"
+                ],
+                correct: 0,
+                rationale: "This is how the lecture describes the father as a friend."
+            },
+            {
+                id: 74,
+                question: "A father is described as a disciplinarian who sets rules and regulations and plays a role in disciplining children.",
+                options: [
+                    "True",
+                    "False"
+                ],
+                correct: 0,
+                rationale: "This is one of the roles of a father in the family."
+            },
+            {
+                id: 75,
+                question: "Men are potential users of specifically male-oriented products and services such as condoms and vasectomy.",
+                options: [
+                    "True",
+                    "False"
+                ],
+                correct: 0,
+                rationale: "The lecture lists contraception (condom and vasectomy), infertility, STD/HIV/AIDS, prostate cancer, and sexual dysfunction services."
+            },
+            {
+                id: 76,
+                question: "Excessive waiting times are a social and cultural barrier to male involvement.",
+                options: [
+                    "True",
+                    "False"
+                ],
+                correct: 1,
+                rationale: "They are an institutional and organizational barrier."
+            },
+            {
+                id: 77,
+                question: "Men can avoid delays in labor by learning the symptoms of imminent delivery and complications.",
+                options: [
+                    "True",
+                    "False"
+                ],
+                correct: 0,
+                rationale: "This is stated under the men's role during labor and delivery."
+            },
+            {
+                id: 78,
+                question: "The lecture recommends using male champions and community leaders to promote positive attitudes toward male involvement.",
+                options: [
+                    "True",
+                    "False"
+                ],
+                correct: 0,
+                rationale: "This is one of the listed actions to improve male involvement."
+            },
+            {
+                id: 79,
+                question: "At the national level men play a role in advocating for institutional changes favorable to reproductive health.",
+                options: [
+                    "True",
+                    "False"
+                ],
+                correct: 0,
+                rationale: "This is stated in the lecture."
             }
         ];
 
