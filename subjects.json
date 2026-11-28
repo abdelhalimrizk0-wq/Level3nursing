@@ -107,11 +107,6 @@
     "department": "obgyn",
     "lectures": [
       {
-        "name": "2 - Fetal Disposition in The Uterus",
-        "file": "quizzes/2 - Fetal Disposition in The Uterus.html",
-        "questions": 0
-      },
-      {
         "name": "3 - Normal Labour",
         "file": "quizzes/3 - Normal Labour.html",
         "questions": 0
