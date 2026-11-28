@@ -107,11 +107,6 @@
     "department": "obgyn",
     "lectures": [
       {
-        "name": "10 - Antepartum Haemorrhage",
-        "file": "quizzes/10 - Antepartum Haemorrhage.html",
-        "questions": 0
-      },
-      {
         "name": "11 - Pre-eclamptic Toxaemia",
         "file": "quizzes/11 - Pre-eclamptic Toxaemia.html",
         "questions": 0
