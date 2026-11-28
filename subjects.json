@@ -107,11 +107,6 @@
     "department": "obgyn",
     "lectures": [
       {
-        "name": "3 - Normal Labour",
-        "file": "quizzes/3 - Normal Labour.html",
-        "questions": 0
-      },
-      {
         "name": "4 - Abnormal Presentations",
         "file": "quizzes/4 - Abnormal Presentations.html",
         "questions": 0
