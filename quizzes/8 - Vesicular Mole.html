@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quiz</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&family=Noto+Sans:wght@400;600;700&display=swap');
+        body { font-family: 'Noto Sans', 'Cairo', sans-serif; background-color: #ddd6fe; }
+        .card { transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); }
+        .card:hover { transform: translateY(-4px); box-shadow: 0 12px 20px -5px rgba(109, 40, 217, 0.15); }
+        .correct-answer { background-color: #dcfce7 !important; border-color: #22c55e !important; color: #15803d !important; }
+        .wrong-answer { background-color: #fee2e2 !important; border-color: #ef4444 !important; color: #b91c1c !important; }
+        .hidden-content { display: none; }
+        .option-btn { transition: all 0.2s; }
+        .option-btn:disabled { cursor: default; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+        .animate-fade-in { animation: fadeIn 0.3s ease-out forwards; }
+    </style>
+</head>
+<body class="pb-12 bg-violet-200">
+    <div class="max-w-3xl mx-auto px-4 py-8">
+        <div class="bg-purple-100 rounded-2xl shadow-md p-8 mb-8 text-center border-t-4 border-purple-700 relative overflow-hidden">
+            <div class="absolute top-0 right-0 p-4 opacity-10"><i class="fas fa-user-md text-8xl text-purple-800"></i></div>
+
+            <h1 class="text-3xl font-bold text-purple-950 mb-2 font-cairo text-center" dir="auto">Vesicular Mole</h1>
+
+            <div class="flex items-center justify-center gap-2 text-purple-900 font-semibold bg-purple-300/60 w-fit mx-auto px-4 py-1 rounded-full text-sm">
+                <i class="fas fa-check-circle"></i> "تم صنع هذا الامتحان بواسطة عبدالحليم رزق"
+            </div>
+        </div>
+        <div id="quiz-container"></div>
+        <div id="result-summary" class="hidden-content bg-purple-100 rounded-2xl shadow-lg p-8 text-center mt-8 border border-purple-300">
+            <h2 class="text-2xl font-bold text-purple-950">Exam Completed</h2>
+            <div class="mt-4 text-4xl font-bold text-purple-700 mb-2">
+                <span id="score-display">0</span> <span class="text-xl text-purple-500" id="total-display"></span>
+            </div>
+            <p id="score-message" class="text-purple-800 mb-6"></p>
+            <button onclick="location.reload()" class="bg-purple-700 text-white px-8 py-3 rounded-xl hover:bg-purple-800 transition shadow-lg hover:shadow-purple-300">
+                <i class="fas fa-redo mr-2"></i> Restart Exam
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // --- 1. QUESTIONS ARRAY (GENERATE EXACTLY 15 QUESTIONS HERE) ---
+        const rawQuizData = [
+    {
+        "id": 1,
+        "question": "Hyperthyroidism occurs in 10% of cases and is cured spontaneously.",
+        "options": [
+            "True",
+            "False"
+        ],
+        "correct": 0,
+        "rationale": "Hyperthyroidism in 10% of cases is due to TSH secreted by the villi and is cured spontaneously."
+    },
+    {
+        "id": 2,
+        "question": "What is the microscopic finding in a vesicular mole?",
+        "options": [
+            "Villi filled with oedema and no blood vessels",
+            "Villi with many dilated blood vessels",
+            "Villi enclosed within a fetal sac",
+            "Normal villi with some fetal parts"
+        ],
+        "correct": 0,
+        "rationale": "Microscopically the vesicle villi are filled with oedema and have no blood vessels."
+    },
+    {
+        "id": 3,
+        "question": "Which tumor has extra pelvic extension?",
+        "options": [
+            "Invasive mole",
+            "Choriocarcinoma",
+            "Partial mole",
+            "Complete mole"
+        ],
+        "correct": 1,
+        "rationale": "An invasive mole extends locally in the pelvis, while choriocarcinoma extends outside the pelvis."
+    },
+    {
+        "id": 4,
+        "question": "Pre-eclampsia occurs in 20% of cases before 20 weeks, especially with large uteri.",
+        "options": [
+            "True",
+            "False"
+        ],
+        "correct": 0,
+        "rationale": "The lecture states PET occurs in 20% before 20 weeks, especially in large uteri."
+    },
+    {
+        "id": 5,
+        "question": "Which ultrasound appearance is seen in a vesicular mole?",
+        "options": [
+            "Double bleb sign",
+            "Empty cavity",
+            "Snowstorm appearance",
+            "Ring of fire"
+        ],
+        "correct": 2,
+        "rationale": "Ultrasound is 100% diagnostic and shows a snowstorm appearance."
+    },
+    {
+        "id": 6,
+        "question": "What level of HCG suggests a vesicular mole?",
+        "options": [
+            "More than 100000 IU",
+            "Less than 100000 IU",
+            "Exactly 100000 IU",
+            "More than 500000 IU"
+        ],
+        "correct": 3,
+        "rationale": "The normal level in pregnancy is 100000 IU per 24 hours, and more than 500000 suggests a vesicular mole."
+    },
+    {
+        "id": 7,
+        "question": "Which type of mole has a fetus and vesicles in part of the placenta?",
+        "options": [
+            "Partial mole",
+            "Complete mole",
+            "Invasive mole",
+            "Choriocarcinoma"
+        ],
+        "correct": 0,
+        "rationale": "A partial mole has a fetus and vesicles in part of the placenta, while a complete mole has vesicles and no fetus."
+    },
+    {
+        "id": 8,
+        "question": "From which tissue does a vesicular mole arise?",
+        "options": [
+            "Maternal endometrium",
+            "Fetal tissues",
+            "Maternal myometrium",
+            "The ovarian stroma"
+        ],
+        "correct": 1,
+        "rationale": "A vesicular mole arises from fetal tissues, from the extraembryonic mesoderm."
+    },
+    {
+        "id": 9,
+        "question": "What does an invasive mole show?",
+        "options": [
+            "Extra pelvic extension",
+            "Local extension in the pelvis",
+            "A fetus with vesicles",
+            "No malignant potential"
+        ],
+        "correct": 1,
+        "rationale": "Invasive mole shows local extension in the pelvis, while choriocarcinoma extends outside the pelvis."
+    },
+    {
+        "id": 10,
+        "question": "Which patient with a mole is treated by hysterectomy?",
+        "options": [
+            "Older than 40 and not needing children",
+            "Younger than 20 with mild bleeding",
+            "Any woman with a partial mole",
+            "A woman with hyperthyroidism"
+        ],
+        "correct": 0,
+        "rationale": "Hysterectomy is done if the woman is more than 40 years old and does not need children."
+    },
+    {
+        "id": 11,
+        "question": "What is the follow up after evacuation of a mole?",
+        "options": [
+            "Low dose oral pills for a year",
+            "High dose progesterone for 3 months",
+            "No contraception",
+            "Weekly ultrasound only"
+        ],
+        "correct": 0,
+        "rationale": "Follow up includes low dose oral pills for a year, weekly HCG until normal then monthly for a year, and chest X-ray every 3 months."
+    },
+    {
+        "id": 12,
+        "question": "Which feature raises the risk of malignant change of a mole?",
+        "options": [
+            "Cysts more than 6 cm",
+            "Small uterus",
+            "Age less than 20",
+            "Single pregnancy"
+        ],
+        "correct": 0,
+        "rationale": "Malignant change is more likely with age over 40, large uterus, cysts more than 6 cm, recurrent mole and high HCG."
+    },
+    {
+        "id": 13,
+        "question": "In what percentage is the uterus larger than dates in a vesicular mole?",
+        "options": [
+            "10%",
+            "30%",
+            "50%",
+            "90%"
+        ],
+        "correct": 2,
+        "rationale": "The uterus is larger than dates in 50 percent and smaller in 30 percent."
+    },
+    {
+        "id": 14,
+        "question": "Which finding is an indication for chemotherapy after evacuation of a mole?",
+        "options": [
+            "HCG that falls steadily",
+            "Continuously rising HCG",
+            "Normal HCG with no bleeding",
+            "Regression of the cysts"
+        ],
+        "correct": 1,
+        "rationale": "Chemotherapy is indicated for continuously rising HCG, a rise after normal, persistent bleeding or persistent cysts."
+    },
+    {
+        "id": 15,
+        "question": "Multiple ovarian cysts in a mole persist after evacuation and need surgical removal.",
+        "options": [
+            "True",
+            "False"
+        ],
+        "correct": 1,
+        "rationale": "The multiple ovarian cysts cure after evacuation."
+    }
+];
+
+        const quizData = rawQuizData.map(q => {
+            const opts = q.options.map((text, i) => ({ text, isCorrect: i === q.correct }));
+            for (let i = opts.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [opts[i], opts[j]] = [opts[j], opts[i]];
+            }
+            return { ...q, options: opts.map(o => o.text), correct: opts.findIndex(o => o.isCorrect) };
+        });
+
+        const container = document.getElementById('quiz-container');
+        let score = 0;
+        let answeredCount = 0;
+
+        function renderQuiz() {
+            document.getElementById('total-display').innerText = `/ ${quizData.length}`;
+            container.innerHTML = quizData.map((q, index) => {
+                return `
+                <div class="card bg-purple-100 rounded-xl p-6 mb-6 border border-purple-300 shadow-sm">
+                    <div class="flex justify-between items-center mb-4 border-b border-purple-200 pb-3">
+                        <span class="bg-purple-700 text-white text-xs font-bold px-3 py-1 rounded-full">Question ${index + 1}</span>
+                        ${q.options.length === 2 ? '<span class="bg-fuchsia-700 text-white text-xs font-bold px-2 py-1 rounded-md">True/False</span>' : ''}
+                    </div>
+                    <h3 class="text-purple-950 font-bold mb-6 text-lg leading-relaxed font-cairo" style="direction: ltr; text-align: left;">${q.question}</h3>
+                    <div class="grid gap-3 ${q.options.length === 2 ? 'grid-cols-2' : ''}">
+                        ${q.options.map((opt, i) => `<button onclick="checkAnswer(${index}, ${i})" class="option-btn option-btn-${index} w-full text-left px-5 py-4 rounded-xl border border-purple-300 hover:bg-purple-200 hover:border-purple-500 focus:outline-none flex items-center justify-between group bg-purple-50"><span class="font-medium text-purple-900 group-hover:text-purple-950 font-sans">${opt}</span></button>`).join('')}
+                    </div>
+                    <div id="feedback-${index}" class="hidden-content mt-6 rounded-xl p-5 border animate-fade-in text-left">
+                        <p class="text-sm leading-relaxed"><strong>Rationale:</strong> ${q.rationale}</p>
+                    </div>
+                </div>`;
+            }).join('');
+        }
+
+        window.checkAnswer = function(qIndex, optIndex) {
+            const q = quizData[qIndex];
+            const feedback = document.getElementById(`feedback-${qIndex}`);
+            const btns = document.querySelectorAll(`.option-btn-${qIndex}`);
+            if (!feedback.classList.contains('hidden-content')) return;
+            feedback.classList.remove('hidden-content');
+            btns.forEach((btn, i) => {
+                btn.disabled = true;
+                if (i === q.correct) {
+                    btn.classList.add('correct-answer');
+                    btn.innerHTML += '<i class="fas fa-check float-right"></i>';
+                } else if (i === optIndex) {
+                    btn.classList.add('wrong-answer');
+                    btn.innerHTML += '<i class="fas fa-times float-right"></i>';
+                } else {
+                    btn.classList.add('opacity-50');
+                }
+            });
+            if (optIndex === q.correct) {
+                score++;
+                feedback.classList.add('correct-answer');
+            } else {
+                feedback.classList.add('wrong-answer');
+            }
+            answeredCount++;
+            if (answeredCount === quizData.length) {
+                document.getElementById('result-summary').classList.remove('hidden-content');
+                document.getElementById('score-display').innerText = score;
+                document.getElementById('score-message').innerText = (score / quizData.length * 100) >= 50 ? "Good Job!" : "Keep Studying";
+                setTimeout(() => window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' }), 500);
+            }
+        };
+
+        renderQuiz();
+    </script>
+</body>
+</html>
