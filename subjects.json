@@ -107,11 +107,6 @@
     "department": "obgyn",
     "lectures": [
       {
-        "name": "8 - Vesicular Mole",
-        "file": "quizzes/8 - Vesicular Mole.html",
-        "questions": 0
-      },
-      {
         "name": "9 - Ectopic Pregnancy",
         "file": "quizzes/9 - Ectopic Pregnancy.html",
         "questions": 0
