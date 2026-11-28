@@ -107,11 +107,6 @@
     "department": "obgyn",
     "lectures": [
       {
-        "name": "5 - Episiotomy",
-        "file": "quizzes/5 - Episiotomy.html",
-        "questions": 0
-      },
-      {
         "name": "6 - Prolapse",
         "file": "quizzes/6 - Prolapse.html",
         "questions": 0
