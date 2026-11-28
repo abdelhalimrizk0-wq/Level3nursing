@@ -107,11 +107,6 @@
     "department": "obgyn",
     "lectures": [
       {
-        "name": "1 - Anatomy of the Female Genital System",
-        "file": "quizzes/1 - Anatomy of the Female Genital System.html",
-        "questions": 0
-      },
-      {
         "name": "2 - Fetal Disposition in The Uterus",
         "file": "quizzes/2 - Fetal Disposition in The Uterus.html",
         "questions": 0
