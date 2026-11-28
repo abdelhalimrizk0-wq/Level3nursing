@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quiz</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&family=Noto+Sans:wght@400;600;700&display=swap');
+        body { font-family: 'Noto Sans', 'Cairo', sans-serif; background-color: #ddd6fe; }
+        .card { transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); }
+        .card:hover { transform: translateY(-4px); box-shadow: 0 12px 20px -5px rgba(109, 40, 217, 0.15); }
+        .correct-answer { background-color: #dcfce7 !important; border-color: #22c55e !important; color: #15803d !important; }
+        .wrong-answer { background-color: #fee2e2 !important; border-color: #ef4444 !important; color: #b91c1c !important; }
+        .hidden-content { display: none; }
+        .option-btn { transition: all 0.2s; }
+        .option-btn:disabled { cursor: default; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+        .animate-fade-in { animation: fadeIn 0.3s ease-out forwards; }
+    </style>
+</head>
+<body class="pb-12 bg-violet-200">
+    <div class="max-w-3xl mx-auto px-4 py-8">
+        <div class="bg-purple-100 rounded-2xl shadow-md p-8 mb-8 text-center border-t-4 border-purple-700 relative overflow-hidden">
+            <div class="absolute top-0 right-0 p-4 opacity-10"><i class="fas fa-user-md text-8xl text-purple-800"></i></div>
+
+            <h1 class="text-3xl font-bold text-purple-950 mb-2 font-cairo text-center" dir="auto">Health Promotion During Labor</h1>
+
+            <div class="flex items-center justify-center gap-2 text-purple-900 font-semibold bg-purple-300/60 w-fit mx-auto px-4 py-1 rounded-full text-sm">
+                <i class="fas fa-check-circle"></i> "تم صنع هذا الامتحان بواسطة عبدالحليم رزق"
+            </div>
+        </div>
+        <div id="quiz-container"></div>
+        <div id="result-summary" class="hidden-content bg-purple-100 rounded-2xl shadow-lg p-8 text-center mt-8 border border-purple-300">
+            <h2 class="text-2xl font-bold text-purple-950">Exam Completed</h2>
+            <div class="mt-4 text-4xl font-bold text-purple-700 mb-2">
+                <span id="score-display">0</span> <span class="text-xl text-purple-500" id="total-display"></span>
+            </div>
+            <p id="score-message" class="text-purple-800 mb-6"></p>
+            <button onclick="location.reload()" class="bg-purple-700 text-white px-8 py-3 rounded-xl hover:bg-purple-800 transition shadow-lg hover:shadow-purple-300">
+                <i class="fas fa-redo mr-2"></i> Restart Exam
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // --- 1. QUESTIONS ARRAY (GENERATE EXACTLY 15 QUESTIONS HERE) ---
+        const rawQuizData = [
+            {
+                id: 1,
+                question: "Which intervention is part of active management of the third stage to prevent postpartum hemorrhage?",
+                options: [
+                    "Immediate cord clamping and massage only",
+                    "Delayed delivery of the placenta",
+                    "Uterotonics and controlled cord traction",
+                    "Bed rest and fluid restriction"
+                ],
+                correct: 2,
+                rationale: "Active management includes administration of uterotonics such as oxytocin and controlled cord traction."
+            },
+            {
+                id: 2,
+                question: "Which finding on assessment indicates good uterine tone in the fourth stage?",
+                options: [
+                    "The uterus is soft and boggy",
+                    "The uterus is displaced to the side",
+                    "The uterus is tender and enlarged",
+                    "The uterus is firm and contracted"
+                ],
+                correct: 3,
+                rationale: "The nurse should assess uterine tone and fundal height, and the uterus should be firm and contracted."
+            },
+            {
+                id: 3,
+                question: "How often should maternal vital signs be taken in the fourth stage of labor?",
+                options: [
+                    "Every 4 hours",
+                    "Every 15 minutes",
+                    "Every 2 hours",
+                    "Once only at the end"
+                ],
+                correct: 1,
+                rationale: "In the fourth stage, vital signs of pulse, blood pressure and respiration are taken every 15 minutes."
+            },
+            {
+                id: 4,
+                question: "Which sign indicates placental separation in the third stage of labor?",
+                options: [
+                    "Cord lengthening and a gush of blood",
+                    "Maternal bearing down efforts",
+                    "Progressive cervical effacement",
+                    "Descent of the fetal head"
+                ],
+                correct: 0,
+                rationale: "Signs of placental separation include cord lengthening and a gush of blood, followed by placental expulsion."
+            },
+            {
+                id: 5,
+                question: "How often should the bladder be emptied during the first stage of labor?",
+                options: [
+                    "Every 30 minutes",
+                    "Every 6 hours",
+                    "Every 2 to 4 hours",
+                    "Only after delivery"
+                ],
+                correct: 2,
+                rationale: "Physical support in the first stage includes promoting bladder emptying every 2 to 4 hours."
+            },
+            {
+                id: 6,
+                question: "The second stage of labor is the period between which two events?",
+                options: [
+                    "Onset of contractions and full dilatation",
+                    "Full cervical dilatation and birth of the baby",
+                    "Birth of the baby and delivery of the placenta",
+                    "Delivery of the placenta and 2 hours postpartum"
+                ],
+                correct: 1,
+                rationale: "The second stage, called the expulsion stage, lasts from full cervical dilatation of 10 cm to the birth of the baby."
+            },
+            {
+                id: 7,
+                question: "What is recommended about pushing in the second stage of labor?",
+                options: [
+                    "Spontaneous pushing without prolonged directed pushing",
+                    "Direct prolonged pushing from the very start",
+                    "Discourage all pushing efforts by the mother",
+                    "Direct pushing only in the supine position"
+                ],
+                correct: 0,
+                rationale: "The lecture supports effective pushing by encouraging spontaneous pushing and avoiding prolonged directed pushing unless necessary."
+            },
+            {
+                id: 8,
+                question: "Why is a full bladder dangerous in the fourth stage?",
+                options: [
+                    "It inhibits uterine contraction and raises bleeding risk",
+                    "It makes the uterus contract too strongly",
+                    "It speeds up the separation of the placenta",
+                    "It reduces the need for early breastfeeding"
+                ],
+                correct: 0,
+                rationale: "A full bladder may inhibit uterine contraction, which raises the risk of hemorrhage, so early voiding is encouraged."
+            },
+            {
+                id: 9,
+                question: "Foul smelling lochia and fever are signs of infection to monitor for in the fourth stage.",
+                options: [
+                    "True",
+                    "False"
+                ],
+                correct: 0,
+                rationale: "The lecture lists fever and foul smelling lochia as signs of infection."
+            },
+            {
+                id: 10,
+                question: "Early breastfeeding in the first hour stimulates endogenous oxytocin release and enhances uterine contraction.",
+                options: [
+                    "True",
+                    "False"
+                ],
+                correct: 0,
+                rationale: "The lecture lists early initiation of breastfeeding within the first hour as enhancing uterine contraction and promoting bonding."
+            },
+            {
+                id: 11,
+                question: "In the first stage of labor, lying flat on the back is the only recommended position.",
+                options: [
+                    "True",
+                    "False"
+                ],
+                correct: 1,
+                rationale: "The lecture encourages mobility and upright positions, which improve contractions and fetal descent."
+            },
+            {
+                id: 12,
+                question: "Which measure is used to reduce perineal trauma in the second stage?",
+                options: [
+                    "Cold packs",
+                    "Routine episiotomy",
+                    "Fundal pressure",
+                    "Warm compresses"
+                ],
+                correct: 3,
+                rationale: "Perineal care includes warm compresses to reduce perineal trauma and controlled delivery of the head."
+            },
+            {
+                id: 13,
+                question: "Which stage of labor is described as the immediate postpartum stage?",
+                options: [
+                    "The first stage",
+                    "The second stage",
+                    "The third stage",
+                    "The fourth stage"
+                ],
+                correct: 3,
+                rationale: "The fourth stage runs from delivery of the placenta up to the first 1 to 2 hours postpartum."
+            },
+            {
+                id: 14,
+                question: "According to the lecture, which cervical dilation defines the latent phase of the first stage of labor?",
+                options: [
+                    "4 to 7 cm",
+                    "8 to 10 cm",
+                    "0 to 3 cm",
+                    "3 to 5 cm"
+                ],
+                correct: 2,
+                rationale: "The latent phase is 0 to 3 cm with slow progression, the active phase is 4 to 7 cm, and the transitional phase is 8 to 10 cm."
+            },
+            {
+                id: 15,
+                question: "Which of the following is a non pharmacological pain management method listed for the first stage?",
+                options: [
+                    "Epidural analgesia infusion",
+                    "Warm showers or hydrotherapy",
+                    "Intramuscular opioid injection",
+                    "Spinal anesthesia block"
+                ],
+                correct: 1,
+                rationale: "Non pharmacological methods include breathing techniques, relaxation, massage, warm showers or hydrotherapy, position changes and the birthing ball."
+            }
+        ];
+
+        // --- 2. SHUFFLE & RENDER LOGIC (DO NOT EDIT) ---
+        const quizData = rawQuizData.map(q => {
+            const opts = q.options.map((text, i) => ({ text, isCorrect: i === q.correct }));
+            for (let i = opts.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [opts[i], opts[j]] = [opts[j], opts[i]];
+            }
+            return { ...q, options: opts.map(o => o.text), correct: opts.findIndex(o => o.isCorrect) };
+        });
+
+        const container = document.getElementById('quiz-container');
+        let score = 0;
+        let answeredCount = 0;
+
+        function renderQuiz() {
+            document.getElementById('total-display').innerText = `/ ${quizData.length}`;
+            container.innerHTML = quizData.map((q, index) => {
+                return `
+                <div class="card bg-purple-100 rounded-xl p-6 mb-6 border border-purple-300 shadow-sm">
+                    <div class="flex justify-between items-center mb-4 border-b border-purple-200 pb-3">
+                        <span class="bg-purple-700 text-white text-xs font-bold px-3 py-1 rounded-full">Question ${index + 1}</span>
+                        ${q.options.length === 2 ? '<span class="bg-fuchsia-700 text-white text-xs font-bold px-2 py-1 rounded-md">True/False</span>' : ''}
+                    </div>
+                    <h3 class="text-purple-950 font-bold mb-6 text-lg leading-relaxed font-cairo" style="direction: ltr; text-align: left;">${q.question}</h3>
+                    <div class="grid gap-3 ${q.options.length === 2 ? 'grid-cols-2' : ''}">
+                        ${q.options.map((opt, i) => `<button onclick="checkAnswer(${index}, ${i})" class="option-btn option-btn-${index} w-full text-left px-5 py-4 rounded-xl border border-purple-300 hover:bg-purple-200 hover:border-purple-500 focus:outline-none flex items-center justify-between group bg-purple-50"><span class="font-medium text-purple-900 group-hover:text-purple-950 font-sans">${opt}</span></button>`).join('')}
+                    </div>
+                    <div id="feedback-${index}" class="hidden-content mt-6 rounded-xl p-5 border animate-fade-in text-left">
+                        <p class="text-sm leading-relaxed"><strong>Rationale:</strong> ${q.rationale}</p>
+                    </div>
+                </div>`;
+            }).join('');
+        }
+
+        window.checkAnswer = function(qIndex, optIndex) {
+            const q = quizData[qIndex];
+            const feedback = document.getElementById(`feedback-${qIndex}`);
+            const btns = document.querySelectorAll(`.option-btn-${qIndex}`);
+            if (!feedback.classList.contains('hidden-content')) return;
+            feedback.classList.remove('hidden-content');
+            btns.forEach((btn, i) => {
+                btn.disabled = true;
+                if (i === q.correct) {
+                    btn.classList.add('correct-answer');
+                    btn.innerHTML += '<i class="fas fa-check float-right"></i>';
+                } else if (i === optIndex) {
+                    btn.classList.add('wrong-answer');
+                    btn.innerHTML += '<i class="fas fa-times float-right"></i>';
+                } else {
+                    btn.classList.add('opacity-50');
+                }
+            });
+            if (optIndex === q.correct) {
+                score++;
+                feedback.classList.add('correct-answer');
+            } else {
+                feedback.classList.add('wrong-answer');
+            }
+            answeredCount++;
+            if (answeredCount === quizData.length) {
+                document.getElementById('result-summary').classList.remove('hidden-content');
+                document.getElementById('score-display').innerText = score;
+                document.getElementById('score-message').innerText = (score / quizData.length * 100) >= 50 ? "Good Job!" : "Keep Studying";
+                setTimeout(() => window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' }), 500);
+            }
+        };
+
+        renderQuiz();
+    </script>
+</body>
+</html>
