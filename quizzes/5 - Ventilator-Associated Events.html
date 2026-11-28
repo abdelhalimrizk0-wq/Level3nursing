@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quiz</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&family=Noto+Sans:wght@400;600;700&display=swap');
+        body { font-family: 'Noto Sans', 'Cairo', sans-serif; background-color: #ddd6fe; }
+        .card { transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); }
+        .card:hover { transform: translateY(-4px); box-shadow: 0 12px 20px -5px rgba(109, 40, 217, 0.15); }
+        .correct-answer { background-color: #dcfce7 !important; border-color: #22c55e !important; color: #15803d !important; }
+        .wrong-answer { background-color: #fee2e2 !important; border-color: #ef4444 !important; color: #b91c1c !important; }
+        .hidden-content { display: none; }
+        .option-btn { transition: all 0.2s; }
+        .option-btn:disabled { cursor: default; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+        .animate-fade-in { animation: fadeIn 0.3s ease-out forwards; }
+    </style>
+</head>
+<body class="pb-12 bg-violet-200">
+    <div class="max-w-3xl mx-auto px-4 py-8">
+        <div class="bg-purple-100 rounded-2xl shadow-md p-8 mb-8 text-center border-t-4 border-purple-700 relative overflow-hidden">
+            <div class="absolute top-0 right-0 p-4 opacity-10"><i class="fas fa-user-md text-8xl text-purple-800"></i></div>
+
+            <h1 class="text-3xl font-bold text-purple-950 mb-2 font-cairo text-center" dir="auto">Lecture 5: Ventilator-Associated Events</h1>
+
+            <div class="flex items-center justify-center gap-2 text-purple-900 font-semibold bg-purple-300/60 w-fit mx-auto px-4 py-1 rounded-full text-sm">
+                <i class="fas fa-check-circle"></i> "تم صنع هذا الامتحان بواسطة عبدالحليم رزق"
+            </div>
+        </div>
+        <div id="quiz-container"></div>
+        <div id="result-summary" class="hidden-content bg-purple-100 rounded-2xl shadow-lg p-8 text-center mt-8 border border-purple-300">
+            <h2 class="text-2xl font-bold text-purple-950">Exam Completed</h2>
+            <div class="mt-4 text-4xl font-bold text-purple-700 mb-2">
+                <span id="score-display">0</span> <span class="text-xl text-purple-500" id="total-display"></span>
+            </div>
+            <p id="score-message" class="text-purple-800 mb-6"></p>
+            <button onclick="location.reload()" class="bg-purple-700 text-white px-8 py-3 rounded-xl hover:bg-purple-800 transition shadow-lg hover:shadow-purple-300">
+                <i class="fas fa-redo mr-2"></i> Restart Exam
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // --- 1. QUESTIONS ARRAY (GENERATE EXACTLY 144 QUESTIONS HERE) ---
+        const rawQuizData = [
+            {"id": 1, "question": "VAP is a type of nosocomial pneumonia that develops in patients ventilated for how long?", "options": ["More than 6 hours", "More than 12 hours", "More than 48 hours", "More than 30 days"], "correct": 2, "rationale": "VAP develops in patients receiving mechanical ventilation for more than 48 hours."},
+            {"id": 2, "question": "VAP is defined as a pulmonary infection occurring how long after endotracheal intubation?", "options": ["6 hours or more", "48 hours or more", "12 hours or more", "7 days or more only"], "correct": 1, "rationale": "VAP is a pulmonary infection occurring 48 hours or more after intubation."},
+            {"id": 3, "question": "What should be true at the time of intubation for VAP to be diagnosed?", "options": ["There is evidence of pneumonia", "There is a positive culture", "There is no evidence of pneumonia", "There is a fever"], "correct": 2, "rationale": "At intubation there should be no evidence of pneumonia."},
+            {"id": 4, "question": "Ventilated patients have what increased risk of pneumonia compared with non-ventilated patients?", "options": ["1.1 to 1.5 fold", "20 to 30 fold", "50 to 100 fold", "3 to 10 fold"], "correct": 3, "rationale": "They have a 3 to 10 fold increased risk."},
+            {"id": 5, "question": "Early-onset VAP occurs how long after intubation?", "options": ["48 to 96 hours", "Less than 12 hours", "More than 96 hours", "More than 10 days"], "correct": 0, "rationale": "Early-onset VAP occurs 48 to 96 hours after intubation."},
+            {"id": 6, "question": "Early-onset VAP is usually associated with which organisms?", "options": ["Antibiotic-resistant organisms", "Viruses only", "Antibiotic-susceptible organisms", "Fungi only"], "correct": 2, "rationale": "Early VAP is usually associated with antibiotic-susceptible organisms."},
+            {"id": 7, "question": "Which organism is common in early-onset VAP?", "options": ["Pseudomonas aeruginosa", "Streptococcus pneumoniae", "Acinetobacter species", "Enterobacter species"], "correct": 1, "rationale": "Early organisms include Staphylococcus aureus, Streptococcus pneumoniae, Haemophilus influenzae, Proteus, Serratia, Klebsiella and E. coli."},
+            {"id": 8, "question": "Which gram-negative coccobacillus is a common cause of early VAP?", "options": ["MRSA", "Pseudomonas aeruginosa", "Acinetobacter species", "Haemophilus influenzae"], "correct": 3, "rationale": "Haemophilus influenzae is in the early-onset list."},
+            {"id": 9, "question": "Late-onset VAP occurs how long after intubation?", "options": ["48 to 96 hours", "Less than 48 hours", "Exactly 24 hours", "More than 96 hours"], "correct": 3, "rationale": "Late-onset VAP occurs more than 96 hours after intubation."},
+            {"id": 10, "question": "Late-onset VAP is more commonly associated with which organisms?", "options": ["Antibiotic-resistant organisms", "Antibiotic-susceptible organisms", "Viral organisms only", "Normal flora only"], "correct": 0, "rationale": "Late VAP is more commonly associated with antibiotic-resistant organisms."},
+            {"id": 11, "question": "Which organism is common in late-onset VAP?", "options": ["MRSA", "Streptococcus pneumoniae", "Haemophilus influenzae", "Escherichia coli"], "correct": 0, "rationale": "Late organisms include Pseudomonas aeruginosa, MRSA, Acinetobacter and Enterobacter species."},
+            {"id": 12, "question": "When should VAP prevention interventions begin?", "options": ["After 48 hours", "At the time of intubation or before", "After 96 hours", "After extubation"], "correct": 1, "rationale": "Prevention begins at intubation or, whenever possible, before."},
+            {"id": 13, "question": "Bacterial colonization refers to what?", "options": ["The presence of bacteria with active infection", "The presence of bacteria without an active host response", "The presence of viruses in the lungs", "The absence of any bacteria"], "correct": 1, "rationale": "Colonization is bacteria present without an active host response."},
+            {"id": 14, "question": "Which source can colonize the lungs in VAP?", "options": ["Skin of the foot", "Hair", "Dental plaque", "Nails"], "correct": 2, "rationale": "Sources include oropharynx, sinuses, nares, dental plaque, GI tract, patient contact and ventilator circuit."},
+            {"id": 15, "question": "The ETT provides what for colonized bacteria?", "options": ["A direct route to the lower respiratory tract", "A barrier against entry", "A filter for secretions", "A humidifier"], "correct": 0, "rationale": "The ETT provides a direct route for bacteria to enter the lower respiratory tract."},
+            {"id": 16, "question": "Where do secretions accumulate on the ETT?", "options": ["Below the carina", "Inside the bronchi only", "Above the cuff", "At the connector only"], "correct": 2, "rationale": "Upper airway and oral secretions accumulate above the ETT cuff."},
+            {"id": 17, "question": "How early may biofilm formation begin after intubation?", "options": ["12 hours", "2 hours", "3 days", "2 weeks"], "correct": 0, "rationale": "Biofilm may begin as early as 12 hours after intubation."},
+            {"id": 18, "question": "Which action may dislodge biofilm?", "options": ["Oral care with water", "Endotracheal suctioning", "Head elevation", "Hand washing"], "correct": 1, "rationale": "Biofilm may be dislodged by saline instillation, suctioning, coughing and ETT repositioning."},
+            {"id": 19, "question": "Bypassing the upper airway reduces the body's ability to do what?", "options": ["Produce surfactant", "Filter and humidify inspired air", "Produce mucus", "Conduct oxygen"], "correct": 1, "rationale": "It reduces filtering and humidification of inspired air."},
+            {"id": 20, "question": "What effect does the ETT have on the cough reflex?", "options": ["It may reduce or eliminate it", "It strengthens it", "It has no effect", "It makes it voluntary only"], "correct": 0, "rationale": "The presence of an ETT may reduce or eliminate the cough reflex."},
+            {"id": 21, "question": "Why is mucociliary clearance impaired?", "options": ["Excess humidification", "High oxygen", "Mucosal injury during intubation", "Low sedation"], "correct": 2, "rationale": "Mucociliary clearance is impaired because of mucosal injury during intubation."},
+            {"id": 22, "question": "Microaspiration involves what?", "options": ["Large volumes of vomit entering the lungs", "Inhaled dust particles", "Blood entering the lungs", "Colonized secretions entering the lower respiratory tract around the cuff"], "correct": 3, "rationale": "Microaspiration of colonized secretions from the airways is an important mechanism of VAP."},
+            {"id": 23, "question": "Why is aspiration of gastric contents a cause of VAP?", "options": ["The stomach produces surfactant", "The stomach is sterile", "The stomach blocks reflux", "The stomach can serve as a reservoir for bacteria"], "correct": 3, "rationale": "The stomach acts as a bacterial reservoir."},
+            {"id": 24, "question": "How do NG and OG tubes affect the gastroesophageal sphincter?", "options": ["They strengthen it", "They close it", "They have no effect", "They interfere with its normal function"], "correct": 3, "rationale": "They interfere with the sphincter and may increase reflux."},
+            {"id": 25, "question": "Enteral feeding may increase which gastric measures?", "options": ["Gastric acid only", "Gastric motility only", "Gastric pH and volume", "Gastric emptying only"], "correct": 2, "rationale": "Enteral feeding may increase gastric pH and volume promoting colonization."},
+            {"id": 26, "question": "VAP diagnosis is usually based on what?", "options": ["Chest X-ray alone", "Clinical, microbiological and radiological findings", "Culture alone", "Fever alone"], "correct": 1, "rationale": "Diagnosis combines clinical, microbiological and radiological findings."},
+            {"id": 27, "question": "Which invasive investigation may be used in VAP diagnosis?", "options": ["Colonoscopy", "Bronchoscopy", "Cystoscopy", "Laparoscopy"], "correct": 1, "rationale": "Invasive investigations such as bronchoscopy may be used."},
+            {"id": 28, "question": "Which finding may suggest VAP clinically?", "options": ["Bradypnea", "Hypertension", "Normal WBC count", "Change in respiratory secretions"], "correct": 3, "rationale": "Findings include fever or hypothermia, change in secretions, cough, apnea or bradycardia, tachypnea and leukocytosis."},
+            {"id": 29, "question": "What is the approximate normal WBC range?", "options": ["1,000 to 2,000 cells/mm3", "20,000 to 30,000 cells/mm3", "4,500 to 11,000 cells/mm3", "50,000 to 60,000 cells/mm3"], "correct": 2, "rationale": "The lecture gives approximately 4,500 to 11,000 cells/mm3."},
+            {"id": 30, "question": "Which specimen is used in microbiological diagnosis?", "options": ["Tracheal aspirate", "Urine", "Stool", "Saliva swab only"], "correct": 0, "rationale": "Specimens include blood, sputum, tracheal aspirates and pleural fluid cultures."},
+            {"id": 31, "question": "What are microbiological results alone?", "options": ["Sufficient to diagnose VAP", "Not sufficient to diagnose VAP", "The only needed finding", "Always negative"], "correct": 1, "rationale": "Microbiological results alone are not sufficient but help select antibiotics."},
+            {"id": 32, "question": "What can culture and sensitivity results guide?", "options": ["Selection of appropriate antibiotic therapy", "Setting of the ventilator", "Choice of feeding route", "Cuff pressure"], "correct": 0, "rationale": "They are useful in selecting antibiotics."},
+            {"id": 33, "question": "Which finding on chest radiography is commonly used in VAP diagnosis?", "options": ["A normal lung field", "A new or progressive pulmonary infiltrate", "A clear costophrenic angle", "A normal cardiac shadow"], "correct": 1, "rationale": "A new or progressive infiltrate is commonly used."},
+            {"id": 34, "question": "Why should chest X-ray alone not diagnose VAP?", "options": ["It is too costly", "Findings are not sufficiently reproducible", "It is too fast", "It is always normal"], "correct": 1, "rationale": "Radiographic findings are not sufficiently reproducible."},
+            {"id": 35, "question": "Which condition can cause pulmonary infiltrates besides VAP?", "options": ["Atelectasis", "Hypertension", "Gastritis", "Anemia"], "correct": 0, "rationale": "Other causes include atelectasis, aspiration, embolism, edema, alveolar hemorrhage, infarction and ARDS."},
+            {"id": 36, "question": "Which category is NOT a main VAP risk factor category?", "options": ["Host-related factors", "Device-related factors", "Environment-related factors", "Personnel-related factors"], "correct": 2, "rationale": "The three categories are host, device and personnel related."},
+            {"id": 37, "question": "Which is a host-related risk factor?", "options": ["Supine body position", "Ventilator circuit", "Improper handwashing", "Orogastric tube"], "correct": 0, "rationale": "Host factors include older age, immunosuppression, COPD, ARDS, supine position, decreased consciousness and multiple intubations."},
+            {"id": 38, "question": "Which is a device-related risk factor?", "options": ["Older age", "COPD", "Immunosuppression", "Nasogastric tube"], "correct": 3, "rationale": "Device factors are the ETT, circuits and NG or OG tubes."},
+            {"id": 39, "question": "Which is a personnel-related risk factor?", "options": ["Immunosuppression", "Multiple intubations", "Decreased consciousness", "Failure to change gloves between patients"], "correct": 3, "rationale": "Personnel factors include improper handwashing and failure to change gloves or use PPE."},
+            {"id": 40, "question": "How many elements does the VAP bundle have?", "options": ["3", "8", "5", "12"], "correct": 1, "rationale": "The lecture lists eight elements of the VAP bundle."},
+            {"id": 41, "question": "Subglottic suction tubes are used when ventilation is expected for how long?", "options": ["More than 72 hours", "More than 6 hours", "More than 12 hours", "More than 1 hour"], "correct": 0, "rationale": "Subglottic suction tubes are used when ventilation is anticipated for more than 72 hours."},
+            {"id": 42, "question": "Which intubation route is preferred in the bundle?", "options": ["Orotracheal", "Nasotracheal", "Cricothyroid", "Transtracheal"], "correct": 0, "rationale": "Mechanically ventilated patients should be intubated using an orotracheal tube."},
+            {"id": 43, "question": "What cuff pressure range should be maintained?", "options": ["5 to 10 cmH2O", "40 to 50 cmH2O", "60 to 80 cmH2O", "20 to 30 cmH2O"], "correct": 3, "rationale": "Cuff pressure is maintained between 20 and 30 cmH2O."},
+            {"id": 44, "question": "What is the optimal cuff pressure?", "options": ["About 5 cmH2O", "About 45 cmH2O", "About 60 cmH2O", "About 25 cmH2O"], "correct": 3, "rationale": "The optimal cuff pressure is approximately 25 cmH2O."},
+            {"id": 45, "question": "How often should cuff pressure be measured?", "options": ["At least every 4 to 6 hours", "Once daily", "Every 24 hours", "Once weekly"], "correct": 0, "rationale": "Cuff pressure is measured at least every 4 to 6 hours."},
+            {"id": 46, "question": "When should cuff pressure be reassessed besides routine?", "options": ["After feeding", "After bathing only", "After patient transfer or mobilization", "After visitors"], "correct": 2, "rationale": "It is reassessed after significant movement such as transfer or mobilization."},
+            {"id": 47, "question": "Which sedation practice is part of the bundle?", "options": ["Continuous deep sedation", "A daily sedation hold", "Sedation increase at night", "Sedation by family request"], "correct": 1, "rationale": "A daily sedation hold is performed unless contraindicated."},
+            {"id": 48, "question": "Which scale can be used to target sedation?", "options": ["Glasgow Coma Scale", "Braden Scale", "Richmond Agitation-Sedation Scale", "Apgar score"], "correct": 2, "rationale": "Sedation may be managed per a targeted RASS."},
+            {"id": 49, "question": "Which position is recommended for ventilated patients?", "options": ["Supine flat", "Prone", "Trendelenburg", "Semi-recumbent"], "correct": 3, "rationale": "Patients are nursed semi-recumbent unless contraindicated."},
+            {"id": 50, "question": "When should ventilator tubing be changed?", "options": ["Every day", "Every 12 hours", "Every shift", "When visibly soiled or per manufacturer"], "correct": 3, "rationale": "Tubing is not changed routinely, only when indicated such as visible soiling."},
+            {"id": 51, "question": "Stress ulcer prophylaxis should be prescribed for which patients?", "options": ["Those at high risk of upper GI bleeding", "All ventilated patients", "All patients over 40", "Only fed patients"], "correct": 0, "rationale": "SUP is used judiciously only for high risk patients."},
+            {"id": 52, "question": "When should the need for SUP be reviewed?", "options": ["Never", "Only at discharge", "Regularly, especially once enteral feeding is established", "Only after bleeding"], "correct": 2, "rationale": "SUP need is reviewed regularly particularly when feeding is established."},
+            {"id": 53, "question": "Which VAE criterion is listed first?", "options": ["Fever above 38 degrees", "Positive blood culture", "Deterioration in respiratory status after stability or improvement", "New chest infiltrate"], "correct": 2, "rationale": "The first criterion is deterioration in respiratory status after a period of stability or improvement."},
+            {"id": 54, "question": "VAE is defined by sustained deterioration in what?", "options": ["Blood pressure", "Oxygenation", "Heart rate", "Consciousness"], "correct": 1, "rationale": "VAE includes conditions causing significant sustained deterioration in oxygenation."},
+            {"id": 55, "question": "VAE definition includes an increase in daily minimum FiO2 of what?", "options": ["More than 5%", "More than 20%", "More than 2%", "More than 50%"], "correct": 1, "rationale": "It is a greater than 20% increase in the daily minimum FiO2."},
+            {"id": 56, "question": "VAE definition includes an increase in daily minimum PEEP of what?", "options": ["At least 1 cmH2O", "At least 10 cmH2O", "At least 20 cmH2O", "At least 3 cmH2O"], "correct": 3, "rationale": "It is an increase of at least 3 cmH2O in daily minimum PEEP."},
+            {"id": 57, "question": "The date of event is defined as what?", "options": ["The day all criteria are met", "The first day of worsening oxygenation", "The day of intubation", "The day of discharge"], "correct": 1, "rationale": "The date of event is the first calendar day on which the PEEP or FiO2 thresholds are exceeded."},
+            {"id": 58, "question": "The date of event is not which day?", "options": ["The date when all VAE criteria are finally met", "The first day of the worsening period", "Day 1 of the 2 day period", "The day thresholds first increase"], "correct": 0, "rationale": "The date of event is not the day all criteria are finally met."},
+            {"id": 59, "question": "How long is the stable period before worsening in the date of event definition?", "options": ["At least 2 days", "At least 1 hour", "At least 12 hours", "At least 30 days"], "correct": 0, "rationale": "Day 1 of at least 2 days of worsening follows at least 2 days of stability or improvement."},
+            {"id": 60, "question": "How long is the VAE window?", "options": ["5 days", "2 days", "10 days", "30 days"], "correct": 0, "rationale": "The VAE window is usually 5 days."},
+            {"id": 61, "question": "The VAE window includes which days?", "options": ["2 days before, the event day and 2 days after", "5 days before the event", "5 days after the event", "The event day only"], "correct": 0, "rationale": "The window is 2 days before plus event day plus 2 days after."},
+            {"id": 62, "question": "Daily minimum PEEP is the lowest PEEP maintained for how long?", "options": ["More than 1 hour", "More than 1 minute", "More than 12 hours", "More than 24 hours"], "correct": 0, "rationale": "It is the lowest set PEEP maintained for more than 1 hour in a calendar day."},
+            {"id": 63, "question": "Daily minimum PEEP values may range from what?", "options": ["10 to 20 cmH2O", "30 to 40 cmH2O", "50 to 60 cmH2O", "0 to 5 cmH2O"], "correct": 3, "rationale": "Values may be 0 to 5 cmH2O."},
+            {"id": 64, "question": "Daily minimum FiO2 is the lowest FiO2 maintained for how long?", "options": ["More than 1 hour", "More than 10 minutes", "More than 12 hours", "More than 2 days"], "correct": 0, "rationale": "It is the lowest set FiO2 maintained for more than 1 hour."},
+            {"id": 65, "question": "Which organization changed surveillance from VAP to VAE?", "options": ["The CDC", "The WHO", "The FDA", "The ICN"], "correct": 0, "rationale": "The change was introduced by the Centers for Disease Control and Prevention."},
+            {"id": 66, "question": "In which year did the shift to VAE start?", "options": ["1993", "2003", "2023", "2013"], "correct": 3, "rationale": "The shift started in 2013."},
+            {"id": 67, "question": "Why was VAP surveillance limited?", "options": ["It was too objective", "It excluded pneumonia", "Diagnosis is subjective with no gold standard", "It was electronic"], "correct": 2, "rationale": "VAP diagnosis is subjective and may be overdiagnosed."},
+            {"id": 68, "question": "Which tool identifies VAE?", "options": ["The NHSN VAE Calculator", "The APACHE score", "The SOFA score", "The Braden scale"], "correct": 0, "rationale": "The NHSN Ventilator-Associated Event Calculator provided by the CDC identifies VAE."},
+            {"id": 69, "question": "Which patients are excluded from VAE surveillance?", "options": ["Patients on CPAP", "Patients with tracheostomy", "Patients on HFV or ECMO", "Patients on BiPAP"], "correct": 2, "rationale": "Patients on HFV or ECMO are excluded."},
+            {"id": 70, "question": "What percent of clinically diagnosed VAP cases meet VAE criteria?", "options": ["About 40%", "About 4%", "About 90%", "About 100%"], "correct": 0, "rationale": "Only about 40% of clinically diagnosed VAP cases meet VAE criteria."},
+            {"id": 71, "question": "VAT is characterized by what?", "options": ["Absence of radiological lung infiltrates", "Presence of lung infiltrates", "Absence of respiratory secretions", "Presence of pleural effusion"], "correct": 0, "rationale": "Unlike pneumonia, VAT has no radiological infiltrates."},
+            {"id": 72, "question": "Which organism may cause VAT as a multidrug-resistant organism?", "options": ["Pseudomonas aeruginosa", "Streptococcus pyogenes", "Candida albicans", "Mycoplasma"], "correct": 0, "rationale": "VAT may be caused by multidrug-resistant organisms such as Pseudomonas aeruginosa."},
+            {"id": 73, "question": "Fluid overload may cause what?", "options": ["Dry lungs", "Improved oxygenation", "Pulmonary edema and worsening oxygenation", "Lower airway pressure"], "correct": 2, "rationale": "Excess fluid may cause pulmonary edema."},
+            {"id": 74, "question": "Ventilator-induced lung injury is associated with what?", "options": ["High tidal volumes or airway pressures", "Low tidal volumes", "Low PEEP only", "Low FiO2"], "correct": 0, "rationale": "VILI occurs especially with high tidal volumes or airway pressures."},
+            {"id": 75, "question": "Which are less common non-infectious causes of VAE?", "options": ["Fluid overload", "Mucous plugging and pulmonary embolism", "ARDS", "Atelectasis"], "correct": 1, "rationale": "Mucous plugging and pulmonary embolism are less common causes."},
+            {"id": 76, "question": "How many tiers does VAE classification have?", "options": ["3", "2", "4", "6"], "correct": 0, "rationale": "VAE has three tiers: VAC, IVAC and PVAP."},
+            {"id": 77, "question": "What does Tier 1 VAC stand for?", "options": ["Ventilator-Associated Complication", "Ventilator-Acquired Cough", "Ventilator-Associated Condition", "Ventilator-Associated Collapse"], "correct": 2, "rationale": "Tier 1 is Ventilator-Associated Condition."},
+            {"id": 78, "question": "What does Tier 2 IVAC stand for?", "options": ["Invasive Ventilator-Associated Condition", "Infection-Related Ventilator-Associated Complication", "Intubation Variable Associated Complication", "Infection Variable Associated Condition"], "correct": 1, "rationale": "Tier 2 is Infection-Related Ventilator-Associated Complication."},
+            {"id": 79, "question": "What does Tier 3 PVAP stand for?", "options": ["Prolonged Ventilator-Associated Pneumonia", "Primary VAP", "Possible or Probable VAP", "Persistent VAP"], "correct": 2, "rationale": "Tier 3 is Possible or Probable VAP."},
+            {"id": 80, "question": "VAC requires at least how many days of stable or improving status?", "options": ["2 days", "1 hour", "6 hours", "10 days"], "correct": 0, "rationale": "VAC requires 2 days of stability followed by 2 days of worsening oxygenation."},
+            {"id": 81, "question": "VAC FiO2 criterion is an increase in daily minimum FiO2 of what?", "options": ["At least 0.02", "At least 0.50", "At least 0.20", "At least 0.80"], "correct": 2, "rationale": "FiO2 increase of at least 0.20 sustained 2 calendar days."},
+            {"id": 82, "question": "Is the cause of hypoxemia considered in Tier 1?", "options": ["Yes always", "Only infection", "Only fluid overload", "No"], "correct": 3, "rationale": "The cause of hypoxemia is not considered at Tier 1."},
+            {"id": 83, "question": "IVAC requires temperature above or below which values?", "options": ["Above 40 or below 30 degrees C", "Above 37 or below 35 degrees C", "Above 38 or below 36 degrees C", "Above 39 or below 34 degrees C"], "correct": 2, "rationale": "Temperature above 38 degrees C or below 36 degrees C."},
+            {"id": 84, "question": "IVAC requires white blood cell count of what?", "options": ["20,000 or more or 10,000 or less", "8,000 or more or 6,000 or less", "12,000 or more or 4,000 or less", "15,000 or more or 7,000 or less"], "correct": 2, "rationale": "WBC 12,000 or more or 4,000 or less cells/mm3."},
+            {"id": 85, "question": "How long must the new antimicrobial be continued for IVAC?", "options": ["1 day", "4 or more days", "2 hours", "30 days"], "correct": 1, "rationale": "A new antimicrobial agent is started and continued for at least 4 days."},
+            {"id": 86, "question": "Evidence of infection for IVAC must occur when?", "options": ["Within 2 days before or after VAC onset", "Within 10 days before VAC", "Within 30 days after VAC", "Any time during stay"], "correct": 0, "rationale": "Findings occur within 2 days before or after VAC onset."},
+            {"id": 87, "question": "PVAP requires that the patient first meet which criteria?", "options": ["VAC only", "Neither", "IVAC", "VAE only"], "correct": 2, "rationale": "The patient must first meet IVAC criteria."},
+            {"id": 88, "question": "Which finding is used for Possible VAP?", "options": ["Purulent respiratory secretions", "A negative culture", "Normal secretions", "Absent cough"], "correct": 0, "rationale": "Possible VAP includes purulent secretions or a positive respiratory culture."},
+            {"id": 89, "question": "Probable VAP requires what?", "options": ["Fever alone", "Purulent secretions and a culture meeting quantitative thresholds", "Chest film alone", "Cough alone"], "correct": 1, "rationale": "Probable VAP needs purulent secretions and a culture meeting thresholds."},
+            {"id": 90, "question": "Which test may provide additional evidence for Probable VAP?", "options": ["Negative urine test", "Normal chest film", "Positive Legionella diagnostic test", "Normal WBC"], "correct": 2, "rationale": "Additional evidence includes endotracheal aspirate, BAL, lung tissue, protected brush, pleural fluid, histopathology, Legionella and viral tests."},
+            {"id": 91, "question": "VAE management focuses on which area?", "options": ["Prevention, early detection, monitoring and treatment", "Treatment only", "Diagnosis only", "Surveillance only"], "correct": 0, "rationale": "Management focuses on prevention, early detection, close monitoring and appropriate treatment."},
+            {"id": 92, "question": "Which surveillance method detects VAEs early?", "options": ["Paper charts", "Annual audits", "Patient reports", "Electronic surveillance systems"], "correct": 3, "rationale": "Electronic systems are used for early detection."},
+            {"id": 93, "question": "Which ventilation strategy should be avoided whenever possible?", "options": ["Intubation and reintubation", "Oxygen therapy", "Sedation holds", "Mobility"], "correct": 0, "rationale": "Avoid intubation and prevent reintubation whenever possible."},
+            {"id": 94, "question": "Which noninvasive support may be used when safe?", "options": ["Hyperbaric oxygen", "ECMO", "High-flow nasal oxygen or NIPPV", "Tracheostomy always"], "correct": 2, "rationale": "HFNO or NIPPV when safe and appropriate."},
+            {"id": 95, "question": "For how long expected ventilation are subglottic drainage tubes used?", "options": ["More than 1 hour", "More than 6 hours", "More than 1 year", "More than 48 to 72 hours"], "correct": 3, "rationale": "Used when ventilation is expected for more than 48 to 72 hours."},
+            {"id": 96, "question": "What tidal volume is recommended in lung-protective ventilation?", "options": ["12 to 15 mL/kg", "20 to 30 mL/kg", "1 to 2 mL/kg", "4 to 8 mL/kg predicted body weight"], "correct": 3, "rationale": "The lecture recommends 4 to 8 mL/kg predicted body weight."},
+            {"id": 97, "question": "Increasing tidal volume above what may increase VAE risk?", "options": ["2 mL/kg", "20 mL/kg", "50 mL/kg", "6 mL/kg predicted body weight"], "correct": 3, "rationale": "Increasing tidal volume above 6 mL/kg may increase VAE risk."},
+            {"id": 98, "question": "Which fluid strategy reduces VAE risk?", "options": ["Liberal fluid administration", "Conservative fluid management", "Routine large boluses", "Unrestricted transfusion"], "correct": 1, "rationale": "Avoid unnecessary fluids and use restrictive transfusion."},
+            {"id": 99, "question": "Which sedatives should be minimized?", "options": ["Dexmedetomidine", "Benzodiazepines and opioids", "Propofol", "Ketamine only"], "correct": 1, "rationale": "Minimize benzodiazepines and opioids; dexmedetomidine and propofol are alternatives."},
+            {"id": 100, "question": "Which are alternative sedatives?", "options": ["Diazepam and lorazepam", "Morphine and fentanyl", "Midazolam and morphine", "Dexmedetomidine and propofol"], "correct": 3, "rationale": "Alternatives may include dexmedetomidine and propofol."},
+            {"id": 101, "question": "How does deep sedation raise VAE risk?", "options": ["It prolongs ventilation and increases atelectasis", "It shortens ventilation", "It clears secretions", "It prevents aspiration"], "correct": 0, "rationale": "Deep sedation prolongs ventilation, increases atelectasis and aspiration and reduces secretion clearance."},
+            {"id": 102, "question": "What do SATs and SBTs do?", "options": ["Reduce sedation and assess readiness for extubation", "Increase sedation", "Delay extubation", "Prevent weaning"], "correct": 0, "rationale": "They reduce sedation duration and assess readiness for extubation."},
+            {"id": 103, "question": "Which oral care is preferred?", "options": ["Chlorhexidine daily", "Antibiotic mouthwash", "Oral care without chlorhexidine", "No oral care"], "correct": 2, "rationale": "Oral care without chlorhexidine is preferred."},
+            {"id": 104, "question": "Which suction system is used in airway management?", "options": ["Open suction only", "No suction", "Manual suction only", "Closed-suction systems"], "correct": 3, "rationale": "Use closed-suction systems."},
+            {"id": 105, "question": "Which water should rinse reusable respiratory equipment?", "options": ["Tap water", "Distilled tap water", "Boiled water", "Sterile water"], "correct": 3, "rationale": "Sterile water is used."},
+            {"id": 106, "question": "When should the ventilator circuit be changed?", "options": ["Only when soiled, malfunctioning or per manufacturer", "Every day", "Every 8 hours", "Every week routinely"], "correct": 0, "rationale": "Do not change routinely; change only if visibly soiled or malfunctioning."},
+            {"id": 107, "question": "To what angle is the head of bed elevated?", "options": ["0 to 10 degrees", "30 to 45 degrees", "60 to 90 degrees", "Flat"], "correct": 1, "rationale": "Head of bed is elevated 30 to 45 degrees."},
+            {"id": 108, "question": "Which nutrition is preferred?", "options": ["Early enteral nutrition", "Early parenteral nutrition", "No nutrition", "Late parenteral nutrition"], "correct": 0, "rationale": "Early enteral nutrition is preferred over parenteral."},
+            {"id": 109, "question": "Is routine monitoring of gastric residual volume recommended?", "options": ["Yes", "Every hour", "Every 24 hours", "No"], "correct": 3, "rationale": "Routine GRV monitoring before enteral feeding is not recommended."},
+            {"id": 110, "question": "Does routine stress ulcer prophylaxis reduce VAE?", "options": ["No, though it may reduce GI bleeding", "Yes and also reduces bleeding", "Yes and increases bleeding", "No and increases VAE"], "correct": 0, "rationale": "Routine SUP does not reduce VAE although it may reduce GI bleeding."},
+            {"id": 111, "question": "When is post-pyloric feeding considered?", "options": ["Normal tolerance", "Low aspiration risk", "Gastric intolerance or high aspiration risk", "Oral feeding"], "correct": 2, "rationale": "Post-pyloric feeding is considered in gastric intolerance or high aspiration risk."},
+            {"id": 112, "question": "Selective decontamination may be considered in ICUs with what?", "options": ["Low prevalence of antibiotic-resistant organisms", "High prevalence of resistant organisms", "Any prevalence", "No ICU"], "correct": 0, "rationale": "It may be considered where resistance prevalence is low."},
+            {"id": 113, "question": "Probiotics are not recommended for which patients?", "options": ["High-risk patients", "Healthy patients", "Outpatients", "Children only"], "correct": 0, "rationale": "Probiotics are not recommended for high-risk patients."},
+            {"id": 114, "question": "Possible complications of probiotics include what?", "options": ["Hypertension", "Bacteremia or fungemia", "Diabetes", "Fracture"], "correct": 1, "rationale": "Possible complications are bacteremia or fungemia."},
+            {"id": 115, "question": "Which antibiotic is used when MRSA is suspected?", "options": ["Penicillin", "Amoxicillin", "Vancomycin", "Ceftriaxone"], "correct": 2, "rationale": "Vancomycin may be used when MRSA is suspected."},
+            {"id": 116, "question": "What does targeted antibiotic therapy do?", "options": ["Starts random antibiotics", "Adjusts antibiotics to the organism and sensitivity results", "Stops antibiotics", "Widens the spectrum"], "correct": 1, "rationale": "Targeted therapy narrows the spectrum according to culture and sensitivity."},
+            {"id": 117, "question": "What does the A in the ABCDEF bundle stand for?", "options": ["Airway management", "Antibiotic therapy", "Aspiration prevention", "Assess, prevent and manage pain"], "correct": 3, "rationale": "A is Assess, Prevent and Manage Pain."},
+            {"id": 118, "question": "Which tool assesses pain in the ABCDEF bundle?", "options": ["CAM-ICU", "RASS", "Numeric Rating Scale", "GCS"], "correct": 2, "rationale": "Validated pain tools include the NRS and CCOT."},
+            {"id": 119, "question": "What does B stand for in the ABCDEF bundle?", "options": ["Bedside monitoring", "Bundle compliance", "Blood cultures", "Both spontaneous awakening and breathing trials"], "correct": 3, "rationale": "B is Both Spontaneous Awakening and Breathing Trials."},
+            {"id": 120, "question": "What does C stand for in the ABCDEF bundle?", "options": ["Cuff pressure", "Circuit change", "Choice of analgesia and sedation", "Chest physiotherapy"], "correct": 2, "rationale": "C is Choice of Analgesia and Sedation."},
+            {"id": 121, "question": "What does D stand for in the ABCDEF bundle?", "options": ["Drug dosing", "Diagnosis", "Decontamination", "Delirium assessment, prevention and management"], "correct": 3, "rationale": "D is Delirium: Assess, Prevent and Manage."},
+            {"id": 122, "question": "Which tool assesses delirium?", "options": ["CAM-ICU", "NRS", "RASS", "CCOT"], "correct": 0, "rationale": "Validated tools include CAM-ICU and ICDSC."},
+            {"id": 123, "question": "What does E stand for in the ABCDEF bundle?", "options": ["Enteral feeding", "Extubation", "Education", "Early mobility and exercise"], "correct": 3, "rationale": "E is Early Mobility and Exercise."},
+            {"id": 124, "question": "What does F stand for in the ABCDEF bundle?", "options": ["Fluid management", "Fever control", "Family engagement and empowerment", "Fall prevention"], "correct": 2, "rationale": "F is Family Engagement and Empowerment."},
+            {"id": 125, "question": "VAP develops in patients ventilated for more than 48 hours.", "options": ["True", "False"], "correct": 0, "rationale": "It is nosocomial pneumonia developing after more than 48 hours of ventilation."},
+            {"id": 126, "question": "Early-onset VAP is usually associated with antibiotic-resistant organisms.", "options": ["True", "False"], "correct": 1, "rationale": "Early VAP is usually associated with antibiotic-susceptible organisms."},
+            {"id": 127, "question": "Biofilm may form on the ETT as early as 12 hours after intubation.", "options": ["True", "False"], "correct": 0, "rationale": "The lecture states this."},
+            {"id": 128, "question": "Nasogastric tubes can increase gastrointestinal reflux.", "options": ["True", "False"], "correct": 0, "rationale": "They interfere with the gastroesophageal sphincter."},
+            {"id": 129, "question": "Chest X-ray alone is sufficient to diagnose VAP.", "options": ["True", "False"], "correct": 1, "rationale": "Radiographic findings are not sufficiently reproducible."},
+            {"id": 130, "question": "Improper handwashing is a personnel-related risk factor for VAP.", "options": ["True", "False"], "correct": 0, "rationale": "It is a listed personnel factor."},
+            {"id": 131, "question": "Ventilator tubing should be changed routinely every day.", "options": ["True", "False"], "correct": 1, "rationale": "It is changed only when indicated."},
+            {"id": 132, "question": "The VAE window is 5 days.", "options": ["True", "False"], "correct": 0, "rationale": "It is 2 days before, the event day and 2 days after."},
+            {"id": 133, "question": "VAE surveillance includes patients on ECMO.", "options": ["True", "False"], "correct": 1, "rationale": "Patients on HFV or ECMO are excluded."},
+            {"id": 134, "question": "VAT is characterized by absence of radiological lung infiltrates.", "options": ["True", "False"], "correct": 0, "rationale": "This distinguishes it from pneumonia."},
+            {"id": 135, "question": "IVAC requires a new antimicrobial continued for 4 or more days.", "options": ["True", "False"], "correct": 0, "rationale": "It is part of the IVAC criteria."},
+            {"id": 136, "question": "Probable VAP requires only a positive culture without purulent secretions.", "options": ["True", "False"], "correct": 1, "rationale": "It requires purulent secretions and a culture meeting thresholds."},
+            {"id": 137, "question": "Chlorhexidine oral care is preferred in the VAE guidance.", "options": ["True", "False"], "correct": 1, "rationale": "Oral care without chlorhexidine is preferred."},
+            {"id": 138, "question": "Routine monitoring of gastric residual volume is recommended.", "options": ["True", "False"], "correct": 1, "rationale": "It is not recommended."},
+            {"id": 139, "question": "The head of the bed should be elevated to 30 to 45 degrees.", "options": ["True", "False"], "correct": 0, "rationale": "This is part of early mobility and positioning."},
+            {"id": 140, "question": "Early parenteral nutrition is recommended.", "options": ["True", "False"], "correct": 1, "rationale": "Early enteral nutrition is preferred."},
+            {"id": 141, "question": "Daily spontaneous awakening trials are part of the bundle.", "options": ["True", "False"], "correct": 0, "rationale": "They are done with spontaneous breathing trials."},
+            {"id": 142, "question": "Fluid overload can lead to pulmonary edema and VAE.", "options": ["True", "False"], "correct": 0, "rationale": "Excess fluid worsens oxygenation."},
+            {"id": 143, "question": "Cuff pressure should be maintained between 20 and 30 cmH2O.", "options": ["True", "False"], "correct": 0, "rationale": "The optimal is about 25 cmH2O."},
+            {"id": 144, "question": "The date of event is the day all VAE criteria are finally met.", "options": ["True", "False"], "correct": 1, "rationale": "It is the first day of worsening oxygenation."}
+        ];
+
+        // --- 2. SHUFFLE & RENDER LOGIC (DO NOT EDIT) ---
+        const quizData = rawQuizData.map(q => {
+            const opts = q.options.map((text, i) => ({ text, isCorrect: i === q.correct }));
+            for (let i = opts.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [opts[i], opts[j]] = [opts[j], opts[i]];
+            }
+            return { ...q, options: opts.map(o => o.text), correct: opts.findIndex(o => o.isCorrect) };
+        });
+
+        const container = document.getElementById('quiz-container');
+        let score = 0;
+        let answeredCount = 0;
+function renderQuiz() {
+            document.getElementById('total-display').innerText = `/ ${quizData.length}`;
+            container.innerHTML = quizData.map((q, index) => {
+                return `
+                <div class="card bg-purple-100 rounded-xl p-6 mb-6 border border-purple-300 shadow-sm">
+                    <div class="flex justify-between items-center mb-4 border-b border-purple-200 pb-3">
+                        <span class="bg-purple-700 text-white text-xs font-bold px-3 py-1 rounded-full">Question ${index + 1}</span>
+                        ${q.options.length === 2 ? '<span class="bg-fuchsia-700 text-white text-xs font-bold px-2 py-1 rounded-md">True/False</span>' : ''}
+                    </div>
+                    <h3 class="text-purple-950 font-bold mb-6 text-lg leading-relaxed font-cairo" style="direction: ltr; text-align: left;">${q.question}</h3>
+                    <div class="grid gap-3 ${q.options.length === 2 ? 'grid-cols-2' : ''}">
+                        ${q.options.map((opt, i) => `<button onclick="checkAnswer(${index}, ${i})" class="option-btn option-btn-${index} w-full text-left px-5 py-4 rounded-xl border border-purple-300 hover:bg-purple-200 hover:border-purple-500 focus:outline-none flex items-center justify-between group bg-purple-50"><span class="font-medium text-purple-900 group-hover:text-purple-950 font-sans">${opt}</span></button>`).join('')}
+                    </div>
+                    <div id="feedback-${index}" class="hidden-content mt-6 rounded-xl p-5 border animate-fade-in text-left">
+                        <p class="text-sm leading-relaxed"><strong>Rationale:</strong> ${q.rationale}</p>
+                    </div>
+                </div>`;
+            }).join('');
+        }
+
+        window.checkAnswer = function(qIndex, optIndex) {
+            const q = quizData[qIndex];
+            const feedback = document.getElementById(`feedback-${qIndex}`);
+            const btns = document.querySelectorAll(`.option-btn-${qIndex}`);
+            if (!feedback.classList.contains('hidden-content')) return;
+            feedback.classList.remove('hidden-content');
+            btns.forEach((btn, i) => {
+                btn.disabled = true;
+                if (i === q.correct) {
+                    btn.classList.add('correct-answer');
+                    btn.innerHTML += '<i class="fas fa-check float-right"></i>';
+                } else if (i === optIndex) {
+                    btn.classList.add('wrong-answer');
+                    btn.innerHTML += '<i class="fas fa-times float-right"></i>';
+                } else {
+                    btn.classList.add('opacity-50');
+                }
+            });
+            if (optIndex === q.correct) {
+                score++;
+                feedback.classList.add('correct-answer');
+            } else {
+                feedback.classList.add('wrong-answer');
+            }
+            answeredCount++;
+            if (answeredCount === quizData.length) {
+                document.getElementById('result-summary').classList.remove('hidden-content');
+                document.getElementById('score-display').innerText = score;
+                document.getElementById('score-message').innerText = (score / quizData.length * 100) >= 50 ? "Good Job!" : "Keep Studying";
+                setTimeout(() => window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' }), 500);
+            }
+        };
+
+        renderQuiz();
+    </script>
+</body>
+</html>
