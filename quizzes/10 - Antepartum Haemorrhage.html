@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quiz</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&family=Noto+Sans:wght@400;600;700&display=swap');
+        body { font-family: 'Noto Sans', 'Cairo', sans-serif; background-color: #ddd6fe; }
+        .card { transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); }
+        .card:hover { transform: translateY(-4px); box-shadow: 0 12px 20px -5px rgba(109, 40, 217, 0.15); }
+        .correct-answer { background-color: #dcfce7 !important; border-color: #22c55e !important; color: #15803d !important; }
+        .wrong-answer { background-color: #fee2e2 !important; border-color: #ef4444 !important; color: #b91c1c !important; }
+        .hidden-content { display: none; }
+        .option-btn { transition: all 0.2s; }
+        .option-btn:disabled { cursor: default; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+        .animate-fade-in { animation: fadeIn 0.3s ease-out forwards; }
+    </style>
+</head>
+<body class="pb-12 bg-violet-200">
+    <div class="max-w-3xl mx-auto px-4 py-8">
+        <div class="bg-purple-100 rounded-2xl shadow-md p-8 mb-8 text-center border-t-4 border-purple-700 relative overflow-hidden">
+            <div class="absolute top-0 right-0 p-4 opacity-10"><i class="fas fa-user-md text-8xl text-purple-800"></i></div>
+
+            <h1 class="text-3xl font-bold text-purple-950 mb-2 font-cairo text-center" dir="auto">Antepartum Haemorrhage</h1>
+
+            <div class="flex items-center justify-center gap-2 text-purple-900 font-semibold bg-purple-300/60 w-fit mx-auto px-4 py-1 rounded-full text-sm">
+                <i class="fas fa-check-circle"></i> "تم صنع هذا الامتحان بواسطة عبدالحليم رزق"
+            </div>
+        </div>
+        <div id="quiz-container"></div>
+        <div id="result-summary" class="hidden-content bg-purple-100 rounded-2xl shadow-lg p-8 text-center mt-8 border border-purple-300">
+            <h2 class="text-2xl font-bold text-purple-950">Exam Completed</h2>
+            <div class="mt-4 text-4xl font-bold text-purple-700 mb-2">
+                <span id="score-display">0</span> <span class="text-xl text-purple-500" id="total-display"></span>
+            </div>
+            <p id="score-message" class="text-purple-800 mb-6"></p>
+            <button onclick="location.reload()" class="bg-purple-700 text-white px-8 py-3 rounded-xl hover:bg-purple-800 transition shadow-lg hover:shadow-purple-300">
+                <i class="fas fa-redo mr-2"></i> Restart Exam
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // --- 1. QUESTIONS ARRAY (GENERATE EXACTLY 30 QUESTIONS HERE) ---
+        const rawQuizData = [
+    {
+        "id": 1,
+        "question": "Where should vaginal examination be done in suspected placenta previa?",
+        "options": [
+            "On the operating table with blood ready",
+            "At home with sedation",
+            "In the outpatient clinic",
+            "In the labour room without preparation"
+        ],
+        "correct": 0,
+        "rationale": "Vaginal examination is done only on the operating table, with an anaesthesia specialist and blood present."
+    },
+    {
+        "id": 2,
+        "question": "Which patient factor increases the risk of placenta previa?",
+        "options": [
+            "Age under 20 years",
+            "Age over 35 years",
+            "Short umbilical cord",
+            "Precipitate labour"
+        ],
+        "correct": 1,
+        "rationale": "Placenta previa is more common after 35 years, with large placentas, a weak decidua and local abnormality in uterine vessels."
+    },
+    {
+        "id": 3,
+        "question": "Which condition is the first listed cause of accidental haemorrhage?",
+        "options": [
+            "Short cord",
+            "Trauma",
+            "Pre-eclamptic toxaemia",
+            "Fibroid"
+        ],
+        "correct": 2,
+        "rationale": "Pre-eclamptic toxaemia comes first, causing spasm of placental vessels, capillary anoxia and later vessel damage."
+    },
+    {
+        "id": 4,
+        "question": "Which type of accidental haemorrhage has all the blood retained in the uterus?",
+        "options": [
+            "Revealed",
+            "Mixed",
+            "Incidental",
+            "Concealed"
+        ],
+        "correct": 3,
+        "rationale": "In the concealed type all blood is retained in the uterus, while revealed passes all blood through the cervix."
+    },
+    {
+        "id": 5,
+        "question": "What is the fetal mortality in placenta previa according to the lecture?",
+        "options": [
+            "Up to 10%",
+            "Up to 1%",
+            "Up to 3%",
+            "Up to 30%"
+        ],
+        "correct": 0,
+        "rationale": "High fetal mortality up to 10% is due to hypoxia, prematurity and anomalies."
+    },
+    {
+        "id": 6,
+        "question": "Placenta previa is the most common cause of antepartum haemorrhage in the lecture.",
+        "options": [
+            "True",
+            "False"
+        ],
+        "correct": 1,
+        "rationale": "Accidental haemorrhage is listed at 80%, and placenta previa at 18%."
+    },
+    {
+        "id": 7,
+        "question": "To what level did maternal mortality in placenta previa fall?",
+        "options": [
+            "3%",
+            "1%",
+            "10%",
+            "18%"
+        ],
+        "correct": 1,
+        "rationale": "Maternal mortality was 3% but became 1% due to transfusion, anaesthesia, antibiotics and more caesarean sections."
+    },
+    {
+        "id": 8,
+        "question": "Which description fits the bleeding of placenta previa?",
+        "options": [
+            "Painful and continuous",
+            "Painless and continuous with shock",
+            "Painless, causeless and recurrent",
+            "Painful and recurrent with a hard uterus"
+        ],
+        "correct": 2,
+        "rationale": "Bleeding in placenta previa is painless, causeless and recurrent, often at night and not related to activity."
+    },
+    {
+        "id": 9,
+        "question": "Which treatment applies to major degree placenta previa after 37 weeks?",
+        "options": [
+            "Amniotomy and oxytocin",
+            "Expectant treatment",
+            "Home sedation",
+            "Caesarean section"
+        ],
+        "correct": 3,
+        "rationale": "Major degrees and posterior placenta previa are treated by caesarean section, while minor degrees get amniotomy and oxytocin."
+    },
+    {
+        "id": 10,
+        "question": "Which complication results from thromboplastin entering the circulation in retroplacental hematoma?",
+        "options": [
+            "DIC",
+            "Placenta previa",
+            "Cervical incompetence",
+            "Uterine inversion"
+        ],
+        "correct": 0,
+        "rationale": "Rupture of the basal plate lets thromboplastin pass to the circulation causing DIC."
+    },
+    {
+        "id": 11,
+        "question": "Why is posterior placenta previa more dangerous?",
+        "options": [
+            "It causes more bleeding at night",
+            "Non engagement of the head and more compression",
+            "It causes tenderness of the uterus",
+            "It causes a short umbilical cord"
+        ],
+        "correct": 1,
+        "rationale": "A posterior placenta previa is more common and more dangerous because of non engagement of the head and more compression."
+    },
+    {
+        "id": 12,
+        "question": "What percentage of placenta previa cases are placenta previa centralis?",
+        "options": [
+            "20%",
+            "30%",
+            "50%",
+            "80%"
+        ],
+        "correct": 2,
+        "rationale": "Lateralis is 20%, marginalis is 30% and centralis is 50%."
+    },
+    {
+        "id": 13,
+        "question": "Which finding is typical of concealed accidental haemorrhage?",
+        "options": [
+            "A lax soft uterus with easily felt fetal parts",
+            "Painless recurrent bleeding",
+            "A high presenting part with no tenderness",
+            "A hard tender uterus larger than dates"
+        ],
+        "correct": 3,
+        "rationale": "Concealed type shows sudden severe pain, shock, a hard tender uterus larger than dates and scanty or no vaginal blood."
+    },
+    {
+        "id": 14,
+        "question": "What is the Stoll worthy sign?",
+        "options": [
+            "Fetal bradycardia or irregularity on pushing the head into the pelvis",
+            "Maternal bradycardia on lying supine",
+            "A fall in systolic pressure with normal diastolic pressure",
+            "A gush of blood on bearing down"
+        ],
+        "correct": 0,
+        "rationale": "In posterior placenta previa, pushing the head into the pelvis causes fetal bradycardia or irregularity, and caesarean section is needed even in mild degrees."
+    },
+    {
+        "id": 15,
+        "question": "Which condition permits expectant treatment of placenta previa?",
+        "options": [
+            "After 37 weeks with severe bleeding",
+            "Before 37 weeks with a live baby and no bleeding",
+            "Before 37 weeks with a dead baby and bleeding",
+            "Any gestation with centralis type"
+        ],
+        "correct": 1,
+        "rationale": "Expectant treatment is done before 37 weeks with a live baby and bleeding that has stopped."
+    },
+    {
+        "id": 16,
+        "question": "Placenta previa is associated with an increased rate of congenital anomalies.",
+        "options": [
+            "True",
+            "False"
+        ],
+        "correct": 0,
+        "rationale": "Increased congenital anomalies are listed among the complications of placenta previa."
+    },
+    {
+        "id": 17,
+        "question": "Mixed accidental haemorrhage has all of the blood passing through the cervix.",
+        "options": [
+            "True",
+            "False"
+        ],
+        "correct": 1,
+        "rationale": "In the mixed type some blood passes and some is retained. All blood passing is the revealed type."
+    },
+    {
+        "id": 18,
+        "question": "Which type of antepartum haemorrhage is the most common in the lecture classification?",
+        "options": [
+            "Placenta previa",
+            "Incidental haemorrhage",
+            "Accidental haemorrhage",
+            "Vasa previa"
+        ],
+        "correct": 2,
+        "rationale": "The lecture gives accidental haemorrhage 80%, placenta previa 18% and incidental haemorrhage 2%."
+    },
+    {
+        "id": 19,
+        "question": "Placenta previa marginalis never reaches the cervix.",
+        "options": [
+            "True",
+            "False"
+        ],
+        "correct": 0,
+        "rationale": "The lecture states marginal degree never reaches the cervix."
+    },
+    {
+        "id": 20,
+        "question": "What is meant by decapitate blood pressure in concealed abruption with toxaemia?",
+        "options": [
+            "Diastolic pressure falls but systolic pressure does not",
+            "Both pressures fall equally",
+            "Both pressures rise",
+            "Systolic pressure falls but diastolic pressure does not"
+        ],
+        "correct": 3,
+        "rationale": "Due to toxaemia the systolic pressure falls but the diastolic does not."
+    },
+    {
+        "id": 21,
+        "question": "What is placenta previa?",
+        "options": [
+            "Placenta implanted partly or fully on the lower segment",
+            "Premature separation of a normally sited placenta",
+            "Bleeding from fetal vessels crossing the cervix",
+            "Retention of placental parts after delivery"
+        ],
+        "correct": 0,
+        "rationale": "Placenta previa is the placenta implanted partially or totally on the lower segment."
+    },
+    {
+        "id": 22,
+        "question": "Vaginal examination is done at home in placenta previa when bleeding is mild.",
+        "options": [
+            "True",
+            "False"
+        ],
+        "correct": 1,
+        "rationale": "At home no vaginal examination is done. A gentle abdominal examination is done before transfer to hospital."
+    },
+    {
+        "id": 23,
+        "question": "Which type of placenta previa covers the cervix only when it is fully dilated?",
+        "options": [
+            "Incomplete centralis",
+            "Complete centralis",
+            "Marginalis",
+            "Lateralis"
+        ],
+        "correct": 1,
+        "rationale": "Complete centralis covers the cervix if fully dilated, while incomplete centralis covers it if closed or partially opened."
+    },
+    {
+        "id": 24,
+        "question": "Which condition is listed as a cause of a large placenta in placenta previa?",
+        "options": [
+            "Chronic nephritis",
+            "Folic acid deficiency",
+            "Diabetes mellitus",
+            "Supine hypotension"
+        ],
+        "correct": 2,
+        "rationale": "A large placenta occurs with twins, hydrops fetalis and diabetes mellitus."
+    },
+    {
+        "id": 25,
+        "question": "What causes bleeding in placenta previa?",
+        "options": [
+            "Rupture of the retroplacental arterioles at the basal plate",
+            "Spasm of the vessels at the placental site",
+            "Tears of the cervix during early labour",
+            "Shearing as the lower segment lengthens while the placenta lags"
+        ],
+        "correct": 3,
+        "rationale": "Placental growth slows at 30 weeks while the lower segment lengthens, causing shearing and placental separation."
+    },
+    {
+        "id": 26,
+        "question": "After which week of pregnancy is bleeding from the genital tract called antepartum haemorrhage?",
+        "options": [
+            "20 weeks",
+            "12 weeks",
+            "28 weeks",
+            "37 weeks"
+        ],
+        "correct": 0,
+        "rationale": "Antepartum haemorrhage is bleeding after 20 weeks of pregnancy and during the first and second stages of labour."
+    },
+    {
+        "id": 27,
+        "question": "A short cord and sudden release of amniotic fluid are causes of accidental haemorrhage.",
+        "options": [
+            "True",
+            "False"
+        ],
+        "correct": 0,
+        "rationale": "Both appear among the listed etiologies of accidental haemorrhage."
+    },
+    {
+        "id": 28,
+        "question": "Which clinical grade of abruptio placentae loses 2 liters of blood or more?",
+        "options": [
+            "Mild",
+            "Severe",
+            "Moderate",
+            "Revealed"
+        ],
+        "correct": 1,
+        "rationale": "Mild loses 1/2 liter, moderate loses a liter and severe loses 2 liters or more with Couvelaire uterus."
+    },
+    {
+        "id": 29,
+        "question": "At which week is accidental haemorrhage most common?",
+        "options": [
+            "At 20 weeks",
+            "At 28 weeks",
+            "At 34 weeks",
+            "At 40 weeks"
+        ],
+        "correct": 2,
+        "rationale": "Accidental haemorrhage is more common at 34 weeks, in multiparas and in low social classes."
+    },
+    {
+        "id": 30,
+        "question": "Which finding is expected on abdominal examination in placenta previa?",
+        "options": [
+            "A hard tender uterus",
+            "A uterus larger than dates with no fetal parts felt",
+            "A hard board like rigid abdomen",
+            "A lax soft uterus with a high presenting part"
+        ],
+        "correct": 3,
+        "rationale": "The uterus is lax and soft, fetal parts are easily felt, the presenting part is high and there is no tenderness."
+    }
+];
+
+        const quizData = rawQuizData.map(q => {
+            const opts = q.options.map((text, i) => ({ text, isCorrect: i === q.correct }));
+            for (let i = opts.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [opts[i], opts[j]] = [opts[j], opts[i]];
+            }
+            return { ...q, options: opts.map(o => o.text), correct: opts.findIndex(o => o.isCorrect) };
+        });
+
+        const container = document.getElementById('quiz-container');
+        let score = 0;
+        let answeredCount = 0;
+
+        function renderQuiz() {
+            document.getElementById('total-display').innerText = `/ ${quizData.length}`;
+            container.innerHTML = quizData.map((q, index) => {
+                return `
+                <div class="card bg-purple-100 rounded-xl p-6 mb-6 border border-purple-300 shadow-sm">
+                    <div class="flex justify-between items-center mb-4 border-b border-purple-200 pb-3">
+                        <span class="bg-purple-700 text-white text-xs font-bold px-3 py-1 rounded-full">Question ${index + 1}</span>
+                        ${q.options.length === 2 ? '<span class="bg-fuchsia-700 text-white text-xs font-bold px-2 py-1 rounded-md">True/False</span>' : ''}
+                    </div>
+                    <h3 class="text-purple-950 font-bold mb-6 text-lg leading-relaxed font-cairo" style="direction: ltr; text-align: left;">${q.question}</h3>
+                    <div class="grid gap-3 ${q.options.length === 2 ? 'grid-cols-2' : ''}">
+                        ${q.options.map((opt, i) => `<button onclick="checkAnswer(${index}, ${i})" class="option-btn option-btn-${index} w-full text-left px-5 py-4 rounded-xl border border-purple-300 hover:bg-purple-200 hover:border-purple-500 focus:outline-none flex items-center justify-between group bg-purple-50"><span class="font-medium text-purple-900 group-hover:text-purple-950 font-sans">${opt}</span></button>`).join('')}
+                    </div>
+                    <div id="feedback-${index}" class="hidden-content mt-6 rounded-xl p-5 border animate-fade-in text-left">
+                        <p class="text-sm leading-relaxed"><strong>Rationale:</strong> ${q.rationale}</p>
+                    </div>
+                </div>`;
+            }).join('');
+        }
+
+        window.checkAnswer = function(qIndex, optIndex) {
+            const q = quizData[qIndex];
+            const feedback = document.getElementById(`feedback-${qIndex}`);
+            const btns = document.querySelectorAll(`.option-btn-${qIndex}`);
+            if (!feedback.classList.contains('hidden-content')) return;
+            feedback.classList.remove('hidden-content');
+            btns.forEach((btn, i) => {
+                btn.disabled = true;
+                if (i === q.correct) {
+                    btn.classList.add('correct-answer');
+                    btn.innerHTML += '<i class="fas fa-check float-right"></i>';
+                } else if (i === optIndex) {
+                    btn.classList.add('wrong-answer');
+                    btn.innerHTML += '<i class="fas fa-times float-right"></i>';
+                } else {
+                    btn.classList.add('opacity-50');
+                }
+            });
+            if (optIndex === q.correct) {
+                score++;
+                feedback.classList.add('correct-answer');
+            } else {
+                feedback.classList.add('wrong-answer');
+            }
+            answeredCount++;
+            if (answeredCount === quizData.length) {
+                document.getElementById('result-summary').classList.remove('hidden-content');
+                document.getElementById('score-display').innerText = score;
+                document.getElementById('score-message').innerText = (score / quizData.length * 100) >= 50 ? "Good Job!" : "Keep Studying";
+                setTimeout(() => window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' }), 500);
+            }
+        };
+
+        renderQuiz();
+    </script>
+</body>
+</html>
