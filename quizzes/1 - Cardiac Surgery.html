@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quiz</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&family=Noto+Sans:wght@400;600;700&display=swap');
+        body { font-family: 'Noto Sans', 'Cairo', sans-serif; background-color: #ddd6fe; }
+        .card { transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); }
+        .card:hover { transform: translateY(-4px); box-shadow: 0 12px 20px -5px rgba(109, 40, 217, 0.15); }
+        .correct-answer { background-color: #dcfce7 !important; border-color: #22c55e !important; color: #15803d !important; }
+        .wrong-answer { background-color: #fee2e2 !important; border-color: #ef4444 !important; color: #b91c1c !important; }
+        .hidden-content { display: none; }
+        .option-btn { transition: all 0.2s; }
+        .option-btn:disabled { cursor: default; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+        .animate-fade-in { animation: fadeIn 0.3s ease-out forwards; }
+    </style>
+</head>
+<body class="pb-12 bg-violet-200">
+    <div class="max-w-3xl mx-auto px-4 py-8">
+        <div class="bg-purple-100 rounded-2xl shadow-md p-8 mb-8 text-center border-t-4 border-purple-700 relative overflow-hidden">
+            <div class="absolute top-0 right-0 p-4 opacity-10"><i class="fas fa-user-md text-8xl text-purple-800"></i></div>
+
+            <h1 class="text-3xl font-bold text-purple-950 mb-2 font-cairo text-center" dir="auto">Lecture 1: Cardiac Surgery</h1>
+
+            <div class="flex items-center justify-center gap-2 text-purple-900 font-semibold bg-purple-300/60 w-fit mx-auto px-4 py-1 rounded-full text-sm">
+                <i class="fas fa-check-circle"></i> "تم صنع هذا الامتحان بواسطة عبدالحليم رزق"
+            </div>
+        </div>
+        <div id="quiz-container"></div>
+        <div id="result-summary" class="hidden-content bg-purple-100 rounded-2xl shadow-lg p-8 text-center mt-8 border border-purple-300">
+            <h2 class="text-2xl font-bold text-purple-950">Exam Completed</h2>
+            <div class="mt-4 text-4xl font-bold text-purple-700 mb-2">
+                <span id="score-display">0</span> <span class="text-xl text-purple-500" id="total-display"></span>
+            </div>
+            <p id="score-message" class="text-purple-800 mb-6"></p>
+            <button onclick="location.reload()" class="bg-purple-700 text-white px-8 py-3 rounded-xl hover:bg-purple-800 transition shadow-lg hover:shadow-purple-300">
+                <i class="fas fa-redo mr-2"></i> Restart Exam
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // --- 1. QUESTIONS ARRAY (GENERATE EXACTLY 136 QUESTIONS HERE) ---
+        const rawQuizData = [
+            {"id": 1, "question": "Cardiac surgery is performed on which structures?", "options": ["The lungs and pleura", "The esophagus and stomach", "The kidneys and ureters", "The heart or great vessels"], "correct": 3, "rationale": "Cardiac surgery is any surgical procedure on the heart or great vessels by cardiac surgeons."},
+            {"id": 2, "question": "Which condition is treated by cardiac surgery?", "options": ["Chronic bronchitis", "Congenital heart disease", "Hepatic cirrhosis", "Renal calculi"], "correct": 1, "rationale": "Cardiac surgery treats ischemic coronary arteries, congenital or valvular heart disease."},
+            {"id": 3, "question": "What does CABG create?", "options": ["A new valve in the aortic root", "A bypass around the pulmonary vein", "A new route that detours around blocked coronary arteries", "A drain from the pericardium"], "correct": 2, "rationale": "CABG uses a healthy vessel from another body part to detour around blocked coronary arteries."},
+            {"id": 4, "question": "Heart valve surgery repairs or replaces a faulty valve using which materials?", "options": ["Silicone or latex valves", "Plastic or rubber valves", "Collagen or gel valves", "Mechanical or biological tissue valves"], "correct": 3, "rationale": "The lecture says mechanical or biological tissue valves are used."},
+            {"id": 5, "question": "Aortic aneurysm surgery replaces the damaged section of aorta with what?", "options": ["A saphenous vein", "A metal stent", "A bovine valve", "A fabric graft"], "correct": 3, "rationale": "A damaged bulging aortic section is replaced with a fabric graft to restore safe blood flow."},
+            {"id": 6, "question": "Heart transplant surgery is performed mainly for which patients?", "options": ["Patients with end-stage heart failure", "Patients with mild angina", "Patients with a small septal defect", "Patients with controlled hypertension"], "correct": 0, "rationale": "It replaces a failing heart with a donor heart for end-stage heart failure."},
+            {"id": 7, "question": "What is the function of an LVAD?", "options": ["A mechanical pump that helps the left ventricle circulate blood", "A pacing device that corrects heart rhythm", "A valve that replaces the mitral valve", "A filter that removes emboli from blood"], "correct": 0, "rationale": "An LVAD is a mechanical pump placed to help the left ventricle circulate blood when the heart fails."},
+            {"id": 8, "question": "Cardiac surgical procedures became possible because of which procedure?", "options": ["Percutaneous angioplasty", "Cardiac catheterization", "Cardiopulmonary bypass", "Defibrillation"], "correct": 2, "rationale": "The lecture states cardiac surgery is possible because of cardiopulmonary bypass."},
+            {"id": 9, "question": "What does the heart-lung machine provide for the surgeon?", "options": ["A beating heart field", "A cooled lung field", "A sterile skin field", "A bloodless surgical field"], "correct": 3, "rationale": "The heart-lung machine circulates and oxygenates blood while bypassing heart and lungs, giving a bloodless field."},
+            {"id": 10, "question": "Where is the venous cannula placed in cardiopulmonary bypass?", "options": ["In the left ventricle or pulmonary artery", "In the right atrium, vena cava or femoral vein", "In the carotid artery or jugular vein", "In the radial artery or brachial vein"], "correct": 1, "rationale": "The venous cannula withdraws blood from the right atrium, vena cava or femoral vein."},
+            {"id": 11, "question": "Where is the arterial cannula placed in cardiopulmonary bypass?", "options": ["In the femoral artery or ascending aorta", "In the right atrium or vena cava", "In the pulmonary artery or left atrium", "In the carotid vein or subclavian vein"], "correct": 0, "rationale": "Oxygenated blood returns through an arterial cannula in the femoral artery or ascending aorta."},
+            {"id": 12, "question": "Which step is applied to venous blood removed by the cannula?", "options": ["It is centrifuged, diluted, acidified and stored", "It is clotted, washed, frozen and pumped", "It is mixed, sterilized, dried and warmed", "It is heparinized, oxygenated, temperature-controlled and filtered"], "correct": 3, "rationale": "Blood is heparinized, oxygenated, cooled or warmed, filtered and returned."},
+            {"id": 13, "question": "When is CABG performed?", "options": ["When a patient has a mild chest cold", "When angina occurs once with no ECG change", "When medical treatment for CAD is unsuccessful or disease progression is evident", "When the coronary arteries are normal"], "correct": 2, "rationale": "CABG is done when medical treatment of CAD fails or disease progression is evident."},
+            {"id": 14, "question": "Which is an indication for CABG?", "options": ["Triple vessel disease", "Single vessel disease with no symptoms", "Acute stroke", "Bleeding disorder"], "correct": 0, "rationale": "Triple vessel disease is a listed indication; acute CVA and bleeding disorders are contraindications."},
+            {"id": 15, "question": "Emergency CABG is indicated for MI within how long of symptom onset?", "options": ["24 hours", "48 hours", "6 hours", "72 hours"], "correct": 2, "rationale": "The lecture lists MI within 6 hours of symptom onset as an indication for emergency CABG."},
+            {"id": 16, "question": "CABG is also indicated when which treatments have been unsuccessful?", "options": ["Thrombolytic therapy or PTCA", "Oral analgesics or rest", "Antibiotics or fluids", "Diuretics or oxygen"], "correct": 0, "rationale": "MI when thrombolytic therapy or PTCA, or both, have been unsuccessful is an indication."},
+            {"id": 17, "question": "Which type of angina is an indication for CABG?", "options": ["Prinzmetal angina only", "Angina after heavy meals only", "Chronic and pre-infarction angina", "Angina relieved by rest only"], "correct": 2, "rationale": "Chronic and pre-infarction angina are listed indications."},
+            {"id": 18, "question": "Which vessels are used as grafts in CABG?", "options": ["Saphenous vein or internal mammary artery", "Femoral vein or radial vein", "Jugular vein or carotid artery", "Cephalic vein or brachial artery"], "correct": 0, "rationale": "The graft is a saphenous vein or internal mammary artery."},
+            {"id": 19, "question": "Where is the CABG graft anastomosed?", "options": ["To the pulmonary artery proximal to the occlusion and to the vena cava", "To the left atrium distal to the valve and to the aortic arch", "To a coronary artery distal to the occlusion and to the ascending aorta", "To a coronary vein proximal to the occlusion and to the right ventricle"], "correct": 2, "rationale": "The graft is attached distal to the occlusion and to the ascending aorta, bypassing the obstruction."},
+            {"id": 20, "question": "Which is a contraindication for CABG?", "options": ["Acute cerebral vascular accident", "Triple vessel disease", "Chronic angina", "Unsuccessful PTCA"], "correct": 0, "rationale": "Acute CVA and bleeding disorders are the listed contraindications."},
+            {"id": 21, "question": "Which hematologic condition contraindicates CABG?", "options": ["Pre-infarction angina", "Unresponsive ischemia", "Bleeding disorders", "Failed thrombolysis"], "correct": 2, "rationale": "Bleeding disorders are a listed contraindication for CABG."},
+            {"id": 22, "question": "What does heart valve surgery restore?", "options": ["Normal lung compliance", "Proper blood flow through the heart", "Normal kidney perfusion", "Proper bile drainage"], "correct": 1, "rationale": "Valve surgery fixes or replaces a damaged valve to restore proper blood flow through the heart."},
+            {"id": 23, "question": "How many valves does the heart have?", "options": ["2", "4", "3", "6"], "correct": 1, "rationale": "The lecture says one or more of the heart's four valves may fail to open or close properly."},
+            {"id": 24, "question": "Which is a cause of heart valve disease?", "options": ["Iron deficiency", "Peptic ulcer", "Food allergy", "Rheumatic fever"], "correct": 3, "rationale": "Causes include rheumatic fever, other infections, congenital defects and degenerative changes."},
+            {"id": 25, "question": "Which degenerative change can damage heart valves with age?", "options": ["Fat deposits or thick walls", "Iron deposits or dilated rings", "Protein deposits or short cords", "Calcium deposits or torn leaflets"], "correct": 3, "rationale": "Degenerative changes such as calcium deposits or torn leaflets occur with advanced age."},
+            {"id": 26, "question": "What is stenosis of a valve?", "options": ["The valve closes too widely", "The flaps bulge backward", "The valve opening is absent", "The opening becomes narrow or stiff"], "correct": 3, "rationale": "In stenosis the valve opening becomes narrow or stiff, making blood flow difficult."},
+            {"id": 27, "question": "Mitral stenosis results in which finding?", "options": ["Low left atrial pressure and dry lungs", "High left atrial pressure and pulmonary congestion", "High right atrial pressure and ascites", "Low pulmonary pressure and hypoxemia"], "correct": 1, "rationale": "Mitral stenosis causes high left atrial pressures, pulmonary congestion and decreased left ventricular output."},
+            {"id": 28, "question": "What does regurgitation of a valve result in?", "options": ["Fluid overload and dilatation of the left atrium", "Fluid loss and shrinkage of the left atrium", "Fluid overload and thickening of the aorta", "Fluid loss and dilatation of the right atrium"], "correct": 0, "rationale": "Regurgitation allows blood leakage causing fluid overload and left atrial dilatation."},
+            {"id": 29, "question": "Which valve condition is described as flaps that stretch or bulge backward?", "options": ["Atresia", "Stenosis", "Regurgitation", "Prolapse"], "correct": 3, "rationale": "Prolapse is when the valve flaps stretch or bulge backward into the heart chamber."},
+            {"id": 30, "question": "Which valve condition is described as a valve that lacks an opening entirely?", "options": ["Prolapse", "Stenosis", "Calcification", "Atresia"], "correct": 3, "rationale": "Atresia is a valve that is not formed right and lacks an opening entirely."},
+            {"id": 31, "question": "Valvuloplasty is also called which term?", "options": ["Heart valve replacement", "Heart valve repair", "Heart valve transplant", "Heart valve biopsy"], "correct": 1, "rationale": "The lecture titles valvuloplasty as heart valve repair."},
+            {"id": 32, "question": "Which action is part of valvuloplasty?", "options": ["Patching holes, reshaping flaps or tightening the valve ring", "Removing the valve and inserting a new one", "Removing the ring and the flaps together", "Replacing the valve with a donor valve"], "correct": 0, "rationale": "Valvuloplasty fixes the existing valve by patching, reshaping or tightening the ring."},
+            {"id": 33, "question": "Why do doctors prefer repair when possible?", "options": ["It is always faster than replacement", "It needs no anesthesia", "It avoids any follow up", "It preserves the patient's own tissue"], "correct": 3, "rationale": "Repair is preferred because it preserves your own tissue."},
+            {"id": 34, "question": "Annuloplasty is used to repair which valve problem?", "options": ["A stenotic valve", "A missing valve", "A calcified aorta", "A regurgitated valve"], "correct": 3, "rationale": "Annuloplasty is a method of repairing a regurgitated valve."},
+            {"id": 35, "question": "What is placed around the annulus in annuloplasty?", "options": ["A metal clip or staple", "A flexible or semi-rigid ring or band", "A fabric patch or glue", "A silicone plug or balloon"], "correct": 1, "rationale": "The surgeon places a flexible or semi-rigid ring or band around the annulus."},
+            {"id": 36, "question": "In which valve repairs is annuloplasty used in almost all cases?", "options": ["Aortic and pulmonary", "Mitral and aortic", "Mitral and tricuspid", "Tricuspid and pulmonary"], "correct": 2, "rationale": "Annuloplasty is used in almost all mitral and tricuspid valve repairs."},
+            {"id": 37, "question": "Commissurotomy is a method of repairing which valve problem?", "options": ["A stenotic valve", "A regurgitated valve", "A prolapsed valve", "An atretic valve"], "correct": 0, "rationale": "Commissurotomy repairs a stenotic valve by opening it with a dilating instrument."},
+            {"id": 38, "question": "Which complications may follow commissurotomy?", "options": ["Valve atresia and prolapse", "Aortic dissection and rupture", "Valve regurgitation and recurrent stenosis", "Mitral atresia and thrombosis"], "correct": 2, "rationale": "Chance of success is good although regurgitation and recurrent stenosis may result."},
+            {"id": 39, "question": "What distinguishes closed commissurotomy?", "options": ["It is done with direct visualization and with bypass", "It is done with direct visualization and without anesthesia", "It is done without direct visualization and without bypass", "It is done without anesthesia and without incision"], "correct": 2, "rationale": "Closed commissurotomy is done without direct visualization and does not require cardiopulmonary bypass."},
+            {"id": 40, "question": "What distinguishes open commissurotomy?", "options": ["No visualization of the valve with no bypass", "Direct visualization of the valve with no anesthesia", "Indirect visualization with local anesthesia", "Direct visualization of the valve with the patient on bypass"], "correct": 3, "rationale": "Open commissurotomy uses direct visualization, general anesthesia and bypass, then admission to CCU."},
+            {"id": 41, "question": "Where is the patient admitted after open commissurotomy?", "options": ["General ward", "CCU", "Day surgery unit", "Outpatient clinic"], "correct": 1, "rationale": "After open commissurotomy the patient is admitted to a CCU."},
+            {"id": 42, "question": "When is heart valve replacement performed?", "options": ["For any minor murmur found by chance", "For stenosis or regurgitation when valvuloplasty is not an alternative", "For prolapse that causes no symptoms", "For a normal valve with mild leakage"], "correct": 1, "rationale": "Replacement is performed when repair is not an alternative, for example leaflet calcification."},
+            {"id": 43, "question": "A homograft valve comes from which source?", "options": ["A human cadaver", "A cow", "A pig", "Stainless steel"], "correct": 0, "rationale": "A homograft is human cadaver tissue and is seldom used."},
+            {"id": 44, "question": "A heterograft valve comes from which source?", "options": ["A human cadaver", "A living donor", "Stainless steel", "An animal such as a cow"], "correct": 3, "rationale": "A heterograft comes from an animal, from a cow."},
+            {"id": 45, "question": "The artificial valve is made of what?", "options": ["Human tissue", "Stainless steel", "Cow tissue", "Silicone only"], "correct": 1, "rationale": "The lecture says the artificial valve is made of stainless steel."},
+            {"id": 46, "question": "Which valve type is seldom used?", "options": ["Heterograft", "Artificial", "Mechanical", "Homograft"], "correct": 3, "rationale": "The homograft from a human cadaver is seldom used."},
+            {"id": 47, "question": "Aortic aneurysm surgery aims to prevent which event?", "options": ["Life-threatening rupture", "Valve regurgitation", "Atrial fibrillation", "Pulmonary edema"], "correct": 0, "rationale": "The graft replaces a weakened section of aorta to prevent life-threatening rupture."},
+            {"id": 48, "question": "During aortic aneurysm surgery, how is the heart managed?", "options": ["It is paced at a fast rate", "It is stopped using a bypass machine", "It is kept beating without support", "It is cooled with a probe only"], "correct": 1, "rationale": "The surgeon stops the heart using a bypass machine and sews the graft in place."},
+            {"id": 49, "question": "A heart transplant replaces a failing heart with an organ from whom?", "options": ["A deceased donor", "A living relative", "An animal donor", "A synthetic source"], "correct": 0, "rationale": "A transplant uses a healthy organ from a deceased donor."},
+            {"id": 50, "question": "An LVAD connects the left ventricle to which structure?", "options": ["The pulmonary artery", "The right atrium", "The aorta", "The vena cava"], "correct": 2, "rationale": "An LVAD connects the left ventricle to the main artery, the aorta."},
+            {"id": 51, "question": "What is the driveline of an LVAD?", "options": ["A tube that drains the mediastinum to a bottle", "A wire that paces the ventricle from the chest", "A thin cable through the skin to an external controller and batteries", "A catheter that measures pulmonary pressure"], "correct": 2, "rationale": "A thin driveline goes through the skin to connect the pump to an external controller and batteries."},
+            {"id": 52, "question": "What powers an LVAD?", "options": ["A hydraulic pump", "A solar panel", "A manual lever", "Batteries"], "correct": 3, "rationale": "An LVAD is a battery-powered mechanical pump."},
+            {"id": 53, "question": "Which is a part of preoperative nursing care for cardiac surgery?", "options": ["Preoperative teaching", "Wound dressing", "Extubation", "Chest drain removal"], "correct": 0, "rationale": "Preoperative care includes initial assessment, diagnostic studies, medications and preoperative teaching."},
+            {"id": 54, "question": "The initial assessment of patient and family focuses on which factors?", "options": ["Financial, legal and social", "Dietary, genetic and cultural", "Physical, historical and political", "Physiologic, psychosocial and spiritual"], "correct": 3, "rationale": "The initial assessment focuses on physiologic, psychosocial and spiritual factors and concerns."},
+            {"id": 55, "question": "Which test is done to rule out urinary tract infection before surgery?", "options": ["Chest radiograph", "Echocardiogram", "Urinalysis", "Hepatitis serology"], "correct": 2, "rationale": "Urinalysis may be done to rule out urinary tract infection."},
+            {"id": 56, "question": "Why are dental consultations done before cardiac surgery?", "options": ["To fit new dentures", "To assess jaw movement", "To confirm the absence of any infection", "To plan the intubation"], "correct": 2, "rationale": "Dental consultations confirm the absence of infection."},
+            {"id": 57, "question": "Why are pulmonary function tests obtained?", "options": ["To measure cardiac output", "To detect carotid disease", "To test kidney function", "To identify patients at high risk for respiratory complications"], "correct": 3, "rationale": "PFTs identify patients at high risk for respiratory complications or failure postoperatively."},
+            {"id": 58, "question": "Preoperative carotid screening is done to detect what?", "options": ["Pulmonary hypertension and failure after valve repair", "Aortic aneurysm and rupture after transplant", "Valve calcification and infection after LVAD", "Atherosclerotic carotid disease and stroke risk after CABG"], "correct": 3, "rationale": "Carotid screening through angiography identifies patients at risk for stroke after CABG."},
+            {"id": 59, "question": "Which tests evaluate valvular function?", "options": ["CBC, urinalysis, serology and chest film", "ECG, echocardiogram, cardiac catheterization and MRI", "PT, PTT, bleeding time and ABGs", "PFT, dental review, grouping and typing"], "correct": 1, "rationale": "Cardiovascular performance and valvular function are evaluated by ECG, echocardiogram, catheterization and MRI."},
+            {"id": 60, "question": "Why are chest radiograph and ECG done preoperatively?", "options": ["To detect hepatitis", "To establish baseline information", "To screen for HIV", "To check blood group"], "correct": 1, "rationale": "Chest radiographs and ECG are done to establish baseline information."},
+            {"id": 61, "question": "Type and cross matching is done to ensure what?", "options": ["An adequate blood reserve before surgery", "A normal clotting time", "A sterile skin surface", "A suitable valve size"], "correct": 0, "rationale": "Type and cross matching and direct donor donations ensure adequate blood reserve."},
+            {"id": 62, "question": "Which serology is part of preoperative screening?", "options": ["Hepatitis A serology and malaria screening", "Hepatitis B serology and HIV screening", "Hepatitis C serology and TB screening", "Typhoid serology and dengue screening"], "correct": 1, "rationale": "The lecture lists hepatitis B serology and HIV screening."},
+            {"id": 63, "question": "Aspirin and NSAIDs must be stopped how long before surgery?", "options": ["At least 7 to 10 days", "At least 1 to 2 days", "At least 3 hours", "At least 30 days"], "correct": 0, "rationale": "Aspirin and NSAIDs are discontinued at least 7 to 10 days prior to surgery."},
+            {"id": 64, "question": "Digoxin is withheld before surgery for how long?", "options": ["7 to 10 days", "2 to 3 weeks", "1 to 2 days", "1 hour"], "correct": 2, "rationale": "Digoxin is withheld 1 to 2 days prior except in patients with atrial fibrillation."},
+            {"id": 65, "question": "In which patients is digoxin not withheld?", "options": ["Patients with atrial fibrillation", "Patients with heart failure", "Patients with angina", "Patients with valve disease"], "correct": 0, "rationale": "Digoxin is withheld except in patients with atrial fibrillation."},
+            {"id": 66, "question": "Which drug interferes with platelet function?", "options": ["Nitroglycerin", "Indomethacin", "Atenolol", "Verapamil"], "correct": 1, "rationale": "Ampicillin, furosemide, gentamicin, indomethacin and penicillin interfere with platelet function."},
+            {"id": 67, "question": "Which drugs are continued before surgery to prevent ischemic exacerbation?", "options": ["Aspirin, NSAIDs and penicillin", "Nitrates, beta blockers and calcium channel blockers", "Digoxin, furosemide and gentamicin", "Heparin, warfarin and indomethacin"], "correct": 1, "rationale": "All anti-anginal agents are continued to prevent exacerbation of ischemic symptoms."},
+            {"id": 68, "question": "Which medications are given before surgery to prevent infection?", "options": ["Broad-spectrum prophylactic antibiotics", "Narrow-spectrum antifungals", "Oral antivirals", "Topical steroids"], "correct": 0, "rationale": "Prophylactic broad-spectrum antibiotics are given."},
+            {"id": 69, "question": "When is the sleep medication given before surgery?", "options": ["The morning after surgery", "One week before surgery", "During the operation", "The night before surgery"], "correct": 3, "rationale": "Medications for sleep are given the night before surgery, with sedation just before surgery."},
+            {"id": 70, "question": "Preoperative teaching results in which benefit?", "options": ["Increased anxiety and slower recovery", "Decreased anxiety and quicker recovery", "Longer hospital stay and more pain", "Higher infection risk and delay"], "correct": 1, "rationale": "Preoperative preparation decreases anxiety, prevents complications and speeds recovery."},
+            {"id": 71, "question": "Which is part of sensory and environmental information given preoperatively?", "options": ["A visit to the cafeteria", "A review of billing", "A tour to the surgical ICU", "A description of the staff roster"], "correct": 2, "rationale": "Sensory and environmental information includes a tour of the surgical ICU and a critical care nurse visit."},
+            {"id": 72, "question": "When should food and drink stop before surgery?", "options": ["At noon the day before surgery", "After midnight on the day of surgery", "One week before surgery", "One hour after waking"], "correct": 1, "rationale": "No eating or drinking after midnight on the day of surgery except sips of water with medications."},
+            {"id": 73, "question": "Which items are removed on the day of surgery?", "options": ["Dentures, prostheses, jewelry, make-up and nail polish", "Wedding rings only", "Hearing aids only", "Eyeglasses and clothes only"], "correct": 0, "rationale": "Dentures, prostheses, jewelry, make-up and nail polish should be removed."},
+            {"id": 74, "question": "Why is hair removed before surgery?", "options": ["To improve ECG recording", "To decrease the risk of postoperative infection", "To reduce pain", "To speed healing"], "correct": 1, "rationale": "Hair removal and an antibacterial shower decrease organisms on skin and reduce infection risk."},
+            {"id": 75, "question": "Which exercise promotes lung expansion and aeration before surgery?", "options": ["Walking on a treadmill", "Leg lifting", "Arm stretching", "Use of the incentive spirometer"], "correct": 3, "rationale": "The incentive spirometer promotes lung expansion and aeration."},
+            {"id": 76, "question": "Coughing before surgery is practiced to promote what?", "options": ["Lung expansion and aeration", "Mobilization and removal of secretions", "Muscle relaxation", "Wound healing"], "correct": 1, "rationale": "Coughing promotes mobilization and removal of secretions."},
+            {"id": 77, "question": "Which device monitors oxygen saturation after cardiac surgery?", "options": ["Pulse oximetry", "Spirometer", "Capnograph", "Glucometer"], "correct": 0, "rationale": "Pulse oximetry is listed among the equipment attached to the patient."},
+            {"id": 78, "question": "Where are post-operative cardiac patients transferred from the OR?", "options": ["The general ward", "The recovery clinic", "The day unit", "The CVICU"], "correct": 3, "rationale": "Patients are transferred to the Cardiovascular Intensive Care Unit."},
+            {"id": 79, "question": "Which drains are present after cardiac surgery?", "options": ["Mediastinal, pericardial and pleural drains", "Abdominal, biliary and pelvic drains", "Cranial, spinal and ocular drains", "Thoracic, hepatic and renal drains"], "correct": 0, "rationale": "The listed drains are mediastinal, pericardial and pleural."},
+            {"id": 80, "question": "What are epicardial pacing wires used for?", "options": ["Cardiac pacing after surgery", "Blood pressure measurement", "Gastric decompression", "Urine drainage"], "correct": 0, "rationale": "Epicardial pacing wires are listed among the post-operative life-support and monitoring equipment."},
+            {"id": 81, "question": "Why is a portable chest X-ray obtained after surgery?", "options": ["To check the endotracheal tube placement and give a baseline", "To measure cardiac output and urine flow", "To check the nasogastric tube and wound", "To detect valve calcification and clots"], "correct": 0, "rationale": "A portable chest X-ray checks ETT placement and provides a baseline."},
+            {"id": 82, "question": "Which laboratory study is part of baseline post-operative blood work?", "options": ["Cardiac enzymes and coagulation studies", "Serum amylase and bilirubin", "Thyroid hormones and cortisol", "Tumor markers and uric acid"], "correct": 0, "rationale": "Baseline tests include ABGs, electrolytes, CBC, hematology profile, cardiac enzymes and coagulation studies."},
+            {"id": 83, "question": "Which parameter belongs to neurologic status assessment?", "options": ["Pupil size and reaction to light", "Central venous pressure", "Chest movement", "Skin color"], "correct": 0, "rationale": "Neurologic status includes responsiveness, pupils, reflexes, movement and hand grip strength."},
+            {"id": 84, "question": "Which parameter belongs to cardiac status assessment?", "options": ["Pulmonary artery pressure", "Pupil reaction", "Breath sounds", "Urine specific gravity"], "correct": 0, "rationale": "Cardiac status includes heart rate and rhythm, CVP, arterial pressure, pulmonary artery pressure and cardiac output."},
+            {"id": 85, "question": "Which parameter belongs to respiratory status assessment?", "options": ["Ventilator settings and chest tube drainage", "Hand grip strength", "Urine output", "Wound drainage only"], "correct": 0, "rationale": "Respiratory status includes chest movement, breath sounds, ventilator settings, saturation, ABG and chest tube drainage."},
+            {"id": 86, "question": "Which parameter belongs to peripheral vascular assessment?", "options": ["Ventilator mode", "Pupil size", "Hand grip", "Nail beds and ear lobes"], "correct": 3, "rationale": "Peripheral vascular assessment includes pulses, skin color, nail beds, mucosa, lips, ear lobes, temperature and edema."},
+            {"id": 87, "question": "How often are wound incisions monitored?", "options": ["Once daily", "Once weekly", "Only on discharge", "Every shift"], "correct": 3, "rationale": "Wound incisions should be monitored every shift for drainage, increased pain or discomfort."},
+            {"id": 88, "question": "Urine output below which value may indicate decreased cardiac output?", "options": ["30 ml per hour", "10 ml per hour", "50 ml per hour", "100 ml per hour"], "correct": 0, "rationale": "Urinary output below 30 ml per hour may indicate a decrease in cardiac output."},
+            {"id": 89, "question": "Inadequate fluid volume is shown by which urinary pattern?", "options": ["High output and low specific gravity", "Low output and low specific gravity", "High output and high specific gravity", "Low output and high specific gravity"], "correct": 3, "rationale": "Inadequate fluid volume is shown by low urinary output and a high specific gravity."},
+            {"id": 90, "question": "Which skin change suggests fallen cardiac output?", "options": ["Warm, dry and pink skin", "Hot, dry and flushed skin", "Warm, moist and pale skin", "Cool, moist and cyanotic skin"], "correct": 3, "rationale": "If cardiac output falls the skin becomes cool, moist and cyanotic."},
+            {"id": 91, "question": "Patency of the endotracheal tube is ascertained by which action?", "options": ["Increasing the ventilator rate and sedating", "Removing the cuff and flushing the tube", "Monitoring airway pressure and suctioning at frequent intervals", "Positioning flat and restricting fluids"], "correct": 2, "rationale": "Patency is ascertained by monitoring airway pressure on the ventilator and frequent suctioning."},
+            {"id": 92, "question": "Which drug is given for pain after cardiac surgery with monitoring for respiratory depression?", "options": ["Antibiotic", "Narcotic analgesic", "Diuretic", "Antiarrhythmic"], "correct": 1, "rationale": "The nurse administers prescribed narcotic and observes for respiratory depressant effects."},
+            {"id": 93, "question": "Which action promotes gas exchange after cardiac surgery?", "options": ["Fluid restriction and bed rest", "Cough suppression and sedation", "Chest binding and flat position", "Tracheal toilet and physiotherapy"], "correct": 3, "rationale": "The nurse performs tracheal toilet and physiotherapy to facilitate gas exchange."},
+            {"id": 94, "question": "Extubation may be considered when which condition is met?", "options": ["Hemodynamic stability and the patient awake, alert and warm", "Hypothermia with stable rhythm", "Sedation with active bleeding", "Hypotension with normal gases"], "correct": 0, "rationale": "Extubation is considered once stable, awake, alert, able to protect the airway, warm and with normal gases."},
+            {"id": 95, "question": "What is given after extubation?", "options": ["Dry oxygen through nasal prongs", "Room air only", "Humidified oxygen through a face mask", "Nebulized steroids only"], "correct": 2, "rationale": "After extubation the nurse gives humidified oxygen through a face mask and starts physiotherapy."},
+            {"id": 96, "question": "Physiotherapy is important after cardiac surgery to prevent what?", "options": ["Wound infection", "Valve thrombosis", "Respiratory complications", "Electrolyte imbalance"], "correct": 2, "rationale": "Physiotherapy is an important aspect in the prevention of respiratory complications."},
+            {"id": 97, "question": "Post-cardiotomy psychosis is thought to be due to which factors?", "options": ["Fever, infection and bleeding", "Pain, hypoxia and acidosis", "Anxiety, sleep deprivation and disorientation", "Hypotension, anemia and edema"], "correct": 2, "rationale": "It is thought to be due to anxiety, sleep deprivation and disorientation at night and day."},
+            {"id": 98, "question": "Which patients are more prone to post-operative psychosis?", "options": ["Those who expressed anxiety before surgery", "Those who were young and healthy", "Those who did not express anxiety before surgery", "Those who had valve surgery only"], "correct": 2, "rationale": "Patients who do not express anxiety before surgery are more prone to psychosis postoperatively."},
+            {"id": 99, "question": "Which nursing action helps keep the patient oriented after surgery?", "options": ["Explaining all procedures carefully", "Limiting family visits", "Restricting information", "Changing the staff daily"], "correct": 0, "rationale": "Explaining all procedures carefully keeps the patient oriented; continuity of care also helps."},
+            {"id": 100, "question": "Which patients receive information about anticoagulation therapy and antibiotic prophylaxis?", "options": ["CAD patients", "Transplant patients", "Valve patients", "Aneurysm patients"], "correct": 2, "rationale": "Valve patients receive information about anticoagulation and antibiotic prophylaxis before invasive procedures."},
+            {"id": 101, "question": "CAD patients receive teaching about which topic?", "options": ["Risk factor modification", "Anticoagulation therapy", "Antibiotic prophylaxis for dental work", "Valve sounds"], "correct": 0, "rationale": "CAD patients are taught risk factor modification."},
+            {"id": 102, "question": "Which problem warrants notifying the physician?", "options": ["Mild fatigue on day 1", "Slight appetite change", "Normal incision itching", "Fever, wound drainage or recurrence of cardiac symptoms"], "correct": 3, "rationale": "Signs of infection or recurrence of cardiac symptoms warrant notification."},
+            {"id": 103, "question": "Fluid volume deficit after bypass is related to which cause?", "options": ["Fluid retention due to heparin", "Hypertension due to anesthesia", "Dilution due to saline", "Osmotic diuresis due to mannitol"], "correct": 3, "rationale": "Fluid volume deficit is related to blood loss, osmotic diuresis from mannitol and inadequate replacement."},
+            {"id": 104, "question": "Which is a non-surgical cause of bleeding after bypass?", "options": ["Uncauterized small vessels", "A disrupted major suture line", "Reversal of heparin and abnormal clotting factors", "Excessive sutures"], "correct": 2, "rationale": "Non-surgical causes include reversal of heparin and abnormal clotting factors."},
+            {"id": 105, "question": "Which is a surgical cause of bleeding after bypass?", "options": ["Small vessels that were not cauterized", "Reversal of heparin", "Abnormal clotting factors", "Low platelet function"], "correct": 0, "rationale": "Surgical bleeding results from uncauterized small vessels or a disrupted major suture line."},
+            {"id": 106, "question": "Ineffective cough after surgery is caused mainly by what?", "options": ["Excessive sedation", "Excessive pain", "Excessive fluids", "Excessive oxygen"], "correct": 1, "rationale": "Ineffective cough results from excessive pain, leading to retained secretions and possibly pneumonia."},
+            {"id": 107, "question": "Which factor reduces cardiac output after bypass?", "options": ["Myocardial edema", "Hypertension", "Hyperthermia", "Hypervolemia"], "correct": 0, "rationale": "Decreased CO is related to hypothermia, anesthesia, myocardial edema and electrolyte imbalances."},
+            {"id": 108, "question": "Cardiopulmonary bypass allows a bloodless surgical field.", "options": ["True", "False"], "correct": 0, "rationale": "The heart-lung machine bypasses heart and lungs and gives a bloodless surgical field."},
+            {"id": 109, "question": "Acute CVA is an indication for CABG.", "options": ["True", "False"], "correct": 1, "rationale": "Acute CVA is a contraindication for CABG."},
+            {"id": 110, "question": "Stenotic valves resist opening and raise pressure within the heart.", "options": ["True", "False"], "correct": 0, "rationale": "Valves that resist opening are stenotic and lead to increased pressure within the heart."},
+            {"id": 111, "question": "Annuloplasty is used to repair a stenotic valve.", "options": ["True", "False"], "correct": 1, "rationale": "Annuloplasty repairs a regurgitated valve; commissurotomy repairs a stenotic valve."},
+            {"id": 112, "question": "Closed commissurotomy requires cardiopulmonary bypass.", "options": ["True", "False"], "correct": 1, "rationale": "Closed commissurotomies do not require cardiopulmonary bypass."},
+            {"id": 113, "question": "A homograft valve is made from a cow.", "options": ["True", "False"], "correct": 1, "rationale": "A homograft is human cadaver tissue; a heterograft is from a cow."},
+            {"id": 114, "question": "Digoxin is withheld 1 to 2 days before surgery in all patients including those with atrial fibrillation.", "options": ["True", "False"], "correct": 1, "rationale": "Digoxin is withheld except in patients with atrial fibrillation."},
+            {"id": 115, "question": "Anti-anginal drugs are stopped before cardiac surgery.", "options": ["True", "False"], "correct": 1, "rationale": "They are continued to prevent exacerbation of ischemic symptoms or myocardial damage."},
+            {"id": 116, "question": "Urine output below 30 ml per hour may indicate decreased cardiac output.", "options": ["True", "False"], "correct": 0, "rationale": "The lecture gives this as a sign of reduced cardiac output."},
+            {"id": 117, "question": "Patients who do not express anxiety before surgery are less prone to psychosis.", "options": ["True", "False"], "correct": 1, "rationale": "They are more prone to post-operative psychosis."},
+            {"id": 118, "question": "Extubation is done once the patient is awake, alert and able to protect the airway.", "options": ["True", "False"], "correct": 0, "rationale": "These are among the criteria for extubation."},
+            {"id": 119, "question": "The incentive spirometer supports deep breathing after surgery.", "options": ["True", "False"], "correct": 0, "rationale": "Incentive spirometry is used to support deep breathing."},
+            {"id": 120, "question": "Aortic aneurysm surgery uses a saphenous vein graft.", "options": ["True", "False"], "correct": 1, "rationale": "It uses an artificial fabric tube graft."},
+            {"id": 121, "question": "An LVAD is used for patients with end-stage heart failure when medicine no longer works.", "options": ["True", "False"], "correct": 0, "rationale": "The LVAD takes over pumping when medicine no longer works for end-stage heart failure."},
+            {"id": 122, "question": "Osmotic diuresis due to mannitol can cause fluid volume deficit after bypass.", "options": ["True", "False"], "correct": 0, "rationale": "Mannitol causes osmotic diuresis listed as a cause of fluid volume deficit."},
+            {"id": 123, "question": "Heart valve disease can result from rheumatic fever.", "options": ["True", "False"], "correct": 0, "rationale": "Rheumatic fever is the first listed cause of valve disease."},
+            {"id": 124, "question": "In regurgitation the valve flaps fail to close properly and allow blood leakage.", "options": ["True", "False"], "correct": 0, "rationale": "Regurgitation means valves do not close properly so blood leaks back."},
+            {"id": 125, "question": "Valve atresia means the valve opening is narrow but present.", "options": ["True", "False"], "correct": 1, "rationale": "Atresia is a valve that lacks an opening entirely; stenosis is a narrow opening."},
+            {"id": 126, "question": "Open commissurotomy is done without direct visualization of the valve.", "options": ["True", "False"], "correct": 1, "rationale": "Open commissurotomies are done with direct visualization and on bypass."},
+            {"id": 127, "question": "Valvuloplasty is preferred to replacement when possible because it keeps the patient's own tissue.", "options": ["True", "False"], "correct": 0, "rationale": "Doctors prefer repair when possible because it preserves the patient's own tissue."},
+            {"id": 128, "question": "Valve replacement is performed when valvuloplasty is not an alternative, such as with leaflet calcification.", "options": ["True", "False"], "correct": 0, "rationale": "The lecture gives leaflet calcification as an example."},
+            {"id": 129, "question": "Hair removal before surgery is meant to reduce postoperative infection.", "options": ["True", "False"], "correct": 0, "rationale": "Hair removal and an antibacterial shower reduce infection risk."},
+            {"id": 130, "question": "Aspirin should be continued until the morning of cardiac surgery.", "options": ["True", "False"], "correct": 1, "rationale": "Aspirin and NSAIDs are stopped at least 7 to 10 days before surgery."},
+            {"id": 131, "question": "Preoperative teaching includes a tour of the surgical ICU.", "options": ["True", "False"], "correct": 0, "rationale": "A tour of the surgical ICU is part of sensory and environmental information."},
+            {"id": 132, "question": "Cool, moist and cyanotic skin suggests that cardiac output has fallen.", "options": ["True", "False"], "correct": 0, "rationale": "The lecture lists this as a sign of decreased cardiac output."},
+            {"id": 133, "question": "Wound care after cardiac surgery follows strict aseptic technique.", "options": ["True", "False"], "correct": 0, "rationale": "Wound care is done as ordered and with strict aseptic techniques."},
+            {"id": 134, "question": "Post-cardiotomy psychosis is thought to be related to sleep deprivation.", "options": ["True", "False"], "correct": 0, "rationale": "Anxiety, sleep deprivation and disorientation are the suggested causes."},
+            {"id": 135, "question": "Hypothermia is a cause of decreased cardiac output after bypass.", "options": ["True", "False"], "correct": 0, "rationale": "Hypothermia, anesthesia, myocardial edema and electrolyte imbalances reduce CO."},
+            {"id": 136, "question": "Ineffective cough after surgery is caused by excessive pain.", "options": ["True", "False"], "correct": 0, "rationale": "Excessive pain leads to retained secretions and possibly pneumonia."}
+        ];
+
+        // --- 2. SHUFFLE & RENDER LOGIC (DO NOT EDIT) ---
+        const quizData = rawQuizData.map(q => {
+            const opts = q.options.map((text, i) => ({ text, isCorrect: i === q.correct }));
+            for (let i = opts.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [opts[i], opts[j]] = [opts[j], opts[i]];
+            }
+            return { ...q, options: opts.map(o => o.text), correct: opts.findIndex(o => o.isCorrect) };
+        });
+
+        const container = document.getElementById('quiz-container');
+        let score = 0;
+        let answeredCount = 0;
+function renderQuiz() {
+            document.getElementById('total-display').innerText = `/ ${quizData.length}`;
+            container.innerHTML = quizData.map((q, index) => {
+                return `
+                <div class="card bg-purple-100 rounded-xl p-6 mb-6 border border-purple-300 shadow-sm">
+                    <div class="flex justify-between items-center mb-4 border-b border-purple-200 pb-3">
+                        <span class="bg-purple-700 text-white text-xs font-bold px-3 py-1 rounded-full">Question ${index + 1}</span>
+                        ${q.options.length === 2 ? '<span class="bg-fuchsia-700 text-white text-xs font-bold px-2 py-1 rounded-md">True/False</span>' : ''}
+                    </div>
+                    <h3 class="text-purple-950 font-bold mb-6 text-lg leading-relaxed font-cairo" style="direction: ltr; text-align: left;">${q.question}</h3>
+                    <div class="grid gap-3 ${q.options.length === 2 ? 'grid-cols-2' : ''}">
+                        ${q.options.map((opt, i) => `<button onclick="checkAnswer(${index}, ${i})" class="option-btn option-btn-${index} w-full text-left px-5 py-4 rounded-xl border border-purple-300 hover:bg-purple-200 hover:border-purple-500 focus:outline-none flex items-center justify-between group bg-purple-50"><span class="font-medium text-purple-900 group-hover:text-purple-950 font-sans">${opt}</span></button>`).join('')}
+                    </div>
+                    <div id="feedback-${index}" class="hidden-content mt-6 rounded-xl p-5 border animate-fade-in text-left">
+                        <p class="text-sm leading-relaxed"><strong>Rationale:</strong> ${q.rationale}</p>
+                    </div>
+                </div>`;
+            }).join('');
+        }
+
+        window.checkAnswer = function(qIndex, optIndex) {
+            const q = quizData[qIndex];
+            const feedback = document.getElementById(`feedback-${qIndex}`);
+            const btns = document.querySelectorAll(`.option-btn-${qIndex}`);
+            if (!feedback.classList.contains('hidden-content')) return;
+            feedback.classList.remove('hidden-content');
+            btns.forEach((btn, i) => {
+                btn.disabled = true;
+                if (i === q.correct) {
+                    btn.classList.add('correct-answer');
+                    btn.innerHTML += '<i class="fas fa-check float-right"></i>';
+                } else if (i === optIndex) {
+                    btn.classList.add('wrong-answer');
+                    btn.innerHTML += '<i class="fas fa-times float-right"></i>';
+                } else {
+                    btn.classList.add('opacity-50');
+                }
+            });
+            if (optIndex === q.correct) {
+                score++;
+                feedback.classList.add('correct-answer');
+            } else {
+                feedback.classList.add('wrong-answer');
+            }
+            answeredCount++;
+            if (answeredCount === quizData.length) {
+                document.getElementById('result-summary').classList.remove('hidden-content');
+                document.getElementById('score-display').innerText = score;
+                document.getElementById('score-message').innerText = (score / quizData.length * 100) >= 50 ? "Good Job!" : "Keep Studying";
+                setTimeout(() => window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' }), 500);
+            }
+        };
+
+        renderQuiz();
+    </script>
+</body>
+</html>
