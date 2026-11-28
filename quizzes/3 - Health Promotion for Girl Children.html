@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quiz</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&family=Noto+Sans:wght@400;600;700&display=swap');
+        body { font-family: 'Noto Sans', 'Cairo', sans-serif; background-color: #ddd6fe; }
+        .card { transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); }
+        .card:hover { transform: translateY(-4px); box-shadow: 0 12px 20px -5px rgba(109, 40, 217, 0.15); }
+        .correct-answer { background-color: #dcfce7 !important; border-color: #22c55e !important; color: #15803d !important; }
+        .wrong-answer { background-color: #fee2e2 !important; border-color: #ef4444 !important; color: #b91c1c !important; }
+        .hidden-content { display: none; }
+        .option-btn { transition: all 0.2s; }
+        .option-btn:disabled { cursor: default; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+        .animate-fade-in { animation: fadeIn 0.3s ease-out forwards; }
+    </style>
+</head>
+<body class="pb-12 bg-violet-200">
+    <div class="max-w-3xl mx-auto px-4 py-8">
+        <div class="bg-purple-100 rounded-2xl shadow-md p-8 mb-8 text-center border-t-4 border-purple-700 relative overflow-hidden">
+            <div class="absolute top-0 right-0 p-4 opacity-10"><i class="fas fa-user-md text-8xl text-purple-800"></i></div>
+
+            <h1 class="text-3xl font-bold text-purple-950 mb-2 font-cairo text-center" dir="auto">Health Promotion for Girl Children</h1>
+
+            <div class="flex items-center justify-center gap-2 text-purple-900 font-semibold bg-purple-300/60 w-fit mx-auto px-4 py-1 rounded-full text-sm">
+                <i class="fas fa-check-circle"></i> "تم صنع هذا الامتحان بواسطة عبدالحليم رزق"
+            </div>
+        </div>
+        <div id="quiz-container"></div>
+        <div id="result-summary" class="hidden-content bg-purple-100 rounded-2xl shadow-lg p-8 text-center mt-8 border border-purple-300">
+            <h2 class="text-2xl font-bold text-purple-950">Exam Completed</h2>
+            <div class="mt-4 text-4xl font-bold text-purple-700 mb-2">
+                <span id="score-display">0</span> <span class="text-xl text-purple-500" id="total-display"></span>
+            </div>
+            <p id="score-message" class="text-purple-800 mb-6"></p>
+            <button onclick="location.reload()" class="bg-purple-700 text-white px-8 py-3 rounded-xl hover:bg-purple-800 transition shadow-lg hover:shadow-purple-300">
+                <i class="fas fa-redo mr-2"></i> Restart Exam
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // --- 1. QUESTIONS ARRAY (GENERATE EXACTLY 18 QUESTIONS HERE) ---
+        const rawQuizData = [
+            {
+                id: 1,
+                question: "Which is the leading cause of accidental deaths in school age children?",
+                options: [
+                    "Accidental poisoning",
+                    "Severe burn injuries",
+                    "Motor vehicle accidents",
+                    "Falls from heights"
+                ],
+                correct: 2,
+                rationale: "The lecture states that the leading cause of accidental deaths continues to be motor vehicle accidents, so children should be instructed to use seat belts."
+            },
+            {
+                id: 2,
+                question: "Which forms of child abuse are listed in the lecture?",
+                options: [
+                    "Physical abuse and verbal threats only",
+                    "Emotional abuse and financial abuse only",
+                    "Sexual, emotional, physical abuse and neglect",
+                    "Sexual abuse and bullying only"
+                ],
+                correct: 2,
+                rationale: "Child abuse and neglect occur as sexual abuse, emotional abuse, physical abuse and neglect, which means not caring about what a child needs."
+            },
+            {
+                id: 3,
+                question: "Which type of diabetes is most common in children?",
+                options: [
+                    "Type 2",
+                    "Type 1",
+                    "Gestational",
+                    "Secondary"
+                ],
+                correct: 1,
+                rationale: "Type 1 diabetes accounts for 90 to 95 percent of diabetes under age 16. It is autoimmune and the insulin producing cells in the pancreas are destroyed."
+            },
+            {
+                id: 4,
+                question: "What does the WHO health promoting schools framework emphasize?",
+                options: [
+                    "Schools are only places for formal education",
+                    "Schools are places where people live, work and play",
+                    "Schools should replace primary health centers",
+                    "Schools should avoid health screening"
+                ],
+                correct: 1,
+                rationale: "WHO describes settings such as schools as places where people live, work and play, which led to the health promoting schools framework."
+            },
+            {
+                id: 5,
+                question: "What is the recommended minimum of daily physical activity for children?",
+                options: [
+                    "30 minutes of light activity",
+                    "90 minutes of vigorous activity",
+                    "120 minutes of any activity",
+                    "60 minutes of moderate to vigorous activity"
+                ],
+                correct: 3,
+                rationale: "Children should engage in at least 60 minutes of moderate to vigorous physical activity daily for cardiovascular, muscle and bone health."
+            },
+            {
+                id: 6,
+                question: "What is the most common cancer in children according to the lecture?",
+                options: [
+                    "Leukemia",
+                    "Lymphoma",
+                    "Brain tumors",
+                    "Soft tissue sarcoma"
+                ],
+                correct: 0,
+                rationale: "The most common children's cancer is leukemia. Brain tumors, lymphoma and soft tissue sarcoma are also listed."
+            },
+            {
+                id: 7,
+                question: "Toddlers require continuous supervision in all of their activities.",
+                options: [
+                    "True",
+                    "False"
+                ],
+                correct: 0,
+                rationale: "Because of natural curiosity and inability to recognize danger, toddlers require continuous supervision."
+            },
+            {
+                id: 8,
+                question: "Why are preschool children especially prone to communicable diseases?",
+                options: [
+                    "Complete lack of any antibodies from the mother",
+                    "High exposure to household chemicals and fumes",
+                    "Close contact, indiscriminate behavior and low immunity",
+                    "Poor access to routine immunization services"
+                ],
+                correct: 2,
+                rationale: "The lecture explains that preschool children are prone to communicable diseases because of close interaction, non discriminatory behaviors and low immunity power."
+            },
+            {
+                id: 9,
+                question: "According to the lecture, which age range defines the preschool period?",
+                options: [
+                    "12 months to 3 years",
+                    "6 to 11 years",
+                    "1 to 3 years",
+                    "3 to 6 years"
+                ],
+                correct: 3,
+                rationale: "Toddlerhood is 12 months to 3 years, the preschool period is 3 to 6 years, and school age is roughly 6 to 11 years."
+            },
+            {
+                id: 10,
+                question: "Which program is described as providing nutritious meals and snacks to infants and children in day care?",
+                options: [
+                    "School health screening program",
+                    "Child and adult care food program",
+                    "Physical fitness program",
+                    "Health promoting school framework"
+                ],
+                correct: 1,
+                rationale: "The Child and Adult Care Food Program provides nutritious meals and snacks to infants and children as part of day care. It is listed under nutritional programs."
+            },
+            {
+                id: 11,
+                question: "A nurse teaches parents to reduce exposure to lead, pesticides and secondhand smoke. Which domain is this?",
+                options: [
+                    "Substance abuse prevention",
+                    "Sleep hygiene",
+                    "Injury prevention and safety",
+                    "Environmental health"
+                ],
+                correct: 3,
+                rationale: "Environmental health includes reducing environmental hazards such as air pollution, lead, pesticides and secondhand smoke, and promoting cleanliness."
+            },
+            {
+                id: 12,
+                question: "Which condition is another name for juvenile rheumatoid arthritis in the lecture?",
+                options: [
+                    "Juvenile diabetes",
+                    "Idiopathic scoliosis",
+                    "Chronic juvenile gout",
+                    "Juvenile idiopathic arthritis"
+                ],
+                correct: 3,
+                rationale: "Juvenile rheumatoid arthritis is known as juvenile idiopathic arthritis, a chronic inflammatory condition causing persistent joint inflammation, pain, stiffness and swelling."
+            },
+            {
+                id: 13,
+                question: "Which action is part of the mental health and emotional well being domain?",
+                options: [
+                    "Teaching brushing and flossing",
+                    "Ensuring recommended vaccines",
+                    "Implementing anti bullying programs",
+                    "Childproofing homes against burns"
+                ],
+                correct: 2,
+                rationale: "Mental health promotion includes stress management and coping skills, emotional resilience and prevention of bullying."
+            },
+            {
+                id: 14,
+                question: "Community health nurses play a major role in delivering child health programs.",
+                options: [
+                    "True",
+                    "False"
+                ],
+                correct: 0,
+                rationale: "The lecture states that community health nurses play a major role in delivering these services."
+            },
+            {
+                id: 15,
+                question: "Physical education in schools has been unaffected by budget cutbacks.",
+                options: [
+                    "True",
+                    "False"
+                ],
+                correct: 1,
+                rationale: "The lecture states that due to budget cutbacks, physical education and physical activity in schools have been seriously affected."
+            },
+            {
+                id: 16,
+                question: "Which term describes a sudden involuntary alteration in behavior accompanied by abnormal electrical discharge in the brain?",
+                options: [
+                    "Seizure disorder",
+                    "Muscular dystrophy",
+                    "Juvenile arthritis",
+                    "Cystic fibrosis"
+                ],
+                correct: 0,
+                rationale: "A seizure is defined as a sudden, involuntary, time limited alteration in behavior, motor activity, autonomic function, consciousness or sensation with abnormal electrical discharge in the brain."
+            },
+            {
+                id: 17,
+                question: "Which health promotion action belongs to the dental health domain?",
+                options: [
+                    "Promoting fluoride in toothpaste and drinking water",
+                    "Teaching proper handwashing techniques daily",
+                    "Encouraging consistent sleep routines nightly",
+                    "Educating children on road and water safety"
+                ],
+                correct: 0,
+                rationale: "Dental health includes oral hygiene education and fluoride use through toothpaste and drinking water to strengthen teeth and prevent decay."
+            },
+            {
+                id: 18,
+                question: "Head lice are listed among the chronic diseases of childhood in the lecture.",
+                options: [
+                    "True",
+                    "False"
+                ],
+                correct: 0,
+                rationale: "The lecture lists asthma, muscular dystrophy, cystic fibrosis, food allergies, head lice, behavioral problems and developmental disabilities as chronic conditions."
+            }
+        ];
+
+        // --- 2. SHUFFLE & RENDER LOGIC (DO NOT EDIT) ---
+        const quizData = rawQuizData.map(q => {
+            const opts = q.options.map((text, i) => ({ text, isCorrect: i === q.correct }));
+            for (let i = opts.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [opts[i], opts[j]] = [opts[j], opts[i]];
+            }
+            return { ...q, options: opts.map(o => o.text), correct: opts.findIndex(o => o.isCorrect) };
+        });
+
+        const container = document.getElementById('quiz-container');
+        let score = 0;
+        let answeredCount = 0;
+
+        function renderQuiz() {
+            document.getElementById('total-display').innerText = `/ ${quizData.length}`;
+            container.innerHTML = quizData.map((q, index) => {
+                return `
+                <div class="card bg-purple-100 rounded-xl p-6 mb-6 border border-purple-300 shadow-sm">
+                    <div class="flex justify-between items-center mb-4 border-b border-purple-200 pb-3">
+                        <span class="bg-purple-700 text-white text-xs font-bold px-3 py-1 rounded-full">Question ${index + 1}</span>
+                        ${q.options.length === 2 ? '<span class="bg-fuchsia-700 text-white text-xs font-bold px-2 py-1 rounded-md">True/False</span>' : ''}
+                    </div>
+                    <h3 class="text-purple-950 font-bold mb-6 text-lg leading-relaxed font-cairo" style="direction: ltr; text-align: left;">${q.question}</h3>
+                    <div class="grid gap-3 ${q.options.length === 2 ? 'grid-cols-2' : ''}">
+                        ${q.options.map((opt, i) => `<button onclick="checkAnswer(${index}, ${i})" class="option-btn option-btn-${index} w-full text-left px-5 py-4 rounded-xl border border-purple-300 hover:bg-purple-200 hover:border-purple-500 focus:outline-none flex items-center justify-between group bg-purple-50"><span class="font-medium text-purple-900 group-hover:text-purple-950 font-sans">${opt}</span></button>`).join('')}
+                    </div>
+                    <div id="feedback-${index}" class="hidden-content mt-6 rounded-xl p-5 border animate-fade-in text-left">
+                        <p class="text-sm leading-relaxed"><strong>Rationale:</strong> ${q.rationale}</p>
+                    </div>
+                </div>`;
+            }).join('');
+        }
+
+        window.checkAnswer = function(qIndex, optIndex) {
+            const q = quizData[qIndex];
+            const feedback = document.getElementById(`feedback-${qIndex}`);
+            const btns = document.querySelectorAll(`.option-btn-${qIndex}`);
+            if (!feedback.classList.contains('hidden-content')) return;
+            feedback.classList.remove('hidden-content');
+            btns.forEach((btn, i) => {
+                btn.disabled = true;
+                if (i === q.correct) {
+                    btn.classList.add('correct-answer');
+                    btn.innerHTML += '<i class="fas fa-check float-right"></i>';
+                } else if (i === optIndex) {
+                    btn.classList.add('wrong-answer');
+                    btn.innerHTML += '<i class="fas fa-times float-right"></i>';
+                } else {
+                    btn.classList.add('opacity-50');
+                }
+            });
+            if (optIndex === q.correct) {
+                score++;
+                feedback.classList.add('correct-answer');
+            } else {
+                feedback.classList.add('wrong-answer');
+            }
+            answeredCount++;
+            if (answeredCount === quizData.length) {
+                document.getElementById('result-summary').classList.remove('hidden-content');
+                document.getElementById('score-display').innerText = score;
+                document.getElementById('score-message').innerText = (score / quizData.length * 100) >= 50 ? "Good Job!" : "Keep Studying";
+                setTimeout(() => window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' }), 500);
+            }
+        };
+
+        renderQuiz();
+    </script>
+</body>
+</html>
