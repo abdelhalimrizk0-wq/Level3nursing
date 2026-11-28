@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quiz</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&family=Noto+Sans:wght@400;600;700&display=swap');
+        body { font-family: 'Noto Sans', 'Cairo', sans-serif; background-color: #ddd6fe; }
+        .card { transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); }
+        .card:hover { transform: translateY(-4px); box-shadow: 0 12px 20px -5px rgba(109, 40, 217, 0.15); }
+        .correct-answer { background-color: #dcfce7 !important; border-color: #22c55e !important; color: #15803d !important; }
+        .wrong-answer { background-color: #fee2e2 !important; border-color: #ef4444 !important; color: #b91c1c !important; }
+        .hidden-content { display: none; }
+        .option-btn { transition: all 0.2s; }
+        .option-btn:disabled { cursor: default; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+        .animate-fade-in { animation: fadeIn 0.3s ease-out forwards; }
+    </style>
+</head>
+<body class="pb-12 bg-violet-200">
+    <div class="max-w-3xl mx-auto px-4 py-8">
+        <div class="bg-purple-100 rounded-2xl shadow-md p-8 mb-8 text-center border-t-4 border-purple-700 relative overflow-hidden">
+            <div class="absolute top-0 right-0 p-4 opacity-10"><i class="fas fa-user-md text-8xl text-purple-800"></i></div>
+
+            <h1 class="text-3xl font-bold text-purple-950 mb-2 font-cairo text-center" dir="auto">Lecture 2: Rehabilitation of ICU Patients</h1>
+
+            <div class="flex items-center justify-center gap-2 text-purple-900 font-semibold bg-purple-300/60 w-fit mx-auto px-4 py-1 rounded-full text-sm">
+                <i class="fas fa-check-circle"></i> "تم صنع هذا الامتحان بواسطة عبدالحليم رزق"
+            </div>
+        </div>
+        <div id="quiz-container"></div>
+        <div id="result-summary" class="hidden-content bg-purple-100 rounded-2xl shadow-lg p-8 text-center mt-8 border border-purple-300">
+            <h2 class="text-2xl font-bold text-purple-950">Exam Completed</h2>
+            <div class="mt-4 text-4xl font-bold text-purple-700 mb-2">
+                <span id="score-display">0</span> <span class="text-xl text-purple-500" id="total-display"></span>
+            </div>
+            <p id="score-message" class="text-purple-800 mb-6"></p>
+            <button onclick="location.reload()" class="bg-purple-700 text-white px-8 py-3 rounded-xl hover:bg-purple-800 transition shadow-lg hover:shadow-purple-300">
+                <i class="fas fa-redo mr-2"></i> Restart Exam
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // --- 1. QUESTIONS ARRAY (GENERATE EXACTLY 88 QUESTIONS HERE) ---
+        const rawQuizData = [
+            {"id": 1, "question": "Which of the following is associated with prolonged immobilization, ventilation and sedation in critical illness?", "options": ["Improved joint mobility", "ICU-acquired weakness", "Reduced risk of thrombosis", "Better cognition"], "correct": 1, "rationale": "The lecture links them to restricted joint mobility, muscle weakness, pressure sores, ICU-acquired weakness, DVT and cognitive impairment."},
+            {"id": 2, "question": "Which thrombotic complication is associated with prolonged immobilization?", "options": ["Pulmonary stenosis", "Deep vein thrombosis", "Portal hypertension", "Aortic dissection"], "correct": 1, "rationale": "DVT is listed among the complications of immobilization, ventilation and sedation."},
+            {"id": 3, "question": "Early mobilization is commenced within what time of critical illness?", "options": ["The first 2 to 3 weeks", "The first 2 to 5 days", "The first 24 hours only", "The first 30 days"], "correct": 1, "rationale": "Early mobilization starts within the initial two to five days of critical illness."},
+            {"id": 4, "question": "Which is the first stage of the rehabilitation process?", "options": ["Pre-habilitation", "Early rehabilitation", "Re-habilitation", "Discharge planning"], "correct": 0, "rationale": "The process lists pre-habilitation, early rehabilitation in ICU, then rehabilitation."},
+            {"id": 5, "question": "Pre-habilitation is best defined as a process that does what?", "options": ["Restores skills after disability has occurred", "Provides therapy after stabilization in the ICU", "Enhances functional capacity to withstand the stressor of inactivity", "Prevents infection before any hospital admission"], "correct": 2, "rationale": "Pre-habilitation enhances functional capacity to withstand inactivity."},
+            {"id": 6, "question": "Rehabilitation is defined as a process by which a disabled person does what?", "options": ["Receives medications for disease control and pain relief", "Avoids all physical activity to protect the body", "Acquires the knowledge and skills for optimal physical, psychological and social function", "Moves to a long-term care facility for supervision"], "correct": 2, "rationale": "The lecture defines rehabilitation as active change acquiring knowledge and skills for optimal function."},
+            {"id": 7, "question": "Early rehabilitation in ICU starts after what event?", "options": ["Discharge from the hospital", "Removal of all invasive lines", "Completion of antibiotic therapy", "Stabilization of major physiological derangements"], "correct": 3, "rationale": "PT and OT start promptly after stabilization of major physiological derangements."},
+            {"id": 8, "question": "Pre-habilitation has been described in other fields under which term?", "options": ["Isolation", "Conditioning", "Sedation", "Diagnosis"], "correct": 1, "rationale": "It is termed conditioning, physical preparation or training."},
+            {"id": 9, "question": "Functional capacity is most enhanced by what?", "options": ["Bed rest", "Fluid restriction", "Sedation", "Regular physical activity"], "correct": 3, "rationale": "Functional capacity is most enhanced through increases in regular physical activity."},
+            {"id": 10, "question": "Many pre-habilitation programs last how long?", "options": ["4 to 8 weeks", "1 to 2 days", "10 to 12 months", "2 to 3 years"], "correct": 0, "rationale": "Programs span 4 to 8 weeks; shorter may be ineffective and longer may cause compliance problems."},
+            {"id": 11, "question": "What is the problem with longer pre-habilitation programs?", "options": ["Compliance may be a problem", "They are always ineffective", "They increase infection", "They raise body fat"], "correct": 0, "rationale": "Shorter programs may be ineffective while compliance may be a problem with longer programs."},
+            {"id": 12, "question": "Which of the following is a component of a multimodal pre-habilitation program?", "options": ["Nutritional support", "Pain medication", "Sedation", "Ventilation"], "correct": 0, "rationale": "The four components are medical optimization, physical exercise, nutritional support and psychological support."},
+            {"id": 13, "question": "Which team members are part of the pre-habilitation multidisciplinary team?", "options": ["Pharmacists, radiologists, dentists and lab technicians", "Porters, clerks, cleaners and drivers", "Surgeons, geriatricians, physiotherapists, nutritionists and psychologists", "Teachers, coaches, trainers and chefs"], "correct": 2, "rationale": "The team includes surgeons, anesthetists, physicians, geriatricians, physiotherapists, nutritionists and psychologists."},
+            {"id": 14, "question": "Which basic measurements are obtained at the start of pre-habilitation?", "options": ["Height, weight and percentage body fat", "Blood pressure, pulse and temperature", "Urine output, glucose and ketones", "Hemoglobin, platelets and clotting time"], "correct": 0, "rationale": "Basic anthropometric measurements are height, weight and percentage body fat."},
+            {"id": 15, "question": "The deleterious effects of CO and nicotine disappear within how long of cessation?", "options": ["1 to 2 weeks", "3 to 4 months", "24 to 48 hours", "1 year"], "correct": 2, "rationale": "The effects disappear within 24 to 48 hours with longer periods producing greater benefit."},
+            {"id": 16, "question": "Which of the following is part of medical optimization?", "options": ["Cycle ergometer training", "Smoking cessation and weight optimization", "Salivary gland massage", "Chin tuck exercises"], "correct": 1, "rationale": "Pre-operative smoking cessation and weight optimization benefit the patient."},
+            {"id": 17, "question": "Preoperative anemia increases the risk of which problem?", "options": ["Peri-operative blood transfusion and mortality", "Faster wound healing", "Lower morbidity", "Shorter hospital stay"], "correct": 0, "rationale": "Preoperative anemia increases the risk of transfusion, morbidity and mortality."},
+            {"id": 18, "question": "When is parenteral iron an option?", "options": ["When oral preparations are ineffective, not tolerated or a rapid response is needed", "When the patient has normal hemoglobin and no symptoms", "When the patient refuses all medicines by mouth", "When the patient has just stopped smoking"], "correct": 0, "rationale": "Parenteral iron is used when oral iron fails, is not tolerated or a quick response is needed."},
+            {"id": 19, "question": "Blood transfusion should be reserved for which patients?", "options": ["Those with or at risk of cardiac instability", "Those with mild fatigue", "Those with any low value", "Those awaiting minor surgery"], "correct": 0, "rationale": "Transfusion is reserved for patients with, or at risk of, cardiac instability."},
+            {"id": 20, "question": "Which chronic conditions should be optimally controlled in pre-habilitation?", "options": ["Asthma, migraine, acne and psoriasis", "Gout, anemia, eczema and glaucoma", "COPD, heart disease, hypertension and diabetes", "Cataract, hernia, myopia and otitis"], "correct": 2, "rationale": "The lecture lists COPD, heart disease, hypertension and diabetes."},
+            {"id": 21, "question": "Strength training in pre-habilitation should target what?", "options": ["Only the leg muscles", "All major muscle groups", "Only the arm muscles", "Only the trunk muscles"], "correct": 1, "rationale": "Strength training should target all major muscle groups."},
+            {"id": 22, "question": "Why are home-based exercise programs useful?", "options": ["They are safer than supervised programs", "They need no motivation", "They replace nutrition", "They are cheaper and more convenient"], "correct": 3, "rationale": "Home-based programs are cheaper and more convenient for patients and institutions."},
+            {"id": 23, "question": "Which exercise is listed in the physical exercise program?", "options": ["Heavy weight lifting", "Marathon running", "Transfers from the bed to the chair", "Swimming laps"], "correct": 2, "rationale": "The program includes passive and active range of motion, bed to chair transfers, electrical stimulation and breathing exercises."},
+            {"id": 24, "question": "Poor nutritional status is associated with what?", "options": ["Better wound healing", "Shorter recovery", "Lower infection risk", "Poor postoperative outcomes"], "correct": 3, "rationale": "Poor nutritional status is associated with poor postoperative outcomes."},
+            {"id": 25, "question": "Malnourished patients should receive nutritional support for how long preoperatively?", "options": ["1 to 2 days", "7 to 10 days", "3 to 4 weeks", "6 months"], "correct": 1, "rationale": "Malnourished patients should receive 7 to 10 days of ideally enteral nutrition preoperatively."},
+            {"id": 26, "question": "What is the preferred route of preoperative nutritional support?", "options": ["Parenteral", "Subcutaneous", "Rectal", "Enteral"], "correct": 3, "rationale": "The lecture says ideally enteral nutritional support."},
+            {"id": 27, "question": "Preoperative carbohydrate loading has which effect?", "options": ["It increases insulin resistance and promotes catabolism", "It reduces muscle glycogen and delays exercise", "It reduces insulin resistance and promotes an anabolic state", "It increases protein loss and lean mass loss"], "correct": 2, "rationale": "Carbohydrate loading reduces insulin resistance and promotes an anabolic state."},
+            {"id": 28, "question": "Carbohydrates taken a few hours before exercise do what?", "options": ["Decrease liver and muscle glycogen", "Cause dehydration", "Increase liver and muscle glycogen", "Reduce exercise tolerance"], "correct": 2, "rationale": "They increase liver and muscle glycogen and help complete the exercise session."},
+            {"id": 29, "question": "What is the recommended daily protein intake in surgical patients?", "options": ["0.5 g per kg ideal body weight", "1.5 g per kg ideal body weight", "3 g per kg ideal body weight", "5 g per kg ideal body weight"], "correct": 1, "rationale": "The recommended protein intake is 1.5 g per kg ideal body weight."},
+            {"id": 30, "question": "When is the high protein regime optimally started?", "options": ["On the day of operation", "5 to 7 days before operation", "2 days after operation", "3 weeks after operation"], "correct": 1, "rationale": "It is optimally commenced 5 to 7 days before operation and continued a similar period after in the malnourished."},
+            {"id": 31, "question": "Psychosocial stressors produce which effect?", "options": ["Immunological enhancement", "Immunological dysregulation", "Muscle hypertrophy", "Better wound healing"], "correct": 1, "rationale": "The lecture states psychosocial stressors produce immunological dysregulation."},
+            {"id": 32, "question": "Psychological distress contributes to which postoperative problem?", "options": ["Lower pain and faster healing", "Better sleep and shorter stay", "Improved immunity and appetite", "Greater pain and impaired wound healing"], "correct": 3, "rationale": "Distress and anxiety contribute to greater pain, delayed recovery, complications and impaired healing."},
+            {"id": 33, "question": "Providing sensory information means what?", "options": ["Giving details about every part of the patient journey", "Teaching relaxation techniques for stress", "Telling the patient what the perioperative experience will feel like", "Meeting other participants of the program"], "correct": 2, "rationale": "Sensory information describes what the perioperative experience will feel like."},
+            {"id": 34, "question": "Procedural information means what?", "options": ["What the experience will feel like", "Behavioral instruction to improve outcome", "Details regarding all aspects of the patient journey", "Relaxation exercises"], "correct": 2, "rationale": "Procedural information gives details of all aspects of the patient journey."},
+            {"id": 35, "question": "Emotion focused interventions involve what?", "options": ["Discussion of emotions by meeting other participants", "Instruction on how to improve outcome", "Information about how the surgery feels", "Details of the hospital routine"], "correct": 0, "rationale": "Emotion focused interventions involve discussing emotions by meeting other program participants."},
+            {"id": 36, "question": "Which ICU patients are NOT realistic candidates for pre-habilitation?", "options": ["Trauma patients", "Organ transplant patients", "COPD patients", "Major elective surgery patients"], "correct": 0, "rationale": "Pre-habilitation is not realistic for trauma patients or those with an acute medical condition."},
+            {"id": 37, "question": "Some ICU patients can anticipate admission by as many as how long?", "options": ["6 days", "6 hours", "6 years", "6 months"], "correct": 3, "rationale": "Some ICU patients can anticipate their admissions by as many as 6 months."},
+            {"id": 38, "question": "Which group is an excellent candidate for pre-habilitation?", "options": ["Organ transplant patients", "Road traffic victims", "Patients with sudden stroke", "Patients with acute poisoning"], "correct": 0, "rationale": "Organ transplant, COPD, major orthopedic and major elective surgery patients are good candidates."},
+            {"id": 39, "question": "Which factors are important contributors to long-term complications after critical illness?", "options": ["Sedation, delirium and bed rest", "Exercise, fluids and nutrition", "Oxygen, rest and light", "Visitors, music and fresh air"], "correct": 0, "rationale": "Sedation, delirium and bed rest are considered important contributors."},
+            {"id": 40, "question": "Early ICU rehabilitation focuses on minimizing what?", "options": ["Mobility", "Nutrition", "Sedation", "Family contact"], "correct": 2, "rationale": "Early rehabilitation minimizes sedation and gives early PT and OT."},
+            {"id": 41, "question": "Which professional is part of the ICU early rehabilitation team?", "options": ["Speech language pathologist", "Dentist", "Radiographer", "Pharmacist assistant"], "correct": 0, "rationale": "The team includes ICU clinicians, PTs, OTs, respiratory therapists and speech language pathologists."},
+            {"id": 42, "question": "Which is a physical therapy intervention?", "options": ["Ambulating in place", "Training with dressing", "Memory aid training", "Chest percussion"], "correct": 0, "rationale": "PT includes passive range of motion, transfers, ambulating in place and ambulation."},
+            {"id": 43, "question": "Occupational therapy interventions include training in what?", "options": ["Feeding, grooming and dressing", "Walking and stair climbing", "Swallowing and speech", "Coughing and breathing"], "correct": 0, "rationale": "OT interventions include training with feeding, grooming and dressing."},
+            {"id": 44, "question": "Speech therapy is used to address which difficulties?", "options": ["Muscle weakness and joint stiffness", "Speech, communication and swallowing disorders", "Memory loss and attention deficits", "Breathing difficulty and secretions"], "correct": 1, "rationale": "Speech therapy addresses speech, communication and swallowing disorders."},
+            {"id": 45, "question": "Respiratory therapy helps with which technique?", "options": ["Postural drainage, chest percussion and vibration", "Cycle ergometer and tilt table", "Memory aids and diaries", "Transfers from bed to chair"], "correct": 0, "rationale": "Respiratory therapy uses manually assisted techniques such as postural drainage, percussion and vibration."},
+            {"id": 46, "question": "Cognitive rehabilitation improves which skills?", "options": ["Memory, thinking and reasoning", "Strength, balance and gait", "Swallowing, speech and voice", "Breathing, cough and airway"], "correct": 0, "rationale": "Cognitive rehabilitation improves memory, thinking and reasoning skills."},
+            {"id": 47, "question": "Which external aid is used in memory training?", "options": ["Cycle ergometers", "Tilt tables", "Diaries and notebooks", "Face masks"], "correct": 2, "rationale": "Memory training uses external aids such as diaries and notebooks and imaginary strategies."},
+            {"id": 48, "question": "Attention training involves what?", "options": ["Passive range of motion", "Cold laryngeal stimulation", "Salivary gland massage", "Time management strategies"], "correct": 3, "rationale": "Attention process training is described as time management strategies."},
+            {"id": 49, "question": "Which statuses are closely monitored throughout rehabilitation sessions?", "options": ["Renal and hepatic", "Hemodynamic and respiratory", "Neurologic and skin", "Nutritional and dental"], "correct": 1, "rationale": "Heart rate, blood pressure, respiratory rate and oxygen saturation are monitored."},
+            {"id": 50, "question": "For mobilization of ventilated patients, what can the respiratory therapist do?", "options": ["Remove the endotracheal tube", "Increase sedation", "Transition the patient to a portable ventilator or bag-valve device", "Start tube feeding"], "correct": 2, "rationale": "The respiratory therapist transitions the patient to a portable ventilator or bag-valve device."},
+            {"id": 51, "question": "A cycle ergometer is used for which patients?", "options": ["Awake and walking patients", "Sedated or non-responsive patients", "Patients with normal strength", "Patients ready for discharge"], "correct": 1, "rationale": "A stationary cycling device passively mobilizes limbs in sedated or non-responsive patients."},
+            {"id": 52, "question": "What do tilt tables facilitate?", "options": ["Weight bearing to maintain leg strength and reduce ankle contractures", "Passive muscle contraction using skin electrodes", "Lung expansion with a bag and mask", "Cold stimulation of the larynx"], "correct": 0, "rationale": "Fixed and dynamic tilt tables facilitate weight bearing and reduce ankle contractures."},
+            {"id": 53, "question": "How does neuromuscular electrical stimulation work?", "options": ["It cools the throat with a metal probe", "It squeezes air into the lungs with a bag", "It causes passive muscle contraction through skin electrodes", "It tilts the patient to a vertical position"], "correct": 2, "rationale": "NMES generates passive contraction by electrode stimulation of specific muscle groups."},
+            {"id": 54, "question": "Rehabilitation strategies in ICU should aim to restore what?", "options": ["Mobility alone", "Physical, functional and cognitive capabilities", "Exercise tolerance alone", "Nutritional status alone"], "correct": 1, "rationale": "They should restore physical, functional and cognitive capabilities using a bundled approach."},
+            {"id": 55, "question": "Which two problems does the bundled approach treat and prevent?", "options": ["ICU acquired weakness and delirium", "Sepsis and shock", "Anemia and bleeding", "Pneumonia and ulcers"], "correct": 0, "rationale": "The bundled approach treats and prevents ICU acquired weakness and delirium."},
+            {"id": 56, "question": "What does LVR via MRB stand for in terms of purpose?", "options": ["It cools the throat with a probe", "It tilts the body on a table", "It stimulates muscles with electrodes", "It expands the lungs using a squeezed bag"], "correct": 3, "rationale": "Lung volume recruitment uses a bag squeezed in coordination with inspiration."},
+            {"id": 57, "question": "How many times is the LVR bag squeezed?", "options": ["10 to 12 times", "2 to 5 times", "20 to 25 times", "1 time only"], "correct": 1, "rationale": "The bag is squeezed 2 to 5 times until the lungs are full or MIC is reached."},
+            {"id": 58, "question": "How long does the patient hold the maximum insufflation after LVR?", "options": ["30 to 50 seconds", "3 to 5 seconds", "1 to 2 minutes", "10 to 15 minutes"], "correct": 1, "rationale": "The patient holds the maximum insufflation for 3 to 5 seconds then exhales gently."},
+            {"id": 59, "question": "If secretions are present after LVR, what is done?", "options": ["The patient is sedated and the lungs are rested", "The patient is laid flat and fed", "The patient is tilted and the bag is squeezed again", "The patient is instructed to cough strongly and oral hygiene is performed"], "correct": 3, "rationale": "A strong cough is produced and oral hygiene is performed to prevent aspiration."},
+            {"id": 60, "question": "How is a manually assisted cough performed?", "options": ["Abdominal thrust inward and upward or lateral costal compression", "Chest percussion and vibration only", "Neck flexion and shoulder lift only", "Back rub and gentle massage only"], "correct": 0, "rationale": "Abdominal thrust with inward upward movement or lateral costal compression is applied after air-stacking."},
+            {"id": 61, "question": "Which exercise group is used for post-extubation dysphagia?", "options": ["Cycle ergometry", "Facial strengthening exercises", "Lung recruitment", "Tilt table training"], "correct": 1, "rationale": "Post-extubation dysphagia rehabilitation includes facial, effortful, shaker and other exercises."},
+            {"id": 62, "question": "Which exercise is part of facial strengthening?", "options": ["Chin tuck", "Head lift", "Cheek puff", "Cough"], "correct": 2, "rationale": "Facial exercises include pucker, smile, cheek puff, lower lip lift and lip hold."},
+            {"id": 63, "question": "Effortful exercises focus on which structure?", "options": ["The tongue", "The vocal cords", "The soft palate", "The jaw joint"], "correct": 0, "rationale": "Effortful exercises focus on tongue function to mix food and clear the buccal cavity."},
+            {"id": 64, "question": "How are shaker exercises done?", "options": ["Sitting up, turn the head and look sideways", "Standing, bend the neck and look down", "Lying prone, raise the chest and look ahead", "Lying face up, lift the head and look at the feet"], "correct": 3, "rationale": "In a horizontal position facing upwards, lift the head and look at the feet several times."},
+            {"id": 65, "question": "Thermal tactile stimulation uses what?", "options": ["A warm cloth placed on the throat", "A cold metal probe rubbed up and down on the faucial arches", "An electric probe placed on the neck", "A rubber ball placed under the chin"], "correct": 1, "rationale": "It applies cold laryngeal stimulation with a cold metal probe rubbed up and down five times."},
+            {"id": 66, "question": "How many times is the thermal tactile stimulation rubbing repeated?", "options": ["20 times", "50 times", "5 times", "1 time"], "correct": 2, "rationale": "The probe is rubbed up and down five times."},
+            {"id": 67, "question": "Chin tuck against resistance strengthens which muscles?", "options": ["Masseter muscles", "Suprahyoid muscles", "Intercostal muscles", "Deltoid muscles"], "correct": 1, "rationale": "It strengthens the suprahyoid muscles by squeezing a rubber ball with the chin tucked."},
+            {"id": 68, "question": "How long is each chin tuck against resistance held?", "options": ["1 second for 2 times", "10 seconds for 10 consecutive times", "60 seconds for 1 time", "5 minutes for 3 times"], "correct": 1, "rationale": "The chin tuck is held for 10 seconds, ten consecutive times."},
+            {"id": 69, "question": "How long is salivary gland massage performed each time?", "options": ["10 to 20 minutes", "1 hour", "10 seconds", "1 to 2 minutes"], "correct": 3, "rationale": "Massage is done for 1 to 2 minutes, 2 to 3 times per day."},
+            {"id": 70, "question": "How is the parotid gland massaged?", "options": ["Fingers under the jaw sliding toward the chin", "Fingers in front of the ear sliding forward with little pressure", "Fingers under the tongue sliding backward", "Fingers behind the ear sliding down"], "correct": 1, "rationale": "For the parotid gland the middle and index fingers go in front of the ear and slide forward."},
+            {"id": 71, "question": "Where are the submandibular glands located?", "options": ["In front of the ears", "Under the tongue", "Under the jaw", "Behind the ears"], "correct": 2, "rationale": "Submandibular glands are located under the jaw; sublingual glands are under the tongue."},
+            {"id": 72, "question": "Which is a cultural barrier to early mobilization?", "options": ["Timing conflicts with other procedures", "Femoral catheters", "Cost of equipment", "Over-sedation"], "correct": 0, "rationale": "Cultural barriers include insufficient coordination, timing conflicts and competing priorities."},
+            {"id": 73, "question": "Why are femoral catheters a perceived barrier?", "options": ["Risk of accidental removal, bleeding or infection", "Risk of falls and bruising", "Risk of allergy and rash", "Risk of noise and delay"], "correct": 0, "rationale": "Femoral catheters are perceived as a barrier because of accidental removal, bleeding or infection."},
+            {"id": 74, "question": "Which factors excluded patients from therapy?", "options": ["Decreased consciousness, over-sedation and delirium", "Mild pain and fatigue", "Good nutrition and strength", "Fast recovery and cooperation"], "correct": 0, "rationale": "Decreased level of consciousness, over-sedation and delirium frequently exclude patients."},
+            {"id": 75, "question": "Pre-habilitation prepares an individual in advance to withstand a stressful event.", "options": ["True", "False"], "correct": 0, "rationale": "Pre-habilitation enhances functional capacity in advance of a stressor."},
+            {"id": 76, "question": "Shorter pre-habilitation programs are always more effective than longer ones.", "options": ["True", "False"], "correct": 1, "rationale": "Shorter programs may be ineffective, while longer ones may cause compliance problems."},
+            {"id": 77, "question": "Parenteral iron can be used when oral iron is not tolerated.", "options": ["True", "False"], "correct": 0, "rationale": "It is an option when oral preparations are ineffective, not tolerated or rapid response is needed."},
+            {"id": 78, "question": "The effects of CO and nicotine disappear within 24 to 48 hours of smoking cessation.", "options": ["True", "False"], "correct": 0, "rationale": "Longer periods produce greater benefit."},
+            {"id": 79, "question": "Pre-habilitation is realistic for every ICU patient including trauma patients.", "options": ["True", "False"], "correct": 1, "rationale": "Trauma and acute medical patients cannot be prepared in advance."},
+            {"id": 80, "question": "Carbohydrates taken before exercise increase liver and muscle glycogen.", "options": ["True", "False"], "correct": 0, "rationale": "They facilitate completion of the exercise session."},
+            {"id": 81, "question": "A cycle ergometer is used to passively mobilize limbs of sedated patients.", "options": ["True", "False"], "correct": 0, "rationale": "It is a stationary cycling device for sedated or non-responsive patients."},
+            {"id": 82, "question": "The LVR bag is squeezed once only.", "options": ["True", "False"], "correct": 1, "rationale": "It is squeezed 2 to 5 times until the lungs are full."},
+            {"id": 83, "question": "Sedation is a major barrier to mobilizing critically ill patients.", "options": ["True", "False"], "correct": 0, "rationale": "Widespread sedation use is listed as a major barrier."},
+            {"id": 84, "question": "Chin tuck against resistance strengthens the suprahyoid muscles.", "options": ["True", "False"], "correct": 0, "rationale": "The exercise involves squeezing a rubber ball with the chin tucked."},
+            {"id": 85, "question": "Rehabilitation in the ICU means exercise programs only.", "options": ["True", "False"], "correct": 1, "rationale": "ICU rehabilitation should restore physical, functional and cognitive capabilities."},
+            {"id": 86, "question": "Occupational therapy trains patients in feeding, grooming and dressing.", "options": ["True", "False"], "correct": 0, "rationale": "These are the listed OT interventions."},
+            {"id": 87, "question": "Home-based exercise programs are more expensive than hospital programs.", "options": ["True", "False"], "correct": 1, "rationale": "Home-based programs are cheaper and more convenient."},
+            {"id": 88, "question": "Recommended daily protein intake in surgical patients is 1.5 g per kg ideal body weight.", "options": ["True", "False"], "correct": 0, "rationale": "This is the quoted recommended intake."}
+        ];
+
+        // --- 2. SHUFFLE & RENDER LOGIC (DO NOT EDIT) ---
+        const quizData = rawQuizData.map(q => {
+            const opts = q.options.map((text, i) => ({ text, isCorrect: i === q.correct }));
+            for (let i = opts.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [opts[i], opts[j]] = [opts[j], opts[i]];
+            }
+            return { ...q, options: opts.map(o => o.text), correct: opts.findIndex(o => o.isCorrect) };
+        });
+
+        const container = document.getElementById('quiz-container');
+        let score = 0;
+        let answeredCount = 0;
+function renderQuiz() {
+            document.getElementById('total-display').innerText = `/ ${quizData.length}`;
+            container.innerHTML = quizData.map((q, index) => {
+                return `
+                <div class="card bg-purple-100 rounded-xl p-6 mb-6 border border-purple-300 shadow-sm">
+                    <div class="flex justify-between items-center mb-4 border-b border-purple-200 pb-3">
+                        <span class="bg-purple-700 text-white text-xs font-bold px-3 py-1 rounded-full">Question ${index + 1}</span>
+                        ${q.options.length === 2 ? '<span class="bg-fuchsia-700 text-white text-xs font-bold px-2 py-1 rounded-md">True/False</span>' : ''}
+                    </div>
+                    <h3 class="text-purple-950 font-bold mb-6 text-lg leading-relaxed font-cairo" style="direction: ltr; text-align: left;">${q.question}</h3>
+                    <div class="grid gap-3 ${q.options.length === 2 ? 'grid-cols-2' : ''}">
+                        ${q.options.map((opt, i) => `<button onclick="checkAnswer(${index}, ${i})" class="option-btn option-btn-${index} w-full text-left px-5 py-4 rounded-xl border border-purple-300 hover:bg-purple-200 hover:border-purple-500 focus:outline-none flex items-center justify-between group bg-purple-50"><span class="font-medium text-purple-900 group-hover:text-purple-950 font-sans">${opt}</span></button>`).join('')}
+                    </div>
+                    <div id="feedback-${index}" class="hidden-content mt-6 rounded-xl p-5 border animate-fade-in text-left">
+                        <p class="text-sm leading-relaxed"><strong>Rationale:</strong> ${q.rationale}</p>
+                    </div>
+                </div>`;
+            }).join('');
+        }
+
+        window.checkAnswer = function(qIndex, optIndex) {
+            const q = quizData[qIndex];
+            const feedback = document.getElementById(`feedback-${qIndex}`);
+            const btns = document.querySelectorAll(`.option-btn-${qIndex}`);
+            if (!feedback.classList.contains('hidden-content')) return;
+            feedback.classList.remove('hidden-content');
+            btns.forEach((btn, i) => {
+                btn.disabled = true;
+                if (i === q.correct) {
+                    btn.classList.add('correct-answer');
+                    btn.innerHTML += '<i class="fas fa-check float-right"></i>';
+                } else if (i === optIndex) {
+                    btn.classList.add('wrong-answer');
+                    btn.innerHTML += '<i class="fas fa-times float-right"></i>';
+                } else {
+                    btn.classList.add('opacity-50');
+                }
+            });
+            if (optIndex === q.correct) {
+                score++;
+                feedback.classList.add('correct-answer');
+            } else {
+                feedback.classList.add('wrong-answer');
+            }
+            answeredCount++;
+            if (answeredCount === quizData.length) {
+                document.getElementById('result-summary').classList.remove('hidden-content');
+                document.getElementById('score-display').innerText = score;
+                document.getElementById('score-message').innerText = (score / quizData.length * 100) >= 50 ? "Good Job!" : "Keep Studying";
+                setTimeout(() => window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' }), 500);
+            }
+        };
+
+        renderQuiz();
+    </script>
+</body>
+</html>
