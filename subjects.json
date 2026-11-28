@@ -107,11 +107,6 @@
     "department": "obgyn",
     "lectures": [
       {
-        "name": "4 - Abnormal Presentations",
-        "file": "quizzes/4 - Abnormal Presentations.html",
-        "questions": 0
-      },
-      {
         "name": "5 - Episiotomy",
         "file": "quizzes/5 - Episiotomy.html",
         "questions": 0
