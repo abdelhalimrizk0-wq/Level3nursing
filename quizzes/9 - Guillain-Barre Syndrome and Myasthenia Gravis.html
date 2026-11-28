@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quiz</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&family=Noto+Sans:wght@400;600;700&display=swap');
+        body { font-family: 'Noto Sans', 'Cairo', sans-serif; background-color: #ddd6fe; }
+        .card { transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); }
+        .card:hover { transform: translateY(-4px); box-shadow: 0 12px 20px -5px rgba(109, 40, 217, 0.15); }
+        .correct-answer { background-color: #dcfce7 !important; border-color: #22c55e !important; color: #15803d !important; }
+        .wrong-answer { background-color: #fee2e2 !important; border-color: #ef4444 !important; color: #b91c1c !important; }
+        .hidden-content { display: none; }
+        .option-btn { transition: all 0.2s; }
+        .option-btn:disabled { cursor: default; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+        .animate-fade-in { animation: fadeIn 0.3s ease-out forwards; }
+    </style>
+</head>
+<body class="pb-12 bg-violet-200">
+    <div class="max-w-3xl mx-auto px-4 py-8">
+        <div class="bg-purple-100 rounded-2xl shadow-md p-8 mb-8 text-center border-t-4 border-purple-700 relative overflow-hidden">
+            <div class="absolute top-0 right-0 p-4 opacity-10"><i class="fas fa-user-md text-8xl text-purple-800"></i></div>
+
+            <h1 class="text-3xl font-bold text-purple-950 mb-2 font-cairo text-center" dir="auto">Lecture 9: Guillain-Barré Syndrome &amp; Myasthenia Gravis</h1>
+
+            <div class="flex items-center justify-center gap-2 text-purple-900 font-semibold bg-purple-300/60 w-fit mx-auto px-4 py-1 rounded-full text-sm">
+                <i class="fas fa-check-circle"></i> "تم صنع هذا الامتحان بواسطة عبدالحليم رزق"
+            </div>
+        </div>
+        <div id="quiz-container"></div>
+        <div id="result-summary" class="hidden-content bg-purple-100 rounded-2xl shadow-lg p-8 text-center mt-8 border border-purple-300">
+            <h2 class="text-2xl font-bold text-purple-950">Exam Completed</h2>
+            <div class="mt-4 text-4xl font-bold text-purple-700 mb-2">
+                <span id="score-display">0</span> <span class="text-xl text-purple-500" id="total-display"></span>
+            </div>
+            <p id="score-message" class="text-purple-800 mb-6"></p>
+            <button onclick="location.reload()" class="bg-purple-700 text-white px-8 py-3 rounded-xl hover:bg-purple-800 transition shadow-lg hover:shadow-purple-300">
+                <i class="fas fa-redo mr-2"></i> Restart Exam
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // --- 1. QUESTIONS ARRAY (GENERATE EXACTLY 133 QUESTIONS HERE) ---
+        const rawQuizData = [
+            {"id": 1, "question": "Guillain-Barre syndrome is also known as what?", "options": ["Chronic motor neuron disease", "Acute viral meningitis", "Acute inflammatory demyelinating polyneuropathy", "Hereditary sensory neuropathy"], "correct": 2, "rationale": "GBS is also called acute inflammatory demyelinating polyneuropathy."},
+            {"id": 2, "question": "Which triad does GBS commonly present with?", "options": ["Asymmetrical weakness, spasticity and hyperreflexia", "Tremor, rigidity and bradykinesia", "Symmetrical weakness, sensory loss and areflexia", "Headache, fever and neck stiffness"], "correct": 2, "rationale": "GBS presents as symmetrical weakness, sensory loss and areflexia."},
+            {"id": 3, "question": "In GBS, which cells strip myelin from axons?", "options": ["Lymphocytes and macrophages", "Neutrophils and eosinophils", "Platelets and erythrocytes", "Osteoblasts and fibroblasts"], "correct": 0, "rationale": "Lymphocytes and macrophages strip myelin from axons."},
+            {"id": 4, "question": "Where may the diffuse inflammatory reaction of GBS be seen?", "options": ["Brain cortex only", "Peripheral nerves, cranial nerves and spinal nerve roots", "Basal ganglia only", "Cerebellum only"], "correct": 1, "rationale": "It is seen in peripheral nerves, cranial nerves and spinal nerve roots."},
+            {"id": 5, "question": "Why is GBS called a syndrome rather than a disease?", "options": ["Because it has a single known cause", "Because it is always fatal", "Because of the combination of signs and symptoms", "Because it is hereditary"], "correct": 2, "rationale": "It is a syndrome due to the combination of signs and symptoms seen."},
+            {"id": 6, "question": "GBS is what kind of neuropathy?", "options": ["Toxic only", "Genetic only", "Immune-mediated", "Traumatic only"], "correct": 2, "rationale": "It is an immune-mediated neuropathy."},
+            {"id": 7, "question": "What share of GBS patients have a mild febrile illness 2 to 3 weeks before onset?", "options": ["About 5%", "About 95%", "About 1%", "About half"], "correct": 3, "rationale": "Approximately half have a mild febrile illness 2 to 3 weeks before symptoms."},
+            {"id": 8, "question": "The antecedent febrile infection in GBS is usually what type?", "options": ["Skin or urinary", "Ocular or dental", "Bone or joint", "Respiratory or GI"], "correct": 3, "rationale": "The infection is usually respiratory or gastrointestinal."},
+            {"id": 9, "question": "Which organisms cause the most frequent antecedent infections of GBS?", "options": ["Salmonella typhi and rotavirus", "Staphylococcus aureus and rhinovirus", "Candida albicans and herpes zoster", "Campylobacter jejuni and cytomegalovirus"], "correct": 3, "rationale": "Campylobacter jejuni and cytomegalovirus are the most frequent causes."},
+            {"id": 10, "question": "Antecedent infections occur how long before GBS symptoms?", "options": ["1 to 4 days", "6 to 12 months", "1 to 4 weeks", "2 to 5 years"], "correct": 2, "rationale": "They usually occur 1 to 4 weeks before onset."},
+            {"id": 11, "question": "Which vaccines have been linked to GBS?", "options": ["MMR and polio vaccines", "BCG and hepatitis B vaccines", "H1N1 and rabies vaccines", "Tetanus and typhoid vaccines"], "correct": 2, "rationale": "H1N1 and rabies vaccines have been linked to GBS."},
+            {"id": 12, "question": "In GBS, what is lost around the axon?", "options": ["The cell body", "The synapse", "The myelin sheath", "The dendrite"], "correct": 2, "rationale": "The myelin sheath surrounding the axon is lost."},
+            {"id": 13, "question": "What are the interruptions in the myelin sheath called?", "options": ["Nodes of Ranvier", "Synaptic clefts", "Schwann nuclei", "Axon hillocks"], "correct": 0, "rationale": "Interruptions in the sheath are the nodes of Ranvier."},
+            {"id": 14, "question": "What is saltatory conduction?", "options": ["Impulse spreading continuously along a fiber", "Impulse moving backwards", "Impulse jumping from node to node along a myelinated fiber", "Impulse stopping at each node"], "correct": 2, "rationale": "The impulse jumps from node to node, which is quite rapid."},
+            {"id": 15, "question": "What happens to nerve impulse transmission when myelin is lost?", "options": ["Conduction becomes faster", "Conduction is unchanged", "Conduction jumps further", "Saltatory conduction becomes impossible and transmission is aborted"], "correct": 3, "rationale": "Loss of myelin makes saltatory conduction impossible."},
+            {"id": 16, "question": "A current theory suggests GBS inflammation is caused by what?", "options": ["A bacterial toxin", "A viral replication", "A primary lymphocytic T-cell mechanism", "A genetic mutation"], "correct": 2, "rationale": "The theory is a primary lymphocytic T-cell mechanism."},
+            {"id": 17, "question": "Which cells break down myelin in GBS?", "options": ["Neutrophils", "Platelets", "Erythrocytes", "Macrophages"], "correct": 3, "rationale": "Macrophages then break down the myelin after edema and perivascular inflammation."},
+            {"id": 18, "question": "What secondary process may initiate demyelination?", "options": ["A bacterial invasion", "An antibody attack on the myelin", "A vascular tumor", "A metabolic toxin"], "correct": 1, "rationale": "A potential secondary process is an antibody attack on myelin early in the disease."},
+            {"id": 19, "question": "How fast may GBS develop?", "options": ["Over hours or days up to 3 to 4 weeks", "Over months to years", "Over exactly 1 hour", "Over 10 years"], "correct": 0, "rationale": "It may develop over hours or days or take up to 3 to 4 weeks."},
+            {"id": 20, "question": "When are most patients weakest in GBS?", "options": ["By the first hour", "By the second year", "By the sixth month", "By the third week"], "correct": 3, "rationale": "Most patients are weakest by the third week."},
+            {"id": 21, "question": "What type of paralysis occurs in GBS?", "options": ["Spastic descending paralysis", "Spastic ascending paralysis", "Flaccid descending paralysis", "Flaccid ascending paralysis"], "correct": 3, "rationale": "A flaccid, ascending paralysis develops quickly."},
+            {"id": 22, "question": "Where does weakness usually start in GBS?", "options": ["The upper extremities", "The face", "The trunk", "The lower extremities"], "correct": 3, "rationale": "The patient first notices weakness in the lower extremities."},
+            {"id": 23, "question": "Which reflexes are lost in GBS?", "options": ["Pupillary reflexes", "Deep tendon reflexes", "Gag reflexes only", "Corneal reflexes only"], "correct": 1, "rationale": "Deep tendon reflexes are usually lost even in the earliest stages."},
+            {"id": 24, "question": "Which autonomic disturbance may occur in GBS?", "options": ["Polyuria and hypertension", "Sweating and tremor", "Fever and rash", "Urinary retention and orthostatic hypotension"], "correct": 3, "rationale": "Autonomic disturbances include urinary retention and orthostatic hypotension."},
+            {"id": 25, "question": "What is the nature of pain in GBS?", "options": ["Burning, like fire", "Stabbing, like a knife", "Throbbing, like a pulse", "Aching, like overexerted muscles"], "correct": 3, "rationale": "Pain is aching and compared with overexerted muscles."},
+            {"id": 26, "question": "Which cranial nerve is most often affected in GBS?", "options": ["Cranial nerve II", "Cranial nerve X", "Cranial nerve XII", "Cranial nerve VII"], "correct": 3, "rationale": "The facial nerve VII is most often affected."},
+            {"id": 27, "question": "Which function does GBS not affect?", "options": ["Muscle strength", "Reflexes", "Level of consciousness", "Sensation"], "correct": 2, "rationale": "GBS does not affect LOC, pupillary function or cognitive functioning."},
+            {"id": 28, "question": "What are the three stages of GBS?", "options": ["Acute, plateau and recovery", "Onset, peak and decline", "Early, middle and late", "Prodromal, active and chronic"], "correct": 0, "rationale": "Progression occurs in acute, plateau and recovery stages."},
+            {"id": 29, "question": "How long can the GBS plateau stage last?", "options": ["A few months", "A few years", "A few hours", "A few days up to a few weeks"], "correct": 3, "rationale": "The plateau lasts days up to weeks."},
+            {"id": 30, "question": "How long can the GBS recovery phase take?", "options": ["Up to 2 days", "Up to 2 hours", "Up to 2 weeks", "Up to 2 years"], "correct": 3, "rationale": "The recovery phase can take up to 2 years."},
+            {"id": 31, "question": "What is the approximate rate of remyelination?", "options": ["1 to 2 cm per day", "1 to 2 m per day", "1 to 2 mm per day", "1 to 2 mm per year"], "correct": 2, "rationale": "Remyelination occurs at about 1 to 2 mm per day."},
+            {"id": 32, "question": "In which direction does motor function return?", "options": ["Ascending", "Randomly", "Descending", "Laterally"], "correct": 2, "rationale": "Motor function returns in a descending fashion."},
+            {"id": 33, "question": "What does a lumbar puncture show in GBS?", "options": ["Increased glucose", "Increased protein", "Decreased protein", "Increased white cells markedly"], "correct": 1, "rationale": "A lumbar puncture may reveal increased protein."},
+            {"id": 34, "question": "Which clinical sign suggests respiratory compromise in GBS?", "options": ["Inability to lift the head against gravity", "Ability to walk", "Normal neck flexion", "Strong cough only"], "correct": 0, "rationale": "Weak neck flexor muscles show that phrenic nerves may be affected."},
+            {"id": 35, "question": "FVC is defined as what?", "options": ["The air inhaled in quiet breathing", "The air left in the lungs", "The air exhaled in quiet breathing", "The amount of air forcefully exhaled after maximal inhalation"], "correct": 3, "rationale": "FVC is the amount of air a patient can forcefully exhale after maximal inhalation."},
+            {"id": 36, "question": "ICU admission is recommended when vital capacity is below what?", "options": ["20 mL/kg", "50 mL/kg", "80 mL/kg", "100 mL/kg"], "correct": 0, "rationale": "ICU admission is recommended for vital capacity below 20 mL/kg."},
+            {"id": 37, "question": "Which finding predicts mechanical ventilation in GBS?", "options": ["Mild paresthesia", "Normal FVC", "Isolated pain", "Bulbar involvement"], "correct": 3, "rationale": "Mechanical ventilation is expected with rapid progression, bulbar involvement, bilateral facial weakness or dysautonomia."},
+            {"id": 38, "question": "How often should patients be checked for aspiration, autonomic instability or progression?", "options": ["Every 24 hours", "Once weekly", "Every 4 hours", "Once monthly"], "correct": 2, "rationale": "They are checked every 4 hours."},
+            {"id": 39, "question": "What is the DVT prophylaxis dose of subcutaneous heparin?", "options": ["500 units once daily", "5,000 units twice daily", "50,000 units daily", "1,000 units hourly"], "correct": 1, "rationale": "It is 5,000 units twice daily with stockings and compression devices."},
+            {"id": 40, "question": "Which therapy was the first proved to benefit GBS patients?", "options": ["IVIG", "Plasmapheresis", "Steroids", "Antibiotics"], "correct": 1, "rationale": "Plasmapheresis was the first therapy proved to benefit GBS."},
+            {"id": 41, "question": "What are the main risks of plasmapheresis?", "options": ["Catheter-related infection and hemorrhage during catheter placement", "Hypertension and tachycardia", "Fever and rash", "Seizures and coma"], "correct": 0, "rationale": "Two risks are catheter infections and hemorrhage during placement."},
+            {"id": 42, "question": "IVIG is derived from what?", "options": ["A single donor", "Animal serum", "Synthetic proteins", "Large pools of plasma donors"], "correct": 3, "rationale": "IVIG is a blood product from large pools of plasma donors."},
+            {"id": 43, "question": "What is the major component of IVIG?", "options": ["Immunoglobulin M", "Immunoglobulin E", "Immunoglobulin D", "Immunoglobulin G"], "correct": 3, "rationale": "The major component is IgG with a trace of IgA."},
+            {"id": 44, "question": "What is the total IVIG dose in GBS?", "options": ["2 g/kg", "20 g/kg", "0.2 g/kg", "200 g/kg"], "correct": 0, "rationale": "The IVIG dose is 2 g/kg."},
+            {"id": 45, "question": "How is the IVIG dose divided?", "options": ["Two infusions of 1 g/kg", "Five daily infusions of 400 mg/kg", "Ten infusions of 200 mg/kg", "One infusion of 2 g/kg"], "correct": 1, "rationale": "The total dose is divided into five daily infusions of 400 mg/kg."},
+            {"id": 46, "question": "What is the most serious adverse effect of IVIG?", "options": ["Acute tubular necrosis", "Hepatitis", "Pneumonia", "Stroke"], "correct": 0, "rationale": "The most serious adverse effect is acute tubular necrosis."},
+            {"id": 47, "question": "What causes most deaths in GBS?", "options": ["Brain hemorrhage", "Cancer", "Kidney failure", "Preventable respiratory complications or autonomic dysfunction"], "correct": 3, "rationale": "Most deaths are due to preventable respiratory or autonomic complications."},
+            {"id": 48, "question": "How often is respiratory function assessed in GBS?", "options": ["Once weekly", "Once monthly", "Once at admission", "At least once per shift"], "correct": 3, "rationale": "Respiratory function is assessed at least once per shift."},
+            {"id": 49, "question": "Why is the GBS patient at risk for urinary tract infection?", "options": ["Polyuria", "Urinary retention", "Incontinence", "Dehydration"], "correct": 1, "rationale": "Urinary retention places the patient at risk of UTI."},
+            {"id": 50, "question": "Why is cranial nerve assessment done in GBS?", "options": ["To assess pupil size", "To identify dysfunction that increases aspiration risk", "To test vision", "To measure cognition"], "correct": 1, "rationale": "Cranial nerve dysfunction increases risk of aspiration."},
+            {"id": 51, "question": "What is a major goal of GBS nursing care?", "options": ["Increase mobility at once", "Restrict communication", "Reduce nutrition", "Prevent infections and complications of immobility"], "correct": 3, "rationale": "Goals include preventing infection and immobility complications, maintaining function, treating crises and psychological support."},
+            {"id": 52, "question": "How often should range-of-motion exercises be performed?", "options": ["Once weekly", "Once monthly", "At least once per shift", "Once daily only"], "correct": 2, "rationale": "ROM exercises are done at least once per shift to minimize contractures."},
+            {"id": 53, "question": "Why are splints placed in GBS?", "options": ["To prevent wrist hyper-flexion and foot drop", "To restrict movement", "To treat pain", "To prevent edema"], "correct": 0, "rationale": "Splints prevent wrist hyperflexion and foot drop."},
+            {"id": 54, "question": "Why is numbness and pain during remyelination an encouraging sign?", "options": ["The disease is worsening", "The patient needs surgery", "The nerves are dead", "The disease process is reversing"], "correct": 3, "rationale": "Remyelination is uncomfortable but means the process is reversing."},
+            {"id": 55, "question": "What is the minimum enteral nutrition if the patient cannot eat?", "options": ["100 to 200 kcal per day", "1,500 to 2,000 kcal per day", "3,500 to 4,000 kcal per day", "500 kcal per day"], "correct": 1, "rationale": "Enteral support of at least 1,500 to 2,000 kcal per day is instituted."},
+            {"id": 56, "question": "What is the most life-threatening complication of GBS?", "options": ["Pain", "Respiratory failure", "Constipation", "Contracture"], "correct": 1, "rationale": "Respiratory failure is the most life-threatening complication."},
+            {"id": 57, "question": "When may a tracheostomy be indicated in GBS?", "options": ["Short-term oxygen", "Mild weakness", "Facial palsy", "Long-term mechanical ventilation"], "correct": 3, "rationale": "A tracheostomy may be indicated if long-term mechanical ventilation is needed."},
+            {"id": 58, "question": "Which actions may trigger autonomic disturbance in GBS?", "options": ["Reading and talking", "Valsalva maneuver, coughing and suctioning", "Resting and sleeping", "Eating and drinking"], "correct": 1, "rationale": "Valsalva, coughing and suctioning may trigger autonomic disturbance."},
+            {"id": 59, "question": "How does the GBS patient commonly feel about awareness?", "options": ["Unaware of surroundings", "Confused about surroundings", "Unconscious", "Fully aware of the surroundings"], "correct": 3, "rationale": "The patient is physically incapacitated but fully aware."},
+            {"id": 60, "question": "Which method helps communication in intubated GBS patients?", "options": ["Communication boards and eye blinking", "Written essays", "Telephone calls", "Loud speech"], "correct": 0, "rationale": "Boards, gestures and eye blinking are used."},
+            {"id": 61, "question": "The word myasthenia comes from which Greek words?", "options": ["Nerve and pain", "Bone and growth", "Muscle and weakness", "Heart and beat"], "correct": 2, "rationale": "Myasthenia is from Greek for muscle and weakness."},
+            {"id": 62, "question": "What does gravis mean in Latin?", "options": ["Grave", "Mild", "Slow", "Quick"], "correct": 0, "rationale": "Gravis means grave."},
+            {"id": 63, "question": "Why was the disorder called grave muscle weakness?", "options": ["High infection rate", "High cost", "High mortality from diaphragmatic weakness", "High pain"], "correct": 2, "rationale": "The name reflects high mortality related to diaphragmatic weakness."},
+            {"id": 64, "question": "Myasthenia gravis is a disorder of what?", "options": ["Spinal cord conduction", "Brain cortex", "Neuromuscular junction transmission", "Peripheral blood vessels"], "correct": 2, "rationale": "It is an autoimmune disorder of neuromuscular junction transmission."},
+            {"id": 65, "question": "What is reduced in myasthenia gravis?", "options": ["Dopamine receptors in the brain", "Insulin receptors in muscle", "Acetylcholine receptors at the neuromuscular junction", "Calcium channels in the heart"], "correct": 2, "rationale": "Antibodies reduce the number of AChRs."},
+            {"id": 66, "question": "Which gland plays an important role in myasthenia gravis?", "options": ["The thyroid gland", "The pituitary gland", "The thymus gland", "The adrenal gland"], "correct": 2, "rationale": "The thymus gland plays an important role."},
+            {"id": 67, "question": "Where does the thymus gland lie?", "options": ["Below the diaphragm", "Beside the kidney", "Behind the sternum", "In the neck only"], "correct": 2, "rationale": "The thymus lies behind the sternum."},
+            {"id": 68, "question": "How is the thymus gland in adults?", "options": ["Large and active", "Enlarged", "Small and replaced by fat", "Calcified"], "correct": 2, "rationale": "It is large in children and small in adults, nearly replaced by fat."},
+            {"id": 69, "question": "What share of myasthenia patients have thymus abnormalities?", "options": ["About 75%", "About 7%", "About 25%", "About 1%"], "correct": 0, "rationale": "Abnormalities occur in approximately 75% of patients."},
+            {"id": 70, "question": "What share of myasthenia patients have thymic hyperplasia?", "options": ["85%", "15%", "50%", "5%"], "correct": 0, "rationale": "Eighty-five percent have thymic hyperplasia."},
+            {"id": 71, "question": "What share of myasthenia patients have a thymoma?", "options": ["About 85%", "About 15%", "About 50%", "About 1%"], "correct": 1, "rationale": "Approximately 15% have a thymus tumor."},
+            {"id": 72, "question": "About what share of women with myasthenia may pass transient neonatal myasthenia?", "options": ["1%", "50%", "90%", "10%"], "correct": 3, "rationale": "Approximately 10% may transmit a transient type to the infant."},
+            {"id": 73, "question": "How long does neonatal myasthenia take to resolve?", "options": ["Within years", "Within days after birth", "Within months", "Never"], "correct": 1, "rationale": "It resolves within days after birth."},
+            {"id": 74, "question": "The AChR is a protein composed of how many subunits?", "options": ["2", "5", "3", "10"], "correct": 1, "rationale": "The AChR is composed of five subunits."},
+            {"id": 75, "question": "Where is the AChR situated?", "options": ["The end plate of the muscle membrane", "The nerve axon", "The synaptic vesicle", "The blood vessel"], "correct": 0, "rationale": "It sits on the specialized surface of the muscle membrane called the end plate."},
+            {"id": 76, "question": "How do AChR antibodies cause loss of receptors?", "options": ["Increased synthesis and release", "Increased binding to calcium", "Increased growth", "Increased internalization and complement-based lysis"], "correct": 3, "rationale": "Antibodies cause internalization of the receptor and complement lysis of muscle membrane."},
+            {"id": 77, "question": "Why does weakness worsen with exercise in myasthenia gravis?", "options": ["The muscle gains strength", "Acetylcholine increases", "The end plate potential is further reduced with repetition", "Receptors increase"], "correct": 2, "rationale": "With exercise or repetitive stimulation, the end plate potential falls and no action potential is generated."},
+            {"id": 78, "question": "What is ocular myasthenia?", "options": ["Symptoms in the legs only", "Symptoms limited to the eye muscles", "Symptoms in the face only", "Symptoms in the heart"], "correct": 1, "rationale": "Ocular myasthenia is limited to the eye muscles."},
+            {"id": 79, "question": "Which symptoms occur in ocular myasthenia?", "options": ["Slurred speech", "Limb weakness", "Dysphagia", "Droopy eyelids or double vision"], "correct": 3, "rationale": "Ocular patients present with ptosis or diplopia."},
+            {"id": 80, "question": "Which symptoms are bulbar in generalized myasthenia?", "options": ["Droopy eyelids only", "Double vision only", "Limb pain", "Difficulty chewing, swallowing and talking"], "correct": 3, "rationale": "Bulbar symptoms include difficulty chewing, swallowing, talking, handling secretions and neck weakness."},
+            {"id": 81, "question": "How is the voice in myasthenia gravis?", "options": ["Hoarse", "Nasal quality", "High pitched", "Loud"], "correct": 1, "rationale": "The voice may have a nasal quality."},
+            {"id": 82, "question": "Weakness of which muscle causes the jaw to hang open?", "options": ["Masseter", "Temporalis", "Deltoid", "Trapezius"], "correct": 0, "rationale": "Weakness of jaw closure by the masseter may lead to the jaw hanging open."},
+            {"id": 83, "question": "Which limb weakness pattern is typical?", "options": ["More distal than proximal", "Equal everywhere", "More proximal than distal", "Only distal"], "correct": 2, "rationale": "Patients often show more proximal than distal weakness."},
+            {"id": 84, "question": "When does weakness improve in myasthenia gravis?", "options": ["With rest", "With activity", "With stress", "With fasting"], "correct": 0, "rationale": "Weakness increases with sustained activity and improves with rest."},
+            {"id": 85, "question": "What is myasthenic crisis?", "options": ["Muscle spasm", "Seizure", "Respiratory failure from intercostal and diaphragmatic weakness", "Heart failure"], "correct": 2, "rationale": "Myasthenic crisis is respiratory failure secondary to intercostal and diaphragmatic weakness."},
+            {"id": 86, "question": "What share of myasthenia patients have AChR antibodies?", "options": ["74%", "7%", "25%", "1%"], "correct": 0, "rationale": "AChR antibodies are present in 74% of patients."},
+            {"id": 87, "question": "Which laboratory tests are obtained in myasthenia?", "options": ["AChR antibodies, thyroid function and vitamin B12", "Liver enzymes only", "Blood cultures", "Troponin"], "correct": 0, "rationale": "Blood is drawn for AChR antibodies, thyroid function tests and B12."},
+            {"id": 88, "question": "What does repetitive nerve stimulation show in myasthenia?", "options": ["An increase in action potential size", "A decrease in action potential size", "No change", "Absent action potential at first stimulus"], "correct": 1, "rationale": "Repeated stimulation results in decrease in action potential size."},
+            {"id": 89, "question": "What is the dose of Tensilon in the edrophonium test?", "options": ["100 mg IV", "1 mg IV", "50 mg oral", "10 mg IV"], "correct": 3, "rationale": "10 mg IV Tensilon is given over approximately 1 minute."},
+            {"id": 90, "question": "What is Tensilon?", "options": ["A long-acting steroid", "An antibiotic", "An anticonvulsant", "A short-acting anticholinesterase agent"], "correct": 3, "rationale": "Tensilon is a short-acting anticholinesterase agent."},
+            {"id": 91, "question": "When is the response to Tensilon anticipated?", "options": ["2 to 3 minutes", "2 to 3 hours", "2 to 3 days", "Instantly"], "correct": 0, "rationale": "A response is anticipated within 2 to 3 minutes."},
+            {"id": 92, "question": "Which drug should be available during the Tensilon test?", "options": ["Insulin", "Heparin", "Digoxin", "Atropine"], "correct": 3, "rationale": "Atropine should be ready in case of bradycardia."},
+            {"id": 93, "question": "Why is a chest CT or MRI done in myasthenia?", "options": ["To assess lungs", "To measure heart size", "To find infection", "To rule out thymoma or thymal hyperplasia"], "correct": 3, "rationale": "CT or MRI of the chest rules out thymoma or hyperplasia."},
+            {"id": 94, "question": "Which drugs are used for long-term immunosuppression?", "options": ["Corticosteroids, azathioprine and cyclosporine", "Plasmapheresis and IVIG", "Atropine and edrophonium", "Heparin and warfarin"], "correct": 0, "rationale": "Long-term immunosuppression uses corticosteroids, mycophenolate, azathioprine, cyclosporine and cyclophosphamide."},
+            {"id": 95, "question": "Which treatments are short-term immunomodulation?", "options": ["Corticosteroids", "Plasmapheresis, IVIG or thymectomy", "Azathioprine", "Cyclosporine"], "correct": 1, "rationale": "Short-term options are plasmapheresis or IVIG or thymectomy."},
+            {"id": 96, "question": "How often is plasmapheresis usually performed in inpatients with myasthenia?", "options": ["Once monthly", "Once daily for a year", "Three times a week", "Once yearly"], "correct": 2, "rationale": "It is usually performed three times a week."},
+            {"id": 97, "question": "What is returned to the patient during plasmapheresis?", "options": ["Whole plasma", "Albumin and solid blood components", "Only water", "Only platelets"], "correct": 1, "rationale": "Plasma is removed and albumin returned with the solid components."},
+            {"id": 98, "question": "What is monitored during plasmapheresis?", "options": ["Hypotension, electrolytes and clotting factors", "Hypertension only", "Temperature only", "Weight only"], "correct": 0, "rationale": "The patient is monitored for hypotension; electrolytes and clotting factors are checked after each treatment."},
+            {"id": 99, "question": "How soon may clinical improvement follow IVIG in myasthenia?", "options": ["2 to 4 hours", "2 to 4 months", "2 to 4 days", "2 to 4 years"], "correct": 2, "rationale": "Patients may improve in 2 to 4 days."},
+            {"id": 100, "question": "IVIG is often used before which procedure?", "options": ["Thymectomy", "Plasmapheresis", "Lumbar puncture", "Biopsy"], "correct": 0, "rationale": "It stabilizes the patient before thymectomy."},
+            {"id": 101, "question": "What should be monitored with IVIG in myasthenia?", "options": ["Hypertension only", "Fever, chills, leukopenia, headache, fluid overload and renal failure", "Bleeding only", "Seizures only"], "correct": 1, "rationale": "These adverse effects are monitored."},
+            {"id": 102, "question": "Thymectomy is a standard treatment for patients younger than what age?", "options": ["20 years", "52 years", "35 years", "70 years"], "correct": 1, "rationale": "Thymectomy is standard in patients younger than 52 with generalized myasthenia."},
+            {"id": 103, "question": "How long may improvement after thymectomy take?", "options": ["6 to 12 months", "6 to 12 hours", "6 to 12 days", "Instantly"], "correct": 0, "rationale": "Clinical improvement may not appear for 6 to 12 months."},
+            {"id": 104, "question": "What may predispose a patient to crisis?", "options": ["Rest and sleep", "Good diet", "Stress, respiratory infection or too rapid steroid taper", "Exercise"], "correct": 2, "rationale": "Stress, infection, rapid steroid taper or drugs affecting the junction can predispose."},
+            {"id": 105, "question": "A myasthenic crisis is characterized by what?", "options": ["Respiratory failure with sudden weakness", "Sweating and cramping", "Diarrhea", "Hypertension"], "correct": 0, "rationale": "Myasthenic crisis shows respiratory failure with sudden exacerbation of weakness."},
+            {"id": 106, "question": "Hallmarks of cholinergic crisis include what?", "options": ["Ptosis only", "Dry mouth", "Constipation", "Increased perspiration, abdominal cramping and diarrhea"], "correct": 3, "rationale": "Cholinergic crisis shows muscarinic or nicotinic effects such as sweating, cramps and diarrhea."},
+            {"id": 107, "question": "What causes cholinergic crisis?", "options": ["Too much medication causing neuromuscular blockage", "Too little medication", "Infection", "Stress"], "correct": 0, "rationale": "It results from excess medication that causes blockage via excess acetylcholine."},
+            {"id": 108, "question": "Patients in myasthenic crisis are intubated because of what?", "options": ["Lung disease", "Difficulty with muscle strength", "Systemic disease", "Infection"], "correct": 1, "rationale": "They are intubated for muscle weakness rather than lung or systemic problems."},
+            {"id": 109, "question": "In the past, improvement with Tensilon indicated what?", "options": ["Myasthenic crisis", "Cholinergic crisis", "Normal state", "Seizure"], "correct": 0, "rationale": "Improvement indicated myasthenic crisis; deterioration indicated cholinergic crisis."},
+            {"id": 110, "question": "Why is the Tensilon test no longer required for crisis?", "options": ["It is too expensive", "It is painless", "It is slow", "Withdrawal of cholinesterase drugs is needed in both crises"], "correct": 3, "rationale": "Withdrawal of cholinesterase drugs is necessary for both crises."},
+            {"id": 111, "question": "How is motor strength evaluated in myasthenia?", "options": ["Grip strength only", "Walking distance", "Stair climbing", "Arm abduction times up to 5 minutes"], "correct": 3, "rationale": "Motor strength is evaluated by arm abduction times up to 5 minutes."},
+            {"id": 112, "question": "Which tool monitors respiratory function in myasthenia?", "options": ["A thermometer", "A handheld spirometer measuring FVC", "A glucometer", "A stethoscope only"], "correct": 1, "rationale": "A handheld spirometer measures FVC."},
+            {"id": 113, "question": "FVC below what usually indicates respiratory failure in myasthenia?", "options": ["5 liters", "1 liter", "10 liters", "0.1 liter"], "correct": 1, "rationale": "FVC below 1 liter usually indicates respiratory failure needing intubation."},
+            {"id": 114, "question": "When should meals be planned in myasthenia?", "options": ["Before medication", "At night only", "When pyridostigmine is at its peak", "When the patient is tired"], "correct": 2, "rationale": "Meals are planned when pyridostigmine is at its peak."},
+            {"id": 115, "question": "What should be done if the patient chokes on water?", "options": ["Give more water", "Stop oral intake", "Increase thin liquids", "Feed quickly"], "correct": 1, "rationale": "If the patient chokes on water, oral intake should cease."},
+            {"id": 116, "question": "Which drugs may exacerbate myasthenia gravis?", "options": ["Vitamins", "Antacids", "Analgesics", "Aminoglycosides, anticonvulsants and muscle relaxants"], "correct": 3, "rationale": "Certain antibiotics such as aminoglycosides, anticonvulsants and muscle relaxants should be avoided."},
+            {"id": 117, "question": "Why must caloric intake be sustained in myasthenia?", "options": ["To gain weight", "To reduce cost", "To prevent negative energy balance that interferes with weaning", "To increase strength only"], "correct": 2, "rationale": "Negative energy balance interferes with weaning from the ventilator."},
+            {"id": 118, "question": "GBS affects level of consciousness and pupillary function.", "options": ["True", "False"], "correct": 1, "rationale": "GBS does not affect LOC, pupils or cognition."},
+            {"id": 119, "question": "Deep tendon reflexes are usually lost early in GBS.", "options": ["True", "False"], "correct": 0, "rationale": "They are lost even in the earliest stages."},
+            {"id": 120, "question": "Plasmapheresis was the first therapy proved to benefit GBS.", "options": ["True", "False"], "correct": 0, "rationale": "It is the only therapy proved superior to supportive treatment alone."},
+            {"id": 121, "question": "The recovery phase in GBS can take up to 2 years.", "options": ["True", "False"], "correct": 0, "rationale": "It coincides with remyelination."},
+            {"id": 122, "question": "ICU admission is recommended in GBS when vital capacity is below 20 mL/kg.", "options": ["True", "False"], "correct": 0, "rationale": "This is the stated threshold."},
+            {"id": 123, "question": "Motor function returns in an ascending fashion in GBS.", "options": ["True", "False"], "correct": 1, "rationale": "It returns in a descending fashion."},
+            {"id": 124, "question": "Most patients with GBS are weakest by the third week.", "options": ["True", "False"], "correct": 0, "rationale": "The lecture states this."},
+            {"id": 125, "question": "Most deaths in GBS are due to preventable respiratory or autonomic complications.", "options": ["True", "False"], "correct": 0, "rationale": "Recovery chances are good if the acute stage is survived."},
+            {"id": 126, "question": "Myasthenia gravis is caused by antibodies against acetylcholine receptors.", "options": ["True", "False"], "correct": 0, "rationale": "The number of AChRs is reduced."},
+            {"id": 127, "question": "Abnormalities of the thymus occur in about 75% of myasthenia patients.", "options": ["True", "False"], "correct": 0, "rationale": "85% have hyperplasia and 15% thymoma."},
+            {"id": 128, "question": "The Tensilon test is a short-acting anticholinesterase test.", "options": ["True", "False"], "correct": 0, "rationale": "It transiently inhibits acetylcholine breakdown."},
+            {"id": 129, "question": "Myasthenia weakness improves with sustained activity.", "options": ["True", "False"], "correct": 1, "rationale": "It increases with sustained activity and improves with rest."},
+            {"id": 130, "question": "A myasthenic crisis and a cholinergic crisis can both cause respiratory failure.", "options": ["True", "False"], "correct": 0, "rationale": "Respiratory failure may be seen in both types."},
+            {"id": 131, "question": "Thymectomy gives immediate improvement.", "options": ["True", "False"], "correct": 1, "rationale": "Improvement may take 6 to 12 months."},
+            {"id": 132, "question": "Patients with myasthenia should avoid aminoglycosides.", "options": ["True", "False"], "correct": 0, "rationale": "They can exacerbate the disease."},
+            {"id": 133, "question": "FVC below 1 liter in myasthenia usually indicates respiratory failure.", "options": ["True", "False"], "correct": 0, "rationale": "Intubation and ventilation are needed."}
+        ];
+
+        // --- 2. SHUFFLE & RENDER LOGIC (DO NOT EDIT) ---
+        const quizData = rawQuizData.map(q => {
+            const opts = q.options.map((text, i) => ({ text, isCorrect: i === q.correct }));
+            for (let i = opts.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [opts[i], opts[j]] = [opts[j], opts[i]];
+            }
+            return { ...q, options: opts.map(o => o.text), correct: opts.findIndex(o => o.isCorrect) };
+        });
+
+        const container = document.getElementById('quiz-container');
+        let score = 0;
+        let answeredCount = 0;
+function renderQuiz() {
+            document.getElementById('total-display').innerText = `/ ${quizData.length}`;
+            container.innerHTML = quizData.map((q, index) => {
+                return `
+                <div class="card bg-purple-100 rounded-xl p-6 mb-6 border border-purple-300 shadow-sm">
+                    <div class="flex justify-between items-center mb-4 border-b border-purple-200 pb-3">
+                        <span class="bg-purple-700 text-white text-xs font-bold px-3 py-1 rounded-full">Question ${index + 1}</span>
+                        ${q.options.length === 2 ? '<span class="bg-fuchsia-700 text-white text-xs font-bold px-2 py-1 rounded-md">True/False</span>' : ''}
+                    </div>
+                    <h3 class="text-purple-950 font-bold mb-6 text-lg leading-relaxed font-cairo" style="direction: ltr; text-align: left;">${q.question}</h3>
+                    <div class="grid gap-3 ${q.options.length === 2 ? 'grid-cols-2' : ''}">
+                        ${q.options.map((opt, i) => `<button onclick="checkAnswer(${index}, ${i})" class="option-btn option-btn-${index} w-full text-left px-5 py-4 rounded-xl border border-purple-300 hover:bg-purple-200 hover:border-purple-500 focus:outline-none flex items-center justify-between group bg-purple-50"><span class="font-medium text-purple-900 group-hover:text-purple-950 font-sans">${opt}</span></button>`).join('')}
+                    </div>
+                    <div id="feedback-${index}" class="hidden-content mt-6 rounded-xl p-5 border animate-fade-in text-left">
+                        <p class="text-sm leading-relaxed"><strong>Rationale:</strong> ${q.rationale}</p>
+                    </div>
+                </div>`;
+            }).join('');
+        }
+
+        window.checkAnswer = function(qIndex, optIndex) {
+            const q = quizData[qIndex];
+            const feedback = document.getElementById(`feedback-${qIndex}`);
+            const btns = document.querySelectorAll(`.option-btn-${qIndex}`);
+            if (!feedback.classList.contains('hidden-content')) return;
+            feedback.classList.remove('hidden-content');
+            btns.forEach((btn, i) => {
+                btn.disabled = true;
+                if (i === q.correct) {
+                    btn.classList.add('correct-answer');
+                    btn.innerHTML += '<i class="fas fa-check float-right"></i>';
+                } else if (i === optIndex) {
+                    btn.classList.add('wrong-answer');
+                    btn.innerHTML += '<i class="fas fa-times float-right"></i>';
+                } else {
+                    btn.classList.add('opacity-50');
+                }
+            });
+            if (optIndex === q.correct) {
+                score++;
+                feedback.classList.add('correct-answer');
+            } else {
+                feedback.classList.add('wrong-answer');
+            }
+            answeredCount++;
+            if (answeredCount === quizData.length) {
+                document.getElementById('result-summary').classList.remove('hidden-content');
+                document.getElementById('score-display').innerText = score;
+                document.getElementById('score-message').innerText = (score / quizData.length * 100) >= 50 ? "Good Job!" : "Keep Studying";
+                setTimeout(() => window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' }), 500);
+            }
+        };
+
+        renderQuiz();
+    </script>
+</body>
+</html>
