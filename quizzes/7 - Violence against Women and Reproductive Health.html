@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quiz</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&family=Noto+Sans:wght@400;600;700&display=swap');
+        body { font-family: 'Noto Sans', 'Cairo', sans-serif; background-color: #ddd6fe; }
+        .card { transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); }
+        .card:hover { transform: translateY(-4px); box-shadow: 0 12px 20px -5px rgba(109, 40, 217, 0.15); }
+        .correct-answer { background-color: #dcfce7 !important; border-color: #22c55e !important; color: #15803d !important; }
+        .wrong-answer { background-color: #fee2e2 !important; border-color: #ef4444 !important; color: #b91c1c !important; }
+        .hidden-content { display: none; }
+        .option-btn { transition: all 0.2s; }
+        .option-btn:disabled { cursor: default; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+        .animate-fade-in { animation: fadeIn 0.3s ease-out forwards; }
+    </style>
+</head>
+<body class="pb-12 bg-violet-200">
+    <div class="max-w-3xl mx-auto px-4 py-8">
+        <div class="bg-purple-100 rounded-2xl shadow-md p-8 mb-8 text-center border-t-4 border-purple-700 relative overflow-hidden">
+            <div class="absolute top-0 right-0 p-4 opacity-10"><i class="fas fa-user-md text-8xl text-purple-800"></i></div>
+
+            <h1 class="text-3xl font-bold text-purple-950 mb-2 font-cairo text-center" dir="auto">Violence against Women and Reproductive Health</h1>
+
+            <div class="flex items-center justify-center gap-2 text-purple-900 font-semibold bg-purple-300/60 w-fit mx-auto px-4 py-1 rounded-full text-sm">
+                <i class="fas fa-check-circle"></i> "تم صنع هذا الامتحان بواسطة عبدالحليم رزق"
+            </div>
+        </div>
+        <div id="quiz-container"></div>
+        <div id="result-summary" class="hidden-content bg-purple-100 rounded-2xl shadow-lg p-8 text-center mt-8 border border-purple-300">
+            <h2 class="text-2xl font-bold text-purple-950">Exam Completed</h2>
+            <div class="mt-4 text-4xl font-bold text-purple-700 mb-2">
+                <span id="score-display">0</span> <span class="text-xl text-purple-500" id="total-display"></span>
+            </div>
+            <p id="score-message" class="text-purple-800 mb-6"></p>
+            <button onclick="location.reload()" class="bg-purple-700 text-white px-8 py-3 rounded-xl hover:bg-purple-800 transition shadow-lg hover:shadow-purple-300">
+                <i class="fas fa-redo mr-2"></i> Restart Exam
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // --- 1. QUESTIONS ARRAY (GENERATE EXACTLY 28 QUESTIONS HERE) ---
+        const rawQuizData = [
+            {
+                id: 1,
+                question: "How does the lecture define violence against women?",
+                options: [
+                    "Any act of gender-based violence that results or is likely to result in physical, sexual, or psychological harm or suffering to women, whether occurring in public or private life",
+                    "Only physical assault that causes visible injury",
+                    "Only violence committed by a stranger in a public place",
+                    "Any disagreement between spouses about money"
+                ],
+                correct: 0,
+                rationale: "Violence against women is defined as any act of gender-based violence that results or is likely to result in physical, sexual, or psychological harm or suffering to women, whether occurring in public or private life."
+            },
+            {
+                id: 2,
+                question: "According to research cited in the lecture, what proportion of women who have experienced violence have never told anyone?",
+                options: [
+                    "Almost half",
+                    "Almost all",
+                    "About one in ten",
+                    "About three quarters"
+                ],
+                correct: 0,
+                rationale: "The lecture notes that violence is under-reported and that research shows almost half of women who have experienced violence have never told anyone at all."
+            },
+            {
+                id: 3,
+                question: "What does WHO estimate about women worldwide and violence?",
+                options: [
+                    "About 1 in 3 women have been subjected to physical or sexual intimate partner violence or non-partner sexual violence in their lifetime",
+                    "About 1 in 10 women have been subjected to violence in their lifetime",
+                    "About 2 in 3 women have been subjected to violence in their lifetime",
+                    "About 1 in 20 women have been subjected to violence in their lifetime"
+                ],
+                correct: 0,
+                rationale: "WHO estimates indicate that globally about 1 in 3, or 30%, of women worldwide have been subjected to either physical or sexual intimate partner violence or non-partner sexual violence in their lifetime."
+            },
+            {
+                id: 4,
+                question: "According to the Egyptian figures in the lecture, what percentage of girls and women surveyed reported experiencing some form of sexual harassment in their lifetime?",
+                options: [
+                    "Over 99.3%",
+                    "Over 75%",
+                    "Over 50%",
+                    "Over 25%"
+                ],
+                correct: 0,
+                rationale: "The lecture states that over 99.3% of Egyptian girls and women surveyed reported experiencing some form of sexual harassment in their lifetime."
+            },
+            {
+                id: 5,
+                question: "What was the lifetime prevalence of physical or sexual intimate partner violence among Egyptian women in 2022 as stated in the lecture?",
+                options: [
+                    "25.6%",
+                    "14%",
+                    "99.3%",
+                    "45%"
+                ],
+                correct: 0,
+                rationale: "The lecture gives 25.6% for 2022 lifetime physical or sexual intimate partner violence, while physical or sexual intimate partner violence in the last 12 months increased to 14%."
+            },
+            {
+                id: 6,
+                question: "Which item is listed among the roots of violence in the lecture?",
+                options: [
+                    "Weak legal sanctions for sexual violence",
+                    "High levels of education",
+                    "Strong legal protection for women",
+                    "Equal access to employment"
+                ],
+                correct: 0,
+                rationale: "The roots of violence include low levels of education, a history of exposure to child maltreatment, past exposure to violence, antisocial personality disorder, harmful use of alcohol, low chance of women's access to employment, marital discord, difficulties in communication, male controlling behaviors, beliefs in family honor and sexual purity, ideologies of male sexual entitlement, and weak legal sanctions for sexual violence."
+            },
+            {
+                id: 7,
+                question: "Which group is identified in the lecture as being at risk of violence?",
+                options: [
+                    "Women aged 17 to 28 years",
+                    "Women aged 40 to 50 years",
+                    "Women living with their extended family",
+                    "Women working in the public sector"
+                ],
+                correct: 0,
+                rationale: "Women at risk include single women, women recently separated or divorced from their husband, those aged 17 to 28 years, mentally ill women, pregnant women, and women with a history of childhood abuse."
+            },
+            {
+                id: 8,
+                question: "How is domestic violence described in the lecture?",
+                options: [
+                    "Any pattern of behavior used to gain or maintain power and control over an intimate partner, including physical, sexual, emotional, economic, and psychological actions or threats",
+                    "Only physical assault between spouses",
+                    "A single incident of verbal disagreement",
+                    "Violence that occurs only in public places"
+                ],
+                correct: 0,
+                rationale: "Domestic violence, also called domestic abuse or intimate partner violence, is any pattern of behavior used to gain or maintain power and control over an intimate partner, encompassing physical, sexual, emotional, economic, and psychological actions or threats of actions."
+            },
+            {
+                id: 9,
+                question: "Which behavior is given as an example of psychological or emotional abuse?",
+                options: [
+                    "Making the victim believe they are responsible for the abusive behavior",
+                    "Withholding food and necessary medications",
+                    "Preventing the spouse from working",
+                    "Assault with a weapon"
+                ],
+                correct: 0,
+                rationale: "Psychological abuse includes blaming, which makes the victim believe they are responsible for the abusive behavior, persistent criticism, threatening to hit the victim, threatening to harm children or pets, humiliating the woman, threatening to leave, isolation from family and friends, destroying valued possessions, and controlling the victim's every move."
+            },
+            {
+                id: 10,
+                question: "Which behavior is an example of economic violence?",
+                options: [
+                    "Withholding economic resources such as money or credit cards",
+                    "Slapping and kicking",
+                    "Name-calling and insults",
+                    "Threatening to harm children"
+                ],
+                correct: 0,
+                rationale: "Economic or financial abuse includes withholding economic resources such as money or credit cards, stealing from or defrauding a partner, exploiting the partner's resources, withholding physical resources such as food, clothes, medications, or shelter, and preventing the spouse from working or choosing an occupation."
+            },
+            {
+                id: 11,
+                question: "When does sexual violence occur according to the lecture's definition?",
+                options: [
+                    "When a sexual act is committed against the will of another person, either without consent or when consent cannot be given because the person is a child, has a mental disability, or is severely intoxicated or unconscious",
+                    "Only when physical force is used",
+                    "Only when the victim is a stranger to the perpetrator",
+                    "Only when the act occurs outside marriage"
+                ],
+                correct: 0,
+                rationale: "Sexual violence is any sexual act committed against the will of another person, either when this person does not give consent or when consent cannot be given because the person is a child, has a mental disability, or is severely intoxicated or unconscious as a result of alcohol or drugs."
+            },
+            {
+                id: 12,
+                question: "Which practices are described as cultural violence or harmful practices?",
+                options: [
+                    "Child marriage and female genital mutilation",
+                    "Domestic violence and economic abuse",
+                    "Trafficking and forced labor",
+                    "Sexual harassment at work"
+                ],
+                correct: 0,
+                rationale: "Cultural violence includes harmful practices such as child marriage and female genital mutilation, which are discriminatory practices committed regularly over long periods that communities and societies begin to consider acceptable."
+            },
+            {
+                id: 13,
+                question: "For what purposes are women and girls usually trafficked according to the lecture?",
+                options: [
+                    "Sexual and economic exploitation, forced labor, arranged marriages, and being sold as brides",
+                    "Only for domestic work with fair pay",
+                    "Only for adoption",
+                    "Only for religious purposes"
+                ],
+                correct: 0,
+                rationale: "Trafficked women and girls are usually trafficked for sexual and economic exploitation, particularly prostitution and pornography, forced labor including work in commercial agriculture and domestic work, arranged marriages, or to be sold as brides."
+            },
+            {
+                id: 14,
+                question: "Which form of violence is described as occurring pre-birth in the lifespan section?",
+                options: [
+                    "Sex selective abortion",
+                    "Female infanticide",
+                    "Child marriage",
+                    "Neglect of elderly women"
+                ],
+                correct: 0,
+                rationale: "In the pre-birth stage the lecture describes sex selective abortion, noting that female fetuses are generally targeted for abortion much more often than males."
+            },
+            {
+                id: 15,
+                question: "What is female infanticide according to the lecture?",
+                options: [
+                    "The intentional killing of baby girls due to the preference for male babies",
+                    "The abandonment of girl children at birth by hospitals",
+                    "The refusal to register the birth of a girl",
+                    "The neglect of girls during infancy"
+                ],
+                correct: 0,
+                rationale: "Female infanticide is defined as the intentional killing of baby girls due to the preference for male babies, and it is listed under the infancy stage of the lifespan."
+            },
+            {
+                id: 16,
+                question: "Which stage of the cycle of violence is described as the honeymoon phase?",
+                options: [
+                    "The third phase, in which the abuser exhibits kind and loving behavior, is sorry, and convinces the victim that his behavior will change",
+                    "The first phase, in which tension builds in the relationship",
+                    "The second phase, in which the battering incident occurs",
+                    "The phase in which the victim leaves the relationship permanently"
+                ],
+                correct: 0,
+                rationale: "The cycle of violence has three phases: tension building, the battering incident, and the honeymoon phase, in which the abuser exhibits kind and loving behavior, is sorry, and convinces the victim and himself that his behavior will change."
+            },
+            {
+                id: 17,
+                question: "What happens in the tension building phase of the cycle of violence?",
+                options: [
+                    "Victims report their partners becoming increasingly irritable, frustrated, and unable to cope with everyday stresses",
+                    "The abuser apologizes and promises to change",
+                    "The victim reports the violence to the police",
+                    "The couple separates permanently"
+                ],
+                correct: 0,
+                rationale: "In the first phase, tension builds in the relationship, and victims report their partners becoming increasingly irritable, frustrated, and unable to cope with everyday stresses, while the abuser begins to fear that the victim will leave."
+            },
+            {
+                id: 18,
+                question: "Which long-term physical effect is linked to violence against women in the lecture?",
+                options: [
+                    "Irritable bowel syndrome",
+                    "Immediate broken bones only",
+                    "Unwanted pregnancy only",
+                    "Vaginal bleeding only"
+                ],
+                correct: 0,
+                rationale: "Long-term physical effects include arthritis, asthma, chronic pain, digestive problems such as stomach ulcers, heart problems, irritable bowel syndrome, nightmares and sleep problems, migraine headaches, sexual problems, stress, and immune system problems."
+            },
+            {
+                id: 19,
+                question: "Which short-term physical effect of sexual violence is listed in the lecture?",
+                options: [
+                    "Vaginal bleeding or pelvic pain",
+                    "Arthritis",
+                    "Irritable bowel syndrome",
+                    "Stomach ulcers"
+                ],
+                correct: 0,
+                rationale: "Short-term physical effects of sexual violence can include vaginal bleeding or pelvic pain, unwanted pregnancy, sexually transmitted infections including HIV, and trouble sleeping or nightmares."
+            },
+            {
+                id: 20,
+                question: "Which activity belongs to primary prevention of violence against women?",
+                options: [
+                    "Educating children in schools about healthy family life, non-violence methods of conflict resolution, and the causes, consequences, and prevention of violence",
+                    "Screening for early case finding",
+                    "Establishing a referral system for victims",
+                    "Involving the whole family in a teaching program about conflict resolution"
+                ],
+                correct: 0,
+                rationale: "Primary prevention includes activities that take place before violence has occurred, such as education of children in schools, premarital counseling, mass media programs, community resources for psychological counseling of high-risk groups, and gender equity and equality in social life. Screening is secondary prevention, while support networks and family teaching programs are tertiary prevention."
+            },
+            {
+                id: 21,
+                question: "With what does secondary prevention of violence begin according to the lecture?",
+                options: [
+                    "Screening for early case finding",
+                    "Educating children in schools",
+                    "Reforming legal frameworks",
+                    "Establishing support networks for victims"
+                ],
+                correct: 0,
+                rationale: "Secondary prevention begins with screening for early case finding, followed by assessment of the victim including history taking, complete physical examination, and psychological assessment."
+            },
+            {
+                id: 22,
+                question: "Which activity is part of tertiary prevention of violence against women?",
+                options: [
+                    "Facilitating the establishment of a support network of maternity, pediatric, community, and health nurses with an appropriate referral system",
+                    "Screening women for early case finding",
+                    "Using mass media to raise community awareness",
+                    "Providing premarital counseling"
+                ],
+                correct: 0,
+                rationale: "Tertiary prevention includes facilitating the woman's establishment of a support network of maternity, pediatric, community, and health nurses and an appropriate referral system, providing social support care to all family members, and involving the whole family in a teaching program including conflict resolution methods."
+            },
+            {
+                id: 23,
+                question: "Violence against women is described in the lecture as one of the world's most prevalent human rights violations.",
+                options: [
+                    "True",
+                    "False"
+                ],
+                correct: 0,
+                rationale: "True. The introduction states that violence against women and girls is one of the world's most prevalent human rights violations, taking place every day in every corner of the globe."
+            },
+            {
+                id: 24,
+                question: "Pregnant women are not included among the groups at risk of violence in the lecture.",
+                options: [
+                    "True",
+                    "False"
+                ],
+                correct: 1,
+                rationale: "False. Pregnant women are listed among women at risk, together with single women, recently separated or divorced women, those aged 17 to 28 years, mentally ill women, and women with a history of childhood abuse."
+            },
+            {
+                id: 25,
+                question: "Female elders are abused at a higher rate than males, and the older a woman is, the more likely she is to be abused.",
+                options: [
+                    "True",
+                    "False"
+                ],
+                correct: 0,
+                rationale: "True. The lecture states that research suggests female elders are abused at a higher rate than males and that the older one is, the more likely one is to be abused, with elder abuse expected to increase as the population ages."
+            },
+            {
+                id: 26,
+                question: "Verbal or nonverbal abuse can be much more emotionally damaging than physical abuse.",
+                options: [
+                    "True",
+                    "False"
+                ],
+                correct: 0,
+                rationale: "True. The lecture states that studies show verbal or nonverbal abuse can be much more emotionally damaging than physical abuse."
+            },
+            {
+                id: 27,
+                question: "Reforming legal frameworks to strengthen women's civil rights is listed among the strategic interventions to prevent gender-based violence.",
+                options: [
+                    "True",
+                    "False"
+                ],
+                correct: 0,
+                rationale: "True. The strategic interventions include life-skills and school-based programs, early intervention services for at-risk families, increased access to comprehensive health care, mass media strategies, empowering women socially and economically, and reforming legal frameworks to strengthen women's civil rights."
+            },
+            {
+                id: 28,
+                question: "In the battering incident phase, victims typically recognize the seriousness of their injuries immediately and report them.",
+                options: [
+                    "True",
+                    "False"
+                ],
+                correct: 1,
+                rationale: "False. The lecture states that once the battering incident is over, many victims deny the seriousness of their injuries and deny their own terror as well as the reality that a similar battering could happen again."
+            }
+        ];
+
+        // --- 2. SHUFFLE & RENDER LOGIC (DO NOT EDIT) ---
+        const quizData = rawQuizData.map(q => {
+            const opts = q.options.map((text, i) => ({ text, isCorrect: i === q.correct }));
+            for (let i = opts.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [opts[i], opts[j]] = [opts[j], opts[i]];
+            }
+            return { ...q, options: opts.map(o => o.text), correct: opts.findIndex(o => o.isCorrect) };
+        });
+
+        const container = document.getElementById('quiz-container');
+        let score = 0;
+        let answeredCount = 0;
+
+        function renderQuiz() {
+            document.getElementById('total-display').innerText = `/ ${quizData.length}`;
+            container.innerHTML = quizData.map((q, index) => {
+                return `
+                <div class="card bg-purple-100 rounded-xl p-6 mb-6 border border-purple-300 shadow-sm">
+                    <div class="flex justify-between items-center mb-4 border-b border-purple-200 pb-3">
+                        <span class="bg-purple-700 text-white text-xs font-bold px-3 py-1 rounded-full">Question ${index + 1}</span>
+                        ${q.options.length === 2 ? '<span class="bg-fuchsia-700 text-white text-xs font-bold px-2 py-1 rounded-md">True/False</span>' : ''}
+                    </div>
+                    <h3 class="text-purple-950 font-bold mb-6 text-lg leading-relaxed font-cairo" style="direction: ltr; text-align: left;">${q.question}</h3>
+                    <div class="grid gap-3 ${q.options.length === 2 ? 'grid-cols-2' : ''}">
+                        ${q.options.map((opt, i) => `<button onclick="checkAnswer(${index}, ${i})" class="option-btn option-btn-${index} w-full text-left px-5 py-4 rounded-xl border border-purple-300 hover:bg-purple-200 hover:border-purple-500 focus:outline-none flex items-center justify-between group bg-purple-50"><span class="font-medium text-purple-900 group-hover:text-purple-950 font-sans">${opt}</span></button>`).join('')}
+                    </div>
+                    <div id="feedback-${index}" class="hidden-content mt-6 rounded-xl p-5 border animate-fade-in text-left">
+                        <p class="text-sm leading-relaxed"><strong>Rationale:</strong> ${q.rationale}</p>
+                    </div>
+                </div>`;
+            }).join('');
+        }
+
+        window.checkAnswer = function(qIndex, optIndex) {
+            const q = quizData[qIndex];
+            const feedback = document.getElementById(`feedback-${qIndex}`);
+            const btns = document.querySelectorAll(`.option-btn-${qIndex}`);
+            if (!feedback.classList.contains('hidden-content')) return;
+            feedback.classList.remove('hidden-content');
+            btns.forEach((btn, i) => {
+                btn.disabled = true;
+                if (i === q.correct) {
+                    btn.classList.add('correct-answer');
+                    btn.innerHTML += '<i class="fas fa-check float-right"></i>';
+                } else if (i === optIndex) {
+                    btn.classList.add('wrong-answer');
+                    btn.innerHTML += '<i class="fas fa-times float-right"></i>';
+                } else {
+                    btn.classList.add('opacity-50');
+                }
+            });
+            if (optIndex === q.correct) {
+                score++;
+                feedback.classList.add('correct-answer');
+            } else {
+                feedback.classList.add('wrong-answer');
+            }
+            answeredCount++;
+            if (answeredCount === quizData.length) {
+                document.getElementById('result-summary').classList.remove('hidden-content');
+                document.getElementById('score-display').innerText = score;
+                document.getElementById('score-message').innerText = (score / quizData.length * 100) >= 50 ? "Good Job!" : "Keep Studying";
+                setTimeout(() => window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' }), 500);
+            }
+        };
+
+        renderQuiz();
+    </script>
+</body>
+</html>
