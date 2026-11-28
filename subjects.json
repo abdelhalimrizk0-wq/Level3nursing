@@ -107,11 +107,6 @@
     "department": "obgyn",
     "lectures": [
       {
-        "name": "6 - Prolapse",
-        "file": "quizzes/6 - Prolapse.html",
-        "questions": 0
-      },
-      {
         "name": "7 - Abortion",
         "file": "quizzes/7 - Abortion.html",
         "questions": 0
