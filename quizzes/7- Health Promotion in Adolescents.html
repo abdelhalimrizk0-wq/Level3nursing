@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quiz</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&family=Noto+Sans:wght@400;600;700&display=swap');
+        body { font-family: 'Noto Sans', 'Cairo', sans-serif; background-color: #ddd6fe; }
+        .card { transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); }
+        .card:hover { transform: translateY(-4px); box-shadow: 0 12px 20px -5px rgba(109, 40, 217, 0.15); }
+        .correct-answer { background-color: #dcfce7 !important; border-color: #22c55e !important; color: #15803d !important; }
+        .wrong-answer { background-color: #fee2e2 !important; border-color: #ef4444 !important; color: #b91c1c !important; }
+        .hidden-content { display: none; }
+        .option-btn { transition: all 0.2s; }
+        .option-btn:disabled { cursor: default; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+        .animate-fade-in { animation: fadeIn 0.3s ease-out forwards; }
+    </style>
+</head>
+<body class="pb-12 bg-violet-200">
+    <div class="max-w-3xl mx-auto px-4 py-8">
+        <div class="bg-purple-100 rounded-2xl shadow-md p-8 mb-8 text-center border-t-4 border-purple-700 relative overflow-hidden">
+            <div class="absolute top-0 right-0 p-4 opacity-10"><i class="fas fa-user-md text-8xl text-purple-800"></i></div>
+
+            <h1 class="text-3xl font-bold text-purple-950 mb-2 font-cairo text-center" dir="auto">Health Promotion in Adolescents</h1>
+
+            <div class="flex items-center justify-center gap-2 text-purple-900 font-semibold bg-purple-300/60 w-fit mx-auto px-4 py-1 rounded-full text-sm">
+                <i class="fas fa-check-circle"></i> "تم صنع هذا الامتحان بواسطة عبدالحليم رزق"
+            </div>
+        </div>
+        <div id="quiz-container"></div>
+        <div id="result-summary" class="hidden-content bg-purple-100 rounded-2xl shadow-lg p-8 text-center mt-8 border border-purple-300">
+            <h2 class="text-2xl font-bold text-purple-950">Exam Completed</h2>
+            <div class="mt-4 text-4xl font-bold text-purple-700 mb-2">
+                <span id="score-display">0</span> <span class="text-xl text-purple-500" id="total-display"></span>
+            </div>
+            <p id="score-message" class="text-purple-800 mb-6"></p>
+            <button onclick="location.reload()" class="bg-purple-700 text-white px-8 py-3 rounded-xl hover:bg-purple-800 transition shadow-lg hover:shadow-purple-300">
+                <i class="fas fa-redo mr-2"></i> Restart Exam
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // --- 1. QUESTIONS ARRAY (GENERATE EXACTLY 35 QUESTIONS HERE) ---
+        const rawQuizData = [
+            {"id": 1, "question": "Early adolescence is characterized by a spurt of growth and the beginning of sexual maturation. Which age range does it cover?", "options": ["6 to 9 years", "14 to 17 years", "10 to 13 years", "18 to 21 years"], "correct": 2, "rationale": "Early adolescence is 10 to 13 years, middle adolescence is 14 to 17 years and late adolescence or young adulthood is 18 to 21 years and beyond."},
+            {"id": 2, "question": "In which stage of adolescence are the main physical changes completed while a separate and stronger sense of identity develops?", "options": ["Middle adolescence", "Early adolescence", "Late adolescence", "Prepubertal stage"], "correct": 0, "rationale": "In middle adolescence, from 14 to 17 years, the main physical changes are completed while individuals develop a separate and stronger sense of identity."},
+            {"id": 3, "question": "How many calories per day do adolescent boys require on average?", "options": ["1800 calories", "2200 calories", "3400 calories", "2800 calories"], "correct": 3, "rationale": "Adolescent girls need an average of 2200 calories per day, while adolescent boys require an average of 2800 calories per day."},
+            {"id": 4, "question": "What is the Recommended Dietary Allowance of protein for teenage boys per day?", "options": ["34 grams", "52 grams", "46 grams", "60 grams"], "correct": 1, "rationale": "The Recommended Dietary Allowance for protein is 46 grams for teenage girls and 52 grams for teenage boys per day."},
+            {"id": 5, "question": "What is the recommended daily amount of iron for females aged 14 to 18 years?", "options": ["8 milligrams", "15 milligrams", "11 milligrams", "20 milligrams"], "correct": 1, "rationale": "The recommended iron is 15 mg per day for females aged 14 to 18 years and 11 mg per day for males of the same age."},
+            {"id": 6, "question": "What is the recommended daily amount of calcium for adolescents?", "options": ["800 milligrams", "1000 milligrams", "1600 milligrams", "1300 milligrams"], "correct": 3, "rationale": "Calcium requirements increase with the growth of lean body mass and the skeleton, and the recommended amount is 1300 mg per day."},
+            {"id": 7, "question": "How much vitamin D should be given daily to adolescents at risk for deficiency?", "options": ["At least 1000 international units", "At least 400 international units", "600 international units", "At least 200 international units"], "correct": 0, "rationale": "Vitamin D supplementation is 600 IU daily for healthy adolescents and at least 1000 IU daily for adolescents at risk for deficiency or insufficiency."},
+            {"id": 8, "question": "Which type of snacks should adolescents choose?", "options": ["Snacks rich in saturated fat", "Snacks rich in refined sugar", "Snacks rich in complex carbohydrates", "Snacks rich in salt"], "correct": 2, "rationale": "Adolescents should choose nutritious snacks rich in complex carbohydrates and limit high-fat or low-nutrient foods such as candy, chips or soft drinks."},
+            {"id": 9, "question": "Which health problem is linked to fast food consumption in adulthood?", "options": ["Rickets in bones", "Scurvy in gums", "Coronary heart disease", "Goiter in thyroid"], "correct": 2, "rationale": "Limiting fast food is important because it increases the susceptibility to coronary heart diseases, hypertension and hyperlipidemia in adulthood."},
+            {"id": 10, "question": "How many liters of water should young adolescents be reminded to drink per day?", "options": ["At least 2 liters", "At least 0.5 liter", "At least 1 liter", "At least 4 liters"], "correct": 0, "rationale": "Young adolescents should be reminded to drink water at least 2 liters per day."},
+            {"id": 11, "question": "Why do adolescents show a tendency to stay up late?", "options": ["Their need for sleep decreases", "Their school schedules are shorter", "Their metabolism slows down", "Their biological clocks are changing"], "correct": 3, "rationale": "Adolescents tend to stay up late and have difficulty waking early due to their changing biological clocks, although the need for sleep increases during growth spurts."},
+            {"id": 12, "question": "Why can body odor develop at puberty?", "options": ["The skin loses its natural oils", "A new sweat gland type develops in the armpits", "The sweat becomes more acidic everywhere", "The hair follicles stop working at all"], "correct": 1, "rationale": "When children reach puberty, a new type of sweat gland develops in the armpits and genital areas, and skin bacteria feed on its sweat, leading to body odor."},
+            {"id": 13, "question": "How many times per day should sanitary pads be changed according to the amount of blood?", "options": ["1 to 2 times", "4 to 5 times", "2 to 3 times", "8 to 10 times"], "correct": 1, "rationale": "It is important to instruct girls to change sanitary pads regularly, 4 to 5 times per day, according to the amount of blood, and make sure that hands are clean."},
+            {"id": 14, "question": "What physical activity does WHO recommend for youth?", "options": ["10 to 20 minutes every single day", "90 minutes only once per week", "120 minutes only twice per week", "30 to 60 minutes 3 times per week"], "correct": 3, "rationale": "WHO recommended youth to engage in moderately strenuous to vigorous physical activity for 30 to 60 minutes at least three times per week."},
+            {"id": 15, "question": "For which adolescents is the DPT vaccine recommended?", "options": ["Those aged 11 to 18 with no booster", "Those aged 6 to 10 with fever", "Those aged 14 to 18 with asthma", "Those aged 12 to 16 with allergy"], "correct": 0, "rationale": "The DPT vaccine is recommended for adolescents 11 to 18 years old who have not received a tetanus booster or DPT dose."},
+            {"id": 16, "question": "When is the booster dose of meningococcal vaccine given?", "options": ["At 12 years", "At 14 years", "At 16 years", "At 18 years"], "correct": 2, "rationale": "Meningococcal vaccine should be given to adolescents 11 to 12 years old with a booster dose at 16 years old."},
+            {"id": 17, "question": "Why should urinalysis be performed at least once during adolescence?", "options": ["Because of the increased incidence of diabetes", "Because of the increased incidence of kidney stones", "Because of the increased incidence of urinary tract infection", "Because of the increased incidence of anemia"], "correct": 2, "rationale": "Urinalysis is performed at least once during adolescence due to the increased incidence of urinary tract infection."},
+            {"id": 18, "question": "What is the maximum total amount of screen time per day recommended for adolescents?", "options": ["2 hours", "30 minutes", "1 hour", "4 hours"], "correct": 0, "rationale": "The total amount of screen time per day should not exceed 2 hours, with TV, computers and mobile devices limited to a maximum of 30 minutes at a time."},
+            {"id": 19, "question": "What is trolling?", "options": ["Using technology to embarrass someone repeatedly", "Posting inappropriate pictures online", "Forming relationships with young people online", "Deliberately starting arguments or upsetting people online"], "correct": 3, "rationale": "Trolling is when people deliberately try to start arguments or to upset people on the internet, often causing considerable distress."},
+            {"id": 20, "question": "When does the peak incidence of acne vulgaris occur?", "options": ["Before 10 years of age", "Middle to late adolescence", "Early adolescence", "Young adulthood"], "correct": 1, "rationale": "Although acne can appear before 10 years of age, the peak incidence occurs in middle to late adolescence."},
+            {"id": 21, "question": "Which BMI range defines overweight in children and adolescents?", "options": ["Below the 5th percentile", "Between the 85th and 95th percentiles", "Between the 5th and 85th percentiles", "Above the 99th percentile"], "correct": 1, "rationale": "Children with BMIs between the 85th and 95th percentiles are considered overweight, and obesity is a BMI greater than or equal to the 95th percentile."},
+            {"id": 22, "question": "Which eating disorder is characterized by refusal to maintain a minimally normal body weight?", "options": ["Bulimia nervosa", "Binge eating disorder", "Pica", "Anorexia nervosa"], "correct": 3, "rationale": "Anorexia nervosa is characterized by refusal to maintain a minimally normal body weight and severe weight loss in the absence of an obvious physical cause."},
+            {"id": 23, "question": "Which eating disorder involves repeated binge eating followed by compensatory behaviors such as self-induced vomiting?", "options": ["Bulimia nervosa", "Anorexia nervosa", "Rumination disorder", "Pica"], "correct": 0, "rationale": "Bulimia nervosa is characterized by repeated episodes of binge eating followed by compensatory behaviors such as vomiting, misuse of laxatives, fasting or excessive exercise."},
+            {"id": 24, "question": "Suicide is the leading cause of death among teenagers at which rank?", "options": ["First", "Second", "Third", "Fifth"], "correct": 2, "rationale": "Suicide, the deliberate act of self-injury with the intent that it results in death, is the third leading cause of death between the teenage years."},
+            {"id": 25, "question": "How is primary amenorrhea defined?", "options": ["No menses by age 12 with normal growth", "No menses by age 14 with delayed puberty", "No menses by age 16 with normal sex characteristics", "No menses by age 18 with abnormal growth"], "correct": 2, "rationale": "Primary amenorrhea is defined as no menses by age 16 years in the presence of normal secondary sex characteristics."},
+            {"id": 26, "question": "Which situation defines secondary amenorrhea?", "options": ["Absence of menstruation for 6 months or more in the first 2 years after menarche", "Absence of menstruation for 1 month in the first year after menarche", "Absence of menstruation for 2 months at any age", "Absence of menstruation for 12 months after age 20"], "correct": 0, "rationale": "Secondary amenorrhea is prolonged absence of menstruation for 6 months or more in the first two years following menarche or when three or more periods have been missed after menses are established."},
+            {"id": 27, "question": "What proportion of rape victims are aged 15 to 19 years according to the lecture?", "options": ["10 percent", "25 percent", "75 percent", "50 percent"], "correct": 3, "rationale": "Girls are more vulnerable to sexual assault, and 50 percent of rape victims are among 15 to 19 years."},
+            {"id": 28, "question": "What is new about the adolescent health program in Egypt?", "options": ["It provides free meals in private schools", "It offers reproductive health services in public schools", "It trains teachers about computer skills", "It screens students for anemia only"], "correct": 1, "rationale": "The program provides services and information about the reproductive health of adolescents in public schools for the first time in Egypt."},
+            {"id": 29, "question": "Females gain more height than males during adolescence.", "options": ["True", "False"], "correct": 1, "rationale": "False. Males gain 10 to 30 cm in height, while females gain less, about 5 to 20 cm."},
+            {"id": 30, "question": "Adolescent girls need more iron because of blood lost through menstruation.", "options": ["True", "False"], "correct": 0, "rationale": "Adolescent girls have a greater risk for iron-deficiency anemia because of blood lost through menstruation."},
+            {"id": 31, "question": "Obesity in children is defined as a BMI between the 85th and 95th percentiles.", "options": ["True", "False"], "correct": 1, "rationale": "False. Obesity is defined as a BMI greater than or equal to the 95th percentile, while the 85th to 95th percentiles indicate overweight."},
+            {"id": 32, "question": "Primary dysmenorrhea is painful menses that is not related to any pelvic disease.", "options": ["True", "False"], "correct": 0, "rationale": "Primary dysmenorrhea is painful menses not related to any pelvic disease, while secondary dysmenorrhea is due to endometriosis, infection or other pelvic diseases."},
+            {"id": 33, "question": "A suicidal threat can be ignored if the teenager does not seem to be in a bad state.", "options": ["True", "False"], "correct": 1, "rationale": "False. Suicidal threats must be taken very seriously, especially if the person is in an obviously bad state."},
+            {"id": 34, "question": "Adult sleep cycles are formed during adolescence.", "options": ["True", "False"], "correct": 0, "rationale": "Adult sleep cycles are formed during adolescence, and sleep disturbances in this period can continue into adult years."},
+            {"id": 35, "question": "Teenagers should have regular dental check-ups usually every 2 years.", "options": ["True", "False"], "correct": 1, "rationale": "False. Teenagers should have regular dental check-ups, usually every 6-12 months."},
+        ];
+
+        // --- 2. SHUFFLE & RENDER LOGIC (DO NOT EDIT) ---
+        const quizData = rawQuizData.map(q => {
+            const opts = q.options.map((text, i) => ({ text, isCorrect: i === q.correct }));
+            for (let i = opts.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [opts[i], opts[j]] = [opts[j], opts[i]];
+            }
+            return { ...q, options: opts.map(o => o.text), correct: opts.findIndex(o => o.isCorrect) };
+        });
+
+        const container = document.getElementById('quiz-container');
+        let score = 0;
+        let answeredCount = 0;
+
+        function renderQuiz() {
+            document.getElementById('total-display').innerText = `/ ${quizData.length}`;
+            container.innerHTML = quizData.map((q, index) => {
+                return `
+                <div class="card bg-purple-100 rounded-xl p-6 mb-6 border border-purple-300 shadow-sm">
+                    <div class="flex justify-between items-center mb-4 border-b border-purple-200 pb-3">
+                        <span class="bg-purple-700 text-white text-xs font-bold px-3 py-1 rounded-full">Question ${index + 1}</span>
+                        ${q.options.length === 2 ? '<span class="bg-fuchsia-700 text-white text-xs font-bold px-2 py-1 rounded-md">True/False</span>' : ''}
+                    </div>
+                    <h3 class="text-purple-950 font-bold mb-6 text-lg leading-relaxed font-cairo" style="direction: ltr; text-align: left;">${q.question}</h3>
+                    <div class="grid gap-3 ${q.options.length === 2 ? 'grid-cols-2' : ''}">
+                        ${q.options.map((opt, i) => `<button onclick="checkAnswer(${index}, ${i})" class="option-btn option-btn-${index} w-full text-left px-5 py-4 rounded-xl border border-purple-300 hover:bg-purple-200 hover:border-purple-500 focus:outline-none flex items-center justify-between group bg-purple-50"><span class="font-medium text-purple-900 group-hover:text-purple-950 font-sans">${opt}</span></button>`).join('')}
+                    </div>
+                    <div id="feedback-${index}" class="hidden-content mt-6 rounded-xl p-5 border animate-fade-in text-left">
+                        <p class="text-sm leading-relaxed"><strong>Rationale:</strong> ${q.rationale}</p>
+                    </div>
+                </div>`;
+            }).join('');
+        }
+
+        window.checkAnswer = function(qIndex, optIndex) {
+            const q = quizData[qIndex];
+            const feedback = document.getElementById(`feedback-${qIndex}`);
+            const btns = document.querySelectorAll(`.option-btn-${qIndex}`);
+            if (!feedback.classList.contains('hidden-content')) return;
+            feedback.classList.remove('hidden-content');
+            btns.forEach((btn, i) => {
+                btn.disabled = true;
+                if (i === q.correct) {
+                    btn.classList.add('correct-answer');
+                    btn.innerHTML += '<i class="fas fa-check float-right"></i>';
+                } else if (i === optIndex) {
+                    btn.classList.add('wrong-answer');
+                    btn.innerHTML += '<i class="fas fa-times float-right"></i>';
+                } else {
+                    btn.classList.add('opacity-50');
+                }
+            });
+            if (optIndex === q.correct) {
+                score++;
+                feedback.classList.add('correct-answer');
+            } else {
+                feedback.classList.add('wrong-answer');
+            }
+            answeredCount++;
+            if (answeredCount === quizData.length) {
+                document.getElementById('result-summary').classList.remove('hidden-content');
+                document.getElementById('score-display').innerText = score;
+                document.getElementById('score-message').innerText = (score / quizData.length * 100) >= 50 ? "Good Job!" : "Keep Studying";
+                setTimeout(() => window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' }), 500);
+            }
+        };
+
+        renderQuiz();
+    </script>
+</body>
+</html>
