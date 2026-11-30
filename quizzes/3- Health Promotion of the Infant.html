@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quiz</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&family=Noto+Sans:wght@400;600;700&display=swap');
+        body { font-family: 'Noto Sans', 'Cairo', sans-serif; background-color: #ddd6fe; }
+        .card { transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); }
+        .card:hover { transform: translateY(-4px); box-shadow: 0 12px 20px -5px rgba(109, 40, 217, 0.15); }
+        .correct-answer { background-color: #dcfce7 !important; border-color: #22c55e !important; color: #15803d !important; }
+        .wrong-answer { background-color: #fee2e2 !important; border-color: #ef4444 !important; color: #b91c1c !important; }
+        .hidden-content { display: none; }
+        .option-btn { transition: all 0.2s; }
+        .option-btn:disabled { cursor: default; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+        .animate-fade-in { animation: fadeIn 0.3s ease-out forwards; }
+    </style>
+</head>
+<body class="pb-12 bg-violet-200">
+    <div class="max-w-3xl mx-auto px-4 py-8">
+        <div class="bg-purple-100 rounded-2xl shadow-md p-8 mb-8 text-center border-t-4 border-purple-700 relative overflow-hidden">
+            <div class="absolute top-0 right-0 p-4 opacity-10"><i class="fas fa-user-md text-8xl text-purple-800"></i></div>
+
+            <h1 class="text-3xl font-bold text-purple-950 mb-2 font-cairo text-center" dir="auto">Health Promotion of the Infant</h1>
+
+            <div class="flex items-center justify-center gap-2 text-purple-900 font-semibold bg-purple-300/60 w-fit mx-auto px-4 py-1 rounded-full text-sm">
+                <i class="fas fa-check-circle"></i> "تم صنع هذا الامتحان بواسطة عبدالحليم رزق"
+            </div>
+        </div>
+        <div id="quiz-container"></div>
+        <div id="result-summary" class="hidden-content bg-purple-100 rounded-2xl shadow-lg p-8 text-center mt-8 border border-purple-300">
+            <h2 class="text-2xl font-bold text-purple-950">Exam Completed</h2>
+            <div class="mt-4 text-4xl font-bold text-purple-700 mb-2">
+                <span id="score-display">0</span> <span class="text-xl text-purple-500" id="total-display"></span>
+            </div>
+            <p id="score-message" class="text-purple-800 mb-6"></p>
+            <button onclick="location.reload()" class="bg-purple-700 text-white px-8 py-3 rounded-xl hover:bg-purple-800 transition shadow-lg hover:shadow-purple-300">
+                <i class="fas fa-redo mr-2"></i> Restart Exam
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // --- 1. QUESTIONS ARRAY (GENERATE EXACTLY 52 QUESTIONS HERE) ---
+        const rawQuizData = [
+            {"id": 1, "question": "The neonatal stage of infancy extends from birth to:", "options": ["2 weeks", "6 weeks", "4 weeks", "8 weeks"], "correct": 2, "rationale": "Infancy is the period from birth to 12 months. The neonatal stage is from birth to 4 weeks (28 days), and the post neonatal stage is from 1 to 12 months."},
+            {"id": 2, "question": "By what age does an infant double his birth weight?", "options": ["5-6 months", "3-4 months", "7-8 months", "9-10 months"], "correct": 0, "rationale": "The infant doubles his birth weight by 5-6 months and triples it by 12 months of age."},
+            {"id": 3, "question": "Using the formula for infants aged 3 to 12 months, what is the expected weight of a 7-month-old infant?", "options": ["6 kilograms", "7 kilograms", "9 kilograms", "8 kilograms"], "correct": 3, "rationale": "Weight = (age in months + 9) / 2, so (7 + 9) / 2 = 8 kilograms."},
+            {"id": 4, "question": "How much does the length of an infant increase per month at 7 to 12 months of age?", "options": ["1 centimeter", "1.5 centimeters", "2 centimeters", "3 centimeters"], "correct": 1, "rationale": "Length increases about 3 cm per month in the first 3 months, 2 cm per month at 4-6 months and 1.5 cm per month at 7 to 12 months."},
+            {"id": 5, "question": "What percentage of the infant's body weight is approximately water?", "options": ["55 percent", "75 percent", "65 percent", "85 percent"], "correct": 1, "rationale": "Because the infant's body weight is approximately 75 percent water, the infant must consume large amounts of fluid to maintain water balance."},
+            {"id": 6, "question": "What is the average water requirement per kilogram of body weight per day during the second 6 months of life?", "options": ["100 to 110 milliliters", "125 to 150 milliliters", "150 to 175 milliliters", "120 to 135 milliliters"], "correct": 3, "rationale": "Water requirements average 125 to 150 mL/kg per day during the first 6 months and 120 to 135 mL/kg per day during the second 6 months."},
+            {"id": 7, "question": "How many kilocalories per kilogram per day should a healthy infant from birth to 1 year receive?", "options": ["100 to 120", "60 to 80", "130 to 150", "160 to 180"], "correct": 0, "rationale": "A healthy infant from birth to 1 year should receive around 100-120 kcal/kg/day."},
+            {"id": 8, "question": "What is the recommended protein intake for infants aged 2 to under 4 months according to Table (1)?", "options": ["1.8 grams per kilogram per day", "2.5 grams per kilogram per day", "1.4 grams per kilogram per day", "1.3 grams per kilogram per day"], "correct": 2, "rationale": "Table (1) gives 2.5 for 0 to under 1 month, 1.8 for 1 to under 2 months, 1.4 for 2 to under 4 months and 1.3 for 4 to under 12 months."},
+            {"id": 9, "question": "Which carbohydrate is the primary source of carbohydrates in breast milk?", "options": ["Sucrose", "Maltose", "Lactose", "Fructose"], "correct": 2, "rationale": "The primary source of carbohydrates in breast milk is lactose, present in higher concentrations than in cow's milk-based formula and essential for brain growth."},
+            {"id": 10, "question": "Why does the high fat content of hind milk benefit the infant?", "options": ["It helps the infant reach satiety", "It speeds up gastric emptying", "It increases the lactose content", "It reduces the need for vitamins"], "correct": 0, "rationale": "High fat in hind milk helps infants to reach satiety, so it prevents overfeeding and obesity."},
+            {"id": 11, "question": "Which vitamin is essential in preventing hemorrhagic disease of infants through carboxylation of prothrombin?", "options": ["Vitamin A", "Vitamin D", "Vitamin E", "Vitamin K"], "correct": 3, "rationale": "Vitamin K plays a vital role in coagulation through carboxylation of prothrombin into its active form, so it prevents hemorrhagic disease of infants."},
+            {"id": 12, "question": "Which vitamins require daily intake to meet their requirements because they are water-soluble?", "options": ["A and D", "B and C", "E and K", "A and K"], "correct": 1, "rationale": "Fat-soluble vitamins include A, D, E and K. The water-soluble vitamins B and C require daily intake."},
+            {"id": 13, "question": "What daily oral vitamin D supplementation is recommended for exclusively breastfed infants?", "options": ["100 international units", "400 international units", "200 international units", "800 international units"], "correct": 1, "rationale": "The American Academy of Pediatrics recommends 400 IU of vitamin D per day for exclusively breastfed infants, from a few days after birth to at least 6 months of age."},
+            {"id": 14, "question": "At what age should iron supplementation of 1 mg per kg daily begin for exclusively breastfed infants according to WHO and the American Academy of Pediatrics?", "options": ["2 months", "8 months", "9 months", "4 months"], "correct": 3, "rationale": "WHO and the American Academy of Pediatrics recommend 1 mg iron/kg daily supplementation for all exclusively breastfed infants beginning at 4 months."},
+            {"id": 15, "question": "Which sign indicates good attachment of the infant to the breast?", "options": ["Lower lip turned outward", "Lower lip turned inward", "Chin away from the breast", "More areola visible below the mouth"], "correct": 0, "rationale": "Criteria of good attachment: chin touching the breast, mouth widely open, lower lip turned outward and more areola visible above than below the mouth."},
+            {"id": 16, "question": "Which finding indicates good suckling?", "options": ["Rapid shallow sucks only", "Cheeks pulled in", "Slow deep sucks with pauses", "Cheeks tense"], "correct": 2, "rationale": "Good suckling means slow deep sucks with sometimes pauses, round cheeks that are not tense or pulled in, and sounds of swallowing."},
+            {"id": 17, "question": "According to the American Academy of Pediatrics 2022, breastfeeding with appropriate complementary foods can continue as long as mutually desired for:", "options": ["6 months only", "9 months only", "2 years or beyond", "1 year only"], "correct": 2, "rationale": "The American Academy of Pediatrics 2022 supports continued breastfeeding along with complementary foods, as long as mutually desired, for 2 years or beyond."},
+            {"id": 18, "question": "By 9 months, how many healthy snacks per day should be offered?", "options": ["2-3 snacks", "1 snack", "4-5 snacks", "6-7 snacks"], "correct": 0, "rationale": "By 9 months, offer 2-3 healthy and nutritious snacks per day."},
+            {"id": 19, "question": "What is the approximate total daily sleep for infants aged 6 to 12 months including naps?", "options": ["9 hours", "11 hours", "15 hours", "13 hours"], "correct": 3, "rationale": "The total daily sleep is about 15 hours for 2-month-old infants and about 13 hours for 6- to 12-month-old infants, including naps."},
+            {"id": 20, "question": "Which condition is described as the leading cause of injury death in infancy?", "options": ["Accidental drowning at home", "Sudden unexpected infant death", "Burns from hot liquids", "Falls from high places"], "correct": 1, "rationale": "Sudden unexpected infant death, which includes sudden infant death syndrome, is the leading cause of injury death in infancy."},
+            {"id": 21, "question": "Which sleep setup is recommended by the American Academy of Pediatrics for safe sleep?", "options": ["Couch with a soft cushion", "Crib with a firm flat mattress", "Swing with a loose blanket", "Armchair with stuffed toys"], "correct": 1, "rationale": "Safe sleep means placing infants on their backs in their own sleep space, using a crib with a firm flat mattress and a fitted sheet, and keeping loose blankets, pillows and toys out."},
+            {"id": 22, "question": "Which measure helps prevent burns at home according to the American Academy of Pediatrics?", "options": ["Warming formula in the microwave oven", "Keeping hot liquids at the table edge", "Using tablecloths on the dining table", "Turning pan handles to the back of the stove"], "correct": 3, "rationale": "To avoid hot spills, turn handles of pans to the back of the stove, keep hot foods away from table edges, avoid tablecloths and do not use a microwave oven to warm formula."},
+            {"id": 23, "question": "During which hours is sunlight exposure most important to avoid for infants?", "options": ["10 am to 4 pm", "8 am to 12 pm", "12 pm to 6 pm", "6 am to 10 am"], "correct": 0, "rationale": "The recommendations include avoiding sunlight as much as possible, especially during peak hours from 10 am to 4 pm."},
+            {"id": 24, "question": "For how long should infants ride in a rear-facing car safety seat?", "options": ["Until 3 months of age", "Until 6 months of age", "As long as the seat limits allow", "Until they can sit unsupported"], "correct": 2, "rationale": "All infants should ride in a rear-facing car safety seat as long as possible, until they reach the highest weight or height allowed by the seat's manufacturer."},
+            {"id": 25, "question": "To prevent aspiration, in which position should the infant be kept after feeding?", "options": ["On the left side", "On the back", "On the right side", "On the stomach"], "correct": 2, "rationale": "To prevent aspiration, hold the infant during feeding, know the emergency procedure for choking and keep the infant on the right side after feeding."},
+            {"id": 26, "question": "By what age should an infant have a brief oral health examination from a qualified pediatric health practitioner?", "options": ["6 months", "3 months", "9 months", "12 months"], "correct": 0, "rationale": "The American Academy of Pediatric Dentistry recommends a brief oral health examination by 6 months of age."},
+            {"id": 27, "question": "Where is the BCG vaccine injected?", "options": ["Intramuscular in the right thigh", "Subcutaneous in the right arm", "Intramuscular in the left thigh", "Intradermal in the left shoulder"], "correct": 3, "rationale": "BCG is given during the first 15 days from birth at a dose of 0.1 ml intradermally in the left shoulder."},
+            {"id": 28, "question": "What are the route and site of the MMR vaccine given at 12 months?", "options": ["Intradermal in the left shoulder", "Subcutaneous in the right arm", "Intramuscular in the right thigh", "Intramuscular in the left thigh"], "correct": 1, "rationale": "MMR is given at 12 months at a dose of 0.5 ml subcutaneously in the right arm."},
+            {"id": 29, "question": "Which vaccine is given intramuscularly in the left thigh at 2, 4 and 6 months?", "options": ["Hepatitis B", "Polio Salk", "Oral polio", "Diphtheria pertussis tetanus"], "correct": 1, "rationale": "Polio Salk 0.5 ml is given intramuscularly in the left thigh, while D.P.T and HBV are given in the right thigh and oral polio is given orally."},
+            {"id": 30, "question": "According to the recommendations of January 2022, how many vitamin A capsule doses are given beginning from the age of 6 months?", "options": ["5 doses", "7 doses", "12 doses", "9 doses"], "correct": 3, "rationale": "It is recommended to give children 9 doses of vitamin A capsules beginning from the age of 6 months with a time interval of 6 months."},
+            {"id": 31, "question": "Which function is performed by vitamin A in the body?", "options": ["Formation of bone and teeth matrix", "Carboxylation of prothrombin", "Antioxidant role against hemolysis", "Regulation of parathyroid hormone"], "correct": 0, "rationale": "Vitamin A forms the visual pigment, maintains the integrity of epithelial surfaces, forms mucopolysaccharides in the matrix of bones and teeth, and is essential for growth."},
+            {"id": 32, "question": "How often is follow-up scheduled during the 4th and 5th years of life?", "options": ["Every month", "Every 3 months", "Every 6 months", "Every year"], "correct": 2, "rationale": "Follow-up is each month in the first year, each 3 months in the 2nd and 3rd years, each 6 months in the 4th and 5th years, and yearly from the 6th year throughout life."},
+            {"id": 33, "question": "In malnutrition, wasting is defined as:", "options": ["Low height for age", "Low weight for age", "Low weight for height", "Low intake of vitamins"], "correct": 2, "rationale": "Undernutrition includes stunting, which is low height for age, wasting, which is low weight for height, underweight, which is low weight for age, and micronutrient deficiencies."},
+            {"id": 34, "question": "Iron deficiency anemia is caused by a lack of sufficient iron for the synthesis of:", "options": ["Hemoglobin", "Insulin", "Thyroxine", "Prothrombin"], "correct": 0, "rationale": "Iron deficiency is the most common nutritional deficiency and is caused by a lack of sufficient iron for the synthesis of hemoglobin."},
+            {"id": 35, "question": "What iron supplementation is recommended for preterm infants?", "options": ["1 milligram per kilogram by 4 months", "1 milligram per kilogram by 6 months", "2 milligrams per kilogram by 6 months", "2 milligrams per kilogram by 2 months"], "correct": 3, "rationale": "Iron supplementation of 1 mg/kg/day is given by 4 to 6 months in full-term infants and 2 mg/kg/day by 2 months of age in preterm infants."},
+            {"id": 36, "question": "Which form of protein-energy malnutrition is primarily a deficiency of protein with an adequate supply of calories?", "options": ["Marasmus", "Kwashiorkor", "Marasmic kwashiorkor", "Failure to thrive"], "correct": 1, "rationale": "Kwashiorkor is primarily a deficiency of protein with adequate calories, marasmus is general malnutrition of both calories and protein, and marasmic kwashiorkor shows findings of both."},
+            {"id": 37, "question": "Which vaccine has been very effective in reducing hospitalization and death caused by diarrhea in Africa?", "options": ["Shigella vaccine", "Rotavirus vaccine", "Norovirus vaccine", "Typhoid vaccine"], "correct": 1, "rationale": "Rotavirus vaccination has been very effective in reducing the hospitalization and death rate caused by diarrhea in Africa."},
+            {"id": 38, "question": "Which condition is included in the increased caloric losses or malabsorption category of failure to thrive?", "options": ["Congenital heart disease", "Poverty", "Pyloric stenosis", "Celiac disease"], "correct": 3, "rationale": "Gastrointestinal conditions such as inflammatory bowel disease and celiac disease cause malabsorption. Congenital heart disease raises demand, and poverty and pyloric stenosis limit intake."},
+            {"id": 39, "question": "What is the first step in the nutritional management plan of children with failure to thrive?", "options": ["Optimizing the feeding routine", "Increasing fruit juice intake", "Starting surgical repair at once", "Reducing the feeding frequency"], "correct": 0, "rationale": "Optimizing the infant's nutrition and overall feeding routine is the first step, including calculating daily energy requirements and catch-up growth needs."},
+            {"id": 40, "question": "Iodine deficiency is the cause of a high incidence of which disorder in some areas of Egypt according to the micronutrient supplementation program?", "options": ["Phenylketonuria", "Iron deficiency anemia", "Congenital hypothyroidism", "Hyaline membrane disease"], "correct": 2, "rationale": "The Ministry of Health supplementation program covers vitamin A, iron, folic acid and iodine, since iodine deficiency causes the high incidence of congenital hypothyroidism in some areas."},
+            {"id": 41, "question": "Which disease is among the 6 diseases targeted by the Expanded Program of Immunization in Egypt?", "options": ["Rabies", "Typhoid", "Tetanus", "Hepatitis A"], "correct": 2, "rationale": "The program targets polio, tetanus, German measles, TB, chicken pox and measles."},
+            {"id": 42, "question": "What are the aims of the Tuberculosis Control Program in Egypt?", "options": ["Discovering at least 70 percent of cases with 85 percent treatment success", "Discovering at least 50 percent of cases with 70 percent treatment success", "Discovering at least 85 percent of cases with 70 percent treatment success", "Discovering at least 90 percent of cases with 95 percent treatment success"], "correct": 0, "rationale": "The program aims at discovering at least 70 percent of cases and achieving an 85 percent treatment success rate."},
+            {"id": 43, "question": "Fat-soluble vitamins include vitamins A, B, E and K.", "options": ["True", "False"], "correct": 1, "rationale": "False. The fat-soluble vitamins are A, D, E and K. Vitamins B and C are water-soluble."},
+            {"id": 44, "question": "Lipids account for about 10 to 20 percent of the infant's total energy intake.", "options": ["True", "False"], "correct": 1, "rationale": "False. Lipids account for about 40-50 percent of total energy intake."},
+            {"id": 45, "question": "Marasmus results from general malnutrition of both calories and protein.", "options": ["True", "False"], "correct": 0, "rationale": "Marasmus results from general malnutrition of both calories and protein, while kwashiorkor is mainly protein deficiency."},
+            {"id": 46, "question": "Failure to thrive is defined as a weight for age less than the 10th percentile on standardized growth charts.", "options": ["True", "False"], "correct": 1, "rationale": "False. Current consensus defines failure to thrive as a weight for age less than the 5th percentile."},
+            {"id": 47, "question": "Breastfed infants have stools that are mushy, golden-yellow and seedy with a slightly sour but clean smell.", "options": ["True", "False"], "correct": 0, "rationale": "This is the description given for the stools of breastfed infants, while the stools of bottle-fed infants are firm, pasty and smellier."},
+            {"id": 48, "question": "Liquid iron supplements may stain the teeth, so they should be given with a dropper toward the back of the mouth.", "options": ["True", "False"], "correct": 0, "rationale": "The lecture advises administering liquid iron toward the back of the mouth with a dropper because it may stain the teeth."},
+            {"id": 49, "question": "Infants under 1 year can safely be exposed to electronic screens.", "options": ["True", "False"], "correct": 1, "rationale": "False. Infants under 1 year should not be exposed to electronic screens, and the American Academy of Pediatrics recommends no screens in infants' bedrooms."},
+            {"id": 50, "question": "Breast milk generally contains lower amounts of vitamin D than the infant needs.", "options": ["True", "False"], "correct": 0, "rationale": "Human breast milk is generally lacking in proper amounts of vitamin D, so oral supplementation is recommended for exclusively breastfed infants."},
+            {"id": 51, "question": "Lactose is present in breast milk at higher concentrations than in cow's milk-based formula.", "options": ["True", "False"], "correct": 0, "rationale": "The primary carbohydrate in breast milk is lactose, present at higher concentrations than in cow's milk-based formula."},
+            {"id": 52, "question": "The infant elimination pattern develops by the end of the first year of life.", "options": ["True", "False"], "correct": 1, "rationale": "False. The infant develops an elimination pattern by the second week of life, usually associated with the frequency and amount of feedings."},
+        ];
+
+        // --- 2. SHUFFLE & RENDER LOGIC (DO NOT EDIT) ---
+        const quizData = rawQuizData.map(q => {
+            const opts = q.options.map((text, i) => ({ text, isCorrect: i === q.correct }));
+            for (let i = opts.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [opts[i], opts[j]] = [opts[j], opts[i]];
+            }
+            return { ...q, options: opts.map(o => o.text), correct: opts.findIndex(o => o.isCorrect) };
+        });
+
+        const container = document.getElementById('quiz-container');
+        let score = 0;
+        let answeredCount = 0;
+
+        function renderQuiz() {
+            document.getElementById('total-display').innerText = `/ ${quizData.length}`;
+            container.innerHTML = quizData.map((q, index) => {
+                return `
+                <div class="card bg-purple-100 rounded-xl p-6 mb-6 border border-purple-300 shadow-sm">
+                    <div class="flex justify-between items-center mb-4 border-b border-purple-200 pb-3">
+                        <span class="bg-purple-700 text-white text-xs font-bold px-3 py-1 rounded-full">Question ${index + 1}</span>
+                        ${q.options.length === 2 ? '<span class="bg-fuchsia-700 text-white text-xs font-bold px-2 py-1 rounded-md">True/False</span>' : ''}
+                    </div>
+                    <h3 class="text-purple-950 font-bold mb-6 text-lg leading-relaxed font-cairo" style="direction: ltr; text-align: left;">${q.question}</h3>
+                    <div class="grid gap-3 ${q.options.length === 2 ? 'grid-cols-2' : ''}">
+                        ${q.options.map((opt, i) => `<button onclick="checkAnswer(${index}, ${i})" class="option-btn option-btn-${index} w-full text-left px-5 py-4 rounded-xl border border-purple-300 hover:bg-purple-200 hover:border-purple-500 focus:outline-none flex items-center justify-between group bg-purple-50"><span class="font-medium text-purple-900 group-hover:text-purple-950 font-sans">${opt}</span></button>`).join('')}
+                    </div>
+                    <div id="feedback-${index}" class="hidden-content mt-6 rounded-xl p-5 border animate-fade-in text-left">
+                        <p class="text-sm leading-relaxed"><strong>Rationale:</strong> ${q.rationale}</p>
+                    </div>
+                </div>`;
+            }).join('');
+        }
+
+        window.checkAnswer = function(qIndex, optIndex) {
+            const q = quizData[qIndex];
+            const feedback = document.getElementById(`feedback-${qIndex}`);
+            const btns = document.querySelectorAll(`.option-btn-${qIndex}`);
+            if (!feedback.classList.contains('hidden-content')) return;
+            feedback.classList.remove('hidden-content');
+            btns.forEach((btn, i) => {
+                btn.disabled = true;
+                if (i === q.correct) {
+                    btn.classList.add('correct-answer');
+                    btn.innerHTML += '<i class="fas fa-check float-right"></i>';
+                } else if (i === optIndex) {
+                    btn.classList.add('wrong-answer');
+                    btn.innerHTML += '<i class="fas fa-times float-right"></i>';
+                } else {
+                    btn.classList.add('opacity-50');
+                }
+            });
+            if (optIndex === q.correct) {
+                score++;
+                feedback.classList.add('correct-answer');
+            } else {
+                feedback.classList.add('wrong-answer');
+            }
+            answeredCount++;
+            if (answeredCount === quizData.length) {
+                document.getElementById('result-summary').classList.remove('hidden-content');
+                document.getElementById('score-display').innerText = score;
+                document.getElementById('score-message').innerText = (score / quizData.length * 100) >= 50 ? "Good Job!" : "Keep Studying";
+                setTimeout(() => window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' }), 500);
+            }
+        };
+
+        renderQuiz();
+    </script>
+</body>
+</html>
