@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quiz</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&family=Noto+Sans:wght@400;600;700&display=swap');
+        body { font-family: 'Noto Sans', 'Cairo', sans-serif; background-color: #ddd6fe; }
+        .card { transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); }
+        .card:hover { transform: translateY(-4px); box-shadow: 0 12px 20px -5px rgba(109, 40, 217, 0.15); }
+        .correct-answer { background-color: #dcfce7 !important; border-color: #22c55e !important; color: #15803d !important; }
+        .wrong-answer { background-color: #fee2e2 !important; border-color: #ef4444 !important; color: #b91c1c !important; }
+        .hidden-content { display: none; }
+        .option-btn { transition: all 0.2s; }
+        .option-btn:disabled { cursor: default; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+        .animate-fade-in { animation: fadeIn 0.3s ease-out forwards; }
+    </style>
+</head>
+<body class="pb-12 bg-violet-200">
+    <div class="max-w-3xl mx-auto px-4 py-8">
+        <div class="bg-purple-100 rounded-2xl shadow-md p-8 mb-8 text-center border-t-4 border-purple-700 relative overflow-hidden">
+            <div class="absolute top-0 right-0 p-4 opacity-10"><i class="fas fa-user-md text-8xl text-purple-800"></i></div>
+
+            <h1 class="text-3xl font-bold text-purple-950 mb-2 font-cairo text-center" dir="auto">Health Promotion of Toddler Stage</h1>
+
+            <div class="flex items-center justify-center gap-2 text-purple-900 font-semibold bg-purple-300/60 w-fit mx-auto px-4 py-1 rounded-full text-sm">
+                <i class="fas fa-check-circle"></i> "تم صنع هذا الامتحان بواسطة عبدالحليم رزق"
+            </div>
+        </div>
+        <div id="quiz-container"></div>
+        <div id="result-summary" class="hidden-content bg-purple-100 rounded-2xl shadow-lg p-8 text-center mt-8 border border-purple-300">
+            <h2 class="text-2xl font-bold text-purple-950">Exam Completed</h2>
+            <div class="mt-4 text-4xl font-bold text-purple-700 mb-2">
+                <span id="score-display">0</span> <span class="text-xl text-purple-500" id="total-display"></span>
+            </div>
+            <p id="score-message" class="text-purple-800 mb-6"></p>
+            <button onclick="location.reload()" class="bg-purple-700 text-white px-8 py-3 rounded-xl hover:bg-purple-800 transition shadow-lg hover:shadow-purple-300">
+                <i class="fas fa-redo mr-2"></i> Restart Exam
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // --- 1. QUESTIONS ARRAY (GENERATE EXACTLY 35 QUESTIONS HERE) ---
+        const rawQuizData = [
+            {"id": 1, "question": "The toddler stage is between which ages?", "options": ["6 months to 2 years", "2 to 4 years", "1 to 3 years", "3 to 5 years"], "correct": 2, "rationale": "The toddler stage is between 1 to 3 years of age, a period in which growth slows considerably."},
+            {"id": 2, "question": "What is the average weight gain of a toddler per year?", "options": ["1.8 to 2.7 kilograms", "0.5 to 1 kilogram", "3.5 to 4.5 kilograms", "5 to 6 kilograms"], "correct": 0, "rationale": "The average weight gain during toddlerhood is 1.8 to 2.7 kg per year."},
+            {"id": 3, "question": "What is the daily calorie requirement of a toddler?", "options": ["600 to 800 calories", "1,600 to 2,000 calories", "2,200 to 2,600 calories", "1,000 to 1,400 calories"], "correct": 3, "rationale": "The toddler requires 1,000-1,400 calories per day and 1.1 g/kg body weight of protein."},
+            {"id": 4, "question": "Children older than 2 years should consume an average of what percentage of total energy from fat?", "options": ["10 percent", "30 percent", "20 percent", "50 percent"], "correct": 1, "rationale": "Fat and cholesterol should not be restricted in children younger than 2 years, while older children should consume an average of 30 percent of total energy from fat."},
+            {"id": 5, "question": "Daily vitamin D supplementation of 200 IU is recommended for toddlers who drink less than how many cups of milk daily?", "options": ["1 cup", "2 cups", "3 cups", "4 cups"], "correct": 1, "rationale": "Daily supplementation with 200 IU of vitamin D is recommended for toddlers who consume less than 2 cups of milk daily or do not get regular sunlight."},
+            {"id": 6, "question": "What is the phenomenon of decreased appetite in toddlers caused by the decrease in the growth rate called?", "options": ["Pathologic anorexia", "Food neophobia", "Picky eating disorder", "Physiologic anorexia"], "correct": 3, "rationale": "A decrease in growth rate leads to decreased appetite and nutritional need, known as physiologic anorexia, so toddlers become picky and fussy eaters."},
+            {"id": 7, "question": "Why must adequate iron intake be ensured when the toddler changes to whole cow's milk?", "options": ["It is low in iron and interferes with iron absorption", "It is high in iron and causes overload", "It lacks calcium and causes rickets", "It is high in fat and blocks absorption"], "correct": 0, "rationale": "Whole cow's milk is low in iron and also interferes with the absorption of iron from other food sources, so iron from fortified foods or supplements is required."},
+            {"id": 8, "question": "Which nursing intervention helps promote healthy eating in toddlers?", "options": ["Using dessert as a reward", "Serving large portions", "Offering simple single foods", "Allowing television during meals"], "correct": 2, "rationale": "Mixtures of foods are often rejected, so simple single foods should be offered. Food should not be used to reward or punish and the television should be turned off."},
+            {"id": 9, "question": "Which of the following foods is a choking hazard for toddlers?", "options": ["Mashed potatoes", "Cooked pasta", "Hot dogs", "Soft bread"], "correct": 2, "rationale": "Foods that may cause choking include hard candy, popcorn, nuts, large chunks of meat, hot dogs, raw carrots and whole grapes."},
+            {"id": 10, "question": "How many hours of sleep does a toddler need per day?", "options": ["12 to 14 hours", "8 to 10 hours", "10 to 12 hours", "16 to 18 hours"], "correct": 0, "rationale": "A toddler needs approximately 12-14 hours of sleep per day."},
+            {"id": 11, "question": "Injuries cause more deaths between the ages of 1 and 3 years than in any other childhood age group except:", "options": ["Infancy", "Preschool age", "School age", "Adolescence"], "correct": 3, "rationale": "Injuries cause more deaths in children between 1 and 3 years than in any other childhood age group except adolescence."},
+            {"id": 12, "question": "Which footwear is recommended when toddlers start walking?", "options": ["Stiff leather shoes", "Rubber-soled canvas shoes", "Hard-soled sandals", "Socks without shoes"], "correct": 1, "rationale": "Rubber-soled canvas shoes are recommended. Stiff leather shoes are hard to walk in and may cause more frequent falls."},
+            {"id": 13, "question": "What should be avoided when giving medication to a toddler?", "options": ["Measuring the exact dose", "Calling it candy", "Labeling the bottle", "Storing it locked up"], "correct": 1, "rationale": "When giving medication to a child, avoid calling it candy or making a game of it, and lock up all medications."},
+            {"id": 14, "question": "When should a toddler be taught the meaning of the word hot?", "options": ["When they start to walk alone", "When they reach 3 years old", "When they join the nursery", "When they begin to understand words"], "correct": 3, "rationale": "To prevent burns, children should be taught the meaning of hot when they begin to understand words."},
+            {"id": 15, "question": "How many primary teeth have erupted by the end of toddlerhood?", "options": ["20 teeth", "12 teeth", "16 teeth", "24 teeth"], "correct": 0, "rationale": "All 20 primary or deciduous teeth erupt by the end of toddlerhood."},
+            {"id": 16, "question": "What is the most common chronic disease in children?", "options": ["Asthma", "Otitis media", "Caries", "Eczema"], "correct": 2, "rationale": "The lecture states that caries is the most common chronic disease in children."},
+            {"id": 17, "question": "At which ages should caregivers schedule well-child visits for toddlers?", "options": ["12, 15, 18 and 24 months", "18, 24, 30 and 36 months", "15, 18, 24 and 36 months", "15, 21, 27 and 33 months"], "correct": 2, "rationale": "Caregivers should schedule well-child visits at 15, 18, 24 and 36 months of age, with additional visits if illness occurs."},
+            {"id": 18, "question": "Where is the 18th month D.P.T booster dose injected?", "options": ["Intramuscular in the left thigh", "Intramuscular in the right thigh", "Subcutaneous in the right arm", "Intradermal in the left shoulder"], "correct": 0, "rationale": "The 18th month booster dose of D.P.T is 0.5 ml intramuscular in the left thigh, together with MMR given subcutaneously in the right arm."},
+            {"id": 19, "question": "What type of play occurs when the toddler plays alongside, not with, other children?", "options": ["Solitary play", "Cooperative play", "Associative play", "Parallel play"], "correct": 3, "rationale": "The solitary play of infancy progresses to parallel play, in which the toddler plays alongside, not with, other children."},
+            {"id": 20, "question": "Voluntary control of the anal and urethral sphincters is usually achieved at what age?", "options": ["6 to 12 months", "18 to 24 months", "12 to 15 months", "30 to 36 months"], "correct": 1, "rationale": "Voluntary control of the sphincters is achieved sometime after the child is walking, probably between 18 and 24 months."},
+            {"id": 21, "question": "How long should toilet training practice sessions last?", "options": ["1 or 2 minutes", "5 or 10 minutes", "15 or 20 minutes", "30 or 40 minutes"], "correct": 1, "rationale": "Practice sessions should be limited to 5 or 10 minutes, a parent should stay with the child, and sanitary habits should follow every session."},
+            {"id": 22, "question": "Which finding is a sign of physical readiness for toilet training?", "options": ["Willingness to please parents", "Curiosity about older siblings", "Absence of family stress", "Ability to stay dry for 2 hours"], "correct": 3, "rationale": "Physical readiness includes staying dry for 2 hours. Willingness to please and curiosity are psychological readiness, and absence of family stress is parental readiness."},
+            {"id": 23, "question": "Which item belongs to parental readiness for toilet training?", "options": ["Absence of family stress or change", "Regular bowel movements", "Verbal communication skills", "Impatience with wet diapers"], "correct": 0, "rationale": "Parental readiness includes recognizing the child's readiness, willingness to invest time and absence of family stress such as divorce, moving or a new sibling."},
+            {"id": 24, "question": "What does the toddler mainly resent about a new sibling?", "options": ["The infant himself", "The infant's crying", "The changes it brings", "The infant's feeding"], "correct": 2, "rationale": "It is not the infant that toddlers hate or resent but the changes that the additional sibling produces, especially the separation from the mother during the birth."},
+            {"id": 25, "question": "Which strategy helps a toddler cope with the arrival of a new sibling?", "options": ["Moving the toddler to a new room after the birth", "Stopping all routines that involve the toddler", "Providing a doll for imitation", "Telling the toddler the mother will be busy"], "correct": 2, "rationale": "Providing a doll on which toddlers can imitate parental behaviors is an excellent strategy, and any move to a regular bed or room should be made well before the infant arrives."},
+            {"id": 26, "question": "Temper tantrums are considered a normal developmental response of toddlerhood that should disappear at what age?", "options": ["4 years", "2 years", "3 years", "6 years"], "correct": 0, "rationale": "Temper tantrums are a normal developmental response of toddlerhood but should disappear at 4 years of age."},
+            {"id": 27, "question": "Negativism is a normal phase most children go through between which ages?", "options": ["6 months and 12 months", "3 years and 5 years", "12 months and 2 years", "18 months and 3 years"], "correct": 3, "rationale": "Negativism is a normal phase between 18 months and 3 years, which begins when children discover they have the power to refuse requests."},
+            {"id": 28, "question": "Which guideline helps a child through the negativism phase?", "options": ["Punishing the child for saying no", "Giving extra choices", "Arguing about saying no", "Responding to requests with excessive no"], "correct": 1, "rationale": "Giving extra choices increases the child's sense of freedom and control so the child becomes more cooperative. Punishing, arguing and excessive no prolong the behavior."},
+            {"id": 29, "question": "Fat and cholesterol should not be restricted in children younger than 2 years.", "options": ["True", "False"], "correct": 0, "rationale": "The lecture states that fat and cholesterol should not be restricted in children younger than 2 years."},
+            {"id": 30, "question": "Breath holding during a temper tantrum is usually dangerous and needs emergency care.", "options": ["True", "False"], "correct": 1, "rationale": "False. Caregivers must be taught that breath holding is usually harmless. The child may faint but will automatically begin breathing again."},
+            {"id": 31, "question": "Whole cow's milk is low in iron and interferes with the absorption of iron from other foods.", "options": ["True", "False"], "correct": 0, "rationale": "Whole cow's milk is low in iron and interferes with the absorption of iron from other food sources."},
+            {"id": 32, "question": "The finger-wrapped gauze method used in infancy remains adequate for cleaning toddlers' teeth.", "options": ["True", "False"], "correct": 1, "rationale": "False. The finger-wrapped gauze method is no longer adequate because the teeth are too close together to reach all tooth surfaces, so a soft-bristled brush is used."},
+            {"id": 33, "question": "In parallel play, the toddler plays alongside other children rather than with them.", "options": ["True", "False"], "correct": 0, "rationale": "Parallel play means the toddler plays alongside, not with, other children."},
+            {"id": 34, "question": "Nighttime bladder control is achieved at the same time as daytime training.", "options": ["True", "False"], "correct": 1, "rationale": "False. Nighttime bladder control normally takes several months to years after daytime training begins, because the sleep cycle needs to mature."},
+            {"id": 35, "question": "Toddlers may revert to infantile behaviors such as baby talk after the birth of a new sibling.", "options": ["True", "False"], "correct": 0, "rationale": "Toddlers may revert to more infantile behaviors such as demanding a bottle, soiling their underpants, clinging for attention and using baby talk."},
+        ];
+
+        // --- 2. SHUFFLE & RENDER LOGIC (DO NOT EDIT) ---
+        const quizData = rawQuizData.map(q => {
+            const opts = q.options.map((text, i) => ({ text, isCorrect: i === q.correct }));
+            for (let i = opts.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [opts[i], opts[j]] = [opts[j], opts[i]];
+            }
+            return { ...q, options: opts.map(o => o.text), correct: opts.findIndex(o => o.isCorrect) };
+        });
+
+        const container = document.getElementById('quiz-container');
+        let score = 0;
+        let answeredCount = 0;
+
+        function renderQuiz() {
+            document.getElementById('total-display').innerText = `/ ${quizData.length}`;
+            container.innerHTML = quizData.map((q, index) => {
+                return `
+                <div class="card bg-purple-100 rounded-xl p-6 mb-6 border border-purple-300 shadow-sm">
+                    <div class="flex justify-between items-center mb-4 border-b border-purple-200 pb-3">
+                        <span class="bg-purple-700 text-white text-xs font-bold px-3 py-1 rounded-full">Question ${index + 1}</span>
+                        ${q.options.length === 2 ? '<span class="bg-fuchsia-700 text-white text-xs font-bold px-2 py-1 rounded-md">True/False</span>' : ''}
+                    </div>
+                    <h3 class="text-purple-950 font-bold mb-6 text-lg leading-relaxed font-cairo" style="direction: ltr; text-align: left;">${q.question}</h3>
+                    <div class="grid gap-3 ${q.options.length === 2 ? 'grid-cols-2' : ''}">
+                        ${q.options.map((opt, i) => `<button onclick="checkAnswer(${index}, ${i})" class="option-btn option-btn-${index} w-full text-left px-5 py-4 rounded-xl border border-purple-300 hover:bg-purple-200 hover:border-purple-500 focus:outline-none flex items-center justify-between group bg-purple-50"><span class="font-medium text-purple-900 group-hover:text-purple-950 font-sans">${opt}</span></button>`).join('')}
+                    </div>
+                    <div id="feedback-${index}" class="hidden-content mt-6 rounded-xl p-5 border animate-fade-in text-left">
+                        <p class="text-sm leading-relaxed"><strong>Rationale:</strong> ${q.rationale}</p>
+                    </div>
+                </div>`;
+            }).join('');
+        }
+
+        window.checkAnswer = function(qIndex, optIndex) {
+            const q = quizData[qIndex];
+            const feedback = document.getElementById(`feedback-${qIndex}`);
+            const btns = document.querySelectorAll(`.option-btn-${qIndex}`);
+            if (!feedback.classList.contains('hidden-content')) return;
+            feedback.classList.remove('hidden-content');
+            btns.forEach((btn, i) => {
+                btn.disabled = true;
+                if (i === q.correct) {
+                    btn.classList.add('correct-answer');
+                    btn.innerHTML += '<i class="fas fa-check float-right"></i>';
+                } else if (i === optIndex) {
+                    btn.classList.add('wrong-answer');
+                    btn.innerHTML += '<i class="fas fa-times float-right"></i>';
+                } else {
+                    btn.classList.add('opacity-50');
+                }
+            });
+            if (optIndex === q.correct) {
+                score++;
+                feedback.classList.add('correct-answer');
+            } else {
+                feedback.classList.add('wrong-answer');
+            }
+            answeredCount++;
+            if (answeredCount === quizData.length) {
+                document.getElementById('result-summary').classList.remove('hidden-content');
+                document.getElementById('score-display').innerText = score;
+                document.getElementById('score-message').innerText = (score / quizData.length * 100) >= 50 ? "Good Job!" : "Keep Studying";
+                setTimeout(() => window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' }), 500);
+            }
+        };
+
+        renderQuiz();
+    </script>
+</body>
+</html>
