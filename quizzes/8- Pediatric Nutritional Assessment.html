@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quiz</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&family=Noto+Sans:wght@400;600;700&display=swap');
+        body { font-family: 'Noto Sans', 'Cairo', sans-serif; background-color: #ddd6fe; }
+        .card { transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); }
+        .card:hover { transform: translateY(-4px); box-shadow: 0 12px 20px -5px rgba(109, 40, 217, 0.15); }
+        .correct-answer { background-color: #dcfce7 !important; border-color: #22c55e !important; color: #15803d !important; }
+        .wrong-answer { background-color: #fee2e2 !important; border-color: #ef4444 !important; color: #b91c1c !important; }
+        .hidden-content { display: none; }
+        .option-btn { transition: all 0.2s; }
+        .option-btn:disabled { cursor: default; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+        .animate-fade-in { animation: fadeIn 0.3s ease-out forwards; }
+    </style>
+</head>
+<body class="pb-12 bg-violet-200">
+    <div class="max-w-3xl mx-auto px-4 py-8">
+        <div class="bg-purple-100 rounded-2xl shadow-md p-8 mb-8 text-center border-t-4 border-purple-700 relative overflow-hidden">
+            <div class="absolute top-0 right-0 p-4 opacity-10"><i class="fas fa-user-md text-8xl text-purple-800"></i></div>
+
+            <h1 class="text-3xl font-bold text-purple-950 mb-2 font-cairo text-center" dir="auto">Pediatric Nutritional Assessment</h1>
+
+            <div class="flex items-center justify-center gap-2 text-purple-900 font-semibold bg-purple-300/60 w-fit mx-auto px-4 py-1 rounded-full text-sm">
+                <i class="fas fa-check-circle"></i> "تم صنع هذا الامتحان بواسطة عبدالحليم رزق"
+            </div>
+        </div>
+        <div id="quiz-container"></div>
+        <div id="result-summary" class="hidden-content bg-purple-100 rounded-2xl shadow-lg p-8 text-center mt-8 border border-purple-300">
+            <h2 class="text-2xl font-bold text-purple-950">Exam Completed</h2>
+            <div class="mt-4 text-4xl font-bold text-purple-700 mb-2">
+                <span id="score-display">0</span> <span class="text-xl text-purple-500" id="total-display"></span>
+            </div>
+            <p id="score-message" class="text-purple-800 mb-6"></p>
+            <button onclick="location.reload()" class="bg-purple-700 text-white px-8 py-3 rounded-xl hover:bg-purple-800 transition shadow-lg hover:shadow-purple-300">
+                <i class="fas fa-redo mr-2"></i> Restart Exam
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // --- 1. QUESTIONS ARRAY (GENERATE EXACTLY 25 QUESTIONS HERE) ---
+        const rawQuizData = [
+            {"id": 1, "question": "How is nutrition defined in the lecture?", "options": ["Providing calories only to maintain body weight", "Providing vitamins only to prevent deficiency disease", "Providing all basic nutrients in adequate amounts", "Providing protein only to build all body tissues"], "correct": 2, "rationale": "Nutrition is defined as the provision of all basic nutrients in adequate amounts to ensure proper growth and maintenance of body functions."},
+            {"id": 2, "question": "According to Dietary Guidelines 2020-2025, for about how long should infants be exclusively fed human milk?", "options": ["6 months", "2 months", "4 months", "12 months"], "correct": 0, "rationale": "For about the first 6 months of life, infants are exclusively fed human milk, which continues through at least the first year of life and longer if desired."},
+            {"id": 3, "question": "Which nutrients should complementary foods be rich in, particularly for infants fed human milk?", "options": ["Calcium and sodium", "Sugar and fat", "Iodine and fluoride", "Iron and zinc"], "correct": 3, "rationale": "At about 6 months, nutrient-dense complementary foods are introduced, including foods rich in iron and zinc, particularly for infants fed human milk."},
+            {"id": 4, "question": "Which of the following should be limited according to Guideline 4?", "options": ["Foods rich in iron and zinc", "Foods high in added sugars and sodium", "Foods rich in fiber and protein", "Foods rich in calcium and vitamins"], "correct": 1, "rationale": "Guideline 4 states: limit foods and beverages higher in added sugars, saturated fat and sodium, and limit alcoholic beverages."},
+            {"id": 5, "question": "In 2020, how many broad groups of conditions did WHO state that malnutrition addresses?", "options": ["2", "3", "4", "5"], "correct": 1, "rationale": "WHO defined malnutrition as deficiencies, excesses or imbalances in intake and described 3 broad groups: undernutrition, micronutrient related malnutrition, and overweight, obesity and diet related noncommunicable diseases."},
+            {"id": 6, "question": "In the ABCD of nutritional assessment, what does the letter C stand for?", "options": ["Chemical methods", "Cultural methods", "Calorie methods", "Clinical methods"], "correct": 3, "rationale": "ABCD stands for anthropometric methods, biochemical laboratory methods, clinical methods and dietary evaluation methods."},
+            {"id": 7, "question": "What is the limitation of anthropometric measurements?", "options": ["They cannot identify specific deficiencies", "They cannot evaluate overnutrition", "They cannot be compared with standards", "They cannot be used in infants"], "correct": 0, "rationale": "Anthropometric measurements indicate the nutritional status in general and evaluate both under and over nutrition, but they are not used to identify specific nutritional deficiencies."},
+            {"id": 8, "question": "Why are age- and sex-specific percentiles used to interpret BMI in children and teens?", "options": ["Body height is the same in girls and boys", "Body fat stays constant during childhood", "Body fat changes with age and sex", "Body weight is not affected by growth"], "correct": 2, "rationale": "The amount of body fat changes with age and differs between girls and boys, so percentiles are used rather than adult cut-off values."},
+            {"id": 9, "question": "According to WHO BMI categories, which percentile defines underweight?", "options": ["Less than the 15th percentile", "Less than the 25th percentile", "Less than the 5th percentile", "Less than the 50th percentile"], "correct": 2, "rationale": "Underweight is below the 5th percentile, healthy weight is the 5th to less than the 85th percentile, overweight is the 85th to less than the 95th and obese is equal to or greater than the 95th."},
+            {"id": 10, "question": "Which measurement is an accurate way to measure fat-free mass and is a good screening tool for the risk of mortality among children?", "options": ["Mid Upper Arm Circumference", "Head circumference", "Triceps skinfold thickness", "Waist circumference"], "correct": 0, "rationale": "An accurate way to measure fat-free mass is to measure the Mid Upper Arm Circumference, which is a good screening tool for the risk of mortality among children."},
+            {"id": 11, "question": "A MUAC measurement of less than 11 cm indicates:", "options": ["Moderate malnutrition", "Mild malnutrition", "Normal nutrition", "Severe malnutrition"], "correct": 3, "rationale": "On the MUAC tape, a measurement of less than 11 cm is red and indicates severe malnutrition, so the child should be referred for treatment."},
+            {"id": 12, "question": "A MUAC measurement of more than 13.5 cm indicates:", "options": ["Severe malnutrition", "Normal nutritional status", "Moderate malnutrition", "Mild malnutrition"], "correct": 1, "rationale": "A MUAC above 13.5 cm falls in the green zone, meaning the child is well nourished."},
+            {"id": 13, "question": "Which index is used for assessing stunting?", "options": ["Weight for age", "Height for age", "Weight for height", "Head circumference for age"], "correct": 1, "rationale": "Height-for-age is used for assessing stunting, which is chronic malnutrition, defined as a low height for age compared with the standard child."},
+            {"id": 14, "question": "Which index is used for assessing wasting?", "options": ["Height for age", "Weight for age", "Length for age", "Weight for height"], "correct": 3, "rationale": "Weight-for-height is used for assessing wasting, which is acute malnutrition and means a low weight for height compared with the standard child."},
+            {"id": 15, "question": "In the 24 hours dietary recall method, who asks the child or caregiver to recall food and drinks?", "options": ["A trained interviewer", "A nutrition teacher", "The child's physician", "A laboratory technician"], "correct": 0, "rationale": "A trained interviewer asks the children or caregiver to recall all foods and drinks taken in the previous 24 hours."},
+            {"id": 16, "question": "About how many food items are listed in the food frequency questionnaire?", "options": ["20 items", "50 items", "100 items", "300 items"], "correct": 2, "rationale": "In the food frequency questionnaire, the child or caregiver is given a list of around 100 food items to indicate the intake per day, per week and per month."},
+            {"id": 17, "question": "Which laboratory test is the most important and a useful index of the overall state of nutrition?", "options": ["Serum albumin", "Cholesterol", "Hemoglobin estimation", "Stool examination"], "correct": 2, "rationale": "Hemoglobin estimation is the most important test and a useful index of the overall state of nutrition."},
+            {"id": 18, "question": "What does a low hematocrit value indicate?", "options": ["Insufficient hemoglobin formation", "Excess dietary protein intake", "Increased red cell volume", "Normal iron status overall"], "correct": 0, "rationale": "Hematocrit measures cell volume and is an indicator of iron status. A low value indicates insufficient hemoglobin formation."},
+            {"id": 19, "question": "Which test is a more sensitive indicator of visceral protein status than albumin?", "options": ["Serum cholesterol", "Hematocrit", "Triglycerides", "Serum transferrin"], "correct": 3, "rationale": "Serum transferrin, an iron transport protein, is a more sensitive indicator of visceral protein status than albumin, with a normal result of 170-250 mg/dl."},
+            {"id": 20, "question": "What should a nutrition care plan include?", "options": ["Diagnoses, medications and fees", "Problems, interventions and goals", "Meal prices, menus and schedules", "Weights, heights and photographs"], "correct": 1, "rationale": "The care plan should include problems, interventions and measurable goals or outcomes, with regular follow-up to monitor progress."},
+            {"id": 21, "question": "Wasted children are vulnerable to infection and stand a greater chance of dying.", "options": ["True", "False"], "correct": 0, "rationale": "The lecture states that wasted children are vulnerable to infection and stand a greater chance of dying."},
+            {"id": 22, "question": "Anthropometric measurements are mainly used to identify specific nutritional deficiencies.", "options": ["True", "False"], "correct": 1, "rationale": "False. Anthropometric measurements indicate the nutritional status in general but are not used to identify specific nutritional deficiencies."},
+            {"id": 23, "question": "In the food diary technique, intake should be recorded by the subject at the time of consumption.", "options": ["True", "False"], "correct": 0, "rationale": "Food intake, types and amounts, should be recorded by the subject at the time of consumption, over a collection period of 1-7 days."},
+            {"id": 24, "question": "Serum albumin is a more sensitive indicator of visceral protein status than serum transferrin.", "options": ["True", "False"], "correct": 1, "rationale": "False. Serum transferrin is the more sensitive indicator of visceral protein status than albumin."},
+            {"id": 25, "question": "Stunted children have decreased mental and physical productivity capacity.", "options": ["True", "False"], "correct": 0, "rationale": "The lecture states that stunted children have decreased mental and physical productivity capacity."},
+        ];
+
+        // --- 2. SHUFFLE & RENDER LOGIC (DO NOT EDIT) ---
+        const quizData = rawQuizData.map(q => {
+            const opts = q.options.map((text, i) => ({ text, isCorrect: i === q.correct }));
+            for (let i = opts.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [opts[i], opts[j]] = [opts[j], opts[i]];
+            }
+            return { ...q, options: opts.map(o => o.text), correct: opts.findIndex(o => o.isCorrect) };
+        });
+
+        const container = document.getElementById('quiz-container');
+        let score = 0;
+        let answeredCount = 0;
+
+        function renderQuiz() {
+            document.getElementById('total-display').innerText = `/ ${quizData.length}`;
+            container.innerHTML = quizData.map((q, index) => {
+                return `
+                <div class="card bg-purple-100 rounded-xl p-6 mb-6 border border-purple-300 shadow-sm">
+                    <div class="flex justify-between items-center mb-4 border-b border-purple-200 pb-3">
+                        <span class="bg-purple-700 text-white text-xs font-bold px-3 py-1 rounded-full">Question ${index + 1}</span>
+                        ${q.options.length === 2 ? '<span class="bg-fuchsia-700 text-white text-xs font-bold px-2 py-1 rounded-md">True/False</span>' : ''}
+                    </div>
+                    <h3 class="text-purple-950 font-bold mb-6 text-lg leading-relaxed font-cairo" style="direction: ltr; text-align: left;">${q.question}</h3>
+                    <div class="grid gap-3 ${q.options.length === 2 ? 'grid-cols-2' : ''}">
+                        ${q.options.map((opt, i) => `<button onclick="checkAnswer(${index}, ${i})" class="option-btn option-btn-${index} w-full text-left px-5 py-4 rounded-xl border border-purple-300 hover:bg-purple-200 hover:border-purple-500 focus:outline-none flex items-center justify-between group bg-purple-50"><span class="font-medium text-purple-900 group-hover:text-purple-950 font-sans">${opt}</span></button>`).join('')}
+                    </div>
+                    <div id="feedback-${index}" class="hidden-content mt-6 rounded-xl p-5 border animate-fade-in text-left">
+                        <p class="text-sm leading-relaxed"><strong>Rationale:</strong> ${q.rationale}</p>
+                    </div>
+                </div>`;
+            }).join('');
+        }
+
+        window.checkAnswer = function(qIndex, optIndex) {
+            const q = quizData[qIndex];
+            const feedback = document.getElementById(`feedback-${qIndex}`);
+            const btns = document.querySelectorAll(`.option-btn-${qIndex}`);
+            if (!feedback.classList.contains('hidden-content')) return;
+            feedback.classList.remove('hidden-content');
+            btns.forEach((btn, i) => {
+                btn.disabled = true;
+                if (i === q.correct) {
+                    btn.classList.add('correct-answer');
+                    btn.innerHTML += '<i class="fas fa-check float-right"></i>';
+                } else if (i === optIndex) {
+                    btn.classList.add('wrong-answer');
+                    btn.innerHTML += '<i class="fas fa-times float-right"></i>';
+                } else {
+                    btn.classList.add('opacity-50');
+                }
+            });
+            if (optIndex === q.correct) {
+                score++;
+                feedback.classList.add('correct-answer');
+            } else {
+                feedback.classList.add('wrong-answer');
+            }
+            answeredCount++;
+            if (answeredCount === quizData.length) {
+                document.getElementById('result-summary').classList.remove('hidden-content');
+                document.getElementById('score-display').innerText = score;
+                document.getElementById('score-message').innerText = (score / quizData.length * 100) >= 50 ? "Good Job!" : "Keep Studying";
+                setTimeout(() => window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' }), 500);
+            }
+        };
+
+        renderQuiz();
+    </script>
+</body>
+</html>
