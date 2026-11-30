@@ -470,7 +470,48 @@
     "emoji": "🌱",
     "color": "#14b8a6",
     "department": "pediatrics",
-    "lectures": []
+    "lectures": [
+      {
+        "name": "1- Health Promotion for Children",
+        "file": "quizzes/1- Health Promotion for Children.html",
+        "questions": 0
+      },
+      {
+        "name": "2- Health Promotion of the Newborn",
+        "file": "quizzes/2- Health Promotion of the Newborn.html",
+        "questions": 0
+      },
+      {
+        "name": "3- Health Promotion of the Infant",
+        "file": "quizzes/3- Health Promotion of the Infant.html",
+        "questions": 0
+      },
+      {
+        "name": "4- Health Promotion of Toddler Stage",
+        "file": "quizzes/4- Health Promotion of Toddler Stage.html",
+        "questions": 0
+      },
+      {
+        "name": "5- Health Promotion of Preschool Stage",
+        "file": "quizzes/5- Health Promotion of Preschool Stage.html",
+        "questions": 0
+      },
+      {
+        "name": "6- Health Promotion in School-Age Children",
+        "file": "quizzes/6- Health Promotion in School-Age Children.html",
+        "questions": 0
+      },
+      {
+        "name": "7- Health Promotion in Adolescents",
+        "file": "quizzes/7- Health Promotion in Adolescents.html",
+        "questions": 0
+      },
+      {
+        "name": "8- Pediatric Nutritional Assessment",
+        "file": "quizzes/8- Pediatric Nutritional Assessment.html",
+        "questions": 0
+      }
+    ]
   },
   {
     "id": "forensic-toxicology",
