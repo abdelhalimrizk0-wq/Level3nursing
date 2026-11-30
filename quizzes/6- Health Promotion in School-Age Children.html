@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quiz</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&family=Noto+Sans:wght@400;600;700&display=swap');
+        body { font-family: 'Noto Sans', 'Cairo', sans-serif; background-color: #ddd6fe; }
+        .card { transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); }
+        .card:hover { transform: translateY(-4px); box-shadow: 0 12px 20px -5px rgba(109, 40, 217, 0.15); }
+        .correct-answer { background-color: #dcfce7 !important; border-color: #22c55e !important; color: #15803d !important; }
+        .wrong-answer { background-color: #fee2e2 !important; border-color: #ef4444 !important; color: #b91c1c !important; }
+        .hidden-content { display: none; }
+        .option-btn { transition: all 0.2s; }
+        .option-btn:disabled { cursor: default; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+        .animate-fade-in { animation: fadeIn 0.3s ease-out forwards; }
+    </style>
+</head>
+<body class="pb-12 bg-violet-200">
+    <div class="max-w-3xl mx-auto px-4 py-8">
+        <div class="bg-purple-100 rounded-2xl shadow-md p-8 mb-8 text-center border-t-4 border-purple-700 relative overflow-hidden">
+            <div class="absolute top-0 right-0 p-4 opacity-10"><i class="fas fa-user-md text-8xl text-purple-800"></i></div>
+
+            <h1 class="text-3xl font-bold text-purple-950 mb-2 font-cairo text-center" dir="auto">Health Promotion in School-Age Children</h1>
+
+            <div class="flex items-center justify-center gap-2 text-purple-900 font-semibold bg-purple-300/60 w-fit mx-auto px-4 py-1 rounded-full text-sm">
+                <i class="fas fa-check-circle"></i> "تم صنع هذا الامتحان بواسطة عبدالحليم رزق"
+            </div>
+        </div>
+        <div id="quiz-container"></div>
+        <div id="result-summary" class="hidden-content bg-purple-100 rounded-2xl shadow-lg p-8 text-center mt-8 border border-purple-300">
+            <h2 class="text-2xl font-bold text-purple-950">Exam Completed</h2>
+            <div class="mt-4 text-4xl font-bold text-purple-700 mb-2">
+                <span id="score-display">0</span> <span class="text-xl text-purple-500" id="total-display"></span>
+            </div>
+            <p id="score-message" class="text-purple-800 mb-6"></p>
+            <button onclick="location.reload()" class="bg-purple-700 text-white px-8 py-3 rounded-xl hover:bg-purple-800 transition shadow-lg hover:shadow-purple-300">
+                <i class="fas fa-redo mr-2"></i> Restart Exam
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // --- 1. QUESTIONS ARRAY (GENERATE EXACTLY 30 QUESTIONS HERE) ---
+        const rawQuizData = [
+            {"id": 1, "question": "The school-age period extends from age 6 to approximately age:", "options": ["9 years", "10 years", "12 years", "14 years"], "correct": 2, "rationale": "The segment of the life span that extends from age 6 to approximately age 12 is referred to as school-age or the school years."},
+            {"id": 2, "question": "How many calories per day do school-age males need on average to meet growth requirements?", "options": ["1400 to 1800 calories", "1200 to 1600 calories", "1000 to 1200 calories", "2000 to 2400 calories"], "correct": 0, "rationale": "School-age children need an average of 1200-1600 calories per day for females and 1400-1800 calories per day for males."},
+            {"id": 3, "question": "How are the calories of school-age children usually consumed?", "options": ["2 daily meals and 1 snack", "5 daily meals and no snacks", "4 daily meals and 4 snacks", "3 daily meals and 1 or 2 snacks"], "correct": 3, "rationale": "Calories are usually consumed in three daily meals and one or two snacks."},
+            {"id": 4, "question": "What is the daily calcium intake for children aged 9 to 12 years?", "options": ["800 milligrams", "1300 milligrams", "1000 milligrams", "1600 milligrams"], "correct": 1, "rationale": "The daily calcium intake is 1000 mg for children aged 4 to 8 years and 1300 mg for children aged 9 to 12 years."},
+            {"id": 5, "question": "How much vitamin D do school-age children need each day?", "options": ["200 international units", "600 international units", "400 international units", "1000 international units"], "correct": 1, "rationale": "School-age children need 600 IU of vitamin D each day."},
+            {"id": 6, "question": "Which foods should be avoided in the diet of school-age children?", "options": ["Iron-rich foods", "Calcium-rich foods", "Foods rich in vitamins", "Fried or salted snacks"], "correct": 3, "rationale": "Foods rich in iron, calcium, vitamins and minerals are given. Fried or salted snacks, concentrated sweets, excessive soft drinks and candy should be avoided."},
+            {"id": 7, "question": "How many hours of sleep per day are recommended for school-age children?", "options": ["9 to 12 hours", "6 to 8 hours", "12 to 14 hours", "14 to 16 hours"], "correct": 0, "rationale": "The recommended hours of sleep per day for school-age children vary between 9 to 12 hours."},
+            {"id": 8, "question": "Which problem is among the most common sleep problems in school-age children?", "options": ["Insomnia", "Sleep apnea", "Night terrors", "Narcolepsy"], "correct": 2, "rationale": "The most common sleep problems are night terrors, sleep walking and sleep talking."},
+            {"id": 9, "question": "Which injury is a significant result of falls from bicycles in school-age children?", "options": ["Burn injuries", "Spinal deformities", "Head injuries", "Eye infections"], "correct": 2, "rationale": "Falls from bicycles are the cause of a significant number of head injuries in school-age children."},
+            {"id": 10, "question": "Which of the following is one of the three automobile safety measures that reduce the severity of injuries?", "options": ["Door-lock mechanisms", "Wider car seats", "Higher speed limits", "Tinted car windows"], "correct": 0, "rationale": "The three measures are effective car restraint systems, door-lock mechanisms and appropriate passenger seating locations in the vehicle."},
+            {"id": 11, "question": "Which type of sleepwear does the nurse encourage parents to purchase?", "options": ["Cotton sleepwear only", "Synthetic sleepwear", "Loose-fitting sleepwear", "Flame-retardant sleepwear"], "correct": 3, "rationale": "The nurse encourages parents to purchase flame-retardant sleepwear for children to promote safety regarding burns."},
+            {"id": 12, "question": "Children under what age should not take medicine on their own?", "options": ["6 years", "12 years", "8 years", "14 years"], "correct": 1, "rationale": "Children under the age of 12 should not take medicine on their own, and an adult should supervise each time they take medicine."},
+            {"id": 13, "question": "Trampoline injuries are highest in children of which age group?", "options": ["1 through 3 years", "5 through 14 years", "3 through 5 years", "15 through 18 years"], "correct": 1, "rationale": "Trampoline injuries are highest in children 5 through 14 years old and account for numerous fractures, sprains and head injuries."},
+            {"id": 14, "question": "At about what age do the first permanent teeth erupt?", "options": ["2 years", "4 years", "9 years", "6 years"], "correct": 3, "rationale": "The first permanent teeth erupt at about 6 years old."},
+            {"id": 15, "question": "The appearance of which tooth means that most permanent teeth are present?", "options": ["Second permanent molar", "First primary molar", "Central incisor", "Canine"], "correct": 0, "rationale": "With the appearance of the second permanent or 12-year molar, most permanent teeth are present."},
+            {"id": 16, "question": "Which test is required for school entry?", "options": ["Hearing screening", "Hemoglobin screening", "Tuberculosis skin test", "Allergy testing"], "correct": 2, "rationale": "Tuberculosis skin testing is required for school entry, and children should receive flu vaccination every flu season."},
+            {"id": 17, "question": "How often should a school-age child visit the pediatrician for check-ups?", "options": ["Every month", "Every 3 months", "Once a year", "Every 2 years"], "correct": 2, "rationale": "The child should visit the pediatrician once a year for check-ups."},
+            {"id": 18, "question": "What was the average screen time of school children per day?", "options": ["2 hours", "30 minutes", "4 hours", "6 hours"], "correct": 0, "rationale": "According to the recommendations on children's media use, the average screen time of school children was 2 hours per day."},
+            {"id": 19, "question": "Between which ages is the child's sense of property rights limited, leading to stealing?", "options": ["2 and 4 years", "9 and 11 years", "12 and 14 years", "5 and 8 years"], "correct": 3, "rationale": "Between 5 and 8 years old, children's sense of property rights is limited and they tend to take things simply because they are attracted to them."},
+            {"id": 20, "question": "Which sign can accompany school refusal?", "options": ["Fever that continues over weekends", "Stomachache that improves when staying home", "Rash after school meals", "Cough that worsens at night"], "correct": 1, "rationale": "The child may complain of symptoms such as a stomachache or headache that get better as soon as he or she is allowed to stay home."},
+            {"id": 21, "question": "What is the first measure in managing school refusal?", "options": ["Changing the school immediately", "Returning the child to school", "Letting the child stay home", "Punishing the child strictly"], "correct": 1, "rationale": "Management of school refusal starts by returning the child to school and making sure the officials understand the situation."},
+            {"id": 22, "question": "How often must encopresis occur for it to be diagnosed?", "options": ["At least once per week for 1 month", "At least twice per month for 2 months", "At least once per year for 3 years", "At least once per month for at least 3 months"], "correct": 3, "rationale": "Encopresis must occur at least once per month for at least 3 months, and the child's age must be at least 4 years."},
+            {"id": 23, "question": "For which students is the school feeding program in Egypt designed?", "options": ["Public school students aged 4 to 12 years", "Private school students aged 6 to 12 years", "Primary school students aged 6 to 9 years", "Secondary school students aged 12 to 18 years"], "correct": 0, "rationale": "The school feeding program improves nutrition indicators for students of public schools between the ages 4 to 12 years through integrated school meals."},
+            {"id": 24, "question": "Which problems is the screening program of malnutrition in schools designed to detect early?", "options": ["Asthma, scabies and obesity", "Anemia, diabetes and dwarfism", "Anemia, obesity and dwarfism", "Caries, asthma and anemia"], "correct": 2, "rationale": "The program is designed for early detection of anemia, obesity and dwarfism among primary school students."},
+            {"id": 25, "question": "The rear vehicle seat is the safest place for children younger than 13 years old.", "options": ["True", "False"], "correct": 0, "rationale": "The lecture states that the rear vehicle seat is the safest place for children younger than 13 years old."},
+            {"id": 26, "question": "Children aged 6 to 12 years may take daily medicine on their own without adult supervision.", "options": ["True", "False"], "correct": 1, "rationale": "False. Children under the age of 12 should not take medicine on their own, and an adult should supervise each time, even if it is something they take every day."},
+            {"id": 27, "question": "Cheating is most common in young children and usually disappears as they mature.", "options": ["True", "False"], "correct": 0, "rationale": "Cheating is most common in young children, who find it difficult to lose and have not yet realized the behavior is wrong. It usually disappears as they mature."},
+            {"id": 28, "question": "Permanent dentition is more advanced in boys than in girls.", "options": ["True", "False"], "correct": 1, "rationale": "False. Permanent dentition is more advanced in girls than in boys."},
+            {"id": 29, "question": "Young children may lie to escape punishment even when their misbehavior is evident.", "options": ["True", "False"], "correct": 0, "rationale": "Young children may lie to escape punishment or to get out of some difficulty even when their misbehavior is evident."},
+            {"id": 30, "question": "Fears of noises, storms and dogs increase during the middle school years.", "options": ["True", "False"], "correct": 1, "rationale": "False. The fears of noises, storms and dogs lessen, while new fears related to school and family, such as fear of failing and fear of bullies, bother children."},
+        ];
+
+        // --- 2. SHUFFLE & RENDER LOGIC (DO NOT EDIT) ---
+        const quizData = rawQuizData.map(q => {
+            const opts = q.options.map((text, i) => ({ text, isCorrect: i === q.correct }));
+            for (let i = opts.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [opts[i], opts[j]] = [opts[j], opts[i]];
+            }
+            return { ...q, options: opts.map(o => o.text), correct: opts.findIndex(o => o.isCorrect) };
+        });
+
+        const container = document.getElementById('quiz-container');
+        let score = 0;
+        let answeredCount = 0;
+
+        function renderQuiz() {
+            document.getElementById('total-display').innerText = `/ ${quizData.length}`;
+            container.innerHTML = quizData.map((q, index) => {
+                return `
+                <div class="card bg-purple-100 rounded-xl p-6 mb-6 border border-purple-300 shadow-sm">
+                    <div class="flex justify-between items-center mb-4 border-b border-purple-200 pb-3">
+                        <span class="bg-purple-700 text-white text-xs font-bold px-3 py-1 rounded-full">Question ${index + 1}</span>
+                        ${q.options.length === 2 ? '<span class="bg-fuchsia-700 text-white text-xs font-bold px-2 py-1 rounded-md">True/False</span>' : ''}
+                    </div>
+                    <h3 class="text-purple-950 font-bold mb-6 text-lg leading-relaxed font-cairo" style="direction: ltr; text-align: left;">${q.question}</h3>
+                    <div class="grid gap-3 ${q.options.length === 2 ? 'grid-cols-2' : ''}">
+                        ${q.options.map((opt, i) => `<button onclick="checkAnswer(${index}, ${i})" class="option-btn option-btn-${index} w-full text-left px-5 py-4 rounded-xl border border-purple-300 hover:bg-purple-200 hover:border-purple-500 focus:outline-none flex items-center justify-between group bg-purple-50"><span class="font-medium text-purple-900 group-hover:text-purple-950 font-sans">${opt}</span></button>`).join('')}
+                    </div>
+                    <div id="feedback-${index}" class="hidden-content mt-6 rounded-xl p-5 border animate-fade-in text-left">
+                        <p class="text-sm leading-relaxed"><strong>Rationale:</strong> ${q.rationale}</p>
+                    </div>
+                </div>`;
+            }).join('');
+        }
+
+        window.checkAnswer = function(qIndex, optIndex) {
+            const q = quizData[qIndex];
+            const feedback = document.getElementById(`feedback-${qIndex}`);
+            const btns = document.querySelectorAll(`.option-btn-${qIndex}`);
+            if (!feedback.classList.contains('hidden-content')) return;
+            feedback.classList.remove('hidden-content');
+            btns.forEach((btn, i) => {
+                btn.disabled = true;
+                if (i === q.correct) {
+                    btn.classList.add('correct-answer');
+                    btn.innerHTML += '<i class="fas fa-check float-right"></i>';
+                } else if (i === optIndex) {
+                    btn.classList.add('wrong-answer');
+                    btn.innerHTML += '<i class="fas fa-times float-right"></i>';
+                } else {
+                    btn.classList.add('opacity-50');
+                }
+            });
+            if (optIndex === q.correct) {
+                score++;
+                feedback.classList.add('correct-answer');
+            } else {
+                feedback.classList.add('wrong-answer');
+            }
+            answeredCount++;
+            if (answeredCount === quizData.length) {
+                document.getElementById('result-summary').classList.remove('hidden-content');
+                document.getElementById('score-display').innerText = score;
+                document.getElementById('score-message').innerText = (score / quizData.length * 100) >= 50 ? "Good Job!" : "Keep Studying";
+                setTimeout(() => window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' }), 500);
+            }
+        };
+
+        renderQuiz();
+    </script>
+</body>
+</html>
