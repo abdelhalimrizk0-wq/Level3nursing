@@ -94,9 +94,10 @@
         "nameAr": "Puerperal Sepsis"
       },
       {
-        "name": "17-Female Genital Cutting",
+        "name": "Female Genital Cutting",
         "file": "quizzes/17-Female Genital Cutting.html",
-        "questions": 0
+        "questions": 0,
+        "nameAr": "Female Genital Cutting"
       },
       {
         "name": "19-Pelvic Inflammatory Diseases",
