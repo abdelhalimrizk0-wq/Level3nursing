@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quiz</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&family=Noto+Sans:wght@400;600;700&display=swap');
+        body { font-family: 'Noto Sans', 'Cairo', sans-serif; background-color: #ddd6fe; }
+        .card { transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); }
+        .card:hover { transform: translateY(-4px); box-shadow: 0 12px 20px -5px rgba(109, 40, 217, 0.15); }
+        .correct-answer { background-color: #dcfce7 !important; border-color: #22c55e !important; color: #15803d !important; }
+        .wrong-answer { background-color: #fee2e2 !important; border-color: #ef4444 !important; color: #b91c1c !important; }
+        .hidden-content { display: none; }
+        .option-btn { transition: all 0.2s; }
+        .option-btn:disabled { cursor: default; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+        .animate-fade-in { animation: fadeIn 0.3s ease-out forwards; }
+    </style>
+</head>
+<body class="pb-12 bg-violet-200">
+    <div class="max-w-3xl mx-auto px-4 py-8">
+        <div class="bg-purple-100 rounded-2xl shadow-md p-8 mb-8 text-center border-t-4 border-purple-700 relative overflow-hidden">
+            <div class="absolute top-0 right-0 p-4 opacity-10"><i class="fas fa-user-md text-8xl text-purple-800"></i></div>
+
+            <h1 class="text-3xl font-bold text-purple-950 mb-2 font-cairo text-center" dir="auto">Comprehensive Nursing Care</h1>
+
+            <div class="flex items-center justify-center gap-2 text-purple-900 font-semibold bg-purple-300/60 w-fit mx-auto px-4 py-1 rounded-full text-sm">
+                <i class="fas fa-check-circle"></i> "تم صنع هذا الامتحان بواسطة عبدالحليم رزق"
+            </div>
+        </div>
+        <div id="quiz-container"></div>
+        <div id="result-summary" class="hidden-content bg-purple-100 rounded-2xl shadow-lg p-8 text-center mt-8 border border-purple-300">
+            <h2 class="text-2xl font-bold text-purple-950">Exam Completed</h2>
+            <div class="mt-4 text-4xl font-bold text-purple-700 mb-2">
+                <span id="score-display">0</span> <span class="text-xl text-purple-500" id="total-display"></span>
+            </div>
+            <p id="score-message" class="text-purple-800 mb-6"></p>
+            <button onclick="location.reload()" class="bg-purple-700 text-white px-8 py-3 rounded-xl hover:bg-purple-800 transition shadow-lg hover:shadow-purple-300">
+                <i class="fas fa-redo mr-2"></i> Restart Exam
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // --- 1. QUESTIONS ARRAY (GENERATE EXACTLY 75 QUESTIONS HERE) ---
+        const rawQuizData = [
+            { id: 1, question: "According to the Introduction, nursing is a professional healthcare discipline concerned with:", options: ["Promotion of health, prevention of illness, care of people who are ill or injured, and rehabilitation", "Diagnosing and treating disease only", "Performing surgery and prescribing drugs", "Laboratory and radiology services only"], correct: 0, rationale: "The Introduction states that nursing is concerned with the promotion of health, prevention of illness, care of people who are ill or injured, and rehabilitation." },
+            { id: 2, question: "Nurses use a holistic approach because illness can affect a person's:", options: ["Physical condition, emotions, family relationships, social life, beliefs, ability to work, and independence", "Physical condition only", "Ability to work only", "Beliefs only"], correct: 0, rationale: "The Introduction lists all these effects of illness as the reason nurses use a holistic approach to identify all factors affecting the patient's health." },
+            { id: 3, question: "Comprehensive nursing care is defined in the lecture as:", options: ["The systematic provision of individualized nursing interventions that address the patient's physical, psychological, social, cultural, spiritual, educational, and safety needs", "Care focused on the patient's main medical diagnosis", "Emergency care given in intensive care units", "Care provided only by specialist nurses"], correct: 0, rationale: "The Definition section gives exactly this definition of comprehensive nursing care." },
+            { id: 4, question: "In the post-surgery example, the nurse does not only monitor the surgical wound but also assesses:", options: ["Pain, vital signs, respiratory status, nutrition, mobility, sleep, anxiety, and discharge needs", "Only the wound dressing", "Only the hospital bill", "Only the visitor schedule"], correct: 0, rationale: "The example lists pain, vital signs, respiratory status, nutrition and hydration, mobility, sleep, anxiety, risk of infection, risk of falls, patient knowledge, family concerns, and discharge needs." },
+            { id: 5, question: "Patient-centered care means that the patient is:", options: ["An active participant in healthcare decisions", "A passive receiver of instructions", "Excluded from treatment goals", "Responsible only for payment decisions"], correct: 0, rationale: "The Patient-Centered Care principle states that the patient is an active participant in healthcare decisions." },
+            { id: 6, question: "If a patient has difficulty understanding medical terminology, the lecture's example says the nurse should:", options: ["Explain the treatment using simple language", "Continue using the same terminology", "Ask the patient to read a textbook", "Postpone all explanations"], correct: 0, rationale: "The patient-centered care example states that the nurse should explain the treatment using simple language." },
+            { id: 7, question: "The major dimensions of the holistic approach include:", options: ["Physical, psychological, social, cultural, and spiritual", "Physical and financial", "Social and legal", "Cultural and political"], correct: 0, rationale: "The Holistic Approach principle lists 5 dimensions: physical, psychological, social, cultural, and spiritual, and states they are interconnected." },
+            { id: 8, question: "The lecture's example of interconnected dimensions is that severe pain can cause anxiety, anxiety can interfere with sleep, poor sleep can reduce energy, and reduced energy can interfere with:", options: ["Mobility and recovery", "Vision and hearing", "Appetite and taste", "Memory and speech"], correct: 0, rationale: "The holistic example ends with reduced energy interfering with mobility and recovery, showing why treating only one symptom may not completely address the patient's needs." },
+            { id: 9, question: "The individualization principle is illustrated by two patients who both have hypertension but differ in:", options: ["Understanding of the disease, living situation, and access to medication", "Their blood pressure values only", "Their blood groups", "Their hospital room numbers"], correct: 0, rationale: "The example describes one patient understanding the disease well vs limited health literacy, one living alone vs strong family support, and one having difficulty obtaining medication vs easy access." },
+            { id: 10, question: "Evidence-based nursing practice means using the best available scientific evidence together with:", options: ["Clinical expertise and the patient's values and preferences", "Habit and tradition", "Personal opinions only", "Cost considerations only"], correct: 0, rationale: "The Evidence-Based Practice principle gives this definition and states the nurse should avoid relying only on habit or tradition." },
+            { id: 11, question: "According to the lecture, evidence for evidence-based practice may come from all of the following EXCEPT:", options: ["Personal habits and unverified traditions", "Research studies", "Systematic reviews", "Clinical guidelines"], correct: 0, rationale: "Evidence may come from research studies, clinical guidelines, systematic reviews, professional standards, and current clinical recommendations. The nurse should avoid relying on habit or tradition." },
+            { id: 12, question: "Continuity of care means that patient care remains coordinated as the patient moves between:", options: ["Different healthcare settings or stages of treatment", "Different hospital rooms only", "Different visitors", "Different insurance companies"], correct: 0, rationale: "The Continuity of Care principle defines it this way, with the example: hospital, discharge, home, follow-up clinic." },
+            { id: 13, question: "Under respect for dignity and autonomy, autonomy means:", options: ["Respecting the patient's right to participate in decisions about their own healthcare", "Letting the nurse make all decisions", "Allowing the patient to skip all treatment without discussion", "Giving the family full control over decisions"], correct: 0, rationale: "The lecture defines autonomy as respecting the patient's right to participate in decisions about their own healthcare." },
+            { id: 14, question: "Physical care addresses the patient's biological and physiological needs and includes:", options: ["Hygiene, nutrition, hydration, elimination, mobility, sleep, pain management, and skin care", "Only wound care", "Only medication administration", "Only exercise programs"], correct: 0, rationale: "The Physical Care section lists hygiene, nutrition, hydration, elimination, mobility, sleep, pain management, skin care, respiratory care, medication administration, and monitoring vital signs." },
+            { id: 15, question: "According to the Psychological Care section, illness can produce all of the following EXCEPT:", options: ["Improved financial status", "Anxiety", "Depression", "Loss of independence"], correct: 0, rationale: "Illness can produce anxiety, fear, depression, stress, anger, uncertainty, and loss of independence." },
+            { id: 16, question: "In social care, the nurse assesses all of the following EXCEPT:", options: ["The patient's blood type", "Family support", "Living arrangements", "Caregiver availability"], correct: 0, rationale: "Social care assessment covers family support, living arrangements, employment, financial difficulties, social relationships, and caregiver availability." },
+            { id: 17, question: "The social care example states that a patient who lives alone may require additional discharge planning if they are unable to:", options: ["Perform activities of daily living independently", "Pay the hospital bill", "Walk without shoes", "Receive visitors"], correct: 0, rationale: "The example states that a patient who lives alone may require additional discharge planning if they are unable to perform activities of daily living independently." },
+            { id: 18, question: "According to the Cultural Care section, the best approach to culturally respectful care is to:", options: ["Ask the patient about their individual preferences and needs", "Assume preferences from the patient's background", "Apply the same rules to every patient", "Avoid discussing culture with the patient"], correct: 0, rationale: "The lecture states the nurse should provide culturally respectful care without making assumptions, and the best approach is to ask the patient about their individual preferences and needs." },
+            { id: 19, question: "Spiritual care in the lecture means that the nurse:", options: ["Respects the patient's beliefs, allows appropriate spiritual practices, provides privacy, and facilitates access to spiritual support when requested", "Imposes personal religious beliefs on the patient", "Prevents any spiritual practice in the hospital", "Decides which religion is appropriate for the patient"], correct: 0, rationale: "The Spiritual Care section states it does not mean imposing the nurse's beliefs; instead the nurse respects beliefs, allows practices, provides privacy, and facilitates access to spiritual support when requested." },
+            { id: 20, question: "According to the Health Education section, education should be adapted to:", options: ["The patient's level of understanding", "The nurse's preferred language", "The hospital's schedule", "The family's income"], correct: 0, rationale: "The Health Education section states that education should be adapted to the patient's level of understanding." },
+            { id: 21, question: "The correct order of the five steps of the nursing process is:", options: ["Assessment, Nursing Diagnosis, Planning, Implementation, Evaluation", "Planning, Assessment, Diagnosis, Evaluation, Implementation", "Diagnosis, Planning, Assessment, Implementation, Evaluation", "Assessment, Planning, Diagnosis, Evaluation, Implementation"], correct: 0, rationale: "The lecture gives the sequence: Assessment, Nursing Diagnosis, Planning, Implementation, Evaluation." },
+            { id: 22, question: "The first step of the nursing process is:", options: ["Assessment", "Planning", "Implementation", "Evaluation"], correct: 0, rationale: "The lecture states that assessment is the first step of the nursing process." },
+            { id: 23, question: "Subjective data are defined as:", options: ["Information reported by the patient", "Information the nurse can observe or measure", "Laboratory and imaging results", "Data from medical records only"], correct: 0, rationale: "The Types of Data section defines subjective data as information reported by the patient, with examples like \"I have severe pain\" and \"I feel dizzy.\"" },
+            { id: 24, question: "Which of the following is an example of objective data?", options: ["Oxygen saturation = 92%", "I feel dizzy", "I am worried about my surgery", "I have severe pain"], correct: 0, rationale: "Objective data are observed or measured; the examples include temperature 38.5°C, blood pressure 150/90 mmHg, redness around a wound, and oxygen saturation 92%. The other options are subjective statements reported by the patient." },
+            { id: 25, question: "Which of the following is an example of subjective data?", options: ["I am worried about my surgery", "Temperature = 38.5°C", "Blood pressure = 150/90 mmHg", "Redness around a wound"], correct: 0, rationale: "Subjective data are reported by the patient; \"I am worried about my surgery\" is one of the lecture's examples." },
+            { id: 26, question: "Sources of assessment data listed in the lecture include all of the following EXCEPT:", options: ["Social media posts", "The patient", "Medical records", "Laboratory results"], correct: 0, rationale: "Sources listed are the patient, family, medical records, other healthcare professionals, physical examination, laboratory results, and diagnostic investigations." },
+            { id: 27, question: "A nursing diagnosis is defined as:", options: ["A clinical judgment about a person's response to actual or potential health conditions that nurses are qualified to address", "The identification of a disease or medical condition", "A laboratory confirmation of disease", "A legal document of care"], correct: 0, rationale: "The Nursing Diagnosis section gives this definition and states it is different from a medical diagnosis." },
+            { id: 28, question: "Which of the following is the lecture's example of a nursing diagnosis?", options: ["Ineffective airway clearance related to increased respiratory secretions", "Pneumonia", "Diabetes mellitus", "Hypertension"], correct: 0, rationale: "The lecture contrasts the medical diagnosis pneumonia with the nursing diagnosis ineffective airway clearance related to increased respiratory secretions." },
+            { id: 29, question: "During planning, the nurse decides on priorities, desired outcomes, and required interventions, and establishes:", options: ["Measurable goals", "The patient's discharge date", "The hospital budget", "Visiting hours"], correct: 0, rationale: "The Planning section states that the nurse establishes measurable goals, and the plan should be individualized and based on assessment findings." },
+            { id: 30, question: "Implementation means:", options: ["Carrying out the nursing interventions identified during planning", "Writing the nursing diagnosis", "Collecting the first patient data", "Comparing outcomes with goals"], correct: 0, rationale: "The Implementation section defines it as carrying out the nursing interventions identified during planning." },
+            { id: 31, question: "Which of the following is NOT listed as an implementation example?", options: ["Writing the medical diagnosis", "Administering prescribed medications", "Changing dressings", "Applying infection-control measures"], correct: 0, rationale: "Implementation examples include administering prescribed medications, monitoring vital signs, changing dressings, assisting with mobility, providing hygiene, positioning, education, infection-control measures, and emotional support." },
+            { id: 32, question: "Evaluation determines:", options: ["Whether the patient's desired outcomes have been achieved", "The patient's blood group", "The cost of treatment", "The nurse's working hours"], correct: 0, rationale: "The Evaluation section states that evaluation determines whether the patient's desired outcomes have been achieved, by comparing the current condition with the expected outcome." },
+            { id: 33, question: "The three possible evaluation situations are:", options: ["Goal achieved, goal partially achieved, goal not achieved", "Cured, disabled, deceased", "Admitted, transferred, discharged", "Mild, moderate, severe"], correct: 0, rationale: "The Evaluation section lists exactly these three situations." },
+            { id: 34, question: "When goals are not achieved, the nurse should:", options: ["Reassess the patient and modify the nursing care plan", "Discharge the patient immediately", "Stop all nursing care", "Repeat the same plan unchanged"], correct: 0, rationale: "The Evaluation section states that when goals are not achieved, the nurse reassesses the patient and modifies the nursing care plan." },
+            { id: 35, question: "Beneficence means:", options: ["Acting for the benefit of the patient", "Avoiding or minimizing harm", "Providing fair and equitable care", "Protecting private patient information"], correct: 0, rationale: "The Beneficence section states it means acting for the benefit of the patient, with interventions promoting health, recovery, comfort, well-being, and prevention of complications." },
+            { id: 36, question: "Non-maleficence means:", options: ["Avoiding or minimizing harm", "Acting for the benefit of the patient", "Treating all patients identically", "Maximizing hospital profit"], correct: 0, rationale: "The Non-maleficence section defines it as avoiding or minimizing harm, with examples like checking medications carefully and following infection-control procedures." },
+            { id: 37, question: "Justice in nursing ethics means:", options: ["Providing fair and equitable care without unfair discrimination", "Giving priority to wealthy patients", "Treating only patients who can pay", "Applying different standards to different social classes"], correct: 0, rationale: "The Justice section states it means providing fair and equitable care, and patients should receive appropriate nursing care without unfair discrimination." },
+            { id: 38, question: "Confidentiality means the nurse should:", options: ["Not disclose patient information to unauthorized individuals", "Share patient information with all staff", "Discuss patient cases in public areas", "Post patient updates on social media"], correct: 0, rationale: "The Confidentiality section states it means protecting private patient information and not disclosing it to unauthorized individuals." },
+            { id: 39, question: "Under respect for dignity, every patient should be treated with respect regardless of their:", options: ["Condition, age, background, or level of dependence", "Diagnosis only", "Ability to pay", "Language only"], correct: 0, rationale: "The Respect for Dignity section states every patient should be treated with respect regardless of their condition, age, background, or level of dependence." },
+            { id: 40, question: "Which of the following is NOT among the important legal areas listed in the lecture?", options: ["Setting hospital prices", "Informed consent", "Accurate documentation", "Delegation"], correct: 0, rationale: "The legal areas listed are informed consent, accurate documentation, medication administration, delegation, professional accountability, reporting unsafe situations, and patient rights." },
+            { id: 41, question: "Under autonomy as an ethical aspect, the nurse should avoid forcing the patient to accept care when:", options: ["The patient has the legal capacity to make the decision", "The family disagrees with the patient", "The treatment is expensive", "The nurse is busy"], correct: 0, rationale: "The Autonomy section states the nurse should avoid forcing the patient to accept care when the patient has the legal capacity to make the decision." },
+            { id: 42, question: "How many roles of the nurse does the lecture list in comprehensive nursing care?", options: ["7", "5", "6", "9"], correct: 0, rationale: "The lecture lists 7 roles: caregiver, patient advocate, educator, communicator, coordinator, health promoter, and emotional supporter." },
+            { id: 43, question: "As a patient advocate, the nurse:", options: ["Protects the patient's rights, preferences, dignity, and safety", "Enforces hospital rules on patients", "Speaks for the administration", "Decides treatment without the patient"], correct: 0, rationale: "The Patient Advocate role states the nurse protects the patient's rights, preferences, dignity, and safety, for example ensuring the patient's concerns reach the healthcare team." },
+            { id: 44, question: "The lecture's example of the coordinator role is coordinating care between the physician and:", options: ["Dietitian, physiotherapist, pharmacist, and social worker", "The hospital security team", "The cleaning staff", "The billing department"], correct: 0, rationale: "The Coordinator example states the nurse may coordinate care between the physician, dietitian, physiotherapist, pharmacist, and social worker." },
+            { id: 45, question: "As a health promoter, the nurse provides education about all of the following EXCEPT:", options: ["Hospital financial management", "Healthy nutrition", "Smoking cessation", "Screening"], correct: 0, rationale: "Health promoter examples include education about healthy nutrition, physical activity, smoking cessation, hygiene, screening, and disease prevention." },
+            { id: 46, question: "As an emotional supporter, the nurse provides support by:", options: ["Listening to patients, recognizing emotional distress, and facilitating referral when additional support is required", "Prescribing antidepressants", "Avoiding emotional topics", "Referring all patients to psychiatry"], correct: 0, rationale: "The Emotional Supporter role states the nurse listens to patients, recognizes emotional distress, and facilitates referral when additional support is required." },
+            { id: 47, question: "Early identification of problems is possible because a complete assessment allows the nurse to recognize changes in the patient's condition early, such as changes in:", options: ["Temperature, respiratory rate, blood pressure, mental status, pain, and skin condition", "Room temperature and lighting", "Visitor numbers", "Meal preferences only"], correct: 0, rationale: "The Early Identification of Problems benefit lists changes in temperature, respiratory rate, blood pressure, mental status, pain, and skin condition as signs of a developing problem." },
+            { id: 48, question: "Examples of prevention of complications listed in the benefits include all of the following EXCEPT:", options: ["Prevention of billing errors", "Fall prevention", "Infection prevention", "Aspiration prevention"], correct: 0, rationale: "The examples are fall prevention, pressure injury prevention, infection prevention, and aspiration prevention." },
+            { id: 49, question: "Comprehensive care can contribute to improved quality of life by improving:", options: ["Comfort, function, independence, and overall well-being", "Only physical strength", "Only laboratory results", "Only sleep"], correct: 0, rationale: "The Improved Quality of Life benefit states this can contribute to improved comfort, function, independence, and overall well-being." },
+            { id: 50, question: "Poor communication between healthcare professionals may result in all of the following EXCEPT:", options: ["Better patient outcomes", "Missing information", "Delayed interventions", "Duplication of care"], correct: 0, rationale: "The Communication Problems barrier lists missing information, delayed interventions, duplication of care, and errors as results." },
+            { id: 51, question: "Patients may have difficulty participating in their care because of:", options: ["Severe illness, anxiety, cognitive impairment, lack of knowledge, or communication difficulties", "Having too much free time", "Being too young to get sick", "Speaking more than one language"], correct: 0, rationale: "The Limited Patient Participation barrier lists severe illness, anxiety, cognitive impairment, lack of knowledge, and communication difficulties." },
+            { id: 52, question: "The limited resources barrier refers to the lack of:", options: ["Equipment, supplies, medications, and appropriate facilities", "Patients and visitors", "Doctors' signatures", "Parking spaces"], correct: 0, rationale: "The Limited Resources barrier lists lack of equipment, supplies, medications, and appropriate facilities." },
+            { id: 53, question: "A barrier is defined in the lecture as:", options: ["A factor that makes it difficult to provide complete and effective nursing care", "A physical wall in the hospital", "A type of medication error", "A documentation method"], correct: 0, rationale: "The Barriers section defines a barrier as a factor that makes it difficult to provide complete and effective nursing care." },
+            { id: 54, question: "Under effective communication as a strategy, important information should be communicated during:", options: ["Shift handover, patient transfer, referral, and discharge", "Only at admission", "Only during rounds", "Only in written reports"], correct: 0, rationale: "The Effective Communication strategy lists shift handover, patient transfer, referral, and discharge." },
+            { id: 55, question: "Under quality improvement, healthcare organizations should monitor care outcomes such as:", options: ["Falls, medication errors, infection rates, pressure injuries, and patient satisfaction", "Staff salaries", "Parking availability", "Cafeteria menus"], correct: 0, rationale: "The Quality Improvement strategy lists monitoring falls, medication errors, infection rates, pressure injuries, and patient satisfaction." },
+            { id: 56, question: "An individualized care plan should reflect the patient's specific:", options: ["Needs, problems, preferences, goals, and abilities", "Room number and bed type", "Nurse's preferences", "Doctor's schedule"], correct: 0, rationale: "The Individualized Care Plans strategy lists needs, problems, preferences, goals, and abilities." },
+            { id: 57, question: "The patient's condition should be reassessed regularly because:", options: ["Health status can change over time", "It increases documentation", "It is required for billing", "It replaces the initial assessment"], correct: 0, rationale: "The Regular Assessment strategy states the patient's condition should be reassessed because health status can change over time." },
+            { id: 58, question: "The clinical case study describes a 68-year-old patient admitted with:", options: ["Diabetes, hypertension, and a foot wound", "Pneumonia and chest pain", "A fractured hip", "Stroke and paralysis"], correct: 0, rationale: "The case example is a 68-year-old patient with diabetes and hypertension admitted to the hospital with a foot wound." },
+            { id: 59, question: "Possible nursing diagnoses in the case study include problems related to all of the following EXCEPT:", options: ["Impaired hearing", "Impaired skin integrity", "Acute pain", "Risk for infection"], correct: 0, rationale: "The case lists impaired skin integrity, acute pain, deficient knowledge, and risk for infection." },
+            { id: 60, question: "The case study demonstrates that comprehensive nursing care addresses the patient's:", options: ["Physical, psychological, social, educational, and safety needs", "Physical needs only", "Financial needs only", "Legal needs only"], correct: 0, rationale: "The case conclusion states the nurse addresses the patient's physical + psychological + social + educational + safety needs, as the practical application of holistic nursing care." },
+            { id: 61, question: "Comprehensive nursing care is whole-person care.", options: ["True", "False"], correct: 0, rationale: "True. The Definition section concludes: thus, comprehensive nursing care is whole-person care." },
+            { id: 62, question: "Treating only one symptom may completely address the patient's needs.", options: ["True", "False"], correct: 1, rationale: "False. The Holistic Approach section states that treating only one symptom may not completely address the patient's needs." },
+            { id: 63, question: "Spiritual care means that the nurse imposes personal religious beliefs on the patient.", options: ["True", "False"], correct: 1, rationale: "False. The Spiritual Care section states clearly that spiritual care does not mean the nurse imposes personal religious beliefs on the patient." },
+            { id: 64, question: "Subjective data are information that the nurse can observe or measure.", options: ["True", "False"], correct: 1, rationale: "False. Subjective data are information reported by the patient; information the nurse can observe or measure is objective data." },
+            { id: 65, question: "A nursing diagnosis is the same as a medical diagnosis.", options: ["True", "False"], correct: 1, rationale: "False. The lecture states the nursing diagnosis is different from a medical diagnosis: the medical diagnosis identifies a disease, while the nursing diagnosis describes the patient's response or nursing problem." },
+            { id: 66, question: "When goals are not achieved, the nurse reassesses the patient and modifies the nursing care plan.", options: ["True", "False"], correct: 0, rationale: "True. This is stated in both the Evaluation section and the case study." },
+            { id: 67, question: "Confidentiality means the nurse may share patient information with anyone who asks about it.", options: ["True", "False"], correct: 1, rationale: "False. Confidentiality means protecting private patient information, and the nurse should not disclose it to unauthorized individuals." },
+            { id: 68, question: "When nurses have many patients and responsibilities, there may be less time for detailed assessment, education, and individualized care.", options: ["True", "False"], correct: 0, rationale: "True. This is stated under the Heavy Workload barrier." },
+            { id: 69, question: "Evidence-based practice means relying only on habit and tradition.", options: ["True", "False"], correct: 1, rationale: "False. The lecture states the nurse should avoid relying only on habit or tradition and use the best available scientific evidence." },
+            { id: 70, question: "The nurse should monitor the patient's response while implementing care.", options: ["True", "False"], correct: 0, rationale: "True. This is stated at the end of the Implementation section." },
+            { id: 71, question: "Patients with the same medical diagnosis always have identical nursing needs.", options: ["True", "False"], correct: 1, rationale: "False. The Individualization principle states that patients with the same medical diagnosis may have very different nursing needs." },
+            { id: 72, question: "Good continuity of care reduces communication gaps and helps prevent avoidable problems.", options: ["True", "False"], correct: 0, rationale: "True. This is the closing statement of the Continuity of Care principle." },
+            { id: 73, question: "The case study demonstrates that comprehensive nursing care focuses only on the foot wound.", options: ["True", "False"], correct: 1, rationale: "False. The case demonstrates that comprehensive nursing care does not focus only on the foot wound; the nurse addresses physical, psychological, social, educational, and safety needs." },
+            { id: 74, question: "A comprehensive assessment should include physical, psychological, social, cultural, and spiritual aspects when relevant.", options: ["True", "False"], correct: 0, rationale: "True. This is stated at the end of the Assessment section." },
+            { id: 75, question: "Patient-centered care promotes patient participation and can improve understanding and adherence to the care plan.", options: ["True", "False"], correct: 0, rationale: "True. This is the closing statement of the Patient-Centered Care principle." },
+        ];
+
+        // --- 2. SHUFFLE & RENDER LOGIC (DO NOT EDIT) ---
+        const quizData = rawQuizData.map(q => {
+            const opts = q.options.map((text, i) => ({ text, isCorrect: i === q.correct }));
+            for (let i = opts.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [opts[i], opts[j]] = [opts[j], opts[i]];
+            }
+            return { ...q, options: opts.map(o => o.text), correct: opts.findIndex(o => o.isCorrect) };
+        });
+
+        const container = document.getElementById('quiz-container');
+        let score = 0;
+        let answeredCount = 0;
+function renderQuiz() {
+            document.getElementById('total-display').innerText = `/ ${quizData.length}`;
+            container.innerHTML = quizData.map((q, index) => {
+                return `
+                <div class="card bg-purple-100 rounded-xl p-6 mb-6 border border-purple-300 shadow-sm">
+                    <div class="flex justify-between items-center mb-4 border-b border-purple-200 pb-3">
+                        <span class="bg-purple-700 text-white text-xs font-bold px-3 py-1 rounded-full">Question ${index + 1}</span>
+                        ${q.options.length === 2 ? '<span class="bg-fuchsia-700 text-white text-xs font-bold px-2 py-1 rounded-md">True/False</span>' : ''}
+                    </div>
+                    <h3 class="text-purple-950 font-bold mb-6 text-lg leading-relaxed font-cairo" style="direction: ltr; text-align: left;">${q.question}</h3>
+                    <div class="grid gap-3 ${q.options.length === 2 ? 'grid-cols-2' : ''}">
+                        ${q.options.map((opt, i) => `<button onclick="checkAnswer(${index}, ${i})" class="option-btn option-btn-${index} w-full text-left px-5 py-4 rounded-xl border border-purple-300 hover:bg-purple-200 hover:border-purple-500 focus:outline-none flex items-center justify-between group bg-purple-50"><span class="font-medium text-purple-900 group-hover:text-purple-950 font-sans">${opt}</span></button>`).join('')}
+                    </div>
+                    <div id="feedback-${index}" class="hidden-content mt-6 rounded-xl p-5 border animate-fade-in text-left">
+                        <p class="text-sm leading-relaxed"><strong>Rationale:</strong> ${q.rationale}</p>
+                    </div>
+                </div>`;
+            }).join('');
+        }
+
+        window.checkAnswer = function(qIndex, optIndex) {
+            const q = quizData[qIndex];
+            const feedback = document.getElementById(`feedback-${qIndex}`);
+            const btns = document.querySelectorAll(`.option-btn-${qIndex}`);
+            if (!feedback.classList.contains('hidden-content')) return;
+            feedback.classList.remove('hidden-content');
+            btns.forEach((btn, i) => {
+                btn.disabled = true;
+                if (i === q.correct) {
+                    btn.classList.add('correct-answer');
+                    btn.innerHTML += '<i class="fas fa-check float-right"></i>';
+                } else if (i === optIndex) {
+                    btn.classList.add('wrong-answer');
+                    btn.innerHTML += '<i class="fas fa-times float-right"></i>';
+                } else {
+                    btn.classList.add('opacity-50');
+                }
+            });
+            if (optIndex === q.correct) {
+                score++;
+                feedback.classList.add('correct-answer');
+            } else {
+                feedback.classList.add('wrong-answer');
+            }
+            answeredCount++;
+            if (answeredCount === quizData.length) {
+                document.getElementById('result-summary').classList.remove('hidden-content');
+                document.getElementById('score-display').innerText = score;
+                document.getElementById('score-message').innerText = (score / quizData.length * 100) >= 50 ? "Good Job!" : "Keep Studying";
+                setTimeout(() => window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' }), 500);
+            }
+        };
+
+        renderQuiz();
+    </script>
+</body>
+</html>
