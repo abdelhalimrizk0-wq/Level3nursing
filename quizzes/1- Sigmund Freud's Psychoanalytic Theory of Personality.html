@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quiz</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&family=Noto+Sans:wght@400;600;700&display=swap');
+        body { font-family: 'Noto Sans', 'Cairo', sans-serif; background-color: #ddd6fe; }
+        .card { transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); }
+        .card:hover { transform: translateY(-4px); box-shadow: 0 12px 20px -5px rgba(109, 40, 217, 0.15); }
+        .correct-answer { background-color: #dcfce7 !important; border-color: #22c55e !important; color: #15803d !important; }
+        .wrong-answer { background-color: #fee2e2 !important; border-color: #ef4444 !important; color: #b91c1c !important; }
+        .hidden-content { display: none; }
+        .option-btn { transition: all 0.2s; }
+        .option-btn:disabled { cursor: default; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+        .animate-fade-in { animation: fadeIn 0.3s ease-out forwards; }
+    </style>
+</head>
+<body class="pb-12 bg-violet-200">
+    <div class="max-w-3xl mx-auto px-4 py-8">
+        <div class="bg-purple-100 rounded-2xl shadow-md p-8 mb-8 text-center border-t-4 border-purple-700 relative overflow-hidden">
+            <div class="absolute top-0 right-0 p-4 opacity-10"><i class="fas fa-user-md text-8xl text-purple-800"></i></div>
+
+            <h1 class="text-3xl font-bold text-purple-950 mb-2 font-cairo text-center" dir="auto">Sigmund Freud's Psychoanalytic Theory of Personality</h1>
+
+            <div class="flex items-center justify-center gap-2 text-purple-900 font-semibold bg-purple-300/60 w-fit mx-auto px-4 py-1 rounded-full text-sm">
+                <i class="fas fa-check-circle"></i> "تم صنع هذا الامتحان بواسطة عبدالحليم رزق"
+            </div>
+        </div>
+        <div id="quiz-container"></div>
+        <div id="result-summary" class="hidden-content bg-purple-100 rounded-2xl shadow-lg p-8 text-center mt-8 border border-purple-300">
+            <h2 class="text-2xl font-bold text-purple-950">Exam Completed</h2>
+            <div class="mt-4 text-4xl font-bold text-purple-700 mb-2">
+                <span id="score-display">0</span> <span class="text-xl text-purple-500" id="total-display"></span>
+            </div>
+            <p id="score-message" class="text-purple-800 mb-6"></p>
+            <button onclick="location.reload()" class="bg-purple-700 text-white px-8 py-3 rounded-xl hover:bg-purple-800 transition shadow-lg hover:shadow-purple-300">
+                <i class="fas fa-redo mr-2"></i> Restart Exam
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // --- 1. QUESTIONS ARRAY (GENERATE EXACTLY 35 QUESTIONS HERE) ---
+        const rawQuizData = [
+            {"id": 1, "question": "Parents of a newly diagnosed diabetic child insist there must be a lab mistake and delay learning insulin administration. Which defense mechanism is this?", "options": ["Rationalization", "Denial", "Repression", "Compensation"], "correct": 1, "rationale": "Denial is refusing to accept a painful reality even when the evidence is overwhelming."},
+            {"id": 2, "question": "Which nursing action is most suitable for a hospitalized child in the latency stage?", "options": ["Discourage simple self-care tasks", "Limit the child's decisions about care", "Encourage schoolwork and contact with friends", "Avoid giving factual explanations"], "correct": 2, "rationale": "Nurses should encourage schoolwork, facilitate contact with friends, involve the child in care decisions and self-care, and give honest explanations."},
+            {"id": 3, "question": "The ego functions only in the unconscious mind.", "options": ["True", "False"], "correct": 1, "rationale": "The ego functions in the conscious, preconscious, and unconscious mind."},
+            {"id": 4, "question": "A 4-year-old fears that an injection will break his body. Which feature of this stage explains this fear?", "options": ["Industry versus inferiority", "Latent sexuality", "Reality principle only", "Magical thinking"], "correct": 3, "rationale": "Magical thinking is prominent in the phallic stage, so children may fear that an injection or surgery will break or permanently damage their body."},
+            {"id": 5, "question": "A hospitalized child who was abused shows unexplained fear of male caregivers but cannot recall why. Which defense mechanism is this?", "options": ["Displacement", "Repression", "Denial", "Projection"], "correct": 1, "rationale": "Repression is unconsciously pushing painful thoughts or memories out of awareness, as in this example from the lecture."},
+            {"id": 6, "question": "The superego develops during infancy.", "options": ["True", "False"], "correct": 1, "rationale": "The superego develops during early childhood, roughly ages 3-6, not in infancy."},
+            {"id": 7, "question": "A child whose disability limits sports puts extra effort into schoolwork or music to feel competent. Which defense mechanism is this?", "options": ["Compensation", "Sublimation", "Reaction formation", "Rationalization"], "correct": 0, "rationale": "Compensation is making up for a perceived weakness in one area by excelling in another."},
+            {"id": 8, "question": "At about what age does the superego develop?", "options": ["18 months to 3 years", "3 to 6 years", "6 to 12 years", "Birth to 18 months"], "correct": 1, "rationale": "The superego develops during early childhood, roughly ages 3-6, as the child internalizes the moral standards of parents and society."},
+            {"id": 9, "question": "Why does a hungry newborn cry immediately and insistently?", "options": ["Personality is all id", "Superego punishes hunger", "Ego is fully mature", "Preconscious controls needs"], "correct": 0, "rationale": "The newborn's personality is considered to be all id, so the infant has no capacity to wait or reason when hungry or uncomfortable."},
+            {"id": 10, "question": "A child anxious about surgery plays doctor with dolls, copying the nurse's calm manner. Which defense mechanism is this?", "options": ["Regression", "Displacement", "Identification", "Compensation"], "correct": 2, "rationale": "Identification is unconsciously modeling one's behavior, attitudes, or values on someone else, often to reduce anxiety."},
+            {"id": 11, "question": "A teenager who skips physiotherapy says, \"It wasn't going to help anyway.\" Which defense mechanism is this?", "options": ["Projection", "Sublimation", "Denial", "Rationalization"], "correct": 3, "rationale": "Rationalization is creating logical-sounding but false excuses to justify unacceptable behavior or feelings."},
+            {"id": 12, "question": "Which complex is described in boys during the phallic stage?", "options": ["Superiority complex", "Inferiority complex", "Oedipus complex", "Electra complex"], "correct": 2, "rationale": "The Oedipus complex is the son's attitude toward his mother with hostility toward his father, while the Electra complex is described in girls."},
+            {"id": 13, "question": "A child cannot explain why he fears the treatment room. According to the lecture, what is the most likely reason?", "options": ["The source was repressed into the unconscious", "The superego has not yet developed", "The fear is a conscious choice by the child", "The child is rationalizing his behavior"], "correct": 0, "rationale": "The source of the fear, such as an earlier painful procedure, may be repressed into the unconscious, so observing behavior and not only what the child says is essential."},
+            {"id": 14, "question": "The latency stage occurs before the phallic stage.", "options": ["True", "False"], "correct": 1, "rationale": "The order is oral, anal, phallic, latency, genital. Latency (6-12 years) follows the phallic stage (3-6 years)."},
+            {"id": 15, "question": "A child angry at a physician for a procedure hits a sibling instead. Which defense mechanism is this?", "options": ["Displacement", "Denial", "Projection", "Reaction formation"], "correct": 0, "rationale": "Displacement redirects a negative emotion from its original source to a less threatening recipient."},
+            {"id": 16, "question": "A child who is angry at the nurse for a painful injection accuses the nurse of hating him. Which defense mechanism is this?", "options": ["Reaction formation", "Displacement", "Projection", "Regression"], "correct": 2, "rationale": "Projection is attributing one's own unacceptable feelings or impulses to another person."},
+            {"id": 17, "question": "A child recalls a previous hospital visit when asked about it. Which level of the mind does this memory come from?", "options": ["Conscious", "Preconscious", "Superconscious", "Unconscious"], "correct": 1, "rationale": "The preconscious holds ordinary, accessible memory that can easily be pulled into consciousness when needed, such as a memory of a previous hospital visit."},
+            {"id": 18, "question": "The id functions entirely unconsciously.", "options": ["True", "False"], "correct": 0, "rationale": "The lecture states that the id is the most primitive structure, present from birth, and functions entirely unconsciously."},
+            {"id": 19, "question": "The Electra complex describes a young girl's attraction to her father with rivalry toward her mother.", "options": ["True", "False"], "correct": 0, "rationale": "The Electra complex is described in girls as attraction to the father with rivalry toward the mother."},
+            {"id": 20, "question": "Which sequence lists Freud's five psychosexual stages in the correct order?", "options": ["Oral, anal, phallic, latency, genital", "Oral, phallic, anal, genital, latency", "Oral, anal, latency, phallic, genital", "Anal, oral, phallic, latency, genital"], "correct": 0, "rationale": "Freud described the stages in this order: oral, anal, phallic, latency, and genital."},
+            {"id": 21, "question": "A toilet-trained 3-year-old begins bed-wetting and thumb-sucking again after hospital admission. Which defense mechanism is this?", "options": ["Repression", "Identification", "Regression", "Sublimation"], "correct": 2, "rationale": "Regression is coping with stress by acting in an immature or age-inappropriate manner, returning to earlier developmental stages."},
+            {"id": 22, "question": "Denial means the person completely rejects the fact itself.", "options": ["True", "False"], "correct": 0, "rationale": "Denial is refusal to accept the truth about something, whereas repression pushes an acknowledged painful memory out of awareness."},
+            {"id": 23, "question": "Which is a major criticism of Freud's theory?", "options": ["Rejecting all defense mechanisms", "Ignoring early childhood", "Heavy emphasis on sexuality", "Ignoring the unconscious mind"], "correct": 2, "rationale": "The theory is criticized for its heavy emphasis on sexuality, lack of empirical testability, reliance on adult recollections, and limited consideration of cultural factors."},
+            {"id": 24, "question": "In the iceberg analogy, what does the large mass hidden beneath the water represent?", "options": ["Superego", "Unconscious mind", "Preconscious mind", "Conscious mind"], "correct": 1, "rationale": "The much larger hidden mass represents the unconscious, which Freud believed exerts the greatest influence on behavior."},
+            {"id": 25, "question": "Nurses should avoid pacifiers during procedures in the oral stage.", "options": ["True", "False"], "correct": 1, "rationale": "Non-nutritive sucking, such as a pacifier, is recommended for comfort during procedures in the oral stage."},
+            {"id": 26, "question": "An adolescent who feels aggressive after a difficult diagnosis takes up competitive sport or art. Which defense mechanism is this?", "options": ["Sublimation", "Regression", "Compensation", "Rationalization"], "correct": 0, "rationale": "Sublimation is a mature defense mechanism that transforms socially unacceptable impulses into socially acceptable actions."},
+            {"id": 27, "question": "How is the conflict of the phallic stage resolved?", "options": ["Identifying with the same-sex parent", "Identifying with the opposite-sex parent", "Withdrawing from both parents", "Developing independence from peers"], "correct": 0, "rationale": "The conflict is resolved by identifying with the same-sex parent, which contributes to gender-role development and the formation of the superego."},
+            {"id": 28, "question": "Which principle does the id operate on?", "options": ["Morality principle", "Pleasure principle", "Reality principle", "Safety principle"], "correct": 1, "rationale": "The id operates on the pleasure principle, seeking immediate gratification of basic biological drives regardless of reality or consequences."},
+            {"id": 29, "question": "Which personality may result from harsh or overly rigid toilet training?", "options": ["Anal-retentive", "Orally aggressive", "Orally passive", "Anal-expulsive"], "correct": 0, "rationale": "Harsh, punitive, or rigid toilet training may produce an anal-retentive personality that is neat, stubborn, rigid, perfectionistic, and stingy."},
+            {"id": 30, "question": "Which structure of personality mediates between the id's demands and the demands of reality?", "options": ["Conscience", "Ego-ideal", "Superego", "Ego"], "correct": 3, "rationale": "The ego operates on the reality principle and is the rational, decision-making, problem-solving part that satisfies the id's needs in realistic and socially acceptable ways."},
+            {"id": 31, "question": "Who is considered the founder of psychoanalysis?", "options": ["B. F. Skinner", "Erik Erikson", "Lawrence Kohlberg", "Sigmund Freud"], "correct": 3, "rationale": "Sigmund Freud (1856-1939), an Austrian neurologist, is considered the founder of psychoanalysis."},
+            {"id": 32, "question": "A school-age child who secretly resents a new sibling showers the baby with exaggerated affection in front of parents. Which defense mechanism is this?", "options": ["Projection", "Reaction formation", "Compensation", "Identification"], "correct": 1, "rationale": "Reaction formation is expressing the opposite of one's true, often unacceptable, feelings."},
+            {"id": 33, "question": "What is the developmental task of the oral stage?", "options": ["Balancing dependency and independence through weaning", "Achieving control of bowel and bladder", "Forming mature romantic relationships", "Resolving the conflict with the parent"], "correct": 0, "rationale": "The oral stage task is to achieve a healthy balance between dependency and the beginnings of independence through weaning."},
+            {"id": 34, "question": "Which statement correctly separates denial from repression?", "options": ["Denial rejects the fact itself", "Denial pushes memories out of awareness", "Both are conscious acts", "Repression rejects the fact itself"], "correct": 0, "rationale": "In denial the person completely rejects the fact itself. In repression an already acknowledged but painful thought is pushed unconsciously out of awareness."},
+            {"id": 35, "question": "Which are the two parts of the superego?", "options": ["Conscience and ego-ideal", "Reality and pleasure", "Guilt and fixation", "Conscious and preconscious"], "correct": 0, "rationale": "The superego has the conscience, which punishes wrongdoing through guilt, and the ego-ideal, which rewards good behavior through feelings of pride."}
+        ];
+
+        // --- 2. SHUFFLE & RENDER LOGIC (DO NOT EDIT) ---
+        const quizData = rawQuizData.map(q => {
+            const opts = q.options.map((text, i) => ({ text, isCorrect: i === q.correct }));
+            for (let i = opts.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [opts[i], opts[j]] = [opts[j], opts[i]];
+            }
+            return { ...q, options: opts.map(o => o.text), correct: opts.findIndex(o => o.isCorrect) };
+        });
+
+        const container = document.getElementById('quiz-container');
+        let score = 0;
+        let answeredCount = 0;
+
+        function renderQuiz() {
+            document.getElementById('total-display').innerText = `/ ${quizData.length}`;
+            container.innerHTML = quizData.map((q, index) => {
+                return `
+                <div class="card bg-purple-100 rounded-xl p-6 mb-6 border border-purple-300 shadow-sm">
+                    <div class="flex justify-between items-center mb-4 border-b border-purple-200 pb-3">
+                        <span class="bg-purple-700 text-white text-xs font-bold px-3 py-1 rounded-full">Question ${index + 1}</span>
+                        ${q.options.length === 2 ? '<span class="bg-fuchsia-700 text-white text-xs font-bold px-2 py-1 rounded-md">True/False</span>' : ''}
+                    </div>
+                    <h3 class="text-purple-950 font-bold mb-6 text-lg leading-relaxed font-cairo" style="direction: ltr; text-align: left;">${q.question}</h3>
+                    <div class="grid gap-3 ${q.options.length === 2 ? 'grid-cols-2' : ''}">
+                        ${q.options.map((opt, i) => `<button onclick="checkAnswer(${index}, ${i})" class="option-btn option-btn-${index} w-full text-left px-5 py-4 rounded-xl border border-purple-300 hover:bg-purple-200 hover:border-purple-500 focus:outline-none flex items-center justify-between group bg-purple-50"><span class="font-medium text-purple-900 group-hover:text-purple-950 font-sans">${opt}</span></button>`).join('')}
+                    </div>
+                    <div id="feedback-${index}" class="hidden-content mt-6 rounded-xl p-5 border animate-fade-in text-left">
+                        <p class="text-sm leading-relaxed"><strong>Rationale:</strong> ${q.rationale}</p>
+                    </div>
+                </div>`;
+            }).join('');
+        }
+
+        window.checkAnswer = function(qIndex, optIndex) {
+            const q = quizData[qIndex];
+            const feedback = document.getElementById(`feedback-${qIndex}`);
+            const btns = document.querySelectorAll(`.option-btn-${qIndex}`);
+            if (!feedback.classList.contains('hidden-content')) return;
+            feedback.classList.remove('hidden-content');
+            btns.forEach((btn, i) => {
+                btn.disabled = true;
+                if (i === q.correct) {
+                    btn.classList.add('correct-answer');
+                    btn.innerHTML += '<i class="fas fa-check float-right"></i>';
+                } else if (i === optIndex) {
+                    btn.classList.add('wrong-answer');
+                    btn.innerHTML += '<i class="fas fa-times float-right"></i>';
+                } else {
+                    btn.classList.add('opacity-50');
+                }
+            });
+            if (optIndex === q.correct) {
+                score++;
+                feedback.classList.add('correct-answer');
+            } else {
+                feedback.classList.add('wrong-answer');
+            }
+            answeredCount++;
+            if (answeredCount === quizData.length) {
+                document.getElementById('result-summary').classList.remove('hidden-content');
+                document.getElementById('score-display').innerText = score;
+                document.getElementById('score-message').innerText = (score / quizData.length * 100) >= 50 ? "Good Job!" : "Keep Studying";
+                setTimeout(() => window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' }), 500);
+            }
+        };
+
+        renderQuiz();
+    </script>
+</body>
+</html>
