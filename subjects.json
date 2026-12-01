@@ -100,9 +100,10 @@
         "nameAr": "Female Genital Cutting"
       },
       {
-        "name": "19-Pelvic Inflammatory Diseases",
+        "name": "Pelvic Inflammatory Diseases",
         "file": "quizzes/19-Pelvic Inflammatory Diseases.html",
-        "questions": 0
+        "questions": 0,
+        "nameAr": "Pelvic Inflammatory Diseases"
       }
     ]
   },
