@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quiz</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&family=Noto+Sans:wght@400;600;700&display=swap');
+        body { font-family: 'Noto Sans', 'Cairo', sans-serif; background-color: #ddd6fe; }
+        .card { transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); }
+        .card:hover { transform: translateY(-4px); box-shadow: 0 12px 20px -5px rgba(109, 40, 217, 0.15); }
+        .correct-answer { background-color: #dcfce7 !important; border-color: #22c55e !important; color: #15803d !important; }
+        .wrong-answer { background-color: #fee2e2 !important; border-color: #ef4444 !important; color: #b91c1c !important; }
+        .hidden-content { display: none; }
+        .option-btn { transition: all 0.2s; }
+        .option-btn:disabled { cursor: default; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+        .animate-fade-in { animation: fadeIn 0.3s ease-out forwards; }
+    </style>
+</head>
+<body class="pb-12 bg-violet-200">
+    <div class="max-w-3xl mx-auto px-4 py-8">
+        <div class="bg-purple-100 rounded-2xl shadow-md p-8 mb-8 text-center border-t-4 border-purple-700 relative overflow-hidden">
+            <div class="absolute top-0 right-0 p-4 opacity-10"><i class="fas fa-user-md text-8xl text-purple-800"></i></div>
+
+            <h1 class="text-3xl font-bold text-purple-950 mb-2 font-cairo text-center" dir="auto">Behaviorism and B. F. Skinner's Theory of Operant Conditioning</h1>
+
+            <div class="flex items-center justify-center gap-2 text-purple-900 font-semibold bg-purple-300/60 w-fit mx-auto px-4 py-1 rounded-full text-sm">
+                <i class="fas fa-check-circle"></i> "تم صنع هذا الامتحان بواسطة عبدالحليم رزق"
+            </div>
+        </div>
+        <div id="quiz-container"></div>
+        <div id="result-summary" class="hidden-content bg-purple-100 rounded-2xl shadow-lg p-8 text-center mt-8 border border-purple-300">
+            <h2 class="text-2xl font-bold text-purple-950">Exam Completed</h2>
+            <div class="mt-4 text-4xl font-bold text-purple-700 mb-2">
+                <span id="score-display">0</span> <span class="text-xl text-purple-500" id="total-display"></span>
+            </div>
+            <p id="score-message" class="text-purple-800 mb-6"></p>
+            <button onclick="location.reload()" class="bg-purple-700 text-white px-8 py-3 rounded-xl hover:bg-purple-800 transition shadow-lg hover:shadow-purple-300">
+                <i class="fas fa-redo mr-2"></i> Restart Exam
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // --- 1. QUESTIONS ARRAY (GENERATE EXACTLY 33 QUESTIONS HERE) ---
+        const rawQuizData = [
+            {"id": 1, "question": "What is an extinction burst?", "options": ["A rapid learning of a new behavior", "Permanent loss of the behavior", "A temporary increase in the behavior before it declines", "Imitation of a model after reinforcement"], "correct": 2, "rationale": "Extinction is often preceded by an initial burst in which the rate or intensity temporarily increases."},
+            {"id": 2, "question": "A child gets a small prize after every 5 stickers earned. Which schedule is this?", "options": ["Fixed-ratio", "Fixed-interval", "Variable-interval", "Variable-ratio"], "correct": 0, "rationale": "Fixed-ratio schedules reward after a set number of responses, with a brief pause after each reward."},
+            {"id": 3, "question": "What does the Law of Effect state?", "options": ["Responses followed by satisfaction fade away", "Behavior is unaffected by its outcomes", "Responses followed by satisfaction are more likely to recur", "All behaviors are reflexive responses"], "correct": 2, "rationale": "Thorndike's Law of Effect states that responses followed by a satisfying state of affairs are more likely to recur, and those followed by discomfort are less likely."},
+            {"id": 4, "question": "A rat learns to press a lever to switch off an electric current. Which process is this?", "options": ["Positive punishment", "Positive reinforcement", "Negative reinforcement", "Extinction"], "correct": 2, "rationale": "Escaping the shock reinforces lever-pressing, so this is negative reinforcement through escape learning."},
+            {"id": 5, "question": "A child praised for thanking her mother begins to thank teachers and store clerks. Which process is this?", "options": ["Shaping", "Discrimination", "Extinction", "Stimulus generalization"], "correct": 3, "rationale": "Behavior reinforced with one stimulus spreads to similar stimuli, which is generalization."},
+            {"id": 6, "question": "What did Skinner invent to study animal learning?", "options": ["The iceberg model", "The Heinz dilemma", "The Skinner box", "The puzzle box"], "correct": 2, "rationale": "He invented the Skinner box, an operant conditioning chamber used to observe how rats and pigeons learned through reinforcement schedules."},
+            {"id": 7, "question": "Positive reinforcement and negative reinforcement both increase behavior.", "options": ["True", "False"], "correct": 0, "rationale": "Negative reinforcement, like positive reinforcement, always increases the future probability of the behavior."},
+            {"id": 8, "question": "How is operant conditioning defined?", "options": ["Consequences of a behavior alter its future probability", "Reduction of innate biological drives", "Pairing of two neutral stimuli together", "Imitation of the behavior of models"], "correct": 0, "rationale": "Operant conditioning is the process by which the consequences of a behavior alter the future probability of that behavior."},
+            {"id": 9, "question": "How did Skinner label behavior that operates on the environment to produce consequences?", "options": ["Operant behavior", "Reflexive behavior", "Respondent behavior", "Innate behavior"], "correct": 0, "rationale": "Behavior that operates on the environment to produce consequences is operant behavior, whereas reflexive stimulus-elicited behavior is respondent behavior."},
+            {"id": 10, "question": "Withdrawing a privilege after misbehavior is which process?", "options": ["Positive punishment", "Negative punishment", "Extinction", "Negative reinforcement"], "correct": 1, "rationale": "Negative punishment is the removal of a desirable stimulus after a behavior, such as withdrawing a privilege."},
+            {"id": 11, "question": "Whose statement is usually credited as the founding statement of behaviorism?", "options": ["Albert Bandura", "Edward Thorndike", "Ivan Pavlov", "John B. Watson"], "correct": 3, "rationale": "The founding statement is usually credited to John B. Watson, who argued psychology should study observable, measurable behavior."},
+            {"id": 12, "question": "Skinner's superstitious pigeon work showed that non-contingent reinforcement can shape behavior.", "options": ["True", "False"], "correct": 0, "rationale": "Reinforcement delivered independently of behavior increased whatever response happened to precede it."},
+            {"id": 13, "question": "Fixed-ratio schedules reward after a set number of responses.", "options": ["True", "False"], "correct": 0, "rationale": "A reward after every fifth response is an example of a fixed-ratio schedule."},
+            {"id": 14, "question": "Whose work is associated with classical conditioning?", "options": ["Albert Bandura", "Ivan Pavlov", "Edward Thorndike", "B. F. Skinner"], "correct": 1, "rationale": "Pavlov's work on classical conditioning showed that a neutral stimulus could elicit a reflexive response after pairing with an unconditioned stimulus."},
+            {"id": 15, "question": "Which is a limitation of punishment according to Skinner?", "options": ["It teaches the desired behavior", "It permanently eliminates behavior", "It suppresses behavior temporarily", "It creates no emotional effects"], "correct": 2, "rationale": "Punishment tends to suppress behavior temporarily, may cause fear or aggression, and does not teach what to do instead."},
+            {"id": 16, "question": "A child acts loudly on the playground but not in the library. Which process is this?", "options": ["Shaping", "Extinction", "Discrimination", "Generalization"], "correct": 2, "rationale": "Differential reinforcement across settings trains the child to respond only in a specific context, which is discrimination."},
+            {"id": 17, "question": "Historically, many parents controlled behavior mainly through positive reinforcement.", "options": ["True", "False"], "correct": 1, "rationale": "Historically parents used negative reinforcement and punishment, but contemporary practice favors positive reinforcement."},
+            {"id": 18, "question": "Which process builds a complex behavior by reinforcing successive approximations?", "options": ["Generalization", "Shaping", "Extinction", "Discrimination"], "correct": 1, "rationale": "Shaping reinforces each response that moves progressively closer to the target behavior."},
+            {"id": 19, "question": "What is extinction?", "options": ["Behavior declines when reinforcement stops", "Behavior spreads to similar stimuli", "Behavior is learned by imitation", "Behavior is strengthened by punishment"], "correct": 0, "rationale": "When a previously reinforced behavior is no longer reinforced, its rate declines, a process called extinction."},
+            {"id": 20, "question": "Why is negative reinforcement called negative?", "options": ["It stops all learning in the person", "It weakens the behavior it follows", "It removes an aversive stimulus", "It presents a punishment afterward"], "correct": 2, "rationale": "It is called negative because the reinforcing event is the removal of something aversive, yet it always increases the behavior."},
+            {"id": 21, "question": "A prize box where a teacher lets a student grab a prize after an unpredictable number of good actions is which schedule?", "options": ["Continuous", "Variable-ratio", "Fixed-interval", "Fixed-ratio"], "correct": 1, "rationale": "Variable-ratio schedules reward after an unpredictable number of responses and produce high, steady rates resistant to extinction."},
+            {"id": 22, "question": "Skinner generally favored reinforcement-based strategies over punishment.", "options": ["True", "False"], "correct": 0, "rationale": "Skinner and later applied behavior analysts favored reinforcement over punishment in educational and clinical settings."},
+            {"id": 23, "question": "Which behavior is most resistant to extinction?", "options": ["Behavior never reinforced", "Behavior maintained under variable schedules", "Behavior maintained under continuous reinforcement", "Behavior reinforced only once"], "correct": 1, "rationale": "Behavior maintained under intermittent schedules, particularly variable ones, is markedly more resistant to extinction than under continuous reinforcement."},
+            {"id": 24, "question": "A child is scolded after misbehaving. Which type of consequence is this?", "options": ["Positive reinforcement", "Negative punishment", "Positive punishment", "Negative reinforcement"], "correct": 2, "rationale": "Positive punishment is the presentation of an aversive stimulus after a behavior, such as a scolding."},
+            {"id": 25, "question": "Which criticism relies on Albert Bandura's social learning theory?", "options": ["Behavior cannot be measured objectively", "Animals cannot learn through reinforcement", "Rewards never change behavior", "Humans can learn by observing others being reinforced"], "correct": 3, "rationale": "Bandura showed humans can acquire new behaviors by observing others being reinforced or punished, which a strict operant account does not easily explain."},
+            {"id": 26, "question": "Behaviorism emerged as a reaction against which approach?", "options": ["Laboratory experiments on animals", "Observation of behavior", "Introspective self-reports of mental states", "Measurement of responses to stimuli"], "correct": 2, "rationale": "Behaviorism emerged in the early twentieth century as a reaction against introspective approaches that relied on self-reports of mental states."},
+            {"id": 27, "question": "Continuous reinforcement produces high resistance to extinction.", "options": ["True", "False"], "correct": 1, "rationale": "Continuous reinforcement fades fast when rewards stop, so resistance to extinction is low."},
+            {"id": 28, "question": "Checking a phone for a text that could arrive at any time is which schedule?", "options": ["Fixed-interval", "Fixed-ratio", "Variable-interval", "Continuous"], "correct": 2, "rationale": "Variable-interval schedules reward the first response after an unpredictable time and produce slow, steady responding."},
+            {"id": 29, "question": "Which condition is required in applied behavior analysis?", "options": ["The behavior must be unobservable", "The change must be unrelated to the intervention", "The targeted behavior must be socially important", "The setting must be a laboratory"], "correct": 2, "rationale": "ABA requires that the behavior be socially important and that change be demonstrably linked to the intervention."},
+            {"id": 30, "question": "Allowance given every Saturday, with more requests as Saturday approaches, is which schedule?", "options": ["Fixed-ratio", "Fixed-interval", "Variable-interval", "Variable-ratio"], "correct": 1, "rationale": "Fixed-interval schedules reward the first response after a set time and produce a scalloped pattern."},
+            {"id": 31, "question": "A teacher gives a student a reward each time homework is completed. Which process is this?", "options": ["Positive reinforcement", "Negative punishment", "Negative reinforcement", "Positive punishment"], "correct": 0, "rationale": "Positive reinforcement strengthens behavior by presenting a rewarding consequence immediately after the behavior."},
+            {"id": 32, "question": "Negative punishment is the presentation of an aversive stimulus.", "options": ["True", "False"], "correct": 1, "rationale": "Negative punishment is the removal of a desirable stimulus, while positive punishment presents an aversive stimulus."},
+            {"id": 33, "question": "Which criticism is stated about operant conditioning?", "options": ["It ignores the effect of consequences", "It underestimates cognitive processes such as expectation and attention", "It overestimates the role of observable behavior", "It ignores learning in animals"], "correct": 1, "rationale": "Because it was developed mostly from animal experiments, it underestimates cognitive processes such as expectation, attention, and observational learning."}
+        ];
+
+        // --- 2. SHUFFLE & RENDER LOGIC (DO NOT EDIT) ---
+        const quizData = rawQuizData.map(q => {
+            const opts = q.options.map((text, i) => ({ text, isCorrect: i === q.correct }));
+            for (let i = opts.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [opts[i], opts[j]] = [opts[j], opts[i]];
+            }
+            return { ...q, options: opts.map(o => o.text), correct: opts.findIndex(o => o.isCorrect) };
+        });
+
+        const container = document.getElementById('quiz-container');
+        let score = 0;
+        let answeredCount = 0;
+
+        function renderQuiz() {
+            document.getElementById('total-display').innerText = `/ ${quizData.length}`;
+            container.innerHTML = quizData.map((q, index) => {
+                return `
+                <div class="card bg-purple-100 rounded-xl p-6 mb-6 border border-purple-300 shadow-sm">
+                    <div class="flex justify-between items-center mb-4 border-b border-purple-200 pb-3">
+                        <span class="bg-purple-700 text-white text-xs font-bold px-3 py-1 rounded-full">Question ${index + 1}</span>
+                        ${q.options.length === 2 ? '<span class="bg-fuchsia-700 text-white text-xs font-bold px-2 py-1 rounded-md">True/False</span>' : ''}
+                    </div>
+                    <h3 class="text-purple-950 font-bold mb-6 text-lg leading-relaxed font-cairo" style="direction: ltr; text-align: left;">${q.question}</h3>
+                    <div class="grid gap-3 ${q.options.length === 2 ? 'grid-cols-2' : ''}">
+                        ${q.options.map((opt, i) => `<button onclick="checkAnswer(${index}, ${i})" class="option-btn option-btn-${index} w-full text-left px-5 py-4 rounded-xl border border-purple-300 hover:bg-purple-200 hover:border-purple-500 focus:outline-none flex items-center justify-between group bg-purple-50"><span class="font-medium text-purple-900 group-hover:text-purple-950 font-sans">${opt}</span></button>`).join('')}
+                    </div>
+                    <div id="feedback-${index}" class="hidden-content mt-6 rounded-xl p-5 border animate-fade-in text-left">
+                        <p class="text-sm leading-relaxed"><strong>Rationale:</strong> ${q.rationale}</p>
+                    </div>
+                </div>`;
+            }).join('');
+        }
+
+        window.checkAnswer = function(qIndex, optIndex) {
+            const q = quizData[qIndex];
+            const feedback = document.getElementById(`feedback-${qIndex}`);
+            const btns = document.querySelectorAll(`.option-btn-${qIndex}`);
+            if (!feedback.classList.contains('hidden-content')) return;
+            feedback.classList.remove('hidden-content');
+            btns.forEach((btn, i) => {
+                btn.disabled = true;
+                if (i === q.correct) {
+                    btn.classList.add('correct-answer');
+                    btn.innerHTML += '<i class="fas fa-check float-right"></i>';
+                } else if (i === optIndex) {
+                    btn.classList.add('wrong-answer');
+                    btn.innerHTML += '<i class="fas fa-times float-right"></i>';
+                } else {
+                    btn.classList.add('opacity-50');
+                }
+            });
+            if (optIndex === q.correct) {
+                score++;
+                feedback.classList.add('correct-answer');
+            } else {
+                feedback.classList.add('wrong-answer');
+            }
+            answeredCount++;
+            if (answeredCount === quizData.length) {
+                document.getElementById('result-summary').classList.remove('hidden-content');
+                document.getElementById('score-display').innerText = score;
+                document.getElementById('score-message').innerText = (score / quizData.length * 100) >= 50 ? "Good Job!" : "Keep Studying";
+                setTimeout(() => window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' }), 500);
+            }
+        };
+
+        renderQuiz();
+    </script>
+</body>
+</html>
