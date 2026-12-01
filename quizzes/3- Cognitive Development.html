@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quiz</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&family=Noto+Sans:wght@400;600;700&display=swap');
+        body { font-family: 'Noto Sans', 'Cairo', sans-serif; background-color: #ddd6fe; }
+        .card { transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); }
+        .card:hover { transform: translateY(-4px); box-shadow: 0 12px 20px -5px rgba(109, 40, 217, 0.15); }
+        .correct-answer { background-color: #dcfce7 !important; border-color: #22c55e !important; color: #15803d !important; }
+        .wrong-answer { background-color: #fee2e2 !important; border-color: #ef4444 !important; color: #b91c1c !important; }
+        .hidden-content { display: none; }
+        .option-btn { transition: all 0.2s; }
+        .option-btn:disabled { cursor: default; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+        .animate-fade-in { animation: fadeIn 0.3s ease-out forwards; }
+    </style>
+</head>
+<body class="pb-12 bg-violet-200">
+    <div class="max-w-3xl mx-auto px-4 py-8">
+        <div class="bg-purple-100 rounded-2xl shadow-md p-8 mb-8 text-center border-t-4 border-purple-700 relative overflow-hidden">
+            <div class="absolute top-0 right-0 p-4 opacity-10"><i class="fas fa-user-md text-8xl text-purple-800"></i></div>
+
+            <h1 class="text-3xl font-bold text-purple-950 mb-2 font-cairo text-center" dir="auto">Cognitive Development</h1>
+
+            <div class="flex items-center justify-center gap-2 text-purple-900 font-semibold bg-purple-300/60 w-fit mx-auto px-4 py-1 rounded-full text-sm">
+                <i class="fas fa-check-circle"></i> "تم صنع هذا الامتحان بواسطة عبدالحليم رزق"
+            </div>
+        </div>
+        <div id="quiz-container"></div>
+        <div id="result-summary" class="hidden-content bg-purple-100 rounded-2xl shadow-lg p-8 text-center mt-8 border border-purple-300">
+            <h2 class="text-2xl font-bold text-purple-950">Exam Completed</h2>
+            <div class="mt-4 text-4xl font-bold text-purple-700 mb-2">
+                <span id="score-display">0</span> <span class="text-xl text-purple-500" id="total-display"></span>
+            </div>
+            <p id="score-message" class="text-purple-800 mb-6"></p>
+            <button onclick="location.reload()" class="bg-purple-700 text-white px-8 py-3 rounded-xl hover:bg-purple-800 transition shadow-lg hover:shadow-purple-300">
+                <i class="fas fa-redo mr-2"></i> Restart Exam
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // --- 1. QUESTIONS ARRAY (GENERATE EXACTLY 35 QUESTIONS HERE) ---
+        const rawQuizData = [
+            {"id": 1, "question": "A boy assumes that everyone enjoys watching Superman as he does. Which limitation is this?", "options": ["Egocentrism", "Lack of conservation", "Animism", "Irreversibility"], "correct": 0, "rationale": "Egocentrism is difficulty recognizing another point of view, assuming others share one's feelings and perspectives."},
+            {"id": 2, "question": "A child says that her teddy bear wants a cup of milk too. Which limitation is this?", "options": ["Egocentrism", "Seriation", "Animism", "Irreversibility"], "correct": 2, "rationale": "Animism is the tendency to attribute life to objects that are not alive."},
+            {"id": 3, "question": "How is cognition defined in the lecture?", "options": ["Learning through punishment only", "Physical growth of the brain", "Mental activity of organizing, processing, and communicating information", "Emotional reaction to everyday stress"], "correct": 2, "rationale": "Cognition is the mental activity that occurs when a person is presented with information, including organizing, understanding, processing, and communicating it to others."},
+            {"id": 4, "question": "Which are the three interrelated processes of cognitive growth?", "options": ["Egocentrism, animism, and reversibility", "Organization, adaptation, and equilibration", "Assimilation, accommodation, and conservation", "Reflexes, schemes, and stages"], "correct": 1, "rationale": "Piaget described cognitive growth through organization, adaptation, and equilibration."},
+            {"id": 5, "question": "Which ability allows a child to arrange items from smallest to biggest?", "options": ["Seriation", "Conservation", "Animism", "Abstract thought"], "correct": 0, "rationale": "Seriation is the ability to arrange items in order, such as from the smallest to the biggest, in the concrete operational stage."},
+            {"id": 6, "question": "A child learns that not all flying vehicles are airplanes and modifies the airplane scheme. Which process is this?", "options": ["Seriation", "Assimilation", "Accommodation", "Egocentrism"], "correct": 2, "rationale": "Accommodation is adapting current knowledge structures in response to new experiences."},
+            {"id": 7, "question": "An infant shakes a rattle and is surprised that it makes a sound. Which phase is this?", "options": ["Primary circular reaction", "Tertiary circular reaction", "Secondary circular reaction", "Reflexive stage"], "correct": 2, "rationale": "In the secondary circular reaction, from 4 to 8 months, the infant focuses on the consequences of actions on the external environment."},
+            {"id": 8, "question": "Assimilation and accommodation work together to produce equilibrium.", "options": ["True", "False"], "correct": 0, "rationale": "The lecture states that assimilation and accommodation work together to produce equilibrium."},
+            {"id": 9, "question": "What is a scheme in Piaget's theory?", "options": ["A reflex that disappears with age", "A stage of cognitive development", "An organized pattern of behavior used to think and act", "A type of punishment or reward"], "correct": 2, "rationale": "Schemes are organized patterns of behavior that a person uses to think about and act in a situation."},
+            {"id": 10, "question": "Piaget believed that people pass through the stages in different orders.", "options": ["True", "False"], "correct": 1, "rationale": "Piaget believed that all people pass through the stages in the same order, although age ranges may vary."},
+            {"id": 11, "question": "Which order lists Piaget's four stages correctly?", "options": ["Sensorimotor, concrete operational, preoperational, formal operational", "Sensorimotor, preoperational, formal operational, concrete operational", "Sensorimotor, preoperational, concrete operational, formal operational", "Preoperational, sensorimotor, concrete operational, formal operational"], "correct": 2, "rationale": "Piaget proposed the stages in this fixed order, and all people pass through them in the same order."},
+            {"id": 12, "question": "Which child demonstrates reversibility?", "options": ["A child who knows juice can be poured back into the carton", "A child who tests variables systematically", "A child who believes a toy is alive", "A child who cannot see another viewpoint"], "correct": 0, "rationale": "A child who can perform reversibility understands that juice poured into a glass can be poured back into the carton."},
+            {"id": 13, "question": "The sensorimotor stage is divided into 4 phases.", "options": ["True", "False"], "correct": 1, "rationale": "The sensorimotor stage is divided into 6 phases."},
+            {"id": 14, "question": "Preoperational children easily understand conservation.", "options": ["True", "False"], "correct": 1, "rationale": "Lack of conservation is a limitation of the preoperational stage."},
+            {"id": 15, "question": "Which ability appears in the mental combination phase at 18 to 24 months?", "options": ["Deferred imitation", "Hypothetical reasoning", "Seriation", "Conservation"], "correct": 0, "rationale": "Children can observe an act and imitate it later without the model being present, which is deferred imitation."},
+            {"id": 16, "question": "Piaget's theory neglected cultural and social interaction factors.", "options": ["True", "False"], "correct": 0, "rationale": "The critique states that Piaget neglected cultural and social interaction factors."},
+            {"id": 17, "question": "Which sensorimotor phase is characterized by innate survival reflexes such as sucking and grasping?", "options": ["Primary circular reaction", "Mental combination", "Reflexive stage", "Tertiary circular reaction"], "correct": 2, "rationale": "The reflexive stage, from birth to 1 month, is characterized by innate reflexes becoming more efficient and generalized."},
+            {"id": 18, "question": "What is object permanence?", "options": ["Ability to think about abstract ideas", "Ability to see another person's viewpoint", "Understanding that objects exist when out of sight", "Ability to reverse mental operations"], "correct": 2, "rationale": "Object permanence is the infants' understanding that objects continue to exist even if they are out of sight."},
+            {"id": 19, "question": "A 9-year-old classifies objects and understands conservation of water but struggles with abstract hypothetical situations. Which stage is this?", "options": ["Concrete operational stage", "Sensorimotor stage", "Preoperational stage", "Formal operational stage"], "correct": 0, "rationale": "The child shows classification, conservation, and logical rules, but abstract and hypothetical reasoning develops in the formal operational stage."},
+            {"id": 20, "question": "Combining the schemes for cat and dog into a larger scheme for pet animals is an example of which process?", "options": ["Adaptation", "Equilibration", "Organization", "Accommodation"], "correct": 2, "rationale": "Organization is the grouping and combining of experiences into categories, such as merging cat and dog schemes into a larger animal scheme."},
+            {"id": 21, "question": "A child drops a ball from shoulder, hip, and head height to see what happens. Which phase is this?", "options": ["Reflexive stage", "Secondary circular reaction", "Mental combination", "Tertiary circular reaction"], "correct": 3, "rationale": "In the tertiary circular reaction, from 12 to 18 months, children explore objects by trial and error to produce novel reactions."},
+            {"id": 22, "question": "Concrete operational children are less egocentric than preoperational children.", "options": ["True", "False"], "correct": 0, "rationale": "In the concrete operational stage children are less egocentric and can consider multiple aspects of a situation."},
+            {"id": 23, "question": "Object permanence develops later in the sensorimotor stage.", "options": ["True", "False"], "correct": 0, "rationale": "Later in the sensorimotor stage infants develop object permanence."},
+            {"id": 24, "question": "Which phase did Piaget call first proper intelligence?", "options": ["Reflexive stage", "Coordination of secondary circular reactions", "Mental combination", "Primary circular reaction"], "correct": 1, "rationale": "At 8 to 12 months the child coordinates strategies to reach a goal, which shows intention and which Piaget called first proper intelligence."},
+            {"id": 25, "question": "What is symbolic function?", "options": ["Sorting objects by size", "Using an object to stand for something else", "Following reflexes", "Reasoning from general principles"], "correct": 1, "rationale": "Symbolic function is the ability to use an object to stand for something else, such as a spoon representing a guitar."},
+            {"id": 26, "question": "A young child calls every soft toy a teddy bear. Which process is this?", "options": ["Assimilation", "Accommodation", "Conservation", "Organization"], "correct": 0, "rationale": "Assimilation is the tendency to understand new experiences in terms of existing knowledge."},
+            {"id": 27, "question": "Which two major changes occur in the formal operational stage?", "options": ["Seriation and conservation of volume", "Hypothetical-deductive reasoning and abstract thought", "Object permanence and symbolic play", "Animism and egocentric thought"], "correct": 1, "rationale": "Adolescents develop hypothetical-deductive reasoning and extend logical thinking to abstract concepts."},
+            {"id": 28, "question": "A child believes that the amount of liquid changes when it is poured into a taller container. Which limitation is this?", "options": ["Egocentrism", "Lack of conservation", "Animism", "Combinational logic"], "correct": 1, "rationale": "Preoperational children cannot understand that properties such as volume remain the same when the physical appearance changes."},
+            {"id": 29, "question": "Which is an example of hypothetical-deductive reasoning?", "options": ["Shaking a rattle again and again", "Sorting toys by shape and color", "Predicting plants in sunlight will grow taller than plants in shade", "Imitating a teacher's exercise later on"], "correct": 2, "rationale": "The lecture example forms a hypothesis that plants grow faster in sunlight and deduces that sunlit plants should grow taller."},
+            {"id": 30, "question": "What is equilibration?", "options": ["Changing a scheme without any balance", "Fitting information into old schemes only", "Movement from equilibrium to disequilibrium and back", "A stage of cognitive growth in adolescence"], "correct": 2, "rationale": "Equilibration is the movement from equilibrium to disequilibrium and back to equilibrium, promoting progression toward more complex thought."},
+            {"id": 31, "question": "According to Piaget, how does cognitive development occur?", "options": ["With frequent regression to earlier stages", "Gradually, sequentially, and without regression", "Only through formal teaching", "Suddenly and in a random way"], "correct": 1, "rationale": "Piaget stated that cognitive development occurs gradually, sequentially, and without regression."},
+            {"id": 32, "question": "Drawing a general conclusion from specific observations is called what?", "options": ["Combinational logic", "Symbolic function", "Deductive reasoning", "Inductive reasoning"], "correct": 3, "rationale": "Inductive reasoning is drawing general conclusions from specific observations, such as every dog met at the park being friendly."},
+            {"id": 33, "question": "A child knows that 3 + 2 = 5 but not that 5 - 2 = 3. Which limitation is this?", "options": ["Animism", "Irreversibility", "Egocentrism", "Lack of classification"], "correct": 1, "rationale": "Irreversibility is the failure to understand that certain processes can be undone or reversed."},
+            {"id": 34, "question": "What is adaptation?", "options": ["Developing and adjusting schemes to maintain equilibrium", "Moving through four fixed stages", "Reversing mental operations", "Grouping experiences into categories"], "correct": 0, "rationale": "Adaptation is the process of developing, refining, and adjusting schemes to maintain equilibrium, through assimilation and accommodation."},
+            {"id": 35, "question": "Which criticism of Piaget's theory is stated in the lecture?", "options": ["It underestimates infants' capacity", "It overestimates infants' capacity", "It overemphasizes cultural factors", "It underestimates adolescents' ability"], "correct": 0, "rationale": "Piaget's theory overestimates adolescents' ability, underestimates infants' capacity, and neglects cultural and social interaction factors."}
+        ];
+
+        // --- 2. SHUFFLE & RENDER LOGIC (DO NOT EDIT) ---
+        const quizData = rawQuizData.map(q => {
+            const opts = q.options.map((text, i) => ({ text, isCorrect: i === q.correct }));
+            for (let i = opts.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [opts[i], opts[j]] = [opts[j], opts[i]];
+            }
+            return { ...q, options: opts.map(o => o.text), correct: opts.findIndex(o => o.isCorrect) };
+        });
+
+        const container = document.getElementById('quiz-container');
+        let score = 0;
+        let answeredCount = 0;
+
+        function renderQuiz() {
+            document.getElementById('total-display').innerText = `/ ${quizData.length}`;
+            container.innerHTML = quizData.map((q, index) => {
+                return `
+                <div class="card bg-purple-100 rounded-xl p-6 mb-6 border border-purple-300 shadow-sm">
+                    <div class="flex justify-between items-center mb-4 border-b border-purple-200 pb-3">
+                        <span class="bg-purple-700 text-white text-xs font-bold px-3 py-1 rounded-full">Question ${index + 1}</span>
+                        ${q.options.length === 2 ? '<span class="bg-fuchsia-700 text-white text-xs font-bold px-2 py-1 rounded-md">True/False</span>' : ''}
+                    </div>
+                    <h3 class="text-purple-950 font-bold mb-6 text-lg leading-relaxed font-cairo" style="direction: ltr; text-align: left;">${q.question}</h3>
+                    <div class="grid gap-3 ${q.options.length === 2 ? 'grid-cols-2' : ''}">
+                        ${q.options.map((opt, i) => `<button onclick="checkAnswer(${index}, ${i})" class="option-btn option-btn-${index} w-full text-left px-5 py-4 rounded-xl border border-purple-300 hover:bg-purple-200 hover:border-purple-500 focus:outline-none flex items-center justify-between group bg-purple-50"><span class="font-medium text-purple-900 group-hover:text-purple-950 font-sans">${opt}</span></button>`).join('')}
+                    </div>
+                    <div id="feedback-${index}" class="hidden-content mt-6 rounded-xl p-5 border animate-fade-in text-left">
+                        <p class="text-sm leading-relaxed"><strong>Rationale:</strong> ${q.rationale}</p>
+                    </div>
+                </div>`;
+            }).join('');
+        }
+
+        window.checkAnswer = function(qIndex, optIndex) {
+            const q = quizData[qIndex];
+            const feedback = document.getElementById(`feedback-${qIndex}`);
+            const btns = document.querySelectorAll(`.option-btn-${qIndex}`);
+            if (!feedback.classList.contains('hidden-content')) return;
+            feedback.classList.remove('hidden-content');
+            btns.forEach((btn, i) => {
+                btn.disabled = true;
+                if (i === q.correct) {
+                    btn.classList.add('correct-answer');
+                    btn.innerHTML += '<i class="fas fa-check float-right"></i>';
+                } else if (i === optIndex) {
+                    btn.classList.add('wrong-answer');
+                    btn.innerHTML += '<i class="fas fa-times float-right"></i>';
+                } else {
+                    btn.classList.add('opacity-50');
+                }
+            });
+            if (optIndex === q.correct) {
+                score++;
+                feedback.classList.add('correct-answer');
+            } else {
+                feedback.classList.add('wrong-answer');
+            }
+            answeredCount++;
+            if (answeredCount === quizData.length) {
+                document.getElementById('result-summary').classList.remove('hidden-content');
+                document.getElementById('score-display').innerText = score;
+                document.getElementById('score-message').innerText = (score / quizData.length * 100) >= 50 ? "Good Job!" : "Keep Studying";
+                setTimeout(() => window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' }), 500);
+            }
+        };
+
+        renderQuiz();
+    </script>
+</body>
+</html>
