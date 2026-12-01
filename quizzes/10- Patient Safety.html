@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quiz</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&family=Noto+Sans:wght@400;600;700&display=swap');
+        body { font-family: 'Noto Sans', 'Cairo', sans-serif; background-color: #ddd6fe; }
+        .card { transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); }
+        .card:hover { transform: translateY(-4px); box-shadow: 0 12px 20px -5px rgba(109, 40, 217, 0.15); }
+        .correct-answer { background-color: #dcfce7 !important; border-color: #22c55e !important; color: #15803d !important; }
+        .wrong-answer { background-color: #fee2e2 !important; border-color: #ef4444 !important; color: #b91c1c !important; }
+        .hidden-content { display: none; }
+        .option-btn { transition: all 0.2s; }
+        .option-btn:disabled { cursor: default; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+        .animate-fade-in { animation: fadeIn 0.3s ease-out forwards; }
+    </style>
+</head>
+<body class="pb-12 bg-violet-200">
+    <div class="max-w-3xl mx-auto px-4 py-8">
+        <div class="bg-purple-100 rounded-2xl shadow-md p-8 mb-8 text-center border-t-4 border-purple-700 relative overflow-hidden">
+            <div class="absolute top-0 right-0 p-4 opacity-10"><i class="fas fa-user-md text-8xl text-purple-800"></i></div>
+
+            <h1 class="text-3xl font-bold text-purple-950 mb-2 font-cairo text-center" dir="auto">Patient Safety</h1>
+
+            <div class="flex items-center justify-center gap-2 text-purple-900 font-semibold bg-purple-300/60 w-fit mx-auto px-4 py-1 rounded-full text-sm">
+                <i class="fas fa-check-circle"></i> "تم صنع هذا الامتحان بواسطة عبدالحليم رزق"
+            </div>
+        </div>
+        <div id="quiz-container"></div>
+        <div id="result-summary" class="hidden-content bg-purple-100 rounded-2xl shadow-lg p-8 text-center mt-8 border border-purple-300">
+            <h2 class="text-2xl font-bold text-purple-950">Exam Completed</h2>
+            <div class="mt-4 text-4xl font-bold text-purple-700 mb-2">
+                <span id="score-display">0</span> <span class="text-xl text-purple-500" id="total-display"></span>
+            </div>
+            <p id="score-message" class="text-purple-800 mb-6"></p>
+            <button onclick="location.reload()" class="bg-purple-700 text-white px-8 py-3 rounded-xl hover:bg-purple-800 transition shadow-lg hover:shadow-purple-300">
+                <i class="fas fa-redo mr-2"></i> Restart Exam
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // --- 1. QUESTIONS ARRAY (GENERATE EXACTLY 38 QUESTIONS HERE) ---
+        const rawQuizData = [
+            { id: 1, question: "The lecture defines patient safety as:", options: ["The prevention of avoidable harm to patients and the reduction of unnecessary risk associated with healthcare to an acceptable minimum", "The complete elimination of all risks in healthcare", "Punishing professionals who make errors", "The treatment of diseases with the newest technology"], correct: 0, rationale: "The Definition section states that patient safety is the prevention of avoidable harm to patients and the reduction of unnecessary risk associated with healthcare to an acceptable minimum." },
+            { id: 2, question: "According to the lecture, patient safety is the responsibility of:", options: ["The entire healthcare team, patients, families, managers, and healthcare organizations", "Doctors only", "Nurses only", "Hospital managers only"], correct: 0, rationale: "The lecture states that patient safety is not only the responsibility of doctors or nurses; it involves the entire healthcare team, patients, families, managers, and healthcare organizations." },
+            { id: 3, question: "Which of the following is NOT given in the lecture as an example of how a patient may be harmed?", options: ["Receiving a correct diagnosis too early", "Receiving the wrong medication", "Developing a healthcare-associated infection", "Receiving treatment intended for another patient"], correct: 0, rationale: "The listed examples of harm are receiving the wrong medication, falling while walking to the bathroom, developing a healthcare-associated infection, receiving treatment intended for another patient, and poor communication between professionals." },
+            { id: 4, question: "Which of the following is NOT among the goals of patient safety listed in the lecture?", options: ["Punishing the person who made an error", "Identifying potential risks", "Detecting errors early", "Creating a culture of safety"], correct: 0, rationale: "The 9 goals are to identify potential risks, prevent avoidable errors, detect errors early, reduce patient harm, improve communication, encourage teamwork, learn from incidents, involve patients in their own care, and create a culture of safety." },
+            { id: 5, question: "Examples of medication errors listed in the lecture include all of the following EXCEPT:", options: ["Correct documentation", "Wrong dose", "Wrong route", "Wrong time"], correct: 0, rationale: "The listed medication error examples are wrong medication, wrong dose, wrong patient, wrong route, and wrong time." },
+            { id: 6, question: "A patient identification error means that a patient may accidentally receive:", options: ["Another patient's medication, test, or procedure", "An extra visitor", "A larger meal portion", "A new bed"], correct: 0, rationale: "The lecture states that in patient identification errors, a patient may accidentally receive another patient's medication, test, or procedure." },
+            { id: 7, question: "According to the lecture, patient falls can result in:", options: ["Fractures, head injuries, or other complications", "Only minor bruises", "No physical consequences", "Improved mobility"], correct: 0, rationale: "The Patient falls section states that falls can result in fractures, head injuries, or other complications." },
+            { id: 8, question: "A pressure injury can occur when:", options: ["Prolonged pressure reduces blood flow to an area of the body", "The patient walks too often", "The room is too bright", "The patient drinks too much water"], correct: 0, rationale: "The Prevention of Pressure Injuries section states that a pressure injury can occur when prolonged pressure reduces blood flow to an area of the body." },
+            { id: 9, question: "A delay or error in diagnosis can result in:", options: ["Inappropriate or delayed treatment", "Faster recovery", "Lower healthcare costs", "Better patient outcomes"], correct: 0, rationale: "The Diagnostic errors section states that a delay or error in diagnosis can result in inappropriate or delayed treatment." },
+            { id: 10, question: "The commonly taught rights of medication administration include all of the following EXCEPT:", options: ["Right price", "Right patient", "Right dose", "Right documentation"], correct: 0, rationale: "The commonly taught rights are right patient, right medication, right dose, right route, right time, and right documentation." },
+            { id: 11, question: "Which of the following is listed among the additional medication rights?", options: ["Right assessment", "Right color", "Right brand", "Right location"], correct: 0, rationale: "The additional rights listed are right indication/reason, right assessment, right response, and right education." },
+            { id: 12, question: "Before giving an antibiotic, the nurse should check all of the following EXCEPT:", options: ["The patient's room decoration", "Patient identity", "Allergies", "Prescription/order"], correct: 0, rationale: "The example lists checking patient identity, medication name, dose, route, time, allergies, prescription/order, and documentation requirements." },
+            { id: 13, question: "If something about a medication is unclear, the healthcare professional should:", options: ["Stop and clarify it rather than guess", "Give the medication anyway", "Ask the patient to decide", "Skip the dose without telling anyone"], correct: 0, rationale: "The lecture states that if something is unclear, the healthcare professional should stop and clarify it rather than guess." },
+            { id: 14, question: "Healthcare professionals should use how many patient identifiers, according to organizational policy?", options: ["At least 2", "Exactly 1", "At least 5", "None, if the patient is known"], correct: 0, rationale: "The Correct Patient Identification section states that healthcare professionals should use at least 2 patient identifiers, according to organizational policy." },
+            { id: 15, question: "Which of the following should NOT be used as the only patient identifier?", options: ["A room or bed number", "The patient's full name", "Date of birth", "Medical record number"], correct: 0, rationale: "The lecture states that a room or bed number should not be used as the only identifier; full name, date of birth, and medical record number are listed as acceptable identifiers." },
+            { id: 16, question: "Patient identification should be checked before all of the following EXCEPT:", options: ["The patient's family visits", "Giving medication", "Administering blood products", "Transferring patients"], correct: 0, rationale: "Identification should be checked before giving medication, taking blood samples, performing procedures, administering blood products, transferring patients, and performing investigations." },
+            { id: 17, question: "Which of the following is NOT one of the hand hygiene moments listed in the lecture?", options: ["Before eating your own lunch", "Before touching a patient", "After exposure to body fluids", "After touching the patient's surroundings"], correct: 0, rationale: "The listed moments are before touching a patient, before a clean or aseptic procedure, after exposure to body fluids, after touching a patient, and after touching the patient's surroundings." },
+            { id: 18, question: "Hand hygiene is important because hands can:", options: ["Transfer microorganisms from one patient or surface to another", "Cure infections directly", "Replace the need for gloves in all cases", "Sterilize equipment"], correct: 0, rationale: "The lecture states that hands can transfer microorganisms from one patient or surface to another, and proper hand hygiene reduces this risk." },
+            { id: 19, question: "Which of the following is NOT among the infection prevention measures listed in the lecture?", options: ["Sharing needles between patients to save supplies", "Using appropriate personal protective equipment", "Safe disposal of needles and sharps", "Appropriate isolation precautions"], correct: 0, rationale: "The listed measures are using appropriate PPE, maintaining aseptic technique, cleaning and disinfecting equipment, safe disposal of needles and sharps, and appropriate isolation precautions." },
+            { id: 20, question: "Which of the following is NOT listed as a risk factor for patient falls?", options: ["Good lighting", "Dizziness", "Wet floors", "Clutter"], correct: 0, rationale: "The fall risk factors listed are weakness, poor balance, dizziness, visual problems, confusion, certain medications, wet floors, poor lighting, and clutter." },
+            { id: 21, question: "Which of the following is among the fall prevention measures in the lecture?", options: ["Keeping the call bell within reach", "Removing the call bell to encourage independence", "Dimming the lights at all times", "Discouraging footwear"], correct: 0, rationale: "The prevention measures include assessing fall risk, keeping the environment safe, keeping the call bell within reach, providing walking assistance, ensuring adequate lighting, keeping floors dry, encouraging appropriate footwear, and educating the patient and family." },
+            { id: 22, question: "Patients at increased risk of pressure injuries include those who:", options: ["Have limited mobility, poor nutrition, impaired sensation, or are incontinent", "Walk several times a day", "Have normal sensation and mobility", "Eat a balanced diet"], correct: 0, rationale: "The lecture lists as increased-risk patients those with limited mobility, those who remain in bed for long periods, those with poor nutrition, impaired sensation, or incontinence." },
+            { id: 23, question: "In pressure injury prevention, patients should be repositioned:", options: ["According to their individual care plan", "Only once per day", "Only when they complain of pain", "Never, to avoid disturbing them"], correct: 0, rationale: "The prevention list states: reposition patients according to their individual care plan." },
+            { id: 24, question: "In the SBAR communication method, the letter A stands for:", options: ["Assessment", "Action", "Admission", "Advice"], correct: 0, rationale: "SBAR stands for Situation, Background, Assessment, Recommendation. The A (Assessment) asks: what is your assessment of the patient's condition?" },
+            { id: 25, question: "In the SBAR communication method, the letter R asks:", options: ["What action or response is needed?", "What room is the patient in?", "What is the patient's religion?", "Who is responsible for billing?"], correct: 0, rationale: "R stands for Recommendation: what action or response is needed?" },
+            { id: 26, question: "Before a procedure or surgery, healthcare professionals should verify all of the following EXCEPT:", options: ["The patient's favorite food", "Correct patient, procedure, and site", "Consent", "Availability of necessary equipment"], correct: 0, rationale: "The verification list includes correct patient, correct procedure, correct site, consent, relevant allergies, required investigations, and availability of necessary equipment." },
+            { id: 27, question: "Regarding medical equipment, healthcare professionals should:", options: ["Never use equipment they are not trained to operate", "Try new equipment without training", "Skip checking equipment before use", "Repair damaged equipment themselves"], correct: 0, rationale: "The Safe Use of Medical Equipment section states that professionals should never use equipment they are not trained to operate, should receive appropriate training, check equipment before use, and report damaged equipment." },
+            { id: 28, question: "A near miss is defined in the lecture as:", options: ["An error or unsafe event that could have caused harm but did not reach the patient or did not result in harm", "An event that always causes severe harm", "A planned safety drill", "A type of medication error only"], correct: 0, rationale: "The lecture defines a near miss as an error or unsafe event that could have caused harm but did not reach the patient or did not result in harm." },
+            { id: 29, question: "According to the lecture, the purpose of incident reporting should be:", options: ["Learning and improving safety, while maintaining appropriate accountability", "Finding and punishing the guilty person", "Covering up system problems", "Reducing the number of staff"], correct: 0, rationale: "The lecture states that the purpose of reporting should be learning and improving safety, while maintaining appropriate accountability." },
+            { id: 30, question: "The lecture concludes that the goal of care is:", options: ["To provide care that is safe, effective, respectful, and centered on the patient", "Simply to treat disease", "To reduce costs above all else", "To increase the number of procedures"], correct: 0, rationale: "The Conclusion states: the goal is not simply to treat disease; it is to provide care that is safe, effective, respectful, and centered on the patient." },
+            { id: 31, question: "Patient safety is important because it builds trust between patients and healthcare professionals and reduces complications and healthcare costs.", options: ["True", "False"], correct: 0, rationale: "True. The Importance of Patient Safety section lists preventing unnecessary harm, building trust between patients and healthcare professionals, and reducing complications and healthcare costs among its points." },
+            { id: 32, question: "Falls are an important safety concern particularly among older adults and patients who are weak, confused, sedated, or taking certain medications.", options: ["True", "False"], correct: 0, rationale: "True. This is stated at the start of the Prevention of Patient Falls section." },
+            { id: 33, question: "Reporting incidents can help organizations identify hazards, correct system problems, and prevent recurrence.", options: ["True", "False"], correct: 0, rationale: "True. The Why report incidents section lists identifying hazards, understanding what happened, correcting system problems, preventing recurrence, and improving policies and procedures." },
+            { id: 34, question: "Patient involvement can help identify information that might otherwise be missed.", options: ["True", "False"], correct: 0, rationale: "True. This is the final statement of the Role of the Patient and Family section." },
+            { id: 35, question: "Safety checklists can help the team identify problems before a procedure begins.", options: ["True", "False"], correct: 0, rationale: "True. This is stated at the end of the Surgical and Procedural Safety section." },
+            { id: 36, question: "Patient safety should depend mainly on one person's memory or attention.", options: ["True", "False"], correct: 1, rationale: "False. The lecture states that patient safety should not depend only on one person's memory or attention; safe systems and teamwork are essential." },
+            { id: 37, question: "Patients should be encouraged to tell healthcare workers about their allergies and provide accurate medication information.", options: ["True", "False"], correct: 0, rationale: "True. These are the first two points in the Role of the Patient and Family section." },
+            { id: 38, question: "A strong safety culture encourages open communication, learning from mistakes, and speaking up about safety concerns.", options: ["True", "False"], correct: 0, rationale: "True. The Safety Culture and Teamwork section lists these among the things a strong safety culture encourages." },
+        ];
+
+        // --- 2. SHUFFLE & RENDER LOGIC (DO NOT EDIT) ---
+        const quizData = rawQuizData.map(q => {
+            const opts = q.options.map((text, i) => ({ text, isCorrect: i === q.correct }));
+            for (let i = opts.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [opts[i], opts[j]] = [opts[j], opts[i]];
+            }
+            return { ...q, options: opts.map(o => o.text), correct: opts.findIndex(o => o.isCorrect) };
+        });
+
+        const container = document.getElementById('quiz-container');
+        let score = 0;
+        let answeredCount = 0;
+function renderQuiz() {
+            document.getElementById('total-display').innerText = `/ ${quizData.length}`;
+            container.innerHTML = quizData.map((q, index) => {
+                return `
+                <div class="card bg-purple-100 rounded-xl p-6 mb-6 border border-purple-300 shadow-sm">
+                    <div class="flex justify-between items-center mb-4 border-b border-purple-200 pb-3">
+                        <span class="bg-purple-700 text-white text-xs font-bold px-3 py-1 rounded-full">Question ${index + 1}</span>
+                        ${q.options.length === 2 ? '<span class="bg-fuchsia-700 text-white text-xs font-bold px-2 py-1 rounded-md">True/False</span>' : ''}
+                    </div>
+                    <h3 class="text-purple-950 font-bold mb-6 text-lg leading-relaxed font-cairo" style="direction: ltr; text-align: left;">${q.question}</h3>
+                    <div class="grid gap-3 ${q.options.length === 2 ? 'grid-cols-2' : ''}">
+                        ${q.options.map((opt, i) => `<button onclick="checkAnswer(${index}, ${i})" class="option-btn option-btn-${index} w-full text-left px-5 py-4 rounded-xl border border-purple-300 hover:bg-purple-200 hover:border-purple-500 focus:outline-none flex items-center justify-between group bg-purple-50"><span class="font-medium text-purple-900 group-hover:text-purple-950 font-sans">${opt}</span></button>`).join('')}
+                    </div>
+                    <div id="feedback-${index}" class="hidden-content mt-6 rounded-xl p-5 border animate-fade-in text-left">
+                        <p class="text-sm leading-relaxed"><strong>Rationale:</strong> ${q.rationale}</p>
+                    </div>
+                </div>`;
+            }).join('');
+        }
+
+        window.checkAnswer = function(qIndex, optIndex) {
+            const q = quizData[qIndex];
+            const feedback = document.getElementById(`feedback-${qIndex}`);
+            const btns = document.querySelectorAll(`.option-btn-${qIndex}`);
+            if (!feedback.classList.contains('hidden-content')) return;
+            feedback.classList.remove('hidden-content');
+            btns.forEach((btn, i) => {
+                btn.disabled = true;
+                if (i === q.correct) {
+                    btn.classList.add('correct-answer');
+                    btn.innerHTML += '<i class="fas fa-check float-right"></i>';
+                } else if (i === optIndex) {
+                    btn.classList.add('wrong-answer');
+                    btn.innerHTML += '<i class="fas fa-times float-right"></i>';
+                } else {
+                    btn.classList.add('opacity-50');
+                }
+            });
+            if (optIndex === q.correct) {
+                score++;
+                feedback.classList.add('correct-answer');
+            } else {
+                feedback.classList.add('wrong-answer');
+            }
+            answeredCount++;
+            if (answeredCount === quizData.length) {
+                document.getElementById('result-summary').classList.remove('hidden-content');
+                document.getElementById('score-display').innerText = score;
+                document.getElementById('score-message').innerText = (score / quizData.length * 100) >= 50 ? "Good Job!" : "Keep Studying";
+                setTimeout(() => window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' }), 500);
+            }
+        };
+
+        renderQuiz();
+    </script>
+</body>
+</html>
