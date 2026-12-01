@@ -416,7 +416,58 @@
     "emoji": "👶",
     "color": "#3b82f6",
     "department": "pediatrics",
-    "lectures": []
+    "lectures": [
+      {
+        "name": "1- Growth and Development of Children",
+        "file": "quizzes/1- Growth and Development of Children.html",
+        "questions": 0
+      },
+      {
+        "name": "2- Feeding of Infants and Children",
+        "file": "quizzes/2- Feeding of Infants and Children.html",
+        "questions": 0
+      },
+      {
+        "name": "3- Nursing Management of Normal Newborn",
+        "file": "quizzes/3- Nursing Management of Normal Newborn.html",
+        "questions": 0
+      },
+      {
+        "name": "4- Nursing Management of High-Risk Neonate",
+        "file": "quizzes/4- Nursing Management of High-Risk Neonate.html",
+        "questions": 0
+      },
+      {
+        "name": "5- Nursing Management of Children with Gastrointestinal Disorders",
+        "file": "quizzes/5- Nursing Management of Children with Gastrointestinal Disorders.html",
+        "questions": 0
+      },
+      {
+        "name": "6- Nursing Management of Children with Malnutrition",
+        "file": "quizzes/6- Nursing Management of Children with Malnutrition.html",
+        "questions": 0
+      },
+      {
+        "name": "7- Nursing Management of Children with Urinary Diseases",
+        "file": "quizzes/7- Nursing Management of Children with Urinary Diseases.html",
+        "questions": 0
+      },
+      {
+        "name": "8- Nursing Management of Children with Blood Disorders",
+        "file": "quizzes/8- Nursing Management of Children with Blood Disorders.html",
+        "questions": 0
+      },
+      {
+        "name": "9- Nursing Management of Children with Respiratory Diseases",
+        "file": "quizzes/9- Nursing Management of Children with Respiratory Diseases.html",
+        "questions": 0
+      },
+      {
+        "name": "10- Nursing Management of Cardiovascular Disorders",
+        "file": "quizzes/10- Nursing Management of Cardiovascular Disorders.html",
+        "questions": 0
+      }
+    ]
   },
   {
     "id": "pediatric-surgery",
