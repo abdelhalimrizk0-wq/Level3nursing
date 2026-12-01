@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quiz</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&family=Noto+Sans:wght@400;600;700&display=swap');
+        body { font-family: 'Noto Sans', 'Cairo', sans-serif; background-color: #ddd6fe; }
+        .card { transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); }
+        .card:hover { transform: translateY(-4px); box-shadow: 0 12px 20px -5px rgba(109, 40, 217, 0.15); }
+        .correct-answer { background-color: #dcfce7 !important; border-color: #22c55e !important; color: #15803d !important; }
+        .wrong-answer { background-color: #fee2e2 !important; border-color: #ef4444 !important; color: #b91c1c !important; }
+        .hidden-content { display: none; }
+        .option-btn { transition: all 0.2s; }
+        .option-btn:disabled { cursor: default; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+        .animate-fade-in { animation: fadeIn 0.3s ease-out forwards; }
+    </style>
+</head>
+<body class="pb-12 bg-violet-200">
+    <div class="max-w-3xl mx-auto px-4 py-8">
+        <div class="bg-purple-100 rounded-2xl shadow-md p-8 mb-8 text-center border-t-4 border-purple-700 relative overflow-hidden">
+            <div class="absolute top-0 right-0 p-4 opacity-10"><i class="fas fa-user-md text-8xl text-purple-800"></i></div>
+
+            <h1 class="text-3xl font-bold text-purple-950 mb-2 font-cairo text-center" dir="auto">Emotional and Mental Well-Being</h1>
+
+            <div class="flex items-center justify-center gap-2 text-purple-900 font-semibold bg-purple-300/60 w-fit mx-auto px-4 py-1 rounded-full text-sm">
+                <i class="fas fa-check-circle"></i> "تم صنع هذا الامتحان بواسطة عبدالحليم رزق"
+            </div>
+        </div>
+        <div id="quiz-container"></div>
+        <div id="result-summary" class="hidden-content bg-purple-100 rounded-2xl shadow-lg p-8 text-center mt-8 border border-purple-300">
+            <h2 class="text-2xl font-bold text-purple-950">Exam Completed</h2>
+            <div class="mt-4 text-4xl font-bold text-purple-700 mb-2">
+                <span id="score-display">0</span> <span class="text-xl text-purple-500" id="total-display"></span>
+            </div>
+            <p id="score-message" class="text-purple-800 mb-6"></p>
+            <button onclick="location.reload()" class="bg-purple-700 text-white px-8 py-3 rounded-xl hover:bg-purple-800 transition shadow-lg hover:shadow-purple-300">
+                <i class="fas fa-redo mr-2"></i> Restart Exam
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // --- 1. QUESTIONS ARRAY (GENERATE EXACTLY 25 QUESTIONS HERE) ---
+        const rawQuizData = [
+            { id: 1, question: "According to the lecture, emotional and mental well-being is:", options: ["A state of balance in which an individual can effectively manage their emotions, thoughts, and behaviors", "Merely the absence of mental illness", "A state reached only through medication", "The ability to hide emotions from others"], correct: 0, rationale: "The Definition section states that emotional and mental well-being is a state of balance in which an individual can effectively manage emotions, thoughts, and behaviors, and that it is not merely the absence of mental illness." },
+            { id: 2, question: "According to the lecture, negative emotions can trigger physical responses such as:", options: ["Increased heart rate, high blood pressure, or weakened immune function", "Improved digestion and deeper sleep", "Lower blood pressure and slower heart rate", "Stronger immune function"], correct: 0, rationale: "The connection section states that negative emotions can trigger physical responses such as increased heart rate, high blood pressure, or weakened immune function." },
+            { id: 3, question: "Positive emotions such as joy and gratitude can boost physical health by:", options: ["Reducing stress hormones and promoting relaxation", "Increasing stress hormones", "Raising blood pressure", "Weakening the immune system"], correct: 0, rationale: "The lecture states that positive emotions (e.g., joy, gratitude) can improve mental clarity and boost physical health by reducing stress hormones and promoting relaxation." },
+            { id: 4, question: "Which of the following is NOT among the importance points of emotional and mental well-being listed in the lecture?", options: ["Guaranteeing wealth and financial success", "Enhancing quality of life", "Boosting resilience", "Reducing stigma"], correct: 0, rationale: "The 7 importance points are enhancing quality of life, improving physical health, boosting resilience, promoting productivity, strengthening relationships, reducing stigma, and supporting personal growth." },
+            { id: 5, question: "Negative nurturing during childhood includes circumstances such as:", options: ["Maternal deprivation, parental rejection, and early communication failures", "Love, security, and acceptance", "Positive interactions with parents and siblings", "Bonding at childbirth"], correct: 0, rationale: "The lecture states that negative nurturing includes maternal deprivation, parental rejection, and early communication failures, while love, security, acceptance, and bonding describe positive nurturing." },
+            { id: 6, question: "Individuals exposed to poor nurturing in childhood may develop:", options: ["Poor self-esteem or poor communication skills", "Stronger resilience", "Better conflict resolution skills", "Higher academic achievement"], correct: 0, rationale: "The lecture states that individuals who are exposed to poor nurturing may develop poor self-esteem or poor communication skills." },
+            { id: 7, question: "How many positive concepts of mental health does the lecture suggest as indicators of mental health?", options: ["6", "4", "5", "8"], correct: 0, rationale: "The lecture states that six positive concepts have been suggested as indicators of mental health." },
+            { id: 8, question: "Integration, as a positive concept of mental health, refers to:", options: ["The balance between what is expressed and what is repressed, and the ability to tolerate tension and frustration", "The complete expression of all emotions at all times", "The rejection of all outside influences", "The separation of thoughts from behavior"], correct: 0, rationale: "The Integration concept is described as a balance between what is expressed and what is repressed, between outer and inner conflicts, with regulation of moods and the ability to tolerate tension and frustration." },
+            { id: 9, question: "Autonomy, as a positive concept of mental health, involves:", options: ["Balance between dependence and independence and acceptance of the consequences of one's actions", "Complete independence from everyone", "Total dependence on family", "Avoiding responsibility for one's actions"], correct: 0, rationale: "The Autonomy concept is the balance between dependence and independence and acceptance of the consequences of one's actions, with respect for the autonomy and freedom of others." },
+            { id: 10, question: "Reality perception means that the mentally healthy person can:", options: ["Change perceptions in the light of new information", "Never change their first impression", "Ignore facts that contradict their beliefs", "Perceive reality perfectly at all times"], correct: 0, rationale: "The Reality perception concept states that the mentally healthy person can change perceptions in the light of new information." },
+            { id: 11, question: "The lecture defines mental illness as health conditions that:", options: ["Affect and alter cognitive functioning, emotional responses, and behavior associated with distress and/or impaired functioning", "Affect only the memory of older adults", "Are always caused by personal weakness", "Cannot be treated or managed"], correct: 0, rationale: "The Mental illness section defines it as health conditions that affect and alter cognitive functioning, emotional responses, and behavior associated with distress and/or impaired functioning." },
+            { id: 12, question: "According to the lecture, disruptions in which neurotransmitters may occur in individuals who have schizophrenia?", options: ["Dopamine, glutamate, and norepinephrine", "Serotonin and insulin", "Adrenaline and cortisol", "Acetylcholine and histamine"], correct: 0, rationale: "The Biological factors section quotes that there may be disruptions in the neurotransmitters dopamine, glutamate, and norepinephrine in individuals who have schizophrenia." },
+            { id: 13, question: "According to the demographic factors discussed in the lecture:", options: ["Females have a higher risk of anxiety and eating disorders, while males have a higher chance of substance abuse and behavioral and developmental issues", "Males have a higher risk of eating disorders", "Gender has no relationship with mental disorders", "Females have a higher chance of substance abuse"], correct: 0, rationale: "The Demographic factors section states that females have a higher risk of anxiety and eating disorders, whereas males have a higher chance of substance abuse and behavioral and developmental issues." },
+            { id: 14, question: "Which of the following is NOT listed as a sign or symptom of mental health problems?", options: ["Improved ability to concentrate", "Excessive fears or worries", "Withdrawal from friends and activities", "Major changes in eating habits"], correct: 0, rationale: "The listed signs include confused thinking and reduced ability to concentrate, excessive fears or worries, withdrawal from friends and activities, and major changes in eating habits. Improved concentration is the opposite of what is listed." },
+            { id: 15, question: "Which of the following is among the simple ways the lecture lists to maintain and improve mental and emotional health?", options: ["Set priorities and show compassion for yourself", "Ignore your own needs completely", "Avoid seeking help at all costs", "Suppress all emotions"], correct: 0, rationale: "The listed ways include set priorities, show compassion for yourself, try relaxation methods, and seek help." },
+            { id: 16, question: "According to the lecture, mindfulness and meditation train the brain to:", options: ["Focus on the present and avoid tendencies to worry or let thoughts wander", "Forget past experiences permanently", "Increase worries about the future", "Sleep for longer hours"], correct: 0, rationale: "Under Emotional wellbeing, mindfulness and meditation both train the brain to focus on the present and avoid tendencies to worry or let thoughts wander." },
+            { id: 17, question: "Which of the following is NOT among the lecture's ways to build resilience?", options: ["Avoiding all problems and difficulties", "Developing healthy physical habits", "Learning from your mistakes", "Practicing gratitude"], correct: 0, rationale: "The resilience list includes developing healthy physical habits, taking time for yourself, looking at problems from different angles, learning from mistakes, practicing gratitude, exploring beliefs, and tapping into social connections. Avoiding problems is not among them." },
+            { id: 18, question: "To help cope with loss, the lecture advises:", options: ["Trying not to make any major changes right away", "Making major life changes immediately", "Isolating yourself from friends", "Ignoring the grieving process"], correct: 0, rationale: "The coping-with-loss list includes trying not to make any major changes right away, and being patient because mourning takes time." },
+            { id: 19, question: "For better quality sleep, the lecture advises to avoid before bedtime:", options: ["Alcohol and stimulants like caffeine or nicotine", "Reading a book", "A dark, quiet place", "Relaxation"], correct: 0, rationale: "The better sleep list advises avoiding alcohol before bedtime and stimulants like caffeine or nicotine, while recommending a dark, quiet place and relaxing before bed." },
+            { id: 20, question: "In the mindfulness breathing exercise described in the lecture, you breathe in through the nose to a count of 4, hold for 1 second, and exhale through the mouth to a count of:", options: ["5", "3", "7", "10"], correct: 0, rationale: "The mindfulness exercise says to breathe in through the nose to a count of 4, hold for 1 second, and exhale through the mouth to a count of 5, repeated often." },
+            { id: 21, question: "According to the World Health Organization, mental health is an integral and essential component of health.", options: ["True", "False"], correct: 0, rationale: "True. The lecture states that mental health is an integral and essential component of health encompassing complete physical, mental and social well-being (WHO)." },
+            { id: 22, question: "Just as genetic defects may predispose a person to cognitive disability, they may also predispose a person to schizophrenia or manic-depressive illness.", options: ["True", "False"], correct: 0, rationale: "True. This is stated under Inherited characteristics in the factors influencing mental health." },
+            { id: 23, question: "Long-term stress is harmless as long as the person stays productive.", options: ["True", "False"], correct: 1, rationale: "False. The lecture states that long-term stress can become harmful, and when stress becomes overwhelming and prolonged, the risks for mental health problems and medical problems increase." },
+            { id: 24, question: "Environmental mastery enables a mentally healthy person to feel success in an approved role in their personal society or group.", options: ["True", "False"], correct: 0, rationale: "True. This is stated under the Environmental mastery concept." },
+            { id: 25, question: "A certain amount of stress is a normal part of daily life, and small doses of stress help people meet deadlines and be productive.", options: ["True", "False"], correct: 0, rationale: "True. The Stress section, citing the Centre for Addiction and Mental Health, states that a certain amount of stress is a normal part of daily life and small doses help people meet deadlines, prepare for presentations, be productive, and arrive on time." },
+        ];
+
+        // --- 2. SHUFFLE & RENDER LOGIC (DO NOT EDIT) ---
+        const quizData = rawQuizData.map(q => {
+            const opts = q.options.map((text, i) => ({ text, isCorrect: i === q.correct }));
+            for (let i = opts.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [opts[i], opts[j]] = [opts[j], opts[i]];
+            }
+            return { ...q, options: opts.map(o => o.text), correct: opts.findIndex(o => o.isCorrect) };
+        });
+
+        const container = document.getElementById('quiz-container');
+        let score = 0;
+        let answeredCount = 0;
+function renderQuiz() {
+            document.getElementById('total-display').innerText = `/ ${quizData.length}`;
+            container.innerHTML = quizData.map((q, index) => {
+                return `
+                <div class="card bg-purple-100 rounded-xl p-6 mb-6 border border-purple-300 shadow-sm">
+                    <div class="flex justify-between items-center mb-4 border-b border-purple-200 pb-3">
+                        <span class="bg-purple-700 text-white text-xs font-bold px-3 py-1 rounded-full">Question ${index + 1}</span>
+                        ${q.options.length === 2 ? '<span class="bg-fuchsia-700 text-white text-xs font-bold px-2 py-1 rounded-md">True/False</span>' : ''}
+                    </div>
+                    <h3 class="text-purple-950 font-bold mb-6 text-lg leading-relaxed font-cairo" style="direction: ltr; text-align: left;">${q.question}</h3>
+                    <div class="grid gap-3 ${q.options.length === 2 ? 'grid-cols-2' : ''}">
+                        ${q.options.map((opt, i) => `<button onclick="checkAnswer(${index}, ${i})" class="option-btn option-btn-${index} w-full text-left px-5 py-4 rounded-xl border border-purple-300 hover:bg-purple-200 hover:border-purple-500 focus:outline-none flex items-center justify-between group bg-purple-50"><span class="font-medium text-purple-900 group-hover:text-purple-950 font-sans">${opt}</span></button>`).join('')}
+                    </div>
+                    <div id="feedback-${index}" class="hidden-content mt-6 rounded-xl p-5 border animate-fade-in text-left">
+                        <p class="text-sm leading-relaxed"><strong>Rationale:</strong> ${q.rationale}</p>
+                    </div>
+                </div>`;
+            }).join('');
+        }
+
+        window.checkAnswer = function(qIndex, optIndex) {
+            const q = quizData[qIndex];
+            const feedback = document.getElementById(`feedback-${qIndex}`);
+            const btns = document.querySelectorAll(`.option-btn-${qIndex}`);
+            if (!feedback.classList.contains('hidden-content')) return;
+            feedback.classList.remove('hidden-content');
+            btns.forEach((btn, i) => {
+                btn.disabled = true;
+                if (i === q.correct) {
+                    btn.classList.add('correct-answer');
+                    btn.innerHTML += '<i class="fas fa-check float-right"></i>';
+                } else if (i === optIndex) {
+                    btn.classList.add('wrong-answer');
+                    btn.innerHTML += '<i class="fas fa-times float-right"></i>';
+                } else {
+                    btn.classList.add('opacity-50');
+                }
+            });
+            if (optIndex === q.correct) {
+                score++;
+                feedback.classList.add('correct-answer');
+            } else {
+                feedback.classList.add('wrong-answer');
+            }
+            answeredCount++;
+            if (answeredCount === quizData.length) {
+                document.getElementById('result-summary').classList.remove('hidden-content');
+                document.getElementById('score-display').innerText = score;
+                document.getElementById('score-message').innerText = (score / quizData.length * 100) >= 50 ? "Good Job!" : "Keep Studying";
+                setTimeout(() => window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' }), 500);
+            }
+        };
+
+        renderQuiz();
+    </script>
+</body>
+</html>
