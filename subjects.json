@@ -425,7 +425,53 @@
     "emoji": "🪛",
     "color": "#0ea5e9",
     "department": "pediatrics",
-    "lectures": []
+    "lectures": [
+      {
+        "name": "1- Face and Neck Anomalies",
+        "file": "quizzes/1- Face and Neck Anomalies.html",
+        "questions": 0
+      },
+      {
+        "name": "2- Congenital Heart Disease (CHD)",
+        "file": "quizzes/2- Congenital Heart Disease (CHD).html",
+        "questions": 0
+      },
+      {
+        "name": "3- Neonatal Respiratory Distress",
+        "file": "quizzes/3- Neonatal Respiratory Distress.html",
+        "questions": 0
+      },
+      {
+        "name": "4- Neonatal Intestinal Obstruction",
+        "file": "quizzes/4- Neonatal Intestinal Obstruction.html",
+        "questions": 0
+      },
+      {
+        "name": "5- Anorectal Malformation (ARM)",
+        "file": "quizzes/5- Anorectal Malformation (ARM).html",
+        "questions": 0
+      },
+      {
+        "name": "6- Abdominal Wall Defects",
+        "file": "quizzes/6- Abdominal Wall Defects.html",
+        "questions": 0
+      },
+      {
+        "name": "7- Inguinal Hernia and Hydrocele",
+        "file": "quizzes/7- Inguinal Hernia and Hydrocele.html",
+        "questions": 0
+      },
+      {
+        "name": "8- Hypospadias",
+        "file": "quizzes/8- Hypospadias.html",
+        "questions": 0
+      },
+      {
+        "name": "9- Undescended Testis (Cryptorchidism)",
+        "file": "quizzes/9- Undescended Testis (Cryptorchidism).html",
+        "questions": 0
+      }
+    ]
   },
   {
     "id": "pediatric-medicine",
