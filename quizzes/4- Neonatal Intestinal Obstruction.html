@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quiz</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&family=Noto+Sans:wght@400;600;700&display=swap');
+        body { font-family: 'Noto Sans', 'Cairo', sans-serif; background-color: #ddd6fe; }
+        .card { transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); }
+        .card:hover { transform: translateY(-4px); box-shadow: 0 12px 20px -5px rgba(109, 40, 217, 0.15); }
+        .correct-answer { background-color: #dcfce7 !important; border-color: #22c55e !important; color: #15803d !important; }
+        .wrong-answer { background-color: #fee2e2 !important; border-color: #ef4444 !important; color: #b91c1c !important; }
+        .hidden-content { display: none; }
+        .option-btn { transition: all 0.2s; }
+        .option-btn:disabled { cursor: default; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+        .animate-fade-in { animation: fadeIn 0.3s ease-out forwards; }
+    </style>
+</head>
+<body class="pb-12 bg-violet-200">
+    <div class="max-w-3xl mx-auto px-4 py-8">
+        <div class="bg-purple-100 rounded-2xl shadow-md p-8 mb-8 text-center border-t-4 border-purple-700 relative overflow-hidden">
+            <div class="absolute top-0 right-0 p-4 opacity-10"><i class="fas fa-user-md text-8xl text-purple-800"></i></div>
+
+            <h1 class="text-3xl font-bold text-purple-950 mb-2 font-cairo text-center" dir="auto">Neonatal Intestinal Obstruction</h1>
+
+            <div class="flex items-center justify-center gap-2 text-purple-900 font-semibold bg-purple-300/60 w-fit mx-auto px-4 py-1 rounded-full text-sm">
+                <i class="fas fa-check-circle"></i> "تم صنع هذا الامتحان بواسطة عبدالحليم رزق"
+            </div>
+        </div>
+        <div id="quiz-container"></div>
+        <div id="result-summary" class="hidden-content bg-purple-100 rounded-2xl shadow-lg p-8 text-center mt-8 border border-purple-300">
+            <h2 class="text-2xl font-bold text-purple-950">Exam Completed</h2>
+            <div class="mt-4 text-4xl font-bold text-purple-700 mb-2">
+                <span id="score-display">0</span> <span class="text-xl text-purple-500" id="total-display"></span>
+            </div>
+            <p id="score-message" class="text-purple-800 mb-6"></p>
+            <button onclick="location.reload()" class="bg-purple-700 text-white px-8 py-3 rounded-xl hover:bg-purple-800 transition shadow-lg hover:shadow-purple-300">
+                <i class="fas fa-redo mr-2"></i> Restart Exam
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // --- 1. QUESTIONS ARRAY (GENERATE EXACTLY 74 QUESTIONS HERE) ---
+        const rawQuizData = [
+            {"id": 1, "question": "True or False: Hirschsprung disease in neonates is diagnosed mostly by failure to pass meconium.", "options": ["True", "False"], "correct": 0, "rationale": "In neonates the diagnosis is usually based on clinical signs of obstruction and failure to pass meconium."},
+            {"id": 2, "question": "How many degrees of counterclockwise rotation occur in incomplete rotation?", "options": ["270°", "180°", "360°", "90°"], "correct": 1, "rationale": "Incomplete rotation is counterclockwise rotation of only 180°, with the caecum in the epigastrium overlying the 3rd part of the duodenum."},
+            {"id": 3, "question": "Which sign on color Doppler ultrasound is seen in malrotation?", "options": ["Dance sign", "Olive sign", "Whirlpool sign", "Double bubble sign"], "correct": 2, "rationale": "Color Doppler ultrasound shows the whirlpool sign in malrotation."},
+            {"id": 4, "question": "Which age group is intussusception a frequent cause of obstruction in?", "options": ["Newborns only", "6 to 12 years", "3 months to 5 years", "Teenage years"], "correct": 2, "rationale": "It is one of the most frequent causes of obstruction in children between 3 months and 5 years."},
+            {"id": 5, "question": "Which are the stages of normal intestinal rotation?", "options": ["Herniation, rotation, retraction and fixation", "Rotation, herniation, fixation and migration", "Elongation, torsion, closure and fixation", "Fixation, return, rotation and herniation"], "correct": 0, "rationale": "The stages are herniation, rotation, retraction and fixation."},
+            {"id": 6, "question": "Which is the most common site of intussusception?", "options": ["Ileocecal valve", "Duodenojejunal junction", "Ileoileal junction", "Colocolic junction"], "correct": 0, "rationale": "The most common sites are ileocolic, ileoileal and colocolic, with the ileocecal valve first."},
+            {"id": 7, "question": "How does the vomiting of pyloric stenosis progress?", "options": ["From projectile to bilious vomiting", "From effortless to stopped vomiting", "From regurgitation to projectile vomiting", "From bilious to bloody vomiting"], "correct": 2, "rationale": "Initially there is only regurgitation, but over several days vomiting progresses to be characteristically projectile."},
+            {"id": 8, "question": "What is the cardinal sign of neonatal intestinal obstruction from malrotation?", "options": ["Passage of red stool", "Bilious vomiting", "Chronic constipation", "Projectile non-bilious vomiting"], "correct": 1, "rationale": "Bilious vomiting remains the cardinal sign, and malrotation must be the presumed diagnosis until proven otherwise."},
+            {"id": 9, "question": "Which procedure releases the abnormal bands in malrotation?", "options": ["Pyloromyotomy", "Hydrostatic reduction", "Rectal biopsy", "Ladd band release"], "correct": 3, "rationale": "Treatment includes volvulus untwisting, fixation and Ladd band release and excision."},
+            {"id": 10, "question": "Which part of the gut is the last to reenter the abdominal cavity?", "options": ["Sigmoid colon", "Caecal bud", "Duodenum", "Proximal jejunum"], "correct": 1, "rationale": "The proximal jejunum is the first to reenter; the caecal bud is the last part of the gut to reenter."},
+            {"id": 11, "question": "During which week do the intestinal loops enter the umbilical cord during physiological herniation?", "options": ["2nd week", "9th week", "12th week", "6th week"], "correct": 3, "rationale": "The loops enter the extraembryonic cavity in the umbilical cord during the 6th week."},
+            {"id": 12, "question": "At what age does non-bilious vomiting typically appear in pyloric stenosis?", "options": ["1 to 2 days", "2 to 8 weeks", "3 to 4 months", "1 to 2 years"], "correct": 1, "rationale": "Typical presentation is non-bilious vomiting usually at 2 to 8 weeks of age."},
+            {"id": 13, "question": "Which preoperative measure is used for neonatal intestinal obstruction?", "options": ["Oral feeding with water", "Laxatives by mouth", "Nasogastric tube with continuous drainage", "Nasogastric feeding every 3 hours"], "correct": 2, "rationale": "Preoperative care: NPO, nasogastric tube for continuous drainage, IV fluids, antibiotics, head and chest elevation and urine output monitoring."},
+            {"id": 14, "question": "Failure to pass meconium within what time suggests neonatal intestinal obstruction?", "options": ["24 hours", "72 hours", "7 days", "6 hours"], "correct": 0, "rationale": "A clinical feature is failure to pass meconium, the first stool, within 24 hours."},
+            {"id": 15, "question": "Which metabolic disturbance results from persistent non-bilious vomiting in pyloric stenosis?", "options": ["Potassium excess and respiratory alkalosis", "Sodium excess and respiratory acidosis", "Chloride excess and metabolic acidosis", "Chloride depletion and metabolic alkalosis"], "correct": 3, "rationale": "Persistent vomiting results in chloride depletion, metabolic alkalosis and dehydration."},
+            {"id": 16, "question": "What is the cardinal symptom of Hirschsprung disease in neonates?", "options": ["Bilious vomiting only", "Red currant jelly stool", "Projectile vomiting", "Delayed passage of meconium"], "correct": 3, "rationale": "Delayed passage of meconium is the cardinal symptom in neonates, with over 90 % failing to pass it in the first 24 hours."},
+            {"id": 17, "question": "Which finding is seen on a contrast enema in meconium ileus?", "options": ["Telescoped bowel segment", "Microcolon with dry meconium", "Dilated megacolon", "Narrow pylorus"], "correct": 1, "rationale": "The enema shows microcolon with areas of dry meconium."},
+            {"id": 18, "question": "Which segment is most commonly affected in Hirschsprung disease?", "options": ["Up to the sigmoid colon", "Proximal colon only", "Entire colon", "Terminal rectum only"], "correct": 0, "rationale": "The aganglionic segment extends to the sigmoid colon in 65 %, terminal rectum 10 %, proximal colon 10 % and entire colon 15 %."},
+            {"id": 19, "question": "True or False: In pyloric stenosis the vomiting is bile stained.", "options": ["True", "False"], "correct": 1, "rationale": "The vomiting in IHPS is non-bilious and becomes projectile."},
+            {"id": 20, "question": "What is the incidence of malrotation?", "options": ["1 in 6 live births", "1 in 60000 live births", "1 in 600 live births", "1 in 6000 live births"], "correct": 3, "rationale": "Incidence of malrotation is 1 in 6000 live births with no sex or race predilection."},
+            {"id": 21, "question": "True or False: The stool in older children with Hirschsprung disease is toothpaste like and of small caliber.", "options": ["True", "False"], "correct": 0, "rationale": "In older children the stool is small caliber, tooth-paste like, with chronic constipation."},
+            {"id": 22, "question": "True or False: In malrotation, bilious vomiting must be presumed to be malrotation until proven otherwise.", "options": ["True", "False"], "correct": 0, "rationale": "Bilious vomiting remains the cardinal sign and malrotation must be the presumed diagnosis until proven otherwise."},
+            {"id": 23, "question": "Around which axis does the primary intestinal loop rotate?", "options": ["Celiac trunk", "Superior mesenteric artery", "Superior mesenteric vein", "Inferior mesenteric artery"], "correct": 1, "rationale": "The primary intestinal loop rotates around an axis formed by the superior mesenteric artery."},
+            {"id": 24, "question": "Which is an indication for surgery in intussusception?", "options": ["Age below 3 months", "Failure of hydrostatic reduction", "Age below 1 year", "Mild pain between episodes"], "correct": 1, "rationale": "Indications for surgery: failure or contraindication of hydrostatic reduction, and older age group over 2 years."},
+            {"id": 25, "question": "How is the child with intussusception between episodes of pain?", "options": ["Drowsy and shocked", "Vomiting continuously", "Healthy and normal", "Persistently screaming"], "correct": 2, "rationale": "The child is healthy and normal between episodes of pain."},
+            {"id": 26, "question": "When is nasogastric suction stopped postoperatively?", "options": ["After 1 hour", "After the first feed", "When bowel sounds return", "When the baby cries"], "correct": 2, "rationale": "Maintain nasogastric suction until bowel sounds return."},
+            {"id": 27, "question": "True or False: Intussusception is a congenital type of intestinal obstruction.", "options": ["True", "False"], "correct": 1, "rationale": "Intussusception is an acquired type of intestinal obstruction."},
+            {"id": 28, "question": "What is found on rectal examination in Hirschsprung disease?", "options": ["Palpable mass in the rectum", "Rectum full of hard stool", "Bleeding from the rectum", "Empty rectum, then gush of stool"], "correct": 3, "rationale": "The rectum is empty, with a gush of foul smelling gas and stool after withdrawing the finger, followed by reduction of distention."},
+            {"id": 29, "question": "What is absent in Hirschsprung disease?", "options": ["Smooth muscle in the colon", "Mucosa in the rectum", "Ganglion cells in the bowel wall", "Blood supply of the ileum"], "correct": 2, "rationale": "There is absence of autonomic parasympathetic ganglionic cells in the submucosal and myenteric plexuses in one or more segments."},
+            {"id": 30, "question": "How many degrees is the complete normal intestinal rotation?", "options": ["180° clockwise", "360° clockwise", "90° counterclockwise", "270° counterclockwise"], "correct": 3, "rationale": "Viewed from the front, rotation is counterclockwise and amounts to about 270° when complete."},
+            {"id": 31, "question": "Why should intestinal resection be very limited in malrotation surgery?", "options": ["To avoid short bowel syndrome", "To avoid intussusception", "To avoid anastomotic leak", "To avoid wound infection"], "correct": 0, "rationale": "Resection should be very limited to avoid short bowel syndrome."},
+            {"id": 32, "question": "Which stool is typical of intussusception?", "options": ["Toothpaste like stool", "Black tarry watery stool", "Red currant jelly stool", "Pale clay stool"], "correct": 2, "rationale": "Passage of red currant jelly stool is stool mixed with blood and mucus."},
+            {"id": 33, "question": "Where does the obstruction occur in meconium ileus?", "options": ["Mid ileum", "Rectum", "Duodenum", "Sigmoid colon"], "correct": 0, "rationale": "The impacted meconium produces an intraluminal obstruction in the mid ileum."},
+            {"id": 34, "question": "Which is the most common form of malrotation?", "options": ["Reverse rotation", "Non rotation", "Normal rotation", "Incomplete rotation"], "correct": 1, "rationale": "Non rotation, where neither colon nor duodenum rotate, is the most common form of malrotation."},
+            {"id": 35, "question": "True or False: A child with pyloric stenosis is typically hungry and irritable at first.", "options": ["True", "False"], "correct": 0, "rationale": "Infants with IHPS are hungry and irritable, then later become lethargic."},
+            {"id": 36, "question": "Which position reduces aspiration in the preoperative baby with intestinal obstruction?", "options": ["Head and chest elevated", "Prone and flat", "Flat on the back", "Head lowered down"], "correct": 0, "rationale": "The baby is positioned with the head and chest elevated to reduce aspiration."},
+            {"id": 37, "question": "Which part of the gut is the first to reenter the abdominal cavity?", "options": ["Distal ileum", "Proximal jejunum", "Caecal bud", "Transverse colon"], "correct": 1, "rationale": "The proximal portion of the jejunum is the first part to reenter, and it comes to lie on the left side."},
+            {"id": 38, "question": "Which operation treats pyloric stenosis?", "options": ["Gastrojejunostomy", "Gastrectomy", "Pyloromyotomy", "Pyloroplasty bypass"], "correct": 2, "rationale": "Surgical relief of the pyloric obstruction is by pyloromyotomy."},
+            {"id": 39, "question": "Which are late signs of malrotation?", "options": ["Failure to pass meconium and thirst", "Visible peristalsis and constipation", "Hunger and irritability", "Abdominal wall erythema and hematemesis"], "correct": 3, "rationale": "Late signs include abdominal wall erythema and hematemesis or melena from progressive mucosal ischemia."},
+            {"id": 40, "question": "True or False: Meconium ileus is associated with cystic fibrosis.", "options": ["True", "False"], "correct": 0, "rationale": "Meconium ileus is the earliest clinical manifestation of cystic fibrosis."},
+            {"id": 41, "question": "Which complication is linked to inadequate fixation of the right colon in reverse rotation?", "options": ["Sigmoid volvulus", "Ileocecal volvulus", "Gastric volvulus", "Hiatal hernia"], "correct": 1, "rationale": "Reverse rotation causes compression of colon by the SMA and ileocecal volvulus due to inadequate fixation of the right colon."},
+            {"id": 42, "question": "Which treatment is used for uncomplicated meconium ileus?", "options": ["Barium enema with pressure", "Oral laxatives at home", "Water soluble contrast enema", "Immediate resection of ileum"], "correct": 2, "rationale": "A contrast enema with water soluble, hyperosmolar solution under fluoroscopy may be successful in uncomplicated cases."},
+            {"id": 43, "question": "True or False: Oral feeding should be started before the diagnosis in a newborn with intestinal obstruction.", "options": ["True", "False"], "correct": 1, "rationale": "The nursing focus states never feed orally before diagnosis."},
+            {"id": 44, "question": "Neonatal intestinal obstruction is classified according to what?", "options": ["Age as early or late", "Cause as acquired or inherited", "Size as small or large", "Site as high or low"], "correct": 3, "rationale": "Causes are classified as high or low intestinal obstruction depending on the site."},
+            {"id": 45, "question": "Which form of malrotation is the most common type to be treated surgically?", "options": ["Non rotation", "Reverse rotation", "Incomplete rotation", "Normal rotation"], "correct": 2, "rationale": "Incomplete rotation is the most common form of surgically treated malrotation."},
+            {"id": 46, "question": "Bile-stained vomiting in a newborn is considered what until proven otherwise?", "options": ["A feeding intolerance", "Normal regurgitation", "A viral illness", "A surgical emergency"], "correct": 3, "rationale": "Bile-stained green vomiting in a newborn is always a surgical emergency until proven otherwise."},
+            {"id": 47, "question": "In which direction do the visible peristaltic waves of pyloric stenosis move?", "options": ["Left to right", "Right to left", "Bottom to top", "Top to bottom"], "correct": 0, "rationale": "Visible peristaltic waves usually go from left to right."},
+            {"id": 48, "question": "On which side of the spine is the duodenojejunal junction in malrotation?", "options": ["Midline anterior", "Behind the aorta", "Right", "Left"], "correct": 2, "rationale": "The normal DJ junction is to the left of the vertebral spine; in malrotation it is to the right."},
+            {"id": 49, "question": "True or False: A plain abdominal radiograph is the main test for intussusception.", "options": ["True", "False"], "correct": 1, "rationale": "Plain radiograph is only indicated in unclear diagnosis; ultrasonography and fluoroscopy with contrast enema are well established."},
+            {"id": 50, "question": "What mass is palpable in the upper right quadrant in intussusception?", "options": ["Olive shaped mass", "Sausage shaped mass", "Hard stone mass", "Pulsatile mass"], "correct": 1, "rationale": "A palpable sausage-shaped mass in the upper right quadrant."},
+            {"id": 51, "question": "Within how many days after birth do symptoms of neonatal intestinal obstruction appear?", "options": ["The first 1 to 2 days", "The first 2 months", "The first 2 weeks", "The first 6 months"], "correct": 0, "rationale": "Symptoms appear within the first 1 to 2 days after birth."},
+            {"id": 52, "question": "Which conservative treatment is used for intussusception?", "options": ["Hydrostatic reduction", "Pyloromyotomy repair", "Ladd procedure", "Rectal biopsy test"], "correct": 0, "rationale": "Hydrostatic reduction using flowing normal saline pushes the invaginated bowel into its original position, observed by fluoroscopy."},
+            {"id": 53, "question": "Which condition is NOT listed among the specific types of neonatal intestinal obstruction?", "options": ["Anorectal malformation", "Meconium ileus", "Hirschsprung disease", "Esophageal atresia"], "correct": 3, "rationale": "The listed types are hypertrophic pyloric stenosis, malrotation and volvulus, meconium ileus, Hirschsprung disease, neonatal intussusception and anorectal malformation."},
+            {"id": 54, "question": "When is a 2nd look operation usually performed in malrotation?", "options": ["Questionable bowel viability in several areas", "Every case after volvulus untwisting", "Only after a wound infection", "When the baby feeds well"], "correct": 0, "rationale": "A 2nd look operation is done when there are multiple areas of questionable viability, the entire midgut appears nonviable, or signs suggest progressive loss of intestine."},
+            {"id": 55, "question": "What is the dance sign?", "options": ["Visible waves across the abdomen", "Whirlpool of the mesentery", "Olive mass in the epigastrium", "Empty right lower quadrant"], "correct": 3, "rationale": "The dance sign is an empty right lower quadrant in intussusception."},
+            {"id": 56, "question": "What is the best investigation to confirm pyloric stenosis?", "options": ["Ultrasound scan", "Plain abdominal X-ray", "CT scan", "Barium swallow"], "correct": 0, "rationale": "The best investigation to confirm the diagnosis is the ultrasound scan, showing increased muscle thickness."},
+            {"id": 57, "question": "True or False: Hirschsprung disease results from a lack of innervation causing absent peristalsis.", "options": ["True", "False"], "correct": 0, "rationale": "Lack of innervation produces absence of peristalsis with accumulation of contents and distention proximal to the defect."},
+            {"id": 58, "question": "What percentage of malrotation cases present in the first month of life?", "options": ["75 %", "15 %", "40 %", "95 %"], "correct": 0, "rationale": "75 % present during the 1st month of life and 15 % within the 1st year."},
+            {"id": 59, "question": "Which direction does the intestine rotate in reverse rotation?", "options": ["It does not rotate", "Alternating", "Clockwise", "Counterclockwise"], "correct": 2, "rationale": "In reverse rotation the gut rotates clockwise."},
+            {"id": 60, "question": "About what percentage of meconium ileus patients develop complications?", "options": ["10 %", "90 %", "20 %", "40 %"], "correct": 3, "rationale": "About 40 % are complicated by volvulus, atresia, gangrene, perforation and peritonitis with calcifications."},
+            {"id": 61, "question": "Which muscle is hypertrophied in infantile pyloric stenosis?", "options": ["Muscle of the duodenum", "Circular muscle of the pylorus", "Longitudinal muscle of the stomach", "Muscle of the esophagus"], "correct": 1, "rationale": "IHPS is characterized by hypertrophy of the circular muscle of the pylorus."},
+            {"id": 62, "question": "Where is the palpable mass of pyloric stenosis felt?", "options": ["Left lower quadrant", "Left upper quadrant", "Right lower quadrant", "Right upper quadrant"], "correct": 3, "rationale": "A palpable olive like mass in the right upper quadrant is the pyloric tumor."},
+            {"id": 63, "question": "What is the main cause of death in Hirschsprung disease?", "options": ["Perforation alone", "Malnutrition", "Dehydration", "Enterocolitis"], "correct": 3, "rationale": "Enterocolitis is the main cause of death."},
+            {"id": 64, "question": "How many times more are boys affected by pyloric stenosis than girls?", "options": ["4 times", "8 times", "2 times", "Equally"], "correct": 0, "rationale": "Boys are affected 4 times more than girls."},
+            {"id": 65, "question": "What is the main advantage of laparoscopic pyloromyotomy?", "options": ["Shorter operation", "Superior cosmetic result", "No need for fasting", "Lower anesthesia risk"], "correct": 1, "rationale": "The main advantage of the laparoscopic pyloromyotomy is the superior cosmetic result."},
+            {"id": 66, "question": "Intussusception is the telescoping of a bowel segment into which segment?", "options": ["The segment immediately proximal to it", "The segment of the appendix", "The segment immediately distal to it", "The segment of the stomach"], "correct": 2, "rationale": "Intussusception is invagination of a segment of intestine into the segment immediately distal to it."},
+            {"id": 67, "question": "Which vessel supplies the midgut?", "options": ["Superior mesenteric artery", "Inferior mesenteric artery", "Renal artery", "Celiac artery"], "correct": 0, "rationale": "The midgut is supplied by the SMA, and rotation takes place around the SMA axis."},
+            {"id": 68, "question": "Which sign is seen on anorectal manometry in Hirschsprung disease?", "options": ["No relaxation of the internal sphincter", "Normal rectoanal reflex", "Absent external sphincter", "Strong relaxation of the sphincter"], "correct": 0, "rationale": "Manometry shows failure of relaxation of the internal sphincter in response to rectal distention."},
+            {"id": 69, "question": "Meconium ileus is the earliest clinical manifestation of which disease?", "options": ["Malrotation", "Pyloric stenosis", "Cystic fibrosis", "Hirschsprung disease"], "correct": 2, "rationale": "Meconium ileus is the earliest clinical manifestation of cystic fibrosis and occurs in 8 to 10 % of CF patients at birth."},
+            {"id": 70, "question": "How often does infantile hypertrophic pyloric stenosis occur?", "options": ["2 to 3 per 1000 live births", "2 to 3 per 100000 live births", "2 to 3 per 10000 live births", "2 to 3 per 100 live births"], "correct": 0, "rationale": "IHPS occurs in 2 to 3 per 1000 live births."},
+            {"id": 71, "question": "Which fluid is used for the first oral feeds after pyloromyotomy?", "options": ["Full strength formula", "10 % dextrose", "Plain boiled water", "Normal saline by mouth"], "correct": 1, "rationale": "Oral feeding starts gradually using 10 % dextrose every 2 hours, then half formula followed by full formula."},
+            {"id": 72, "question": "Which investigation confirms Hirschsprung disease by showing lack of ganglion cells?", "options": ["Abdominal ultrasound", "Rectal biopsy", "Plain X-ray", "Contrast enema"], "correct": 1, "rationale": "Rectal biopsy shows lack of ganglionic cells."},
+            {"id": 73, "question": "True or False: Surgery for intussusception with gangrene involves resection and anastomosis.", "options": ["True", "False"], "correct": 0, "rationale": "If intestinal gangrene or perforation occurs, resection and anastomosis is performed."},
+            {"id": 74, "question": "What is the first stage of surgical treatment of Hirschsprung disease?", "options": ["Temporary ostomy above the segment", "Rectal biopsy sampling only", "Resection of the sigmoid colon", "Complete pull through procedure"], "correct": 0, "rationale": "The first stage is a temporary ostomy proximal to the aganglionic segment to relieve obstruction."}
+        ];
+
+        // --- 2. SHUFFLE & RENDER LOGIC (DO NOT EDIT) ---
+        const quizData = rawQuizData.map(q => {
+            const opts = q.options.map((text, i) => ({ text, isCorrect: i === q.correct }));
+            for (let i = opts.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [opts[i], opts[j]] = [opts[j], opts[i]];
+            }
+            return { ...q, options: opts.map(o => o.text), correct: opts.findIndex(o => o.isCorrect) };
+        });
+
+        const container = document.getElementById('quiz-container');
+        let score = 0;
+        let answeredCount = 0;
+function renderQuiz() {
+            document.getElementById('total-display').innerText = `/ ${quizData.length}`;
+            container.innerHTML = quizData.map((q, index) => {
+                return `
+                <div class="card bg-purple-100 rounded-xl p-6 mb-6 border border-purple-300 shadow-sm">
+                    <div class="flex justify-between items-center mb-4 border-b border-purple-200 pb-3">
+                        <span class="bg-purple-700 text-white text-xs font-bold px-3 py-1 rounded-full">Question ${index + 1}</span>
+                        ${q.options.length === 2 ? '<span class="bg-fuchsia-700 text-white text-xs font-bold px-2 py-1 rounded-md">True/False</span>' : ''}
+                    </div>
+                    <h3 class="text-purple-950 font-bold mb-6 text-lg leading-relaxed font-cairo" style="direction: ltr; text-align: left;">${q.question}</h3>
+                    <div class="grid gap-3 ${q.options.length === 2 ? 'grid-cols-2' : ''}">
+                        ${q.options.map((opt, i) => `<button onclick="checkAnswer(${index}, ${i})" class="option-btn option-btn-${index} w-full text-left px-5 py-4 rounded-xl border border-purple-300 hover:bg-purple-200 hover:border-purple-500 focus:outline-none flex items-center justify-between group bg-purple-50"><span class="font-medium text-purple-900 group-hover:text-purple-950 font-sans">${opt}</span></button>`).join('')}
+                    </div>
+                    <div id="feedback-${index}" class="hidden-content mt-6 rounded-xl p-5 border animate-fade-in text-left">
+                        <p class="text-sm leading-relaxed"><strong>Rationale:</strong> ${q.rationale}</p>
+                    </div>
+                </div>`;
+            }).join('');
+        }
+
+        window.checkAnswer = function(qIndex, optIndex) {
+            const q = quizData[qIndex];
+            const feedback = document.getElementById(`feedback-${qIndex}`);
+            const btns = document.querySelectorAll(`.option-btn-${qIndex}`);
+            if (!feedback.classList.contains('hidden-content')) return;
+            feedback.classList.remove('hidden-content');
+            btns.forEach((btn, i) => {
+                btn.disabled = true;
+                if (i === q.correct) {
+                    btn.classList.add('correct-answer');
+                    btn.innerHTML += '<i class="fas fa-check float-right"></i>';
+                } else if (i === optIndex) {
+                    btn.classList.add('wrong-answer');
+                    btn.innerHTML += '<i class="fas fa-times float-right"></i>';
+                } else {
+                    btn.classList.add('opacity-50');
+                }
+            });
+            if (optIndex === q.correct) {
+                score++;
+                feedback.classList.add('correct-answer');
+            } else {
+                feedback.classList.add('wrong-answer');
+            }
+            answeredCount++;
+            if (answeredCount === quizData.length) {
+                document.getElementById('result-summary').classList.remove('hidden-content');
+                document.getElementById('score-display').innerText = score;
+                document.getElementById('score-message').innerText = (score / quizData.length * 100) >= 50 ? "Good Job!" : "Keep Studying";
+                setTimeout(() => window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' }), 500);
+            }
+        };
+
+        renderQuiz();
+    </script>
+</body>
+</html>
