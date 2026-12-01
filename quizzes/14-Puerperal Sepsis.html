@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quiz</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&family=Noto+Sans:wght@400;600;700&display=swap');
+        body { font-family: 'Noto Sans', 'Cairo', sans-serif; background-color: #ddd6fe; }
+        .card { transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); }
+        .card:hover { transform: translateY(-4px); box-shadow: 0 12px 20px -5px rgba(109, 40, 217, 0.15); }
+        .correct-answer { background-color: #dcfce7 !important; border-color: #22c55e !important; color: #15803d !important; }
+        .wrong-answer { background-color: #fee2e2 !important; border-color: #ef4444 !important; color: #b91c1c !important; }
+        .hidden-content { display: none; }
+        .option-btn { transition: all 0.2s; }
+        .option-btn:disabled { cursor: default; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+        .animate-fade-in { animation: fadeIn 0.3s ease-out forwards; }
+    </style>
+</head>
+<body class="pb-12 bg-violet-200">
+    <div class="max-w-3xl mx-auto px-4 py-8">
+        <div class="bg-purple-100 rounded-2xl shadow-md p-8 mb-8 text-center border-t-4 border-purple-700 relative overflow-hidden">
+            <div class="absolute top-0 right-0 p-4 opacity-10"><i class="fas fa-user-md text-8xl text-purple-800"></i></div>
+
+            <h1 class="text-3xl font-bold text-purple-950 mb-2 font-cairo text-center" dir="auto">Puerperal Sepsis</h1>
+
+            <div class="flex items-center justify-center gap-2 text-purple-900 font-semibold bg-purple-300/60 w-fit mx-auto px-4 py-1 rounded-full text-sm">
+                <i class="fas fa-check-circle"></i> "تم صنع هذا الامتحان بواسطة عبدالحليم رزق"
+            </div>
+        </div>
+        <div id="quiz-container"></div>
+        <div id="result-summary" class="hidden-content bg-purple-100 rounded-2xl shadow-lg p-8 text-center mt-8 border border-purple-300">
+            <h2 class="text-2xl font-bold text-purple-950">Exam Completed</h2>
+            <div class="mt-4 text-4xl font-bold text-purple-700 mb-2">
+                <span id="score-display">0</span> <span class="text-xl text-purple-500" id="total-display"></span>
+            </div>
+            <p id="score-message" class="text-purple-800 mb-6"></p>
+            <button onclick="location.reload()" class="bg-purple-700 text-white px-8 py-3 rounded-xl hover:bg-purple-800 transition shadow-lg hover:shadow-purple-300">
+                <i class="fas fa-redo mr-2"></i> Restart Exam
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // --- 1. QUESTIONS ARRAY (22 QUESTIONS) ---
+        const rawQuizData = [
+    {
+        "id": 1,
+        "question": "Puerperal pyrexia is a rise of temperature to at least what value?",
+        "options": [
+            "38°C",
+            "37.5°C",
+            "38.4°C",
+            "39°C"
+        ],
+        "correct": 0,
+        "rationale": "Puerperal pyrexia is a rise of temperature to 38°C or more, maintained for or recurring within 24 hours from the end of the first day of childbirth or abortion till the end of puerperium."
+    },
+    {
+        "id": 2,
+        "question": "Which temperature is one of the manifestations that define puerperal sepsis?",
+        "options": [
+            "37.2°C or more",
+            "38°C or more",
+            "39.5°C or more",
+            "38.4°C or more"
+        ],
+        "correct": 3,
+        "rationale": "Two or more manifestations must be present: pelvic pain, fever of 38.4°C or more, foul-smelling vaginal discharge and delayed reduction of uterine size."
+    },
+    {
+        "id": 3,
+        "question": "Puerperal sepsis may occur from rupture of membranes or labor until which day after delivery?",
+        "options": [
+            "7th day",
+            "14th day",
+            "42nd day",
+            "28th day"
+        ],
+        "correct": 2,
+        "rationale": "Puerperal sepsis is a genital tract infection occurring between the onset of rupture of membranes or labor and the 42nd day following delivery or abortion."
+    },
+    {
+        "id": 4,
+        "question": "Which of the following is an extragenital cause of puerperal pyrexia?",
+        "options": [
+            "Endometritis",
+            "Mastitis",
+            "Pelvic cellulitis",
+            "Salpingitis"
+        ],
+        "correct": 1,
+        "rationale": "Extragenital causes include breast infection, urinary tract infection, respiratory infection, thrombophlebitis, wound infection and intercurrent febrile illness."
+    },
+    {
+        "id": 5,
+        "question": "In Egypt, puerperal sepsis is which leading cause of maternal mortality?",
+        "options": [
+            "First",
+            "Second",
+            "Third",
+            "Fourth"
+        ],
+        "correct": 1,
+        "rationale": "In Egypt, puerperal sepsis is the second leading cause of maternal mortality."
+    },
+    {
+        "id": 6,
+        "question": "According to WHO 2014, puerperal sepsis causes what percentage of maternal mortality globally?",
+        "options": [
+            "11%",
+            "8%",
+            "12%",
+            "20%"
+        ],
+        "correct": 0,
+        "rationale": "According to WHO 2014, puerperal sepsis is the attributable cause of 11% of maternal mortality globally."
+    },
+    {
+        "id": 7,
+        "question": "Infection by organisms already present in the genital tract is called what?",
+        "options": [
+            "Exogenous",
+            "Autogenous",
+            "Droplet",
+            "Endogenous"
+        ],
+        "correct": 3,
+        "rationale": "Endogenous infection is caused by organisms already present in the genital tract, such as anaerobic streptococci and clostridium welchii."
+    },
+    {
+        "id": 8,
+        "question": "Transmission from a septic focus in the patient by blood stream or by her fingers is called what?",
+        "options": [
+            "Endogenous",
+            "Exogenous",
+            "Autogenous",
+            "Cross infection"
+        ],
+        "correct": 2,
+        "rationale": "Autogenous infection means organisms are transmitted to the genital tract from a septic focus in the patient, by blood stream or by her fingers."
+    },
+    {
+        "id": 9,
+        "question": "Which organism is present in the bowel and can cause endogenous infection?",
+        "options": [
+            "Clostridium welchii",
+            "Anaerobic streptococci",
+            "E. coli",
+            "Lactobacilli"
+        ],
+        "correct": 2,
+        "rationale": "E. coli is present in the bowel, while anaerobic streptococci and clostridium welchii are present in the vagina."
+    },
+    {
+        "id": 10,
+        "question": "Premature rupture of membranes is a risk factor for puerperal sepsis when it lasts longer than how many hours?",
+        "options": [
+            "6 hours",
+            "18 hours",
+            "12 hours",
+            "24 hours"
+        ],
+        "correct": 1,
+        "rationale": "Premature and prolonged rupture of the membrane (>18 hours) removes the barrier of amniotic membranes and allows organisms to enter the uterus."
+    },
+    {
+        "id": 11,
+        "question": "Which of the following is a raw wound through which organisms enter the genital tract?",
+        "options": [
+            "Placental site",
+            "Uterine fundus",
+            "Fallopian tube",
+            "Ovarian surface"
+        ],
+        "correct": 0,
+        "rationale": "Organisms enter through the placental site, which is a raw wound, the torn cervix, or the torn vagina and perineum."
+    },
+    {
+        "id": 12,
+        "question": "Mild puerperal infection usually starts between which days after delivery?",
+        "options": [
+            "First to second day",
+            "Seventh to tenth day",
+            "Second week",
+            "Third to sixth day"
+        ],
+        "correct": 3,
+        "rationale": "Mild infection usually starts between the third and sixth day after delivery."
+    },
+    {
+        "id": 13,
+        "question": "Which is a classical sign of mild puerperal infection?",
+        "options": [
+            "Absent bowel sounds",
+            "Abdominal distension",
+            "Continuous rigors",
+            "Fundal height not falling"
+        ],
+        "correct": 3,
+        "rationale": "Classical signs of mild infection are pyrexia 38°C or more, pulse 100-120/minute, fundal height not falling, darker offensive lochia and a tender uterus."
+    },
+    {
+        "id": 14,
+        "question": "Parametritis usually occurs in which period?",
+        "options": [
+            "First day",
+            "Third day",
+            "Second week",
+            "Sixth week"
+        ],
+        "correct": 2,
+        "rationale": "Parametritis usually occurs in the second week and presents with fever, malaise, pelvic pain, heavy red lochia and tenderness."
+    },
+    {
+        "id": 15,
+        "question": "Parametritis results from spread of infection from a cervical laceration into which structure?",
+        "options": [
+            "Pelvic peritoneum",
+            "Cardinal ligament connective tissue",
+            "Fallopian tube",
+            "Endometrium"
+        ],
+        "correct": 1,
+        "rationale": "Infection spreads from the cervical laceration into the connective tissue of the cardinal ligament, leading to pelvic cellulitis."
+    },
+    {
+        "id": 16,
+        "question": "Which finding characterizes septicemia in puerperal sepsis?",
+        "options": [
+            "Rigors with no localizing signs",
+            "Abdominal distension",
+            "Absent bowel sounds",
+            "Darker offensive lochia"
+        ],
+        "correct": 0,
+        "rationale": "Septicemia is characterized by rigors with continuous high fever, and the woman is very ill with no localizing signs."
+    },
+    {
+        "id": 17,
+        "question": "Which organism is a virulent cause of severe puerperal infection?",
+        "options": [
+            "Hemolytic streptococcus group A",
+            "Escherichia coli",
+            "Lactobacilli",
+            "Candida"
+        ],
+        "correct": 0,
+        "rationale": "Virulent organisms such as hemolytic streptococcus group A cause severe infection that may spread to the peritoneal cavity or blood stream."
+    },
+    {
+        "id": 18,
+        "question": "In severe cases of puerperal sepsis, I.V. penicillin G is given every how many hours?",
+        "options": [
+            "Six hours",
+            "Eight hours",
+            "Twelve hours",
+            "Four hours"
+        ],
+        "correct": 3,
+        "rationale": "Severe cases receive penicillin G (2-4 mega units) every four hours I.V. plus cefoxitin and metronidazole."
+    },
+    {
+        "id": 19,
+        "question": "Which position is used in nursing management of puerperal sepsis to promote drainage?",
+        "options": [
+            "Supine",
+            "Trendelenburg",
+            "High-Fowler's",
+            "Left lateral"
+        ],
+        "correct": 2,
+        "rationale": "The nurse positions the woman in high-Fowler's position to promote drainage."
+    },
+    {
+        "id": 20,
+        "question": "Vital signs of a woman with puerperal sepsis are assessed how often?",
+        "options": [
+            "Every 15 minutes",
+            "Every 2-4 hours",
+            "Every 8 hours",
+            "Every 12 hours"
+        ],
+        "correct": 1,
+        "rationale": "The nurse assesses vital signs every 2-4 hrs."
+    },
+    {
+        "id": 21,
+        "question": "Septic shock is suspected when tachycardia exceeds how many beats per minute?",
+        "options": [
+            "90",
+            "120",
+            "100",
+            "140"
+        ],
+        "correct": 1,
+        "rationale": "Signs of septic shock include tachycardia more than 120 b/minute, hypotension, tachypnea and decreased urine output."
+    },
+    {
+        "id": 22,
+        "question": "Prevention of endogenous infection before vaginal examination includes washing the vulva and perineum with which antiseptic?",
+        "options": [
+            "Chlorhexidine",
+            "Hydrogen peroxide",
+            "Plain alcohol",
+            "Normal saline"
+        ],
+        "correct": 0,
+        "rationale": "The vulva and perineal areas are washed with an effective antiseptic (chlorhexidine) before any vaginal examination."
+    }
+];
+
+        // --- 2. SHUFFLE & RENDER LOGIC (DO NOT EDIT) ---
+        const quizData = rawQuizData.map(q => {
+            const opts = q.options.map((text, i) => ({ text, isCorrect: i === q.correct }));
+            for (let i = opts.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [opts[i], opts[j]] = [opts[j], opts[i]];
+            }
+            return { ...q, options: opts.map(o => o.text), correct: opts.findIndex(o => o.isCorrect) };
+        });
+
+        const container = document.getElementById('quiz-container');
+        let score = 0;
+        let answeredCount = 0;
+
+        function renderQuiz() {
+            document.getElementById('total-display').innerText = `/ ${quizData.length}`;
+            container.innerHTML = quizData.map((q, index) => {
+                return `
+                <div class="card bg-purple-100 rounded-xl p-6 mb-6 border border-purple-300 shadow-sm">
+                    <div class="flex justify-between items-center mb-4 border-b border-purple-200 pb-3">
+                        <span class="bg-purple-700 text-white text-xs font-bold px-3 py-1 rounded-full">Question ${index + 1}</span>
+                        ${q.options.length === 2 ? '<span class="bg-fuchsia-700 text-white text-xs font-bold px-2 py-1 rounded-md">True/False</span>' : ''}
+                    </div>
+                    <h3 class="text-purple-950 font-bold mb-6 text-lg leading-relaxed font-cairo" style="direction: ltr; text-align: left;">${q.question}</h3>
+                    <div class="grid gap-3 ${q.options.length === 2 ? 'grid-cols-2' : ''}">
+                        ${q.options.map((opt, i) => `<button onclick="checkAnswer(${index}, ${i})" class="option-btn option-btn-${index} w-full text-left px-5 py-4 rounded-xl border border-purple-300 hover:bg-purple-200 hover:border-purple-500 focus:outline-none flex items-center justify-between group bg-purple-50"><span class="font-medium text-purple-900 group-hover:text-purple-950 font-sans">${opt}</span></button>`).join('')}
+                    </div>
+                    <div id="feedback-${index}" class="hidden-content mt-6 rounded-xl p-5 border animate-fade-in text-left">
+                        <p class="text-sm leading-relaxed"><strong>Rationale:</strong> ${q.rationale}</p>
+                    </div>
+                </div>`;
+            }).join('');
+        }
+
+        window.checkAnswer = function(qIndex, optIndex) {
+            const q = quizData[qIndex];
+            const feedback = document.getElementById(`feedback-${qIndex}`);
+            const btns = document.querySelectorAll(`.option-btn-${qIndex}`);
+            if (!feedback.classList.contains('hidden-content')) return;
+            feedback.classList.remove('hidden-content');
+            btns.forEach((btn, i) => {
+                btn.disabled = true;
+                if (i === q.correct) {
+                    btn.classList.add('correct-answer');
+                    btn.innerHTML += '<i class="fas fa-check float-right"></i>';
+                } else if (i === optIndex) {
+                    btn.classList.add('wrong-answer');
+                    btn.innerHTML += '<i class="fas fa-times float-right"></i>';
+                } else {
+                    btn.classList.add('opacity-50');
+                }
+            });
+            if (optIndex === q.correct) {
+                score++;
+                feedback.classList.add('correct-answer');
+            } else {
+                feedback.classList.add('wrong-answer');
+            }
+            answeredCount++;
+            if (answeredCount === quizData.length) {
+                document.getElementById('result-summary').classList.remove('hidden-content');
+                document.getElementById('score-display').innerText = score;
+                document.getElementById('score-message').innerText = (score / quizData.length * 100) >= 50 ? "Good Job!" : "Keep Studying";
+                setTimeout(() => window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' }), 500);
+            }
+        };
+
+        renderQuiz();
+    </script>
+</body>
+</html>

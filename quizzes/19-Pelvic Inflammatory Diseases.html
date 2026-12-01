@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quiz</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&family=Noto+Sans:wght@400;600;700&display=swap');
+        body { font-family: 'Noto Sans', 'Cairo', sans-serif; background-color: #ddd6fe; }
+        .card { transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); }
+        .card:hover { transform: translateY(-4px); box-shadow: 0 12px 20px -5px rgba(109, 40, 217, 0.15); }
+        .correct-answer { background-color: #dcfce7 !important; border-color: #22c55e !important; color: #15803d !important; }
+        .wrong-answer { background-color: #fee2e2 !important; border-color: #ef4444 !important; color: #b91c1c !important; }
+        .hidden-content { display: none; }
+        .option-btn { transition: all 0.2s; }
+        .option-btn:disabled { cursor: default; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+        .animate-fade-in { animation: fadeIn 0.3s ease-out forwards; }
+    </style>
+</head>
+<body class="pb-12 bg-violet-200">
+    <div class="max-w-3xl mx-auto px-4 py-8">
+        <div class="bg-purple-100 rounded-2xl shadow-md p-8 mb-8 text-center border-t-4 border-purple-700 relative overflow-hidden">
+            <div class="absolute top-0 right-0 p-4 opacity-10"><i class="fas fa-user-md text-8xl text-purple-800"></i></div>
+
+            <h1 class="text-3xl font-bold text-purple-950 mb-2 font-cairo text-center" dir="auto">Pelvic Inflammatory Diseases</h1>
+
+            <div class="flex items-center justify-center gap-2 text-purple-900 font-semibold bg-purple-300/60 w-fit mx-auto px-4 py-1 rounded-full text-sm">
+                <i class="fas fa-check-circle"></i> "تم صنع هذا الامتحان بواسطة عبدالحليم رزق"
+            </div>
+        </div>
+        <div id="quiz-container"></div>
+        <div id="result-summary" class="hidden-content bg-purple-100 rounded-2xl shadow-lg p-8 text-center mt-8 border border-purple-300">
+            <h2 class="text-2xl font-bold text-purple-950">Exam Completed</h2>
+            <div class="mt-4 text-4xl font-bold text-purple-700 mb-2">
+                <span id="score-display">0</span> <span class="text-xl text-purple-500" id="total-display"></span>
+            </div>
+            <p id="score-message" class="text-purple-800 mb-6"></p>
+            <button onclick="location.reload()" class="bg-purple-700 text-white px-8 py-3 rounded-xl hover:bg-purple-800 transition shadow-lg hover:shadow-purple-300">
+                <i class="fas fa-redo mr-2"></i> Restart Exam
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // --- 1. QUESTIONS ARRAY (28 QUESTIONS) ---
+        const rawQuizData = [
+    {
+        "id": 1,
+        "question": "Which route is the common route of infection in PID?",
+        "options": [
+            "Ascending through the vagina",
+            "Descending from the intestine",
+            "Blood stream spread",
+            "Lymphatic spread"
+        ],
+        "correct": 0,
+        "rationale": "The common route is ascending infection through the vagina, cervix and uterus."
+    },
+    {
+        "id": 2,
+        "question": "Which organism is the most common etiological cause of PID?",
+        "options": [
+            "Neisseria gonorrhoeae",
+            "Staphylococcus",
+            "Streptococcus",
+            "Chlamydia trachomatis"
+        ],
+        "correct": 3,
+        "rationale": "The most common etiological cause of PID is Chlamydia trachomatis."
+    },
+    {
+        "id": 3,
+        "question": "What is the acidic pH of the vagina that protects against infection?",
+        "options": [
+            "3.5",
+            "5.5",
+            "4.5",
+            "6.5"
+        ],
+        "correct": 2,
+        "rationale": "Vaginal defenses include acidic pH 4.5, stratified squamous epithelium with no glands, and normal Lactobacilli flora."
+    },
+    {
+        "id": 4,
+        "question": "Which natural defense protects the cervix against infection?",
+        "options": [
+            "Vaginal acidity",
+            "Cervical mucus plug",
+            "Hymen",
+            "Tubal cilia"
+        ],
+        "correct": 1,
+        "rationale": "The cervical mucus plug is the natural defense of the cervix."
+    },
+    {
+        "id": 5,
+        "question": "Which natural defense belongs to the fallopian tube?",
+        "options": [
+            "Cervical mucus plug",
+            "Movement of cilia",
+            "Vaginal acidity",
+            "Menstrual shedding"
+        ],
+        "correct": 1,
+        "rationale": "Fallopian tube defenses are the narrow interstitial parts, movement of cilia and tubal motility."
+    },
+    {
+        "id": 6,
+        "question": "PID commonly affects women of reproductive age under which age?",
+        "options": [
+            "25 years",
+            "15 years",
+            "35 years",
+            "45 years"
+        ],
+        "correct": 0,
+        "rationale": "PID commonly affects women of reproductive age under 25 years and is rare after 35 years."
+    },
+    {
+        "id": 7,
+        "question": "The risk of PID with an IUD is mainly related to what?",
+        "options": [
+            "The device itself",
+            "The removal procedure",
+            "The string length",
+            "The insertion procedure"
+        ],
+        "correct": 3,
+        "rationale": "Use of IUDs increases the risk of PID mainly with the insertion procedure rather than the IUD itself."
+    },
+    {
+        "id": 8,
+        "question": "PID infection descending from the intestinal tract may occur in which condition?",
+        "options": [
+            "Mastitis",
+            "Cystitis",
+            "Appendicitis",
+            "Tonsillitis"
+        ],
+        "correct": 2,
+        "rationale": "Infection of the tubes and ovaries can occur in appendicitis and pelvic peritonitis."
+    },
+    {
+        "id": 9,
+        "question": "Acute vulvitis usually occurs together with which condition?",
+        "options": [
+            "Cervicitis",
+            "Endometritis",
+            "Vaginitis",
+            "Salpingitis"
+        ],
+        "correct": 2,
+        "rationale": "Acute vulvitis usually occurs with vaginitis; the vulva is swollen and red with pruritus and burning sensation."
+    },
+    {
+        "id": 10,
+        "question": "Which treatment is given locally and systemically for senile vulvitis?",
+        "options": [
+            "Acyclovir",
+            "Estrogen",
+            "Antihistamine",
+            "Probiotics"
+        ],
+        "correct": 1,
+        "rationale": "In cases of senile vulvitis, estrogen is usually given locally and systemically."
+    },
+    {
+        "id": 11,
+        "question": "Trichomonas is which type of primary cause of vaginitis?",
+        "options": [
+            "Parasitic",
+            "Fungal",
+            "Bacterial",
+            "Viral"
+        ],
+        "correct": 0,
+        "rationale": "Primary vaginitis may be fungal such as Candida, parasitic such as Trichomonas, bacterial such as gonorrhea, or viral such as HPV."
+    },
+    {
+        "id": 12,
+        "question": "Which treatment is used for atrophic vaginitis in postmenopausal women?",
+        "options": [
+            "Probiotics",
+            "Antiviral medication",
+            "Cryosurgery",
+            "Topical estrogen"
+        ],
+        "correct": 3,
+        "rationale": "Topical estrogen is given for atrophic vaginitis in postmenopausal women."
+    },
+    {
+        "id": 13,
+        "question": "Speculum examination in acute cervicitis shows what?",
+        "options": [
+            "Hypertrophied cervix",
+            "Cervical erosion",
+            "Cervical polyp",
+            "Purulent exudate from the external os"
+        ],
+        "correct": 3,
+        "rationale": "Speculum examination shows a red, congested, swollen cervix with purulent exudate coming from the external os."
+    },
+    {
+        "id": 14,
+        "question": "Infertility in chronic cervicitis is due to what?",
+        "options": [
+            "Blocked fallopian tubes",
+            "Absence of ovulation",
+            "Hostility of cervical mucus to sperm",
+            "Uterine adhesions"
+        ],
+        "correct": 2,
+        "rationale": "Chronic cervicitis causes infertility due to hostility of the cervical mucus to sperm."
+    },
+    {
+        "id": 15,
+        "question": "Which agent does cryosurgery use to destroy cervical tissue?",
+        "options": [
+            "Silver nitrate",
+            "Liquid nitrogen",
+            "Diathermy current",
+            "Laser beam"
+        ],
+        "correct": 1,
+        "rationale": "Cryosurgery destroys the cervical tissue by freezing using liquid nitrogen or carbon dioxide."
+    },
+    {
+        "id": 16,
+        "question": "Cervical erosion is also referred to as what?",
+        "options": [
+            "Cervical ectropion",
+            "Cervical dysplasia",
+            "Cervical polyp",
+            "Nabothian cyst"
+        ],
+        "correct": 0,
+        "rationale": "Cervical erosion is also referred to as cervical ectropion, with no actual loss of tissue."
+    },
+    {
+        "id": 17,
+        "question": "Which is the most common form of endometritis?",
+        "options": [
+            "Postpartum endometritis",
+            "Post-abortion endometritis",
+            "IUD-related endometritis",
+            "Autoimmune endometritis"
+        ],
+        "correct": 0,
+        "rationale": "Postpartum endometritis is the most common form, particularly after cesarean section, prolonged labor or premature rupture of membranes."
+    },
+    {
+        "id": 18,
+        "question": "Dilation and curettage in endometritis is used to remove what?",
+        "options": [
+            "Fallopian tube adhesions",
+            "Ovarian abscess",
+            "Cervical erosion",
+            "Retained products of conception"
+        ],
+        "correct": 3,
+        "rationale": "D&C is used to remove abnormal tissue or retained products of conception."
+    },
+    {
+        "id": 19,
+        "question": "Pus accumulation in the fallopian tube is called what?",
+        "options": [
+            "Hydrosalpinx",
+            "Hematosalpinx",
+            "Pyosalpinx",
+            "Salpingocele"
+        ],
+        "correct": 2,
+        "rationale": "Acute suppurative salpingitis leads to pus accumulation (pyosalpinx), while serous fluid in catarrhal salpingitis forms a hydrosalpinx."
+    },
+    {
+        "id": 20,
+        "question": "Which surgical procedure is removal of one or both fallopian tubes?",
+        "options": [
+            "Salpingostomy",
+            "Salpingectomy",
+            "Adhesiolysis",
+            "Oophorectomy"
+        ],
+        "correct": 1,
+        "rationale": "Salpingectomy is removal of one or both fallopian tubes; salpingostomy creates an opening to drain an abscess."
+    },
+    {
+        "id": 21,
+        "question": "Which infection is listed among the causes of oophoritis?",
+        "options": [
+            "Rubella",
+            "Mumps",
+            "Measles",
+            "Influenza"
+        ],
+        "correct": 1,
+        "rationale": "Oophoritis may be caused by infections such as mumps, tuberculosis, chlamydia or gonorrhea."
+    },
+    {
+        "id": 22,
+        "question": "What is the most common cause of primary parametritis?",
+        "options": [
+            "Cervical laceration during childbirth",
+            "Broad ligament cyst infection",
+            "Infected fibromyoma",
+            "Appendicitis"
+        ],
+        "correct": 0,
+        "rationale": "The most common cause of primary parametritis is laceration of the cervix during childbirth."
+    },
+    {
+        "id": 23,
+        "question": "In pelvic peritonitis, inflammatory exudate tends to accumulate in which place?",
+        "options": [
+            "Vesicouterine pouch",
+            "Subphrenic space",
+            "Paracolic gutter",
+            "Douglas pouch"
+        ],
+        "correct": 3,
+        "rationale": "The inflammatory peritoneal exudate tends to accumulate in the Douglas pouch."
+    },
+    {
+        "id": 24,
+        "question": "Laparotomy is essential in PID when which condition develops?",
+        "options": [
+            "Acute cervicitis",
+            "Vulvitis",
+            "Generalized peritonitis",
+            "Cervical erosion"
+        ],
+        "correct": 2,
+        "rationale": "Laparotomy is essential in cases of development of generalized peritonitis."
+    },
+    {
+        "id": 25,
+        "question": "A pregnancy test is done in suspected PID to rule out what?",
+        "options": [
+            "Missed abortion",
+            "Hydatidiform mole",
+            "Ectopic pregnancy",
+            "Threatened abortion"
+        ],
+        "correct": 2,
+        "rationale": "The pregnancy test is done to rule out ectopic pregnancy."
+    },
+    {
+        "id": 26,
+        "question": "Which procedure aspirates peritoneal fluid for culture and sensitivity?",
+        "options": [
+            "Laparoscopy",
+            "Culdocentesis",
+            "Hysteroscopy",
+            "Hysterosalpingography"
+        ],
+        "correct": 1,
+        "rationale": "Culdocentesis is aspiration of peritoneal fluid for culture and sensitivity."
+    },
+    {
+        "id": 27,
+        "question": "The first gynecological visit should occur between which ages?",
+        "options": [
+            "13 and 15 years",
+            "9 and 11 years",
+            "16 and 18 years",
+            "21 and 25 years"
+        ],
+        "correct": 0,
+        "rationale": "The first gynecological visit should occur between 13 and 15 years, then annually at age 21 years or earlier if sexually active."
+    },
+    {
+        "id": 28,
+        "question": "Pads or tampons should not be worn longer than how many hours?",
+        "options": [
+            "8 hours",
+            "10 hours",
+            "12 hours",
+            "6 hours"
+        ],
+        "correct": 3,
+        "rationale": "Do not wear pads or tampons longer than 6 hours."
+    }
+];
+
+        // --- 2. SHUFFLE & RENDER LOGIC (DO NOT EDIT) ---
+        const quizData = rawQuizData.map(q => {
+            const opts = q.options.map((text, i) => ({ text, isCorrect: i === q.correct }));
+            for (let i = opts.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [opts[i], opts[j]] = [opts[j], opts[i]];
+            }
+            return { ...q, options: opts.map(o => o.text), correct: opts.findIndex(o => o.isCorrect) };
+        });
+
+        const container = document.getElementById('quiz-container');
+        let score = 0;
+        let answeredCount = 0;
+
+        function renderQuiz() {
+            document.getElementById('total-display').innerText = `/ ${quizData.length}`;
+            container.innerHTML = quizData.map((q, index) => {
+                return `
+                <div class="card bg-purple-100 rounded-xl p-6 mb-6 border border-purple-300 shadow-sm">
+                    <div class="flex justify-between items-center mb-4 border-b border-purple-200 pb-3">
+                        <span class="bg-purple-700 text-white text-xs font-bold px-3 py-1 rounded-full">Question ${index + 1}</span>
+                        ${q.options.length === 2 ? '<span class="bg-fuchsia-700 text-white text-xs font-bold px-2 py-1 rounded-md">True/False</span>' : ''}
+                    </div>
+                    <h3 class="text-purple-950 font-bold mb-6 text-lg leading-relaxed font-cairo" style="direction: ltr; text-align: left;">${q.question}</h3>
+                    <div class="grid gap-3 ${q.options.length === 2 ? 'grid-cols-2' : ''}">
+                        ${q.options.map((opt, i) => `<button onclick="checkAnswer(${index}, ${i})" class="option-btn option-btn-${index} w-full text-left px-5 py-4 rounded-xl border border-purple-300 hover:bg-purple-200 hover:border-purple-500 focus:outline-none flex items-center justify-between group bg-purple-50"><span class="font-medium text-purple-900 group-hover:text-purple-950 font-sans">${opt}</span></button>`).join('')}
+                    </div>
+                    <div id="feedback-${index}" class="hidden-content mt-6 rounded-xl p-5 border animate-fade-in text-left">
+                        <p class="text-sm leading-relaxed"><strong>Rationale:</strong> ${q.rationale}</p>
+                    </div>
+                </div>`;
+            }).join('');
+        }
+
+        window.checkAnswer = function(qIndex, optIndex) {
+            const q = quizData[qIndex];
+            const feedback = document.getElementById(`feedback-${qIndex}`);
+            const btns = document.querySelectorAll(`.option-btn-${qIndex}`);
+            if (!feedback.classList.contains('hidden-content')) return;
+            feedback.classList.remove('hidden-content');
+            btns.forEach((btn, i) => {
+                btn.disabled = true;
+                if (i === q.correct) {
+                    btn.classList.add('correct-answer');
+                    btn.innerHTML += '<i class="fas fa-check float-right"></i>';
+                } else if (i === optIndex) {
+                    btn.classList.add('wrong-answer');
+                    btn.innerHTML += '<i class="fas fa-times float-right"></i>';
+                } else {
+                    btn.classList.add('opacity-50');
+                }
+            });
+            if (optIndex === q.correct) {
+                score++;
+                feedback.classList.add('correct-answer');
+            } else {
+                feedback.classList.add('wrong-answer');
+            }
+            answeredCount++;
+            if (answeredCount === quizData.length) {
+                document.getElementById('result-summary').classList.remove('hidden-content');
+                document.getElementById('score-display').innerText = score;
+                document.getElementById('score-message').innerText = (score / quizData.length * 100) >= 50 ? "Good Job!" : "Keep Studying";
+                setTimeout(() => window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' }), 500);
+            }
+        };
+
+        renderQuiz();
+    </script>
+</body>
+</html>
