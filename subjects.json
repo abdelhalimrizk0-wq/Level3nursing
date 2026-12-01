@@ -86,6 +86,21 @@
         "name": "Bleeding In Pregnancy",
         "file": "quizzes/Bleeding In Pregnancy.html",
         "questions": 0
+      },
+      {
+        "name": "14-Puerperal Sepsis",
+        "file": "quizzes/14-Puerperal Sepsis.html",
+        "questions": 0
+      },
+      {
+        "name": "17-Female Genital Cutting",
+        "file": "quizzes/17-Female Genital Cutting.html",
+        "questions": 0
+      },
+      {
+        "name": "19-Pelvic Inflammatory Diseases",
+        "file": "quizzes/19-Pelvic Inflammatory Diseases.html",
+        "questions": 0
       }
     ]
   },
