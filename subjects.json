@@ -512,7 +512,48 @@
     "emoji": "🧠",
     "color": "#8b5cf6",
     "department": "pediatrics",
-    "lectures": []
+    "lectures": [
+      {
+        "name": "1- Sigmund Freud's Psychoanalytic Theory of Personality",
+        "file": "quizzes/1- Sigmund Freud's Psychoanalytic Theory of Personality.html",
+        "questions": 0
+      },
+      {
+        "name": "2- Erikson's Psychosocial Theory",
+        "file": "quizzes/2- Erikson's Psychosocial Theory.html",
+        "questions": 0
+      },
+      {
+        "name": "3- Cognitive Development",
+        "file": "quizzes/3- Cognitive Development.html",
+        "questions": 0
+      },
+      {
+        "name": "4- Attachment Theory",
+        "file": "quizzes/4- Attachment Theory.html",
+        "questions": 0
+      },
+      {
+        "name": "5- Kohlberg's Theory of Moral Development",
+        "file": "quizzes/5- Kohlberg's Theory of Moral Development.html",
+        "questions": 0
+      },
+      {
+        "name": "6- Fowler's Theory of Spiritual Development",
+        "file": "quizzes/6- Fowler's Theory of Spiritual Development.html",
+        "questions": 0
+      },
+      {
+        "name": "7- Behaviorism and B. F. Skinner's Theory of Operant Conditioning",
+        "file": "quizzes/7- Behaviorism and B. F. Skinner's Theory of Operant Conditioning.html",
+        "questions": 0
+      },
+      {
+        "name": "8- Emotional Development",
+        "file": "quizzes/8- Emotional Development.html",
+        "questions": 0
+      }
+    ]
   },
   {
     "id": "health-promotion-peds",
