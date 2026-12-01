@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quiz</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&family=Noto+Sans:wght@400;600;700&display=swap');
+        body { font-family: 'Noto Sans', 'Cairo', sans-serif; background-color: #ddd6fe; }
+        .card { transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); }
+        .card:hover { transform: translateY(-4px); box-shadow: 0 12px 20px -5px rgba(109, 40, 217, 0.15); }
+        .correct-answer { background-color: #dcfce7 !important; border-color: #22c55e !important; color: #15803d !important; }
+        .wrong-answer { background-color: #fee2e2 !important; border-color: #ef4444 !important; color: #b91c1c !important; }
+        .hidden-content { display: none; }
+        .option-btn { transition: all 0.2s; }
+        .option-btn:disabled { cursor: default; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+        .animate-fade-in { animation: fadeIn 0.3s ease-out forwards; }
+    </style>
+</head>
+<body class="pb-12 bg-violet-200">
+    <div class="max-w-3xl mx-auto px-4 py-8">
+        <div class="bg-purple-100 rounded-2xl shadow-md p-8 mb-8 text-center border-t-4 border-purple-700 relative overflow-hidden">
+            <div class="absolute top-0 right-0 p-4 opacity-10"><i class="fas fa-user-md text-8xl text-purple-800"></i></div>
+
+            <h1 class="text-3xl font-bold text-purple-950 mb-2 font-cairo text-center" dir="auto">Neonatal Respiratory Distress</h1>
+
+            <div class="flex items-center justify-center gap-2 text-purple-900 font-semibold bg-purple-300/60 w-fit mx-auto px-4 py-1 rounded-full text-sm">
+                <i class="fas fa-check-circle"></i> "تم صنع هذا الامتحان بواسطة عبدالحليم رزق"
+            </div>
+        </div>
+        <div id="quiz-container"></div>
+        <div id="result-summary" class="hidden-content bg-purple-100 rounded-2xl shadow-lg p-8 text-center mt-8 border border-purple-300">
+            <h2 class="text-2xl font-bold text-purple-950">Exam Completed</h2>
+            <div class="mt-4 text-4xl font-bold text-purple-700 mb-2">
+                <span id="score-display">0</span> <span class="text-xl text-purple-500" id="total-display"></span>
+            </div>
+            <p id="score-message" class="text-purple-800 mb-6"></p>
+            <button onclick="location.reload()" class="bg-purple-700 text-white px-8 py-3 rounded-xl hover:bg-purple-800 transition shadow-lg hover:shadow-purple-300">
+                <i class="fas fa-redo mr-2"></i> Restart Exam
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // --- 1. QUESTIONS ARRAY (GENERATE EXACTLY 38 QUESTIONS HERE) ---
+        const rawQuizData = [
+            {"id": 1, "question": "What usually happens at the first feed in an unrecognized esophageal atresia?", "options": ["Coughing, choking and cyanosis", "Refusal and calm sleep", "Vomiting of bile stained fluid", "Gross abdominal distension"], "correct": 0, "rationale": "If signs go unnoticed the first feed is almost always accompanied by coughing, choking and cyanosis."},
+            {"id": 2, "question": "True or False: Right-sided or central Morgagni hernia is less common than Bochdalek hernia.", "options": ["True", "False"], "correct": 0, "rationale": "Morgagni hernia is right-sided or central and less common."},
+            {"id": 3, "question": "At what head elevation is the infant with esophageal atresia positioned preoperatively?", "options": ["90°", "0 to 10°", "60 to 75°", "30 to 45°"], "correct": 3, "rationale": "The infant's head should be elevated 30 to 45° to reduce reflux."},
+            {"id": 4, "question": "Which sign is typical in a newborn with esophageal atresia?", "options": ["Absent cry", "Excessive frothy drooling", "Projectile vomiting", "Bile stained vomiting"], "correct": 1, "rationale": "Symptoms include excessive drooling with copious, fine, white, frothy bubbles of mucus in the mouth and sometimes the nose."},
+            {"id": 5, "question": "True or False: Bochdalek hernia is slightly more common in girls.", "options": ["True", "False"], "correct": 1, "rationale": "Bochdalek hernia is slightly more common in boys."},
+            {"id": 6, "question": "Which 2 conditions are the common surgical causes of neonatal respiratory distress in this lecture?", "options": ["Esophageal atresia and imperforate anus", "Diaphragmatic hernia and gastroschisis", "Esophageal atresia with TEF and diaphragmatic hernia", "Choanal atresia and cleft palate"], "correct": 2, "rationale": "The lecture names esophageal atresia with tracheoesophageal fistula and congenital diaphragmatic hernia as the 2 common surgical causes."},
+            {"id": 7, "question": "During which weeks of embryonic development is the esophagus and trachea separation believed to fail?", "options": ["8th to 10th week", "12th to 14th week", "4th to 6th week", "1st to 3rd week"], "correct": 2, "rationale": "It results from failure of separation of the esophagus and trachea during the 4th to 6th week."},
+            {"id": 8, "question": "Which is a late complication of esophageal atresia repair?", "options": ["Pneumothorax", "Anastomotic leakage", "Pulmonary atelectasis", "Tracheomalacia"], "correct": 3, "rationale": "Late complications include stricture, GER, tracheomalacia and disordered peristalsis; pneumothorax and leakage are early."},
+            {"id": 9, "question": "Why is a smaller caliber tube NOT used to diagnose esophageal atresia?", "options": ["It cannot be seen on x-ray", "It may enter the trachea", "It may curl and falsely suggest continuity", "It may perforate the esophagus"], "correct": 2, "rationale": "A smaller tube may curl up in the upper esophageal segment, giving a false impression of esophageal continuity."},
+            {"id": 10, "question": "What preoperative position is used for a baby with congenital diaphragmatic hernia?", "options": ["Prone head down", "Semi-Fowler's", "Supine flat", "Trendelenburg"], "correct": 1, "rationale": "The position is semi-Fowler's with the head and chest elevated."},
+            {"id": 11, "question": "After esophageal atresia repair, when is oral feeding usually started once the surgeon confirms healing?", "options": ["After 5 to 7 days", "After 14 days", "Immediately", "After 1 to 2 days"], "correct": 0, "rationale": "Do not feed orally until the surgeon confirms healing, usually after 5 to 7 days."},
+            {"id": 12, "question": "What is a tracheoesophageal fistula?", "options": ["A blind pouch of the upper esophagus", "A hole in the left diaphragm", "A narrowing of the lower esophagus", "An abnormal passage between esophagus and trachea"], "correct": 3, "rationale": "TEF is an abnormal passage between the esophagus and the trachea."},
+            {"id": 13, "question": "In esophageal atresia, what happens to the upper part of the esophagus?", "options": ["It joins the trachea", "It joins the stomach", "It forms a stricture", "It ends in a blind pouch"], "correct": 3, "rationale": "In EA the upper part of the esophagus ends in a blind pouch and is not connected to the stomach."},
+            {"id": 14, "question": "What is done immediately after birth in the staged operation for esophageal atresia?", "options": ["Left cervical esophagostomy and gastrostomy", "Gastric tube replacement", "Fistula ligation only", "Right thoracotomy and colon replacement"], "correct": 0, "rationale": "The first stage is left cervical esophagostomy and feeding gastrostomy immediately after birth."},
+            {"id": 15, "question": "True or False: Type E esophageal atresia is the most common Gross type.", "options": ["True", "False"], "correct": 1, "rationale": "Type C is the most common at 85 %; Type E accounts for about 4 %."},
+            {"id": 16, "question": "True or False: Oral feeding is allowed in a newborn with suspected diaphragmatic hernia before the diagnosis is confirmed.", "options": ["True", "False"], "correct": 1, "rationale": "The quick review states that there is no oral feeding until the diagnosis is confirmed; preoperative care is NPO."},
+            {"id": 17, "question": "Why is a nasogastric tube inserted with continuous suction in diaphragmatic hernia?", "options": ["To prevent distension", "To measure acidity", "To start feeding", "To give oxygen"], "correct": 0, "rationale": "A nasogastric tube with continuous suction prevents distension of the bowel in the chest."},
+            {"id": 18, "question": "Which structures are used to replace the esophageal gap in the staged operation?", "options": ["Small bowel loop or liver", "Skin graft or rib bone", "Stomach wall or spleen", "Colon segment or gastric tube"], "correct": 3, "rationale": "The gap is replaced by an isolated vascularized segment of colon or by a gastric tube."},
+            {"id": 19, "question": "Which hernia is the most common type of congenital diaphragmatic hernia?", "options": ["Femoral hernia", "Hiatal hernia", "Bochdalek hernia", "Morgagni hernia"], "correct": 2, "rationale": "Bochdalek hernia is the most common type, left-sided, about 90 % of cases."},
+            {"id": 20, "question": "What should the nurse do if a newborn coughs, chokes or turns blue during feeding?", "options": ["Stop feeding immediately", "Give plain water", "Continue feeding slowly", "Burp the baby gently"], "correct": 0, "rationale": "The nursing alert says to stop feeding immediately if the newborn starts coughing, choking or turning blue."},
+            {"id": 21, "question": "The esophagus and trachea originate from which embryonic structure?", "options": ["Neural tube", "Primitive foregut", "Primitive midgut", "Primitive hindgut"], "correct": 1, "rationale": "Both the esophagus and trachea originate from the primitive foregut, and EA with TEF is thought to be a separation defect."},
+            {"id": 22, "question": "Which abdominal finding is typical of congenital diaphragmatic hernia?", "options": ["Scaphoid abdomen", "Visible peristalsis", "Abdominal wall defect", "Distended abdomen"], "correct": 0, "rationale": "The abdomen is scaphoid, flat or sunken, because the organs have moved into the chest."},
+            {"id": 23, "question": "Which anomaly is part of the associated anomalies of esophageal atresia?", "options": ["Inguinal hernia sac", "Hypospadias disorder", "Cleft lip and palate", "Anorectal malformations"], "correct": 3, "rationale": "Associated anomalies include vertebral defects, anorectal malformations, cardiovascular defects, renal anomalies and limb deformities."},
+            {"id": 24, "question": "True or False: Symptoms of diaphragmatic hernia worsen when the baby cries or swallows air.", "options": ["True", "False"], "correct": 0, "rationale": "The note states that symptoms worsen when the baby cries or swallows air."},
+            {"id": 25, "question": "Which is an early complication of esophageal atresia repair?", "options": ["Anastomotic stricture", "Anastomotic leakage", "Reflux disease", "Tracheomalacia"], "correct": 1, "rationale": "Early complications include pneumothorax, anastomotic leakage, recurrence of the fistula and atelectasis or infection; stricture is late."},
+            {"id": 26, "question": "Up to what percentage of CDH infants have a multiple malformation syndrome?", "options": ["25 %", "90 %", "40 %", "10 %"], "correct": 2, "rationale": "CDH can occur as part of a multiple malformation syndrome in up to 40 % of infants."},
+            {"id": 27, "question": "Which condition is an indication for delayed surgical repair of esophageal atresia?", "options": ["Pneumonia, sepsis or heart anomaly", "PaO2 above 60 mm Hg", "Gap under 2.5 cm only", "Full term healthy baby"], "correct": 0, "rationale": "Delayed surgery is indicated with pneumonia, sepsis or cardiac malformation, severe prematurity, or a gap over 2.5 cm."},
+            {"id": 28, "question": "What is the approximate percentage of esophageal atresia patients with associated anomalies?", "options": ["25 %", "5 %", "75 %", "50 %"], "correct": 0, "rationale": "These anomalies may occur in 25 % of all patients with esophageal atresia."},
+            {"id": 29, "question": "Which minimum arterial PaO2 in room air is required for immediate primary repair?", "options": ["Above 80 mm Hg", "Above 40 mm Hg", "Above 100 mm Hg", "Above 60 mm Hg"], "correct": 3, "rationale": "Primary repair requires arterial PaO2 above 60 mm Hg in room air."},
+            {"id": 30, "question": "What is the gap size between esophageal pouches for immediate primary repair?", "options": ["More than 4 cm", "Less than 2.5 cm", "More than 2.5 cm", "More than 3 cm"], "correct": 1, "rationale": "Immediate primary repair requires a gap of less than 2.5 cm between the proximal and distal pouch."},
+            {"id": 31, "question": "In Gross classification, which type is pure esophageal atresia without fistula?", "options": ["Type C", "Type B", "Type A", "Type D"], "correct": 2, "rationale": "Gross Type A is esophageal atresia without fistula, about 10 %."},
+            {"id": 32, "question": "True or False: Esophageal atresia and tracheoesophageal fistula usually occur together.", "options": ["True", "False"], "correct": 0, "rationale": "The book states that usually both defects occur together, preventing normal swallowing and allowing food or saliva to enter the lungs."},
+            {"id": 33, "question": "Which therapy is part of the stabilization of congenital diaphragmatic hernia?", "options": ["Gastrostomy", "ECMO", "Bronchoscopy", "Esophagostomy"], "correct": 1, "rationale": "Stabilization includes mechanical ventilation, nitric oxide, surfactant and ECMO."},
+            {"id": 34, "question": "In Gross classification, which type is the H-type fistula without esophageal atresia?", "options": ["Type C", "Type E", "Type F", "Type D"], "correct": 1, "rationale": "Type E is TEF without esophageal atresia or H-type fistula, about 4 %."},
+            {"id": 35, "question": "Which postoperative sign needs reporting after diaphragmatic hernia repair?", "options": ["Sleepiness after feeding", "Sudden distress and cyanosis", "Passage of gas", "Mild thirst"], "correct": 1, "rationale": "Monitor for signs of pneumothorax, such as sudden distress and cyanosis."},
+            {"id": 36, "question": "Which chest X-ray finding is typical of congenital diaphragmatic hernia?", "options": ["Heart in a normal position", "Bowel loops with air in chest", "Gas filling the whole abdomen", "Double bubble in abdomen"], "correct": 1, "rationale": "The X-ray shows air-filled bowel loops in the chest, absence of gas in the abdomen and the heart shifted to the opposite side."},
+            {"id": 37, "question": "In Gross classification, which type is esophageal atresia with distal TEF?", "options": ["Type E", "Type B", "Type A", "Type C"], "correct": 3, "rationale": "Gross Type C is esophageal atresia with distal TEF, accounting for 85 %."},
+            {"id": 38, "question": "True or False: In diaphragmatic hernia the heart sounds are shifted to the opposite side.", "options": ["True", "False"], "correct": 0, "rationale": "Mediastinal shift moves heart sounds to the opposite side."}
+        ];
+
+        // --- 2. SHUFFLE & RENDER LOGIC (DO NOT EDIT) ---
+        const quizData = rawQuizData.map(q => {
+            const opts = q.options.map((text, i) => ({ text, isCorrect: i === q.correct }));
+            for (let i = opts.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [opts[i], opts[j]] = [opts[j], opts[i]];
+            }
+            return { ...q, options: opts.map(o => o.text), correct: opts.findIndex(o => o.isCorrect) };
+        });
+
+        const container = document.getElementById('quiz-container');
+        let score = 0;
+        let answeredCount = 0;
+function renderQuiz() {
+            document.getElementById('total-display').innerText = `/ ${quizData.length}`;
+            container.innerHTML = quizData.map((q, index) => {
+                return `
+                <div class="card bg-purple-100 rounded-xl p-6 mb-6 border border-purple-300 shadow-sm">
+                    <div class="flex justify-between items-center mb-4 border-b border-purple-200 pb-3">
+                        <span class="bg-purple-700 text-white text-xs font-bold px-3 py-1 rounded-full">Question ${index + 1}</span>
+                        ${q.options.length === 2 ? '<span class="bg-fuchsia-700 text-white text-xs font-bold px-2 py-1 rounded-md">True/False</span>' : ''}
+                    </div>
+                    <h3 class="text-purple-950 font-bold mb-6 text-lg leading-relaxed font-cairo" style="direction: ltr; text-align: left;">${q.question}</h3>
+                    <div class="grid gap-3 ${q.options.length === 2 ? 'grid-cols-2' : ''}">
+                        ${q.options.map((opt, i) => `<button onclick="checkAnswer(${index}, ${i})" class="option-btn option-btn-${index} w-full text-left px-5 py-4 rounded-xl border border-purple-300 hover:bg-purple-200 hover:border-purple-500 focus:outline-none flex items-center justify-between group bg-purple-50"><span class="font-medium text-purple-900 group-hover:text-purple-950 font-sans">${opt}</span></button>`).join('')}
+                    </div>
+                    <div id="feedback-${index}" class="hidden-content mt-6 rounded-xl p-5 border animate-fade-in text-left">
+                        <p class="text-sm leading-relaxed"><strong>Rationale:</strong> ${q.rationale}</p>
+                    </div>
+                </div>`;
+            }).join('');
+        }
+
+        window.checkAnswer = function(qIndex, optIndex) {
+            const q = quizData[qIndex];
+            const feedback = document.getElementById(`feedback-${qIndex}`);
+            const btns = document.querySelectorAll(`.option-btn-${qIndex}`);
+            if (!feedback.classList.contains('hidden-content')) return;
+            feedback.classList.remove('hidden-content');
+            btns.forEach((btn, i) => {
+                btn.disabled = true;
+                if (i === q.correct) {
+                    btn.classList.add('correct-answer');
+                    btn.innerHTML += '<i class="fas fa-check float-right"></i>';
+                } else if (i === optIndex) {
+                    btn.classList.add('wrong-answer');
+                    btn.innerHTML += '<i class="fas fa-times float-right"></i>';
+                } else {
+                    btn.classList.add('opacity-50');
+                }
+            });
+            if (optIndex === q.correct) {
+                score++;
+                feedback.classList.add('correct-answer');
+            } else {
+                feedback.classList.add('wrong-answer');
+            }
+            answeredCount++;
+            if (answeredCount === quizData.length) {
+                document.getElementById('result-summary').classList.remove('hidden-content');
+                document.getElementById('score-display').innerText = score;
+                document.getElementById('score-message').innerText = (score / quizData.length * 100) >= 50 ? "Good Job!" : "Keep Studying";
+                setTimeout(() => window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' }), 500);
+            }
+        };
+
+        renderQuiz();
+    </script>
+</body>
+</html>
