@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quiz</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&family=Noto+Sans:wght@400;600;700&display=swap');
+        body { font-family: 'Noto Sans', 'Cairo', sans-serif; background-color: #ddd6fe; }
+        .card { transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); }
+        .card:hover { transform: translateY(-4px); box-shadow: 0 12px 20px -5px rgba(109, 40, 217, 0.15); }
+        .correct-answer { background-color: #dcfce7 !important; border-color: #22c55e !important; color: #15803d !important; }
+        .wrong-answer { background-color: #fee2e2 !important; border-color: #ef4444 !important; color: #b91c1c !important; }
+        .hidden-content { display: none; }
+        .option-btn { transition: all 0.2s; }
+        .option-btn:disabled { cursor: default; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+        .animate-fade-in { animation: fadeIn 0.3s ease-out forwards; }
+    </style>
+</head>
+<body class="pb-12 bg-violet-200">
+    <div class="max-w-3xl mx-auto px-4 py-8">
+        <div class="bg-purple-100 rounded-2xl shadow-md p-8 mb-8 text-center border-t-4 border-purple-700 relative overflow-hidden">
+            <div class="absolute top-0 right-0 p-4 opacity-10"><i class="fas fa-user-md text-8xl text-purple-800"></i></div>
+
+            <h1 class="text-3xl font-bold text-purple-950 mb-2 font-cairo text-center" dir="auto">Emotional Development</h1>
+
+            <div class="flex items-center justify-center gap-2 text-purple-900 font-semibold bg-purple-300/60 w-fit mx-auto px-4 py-1 rounded-full text-sm">
+                <i class="fas fa-check-circle"></i> "تم صنع هذا الامتحان بواسطة عبدالحليم رزق"
+            </div>
+        </div>
+        <div id="quiz-container"></div>
+        <div id="result-summary" class="hidden-content bg-purple-100 rounded-2xl shadow-lg p-8 text-center mt-8 border border-purple-300">
+            <h2 class="text-2xl font-bold text-purple-950">Exam Completed</h2>
+            <div class="mt-4 text-4xl font-bold text-purple-700 mb-2">
+                <span id="score-display">0</span> <span class="text-xl text-purple-500" id="total-display"></span>
+            </div>
+            <p id="score-message" class="text-purple-800 mb-6"></p>
+            <button onclick="location.reload()" class="bg-purple-700 text-white px-8 py-3 rounded-xl hover:bg-purple-800 transition shadow-lg hover:shadow-purple-300">
+                <i class="fas fa-redo mr-2"></i> Restart Exam
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // --- 1. QUESTIONS ARRAY (GENERATE EXACTLY 33 QUESTIONS HERE) ---
+        const rawQuizData = [
+            {"id": 1, "question": "A child wants to escape or avoid the procedure. Which component is this?", "options": ["Motivational", "Motor or expressive", "Physiological", "Cognitive appraisal"], "correct": 0, "rationale": "The motivational component is the tendency to act in response to the situation, preparing for action."},
+            {"id": 2, "question": "Which separation is likely to cause more anxiety?", "options": ["Unpredictable separation such as hospital entry", "Brief separation with a known caregiver", "Separation in a familiar environment", "Predictable separation with a familiar caregiver"], "correct": 0, "rationale": "Predictable separations in a familiar environment show less anxiety, whereas unpredictable separations, such as hospital entry, are different."},
+            {"id": 3, "question": "Which parental strategy helps with stranger anxiety?", "options": ["Rush introductions to unfamiliar people", "Force the child to be held", "Avoid forcing interaction with strangers", "Remain absent during introductions"], "correct": 2, "rationale": "Children should not be forced to interact with or be held by unfamiliar people, as this may increase anxiety."},
+            {"id": 4, "question": "When does separation anxiety begin and peak?", "options": ["Begins at 12 years and peaks at 16 years", "Begins at 8 to 9 months and peaks at 12 to 16 months", "Begins at 2 years and peaks at 5 years", "Begins at birth and peaks at 6 months"], "correct": 1, "rationale": "Separation anxiety begins at about 8 or 9 months and peaks between 12 and 16 months."},
+            {"id": 5, "question": "In which stage does the child cry and refuse care from substitutes?", "options": ["Protest", "Despair", "Detachment", "Acceptance"], "correct": 0, "rationale": "Protest is the initial reaction when the infant cries and refuses to be cared for by substitutes."},
+            {"id": 6, "question": "Which factor influences stranger anxiety?", "options": ["Child's gender only", "Presence of the mother", "Child's weight", "Child's birth order"], "correct": 1, "rationale": "Factors include the stranger's behavior and nature, the mother's presence, the distance from the stranger, and familiarity with the setting."},
+            {"id": 7, "question": "What happens during middle childhood, ages 6 to 12?", "options": ["Transition from parent-dependent to autonomous emotion management", "Complete dependence on parents for regulation", "First appearance of social smiling", "Emotional development stops completely"], "correct": 0, "rationale": "Middle childhood is a critical stage where children consolidate emotional skills and transition to autonomous emotion management."},
+            {"id": 8, "question": "Which are the three stages of prolonged separation?", "options": ["Protest, despair, and detachment", "Denial, anger, and acceptance", "Trust, doubt, and guilt", "Crying, hiding, and refusing"], "correct": 0, "rationale": "The reaction to prolonged separation goes through protest, despair, and detachment."},
+            {"id": 9, "question": "Stranger anxiety is a normal developmental response.", "options": ["True", "False"], "correct": 0, "rationale": "Stranger anxiety is a normal response, and parents should respect the child's pace."},
+            {"id": 10, "question": "Which feature is typical of adolescent emotional development?", "options": ["Complete dependence on parents", "Lack of any personal identity", "Greater importance of peer relationships", "Reduced sensitivity to social evaluation"], "correct": 2, "rationale": "Adolescents place greater importance on peer relationships and develop identity, independence, and sensitivity to social evaluation."},
+            {"id": 11, "question": "Emotion theories have always identified emotion with feelings alone.", "options": ["True", "False"], "correct": 1, "rationale": "Early theories identified emotion with feelings alone but later incorporated cognition, action tendencies, physiological responses, and behavior."},
+            {"id": 12, "question": "A child sees a syringe and interprets it as threatening. Which component is this?", "options": ["Subjective feeling", "Motivational", "Cognitive appraisal", "Physiological"], "correct": 2, "rationale": "The cognitive appraisal component is the evaluation of whether an event is relevant and significant."},
+            {"id": 13, "question": "Crying, screaming, or clinging to the mother belong to which component?", "options": ["Physiological", "Motivational", "Motor or expressive", "Cognitive appraisal"], "correct": 2, "rationale": "The motor or expressive component is facial, vocal, and bodily expression of the emotional state."},
+            {"id": 14, "question": "Which developmental feature appears at 7 to 12 months?", "options": ["Stranger anxiety", "Self-conscious emotions", "Sibling rivalry", "Verbal labeling of emotions"], "correct": 0, "rationale": "At 7 to 12 months infants show stranger anxiety and may show separation anxiety."},
+            {"id": 15, "question": "Which approach is recommended for toddler tantrums?", "options": ["Give long detailed explanations", "Avoid interpreting tantrums simply as bad behavior", "Punish every tantrum immediately", "Offer many open choices at once"], "correct": 1, "rationale": "Parents should avoid interpreting tantrums simply as bad behavior and should offer two simple choices, use short explanations, and use play and distraction."},
+            {"id": 16, "question": "Which stage involves losing the original attachment and emotional distance from the attachment figure?", "options": ["Protest", "Anxiety", "Despair", "Detachment"], "correct": 3, "rationale": "Detachment is losing the original attachment, with the child emotionally distant even if the caregiver returns."},
+            {"id": 17, "question": "Which parental strategy eases separation anxiety?", "options": ["Long emotional goodbyes at the door", "Brief, confident goodbye with a consistent routine", "Leaving the child without any notice", "Giving no advance information"], "correct": 1, "rationale": "A consistent separation routine with a brief, confident goodbye helps children form reasonable expectations about separation and reunion."},
+            {"id": 18, "question": "Young children first understand negative emotions before positive emotions.", "options": ["True", "False"], "correct": 1, "rationale": "Young children first understand positive emotions and then gradually learn negative emotions."},
+            {"id": 19, "question": "By what age do most children progressively recover from separation anxiety?", "options": ["6 to 7 years", "4 to 5 years", "10 to 12 years", "1 to 2 years"], "correct": 1, "rationale": "Most children are expected to progressively recover by ages 4 to 5 years without intervention."},
+            {"id": 20, "question": "What is stranger anxiety?", "options": ["Fear of animals in early childhood", "Fear of being alone at night", "Normative fear of unfamiliar adults in the first year", "Fear of separation from siblings"], "correct": 2, "rationale": "Stranger anxiety is a normative developmental fear of unfamiliar adults that emerges in the first year."},
+            {"id": 21, "question": "Parents should minimize unnecessary separation from infants.", "options": ["True", "False"], "correct": 0, "rationale": "The parent's role in infancy includes minimizing unnecessary separation and responding to cues."},
+            {"id": 22, "question": "Separation anxiety usually peaks in adolescence.", "options": ["True", "False"], "correct": 1, "rationale": "Separation anxiety peaks between 12 and 16 months and naturally diminishes."},
+            {"id": 23, "question": "Toddlers experience less fear of strangers than infants at 8 to 12 months.", "options": ["True", "False"], "correct": 0, "rationale": "The toddler period is characterized by less fear of strangers, while strong attachment and separation anxiety continue."},
+            {"id": 24, "question": "Parents' own anxiety when leaving can strengthen children's emotional responses.", "options": ["True", "False"], "correct": 0, "rationale": "Caregivers should model calm behavior, since parents' anxiety can indirectly strengthen children's responses."},
+            {"id": 25, "question": "How is emotional regulation defined?", "options": ["Ability to recognize, evaluate, modify, and manage emotions", "Avoiding all emotional expression", "Reacting immediately to every feeling", "Suppressing emotions completely at all times"], "correct": 0, "rationale": "Emotional regulation is the ability to recognize, evaluate, modify, and manage emotions in a personally and socially acceptable way."},
+            {"id": 26, "question": "What is the purpose of transitional objects?", "options": ["Distract the child from all learning", "Reduce the need for any routine", "Provide emotional stability in a new environment", "Replace the caregiver permanently"], "correct": 2, "rationale": "Transitional objects from home, such as familiar toys, provide emotional stability and help the child feel secure."},
+            {"id": 27, "question": "At what age do self-conscious emotions such as embarrassment, empathy, pride, and shame become evident?", "options": ["Birth to 3 months", "4 to 6 months", "15 to 24 months", "6 to 12 years"], "correct": 2, "rationale": "Self-conscious emotions become evident around 15 to 24 months, once children can mentally represent themselves."},
+            {"id": 28, "question": "Between which ages can children describe multiple or ambivalent emotions?", "options": ["4 to 5 years", "9 to 12 years", "2 to 3 years", "Birth to 1 year"], "correct": 0, "rationale": "Between ages 4 and 5 children can perceive and describe multiple or ambivalent emotions."},
+            {"id": 29, "question": "Which behavior is typical of toddlers?", "options": ["Negativism with frequent use of no", "Complete ability to regulate emotions", "Strong fear of strangers", "Stable and lasting self-concept"], "correct": 0, "rationale": "Toddlers show negativism, temper tantrums, increasing anger expression in the struggle for autonomy, and limited emotional regulation."},
+            {"id": 30, "question": "Which parent action helps emotional development in middle and late childhood?", "options": ["Modeling emotion regulation", "Punishing emotional displays", "Using inconsistent rules", "Dismissing emotions"], "correct": 0, "rationale": "Children learn by observing parents' emotional displays and regulation strategies, so parents should model regulation."},
+            {"id": 31, "question": "A 9-year-old often praised for helping classmates may develop which self-concept?", "options": ["I always make mistakes", "I am capable, responsible, and helpful", "I am unwanted by others", "I am not good at things"], "correct": 1, "rationale": "Repeated positive feedback leads to pride and confidence, contributing to a positive self-concept."},
+            {"id": 32, "question": "When are negative reactions to strangers common?", "options": ["In adolescence", "In the first half year", "At 4 to 5 years", "By 8 or 9 months"], "correct": 3, "rationale": "Negative reactions are rare in the first half year and common by 8 or 9 months."},
+            {"id": 33, "question": "How is emotion defined in simple terms?", "options": ["A complex psychological and physiological response to stimuli", "A purely conscious feeling of pleasure", "A learned habit pattern of reactions", "A reflex action without any cognition"], "correct": 0, "rationale": "In simple terms, emotion is a complex psychological and physiological response to internal or external stimuli that enables adaptation to the environment."}
+        ];
+
+        // --- 2. SHUFFLE & RENDER LOGIC (DO NOT EDIT) ---
+        const quizData = rawQuizData.map(q => {
+            const opts = q.options.map((text, i) => ({ text, isCorrect: i === q.correct }));
+            for (let i = opts.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [opts[i], opts[j]] = [opts[j], opts[i]];
+            }
+            return { ...q, options: opts.map(o => o.text), correct: opts.findIndex(o => o.isCorrect) };
+        });
+
+        const container = document.getElementById('quiz-container');
+        let score = 0;
+        let answeredCount = 0;
+
+        function renderQuiz() {
+            document.getElementById('total-display').innerText = `/ ${quizData.length}`;
+            container.innerHTML = quizData.map((q, index) => {
+                return `
+                <div class="card bg-purple-100 rounded-xl p-6 mb-6 border border-purple-300 shadow-sm">
+                    <div class="flex justify-between items-center mb-4 border-b border-purple-200 pb-3">
+                        <span class="bg-purple-700 text-white text-xs font-bold px-3 py-1 rounded-full">Question ${index + 1}</span>
+                        ${q.options.length === 2 ? '<span class="bg-fuchsia-700 text-white text-xs font-bold px-2 py-1 rounded-md">True/False</span>' : ''}
+                    </div>
+                    <h3 class="text-purple-950 font-bold mb-6 text-lg leading-relaxed font-cairo" style="direction: ltr; text-align: left;">${q.question}</h3>
+                    <div class="grid gap-3 ${q.options.length === 2 ? 'grid-cols-2' : ''}">
+                        ${q.options.map((opt, i) => `<button onclick="checkAnswer(${index}, ${i})" class="option-btn option-btn-${index} w-full text-left px-5 py-4 rounded-xl border border-purple-300 hover:bg-purple-200 hover:border-purple-500 focus:outline-none flex items-center justify-between group bg-purple-50"><span class="font-medium text-purple-900 group-hover:text-purple-950 font-sans">${opt}</span></button>`).join('')}
+                    </div>
+                    <div id="feedback-${index}" class="hidden-content mt-6 rounded-xl p-5 border animate-fade-in text-left">
+                        <p class="text-sm leading-relaxed"><strong>Rationale:</strong> ${q.rationale}</p>
+                    </div>
+                </div>`;
+            }).join('');
+        }
+
+        window.checkAnswer = function(qIndex, optIndex) {
+            const q = quizData[qIndex];
+            const feedback = document.getElementById(`feedback-${qIndex}`);
+            const btns = document.querySelectorAll(`.option-btn-${qIndex}`);
+            if (!feedback.classList.contains('hidden-content')) return;
+            feedback.classList.remove('hidden-content');
+            btns.forEach((btn, i) => {
+                btn.disabled = true;
+                if (i === q.correct) {
+                    btn.classList.add('correct-answer');
+                    btn.innerHTML += '<i class="fas fa-check float-right"></i>';
+                } else if (i === optIndex) {
+                    btn.classList.add('wrong-answer');
+                    btn.innerHTML += '<i class="fas fa-times float-right"></i>';
+                } else {
+                    btn.classList.add('opacity-50');
+                }
+            });
+            if (optIndex === q.correct) {
+                score++;
+                feedback.classList.add('correct-answer');
+            } else {
+                feedback.classList.add('wrong-answer');
+            }
+            answeredCount++;
+            if (answeredCount === quizData.length) {
+                document.getElementById('result-summary').classList.remove('hidden-content');
+                document.getElementById('score-display').innerText = score;
+                document.getElementById('score-message').innerText = (score / quizData.length * 100) >= 50 ? "Good Job!" : "Keep Studying";
+                setTimeout(() => window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' }), 500);
+            }
+        };
+
+        renderQuiz();
+    </script>
+</body>
+</html>
