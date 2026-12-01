@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quiz</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&family=Noto+Sans:wght@400;600;700&display=swap');
+        body { font-family: 'Noto Sans', 'Cairo', sans-serif; background-color: #ddd6fe; }
+        .card { transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); }
+        .card:hover { transform: translateY(-4px); box-shadow: 0 12px 20px -5px rgba(109, 40, 217, 0.15); }
+        .correct-answer { background-color: #dcfce7 !important; border-color: #22c55e !important; color: #15803d !important; }
+        .wrong-answer { background-color: #fee2e2 !important; border-color: #ef4444 !important; color: #b91c1c !important; }
+        .hidden-content { display: none; }
+        .option-btn { transition: all 0.2s; }
+        .option-btn:disabled { cursor: default; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+        .animate-fade-in { animation: fadeIn 0.3s ease-out forwards; }
+    </style>
+</head>
+<body class="pb-12 bg-violet-200">
+    <div class="max-w-3xl mx-auto px-4 py-8">
+        <div class="bg-purple-100 rounded-2xl shadow-md p-8 mb-8 text-center border-t-4 border-purple-700 relative overflow-hidden">
+            <div class="absolute top-0 right-0 p-4 opacity-10"><i class="fas fa-user-md text-8xl text-purple-800"></i></div>
+
+            <h1 class="text-3xl font-bold text-purple-950 mb-2 font-cairo text-center" dir="auto">Face and Neck Anomalies</h1>
+
+            <div class="flex items-center justify-center gap-2 text-purple-900 font-semibold bg-purple-300/60 w-fit mx-auto px-4 py-1 rounded-full text-sm">
+                <i class="fas fa-check-circle"></i> "تم صنع هذا الامتحان بواسطة عبدالحليم رزق"
+            </div>
+        </div>
+        <div id="quiz-container"></div>
+        <div id="result-summary" class="hidden-content bg-purple-100 rounded-2xl shadow-lg p-8 text-center mt-8 border border-purple-300">
+            <h2 class="text-2xl font-bold text-purple-950">Exam Completed</h2>
+            <div class="mt-4 text-4xl font-bold text-purple-700 mb-2">
+                <span id="score-display">0</span> <span class="text-xl text-purple-500" id="total-display"></span>
+            </div>
+            <p id="score-message" class="text-purple-800 mb-6"></p>
+            <button onclick="location.reload()" class="bg-purple-700 text-white px-8 py-3 rounded-xl hover:bg-purple-800 transition shadow-lg hover:shadow-purple-300">
+                <i class="fas fa-redo mr-2"></i> Restart Exam
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // --- 1. QUESTIONS ARRAY (GENERATE EXACTLY 78 QUESTIONS HERE) ---
+        const rawQuizData = [
+            {"id": 1, "question": "The most severe form of cleft lip separates the philtrum and premaxilla from the rest of the maxillary arch. What is it called?", "options": ["Unilateral incomplete cleft lip", "Isolated soft palate cleft", "Bilateral cleft lip and alveolus", "Cleft of the uvula only"], "correct": 2, "rationale": "The most severe form is bilateral cleft lip and alveolus, which separates the philtrum of the upper lip and premaxilla from the rest of the maxillary arch."},
+            {"id": 2, "question": "Which sign suggests airway compromise from a lymphangioma?", "options": ["Cough and wheeze", "Stridor and cyanosis", "Drooling and rash", "Hoarseness and fever"], "correct": 1, "rationale": "Noisy breathing, stridor and cyanosis are symptoms of potentially life-threatening airway compromise."},
+            {"id": 3, "question": "At what age is cleft palate repair performed?", "options": ["10 weeks", "3 to 6 months", "2 to 3 years", "9 to 12 months"], "correct": 3, "rationale": "Cleft palate repair is done at 9 to 12 months of age."},
+            {"id": 4, "question": "What is the treatment of a small ranula?", "options": ["Marsupialization", "Sclerotherapy", "Embolization", "Sistrunk procedure"], "correct": 0, "rationale": "Small ranulas are treated by marsupialization; large ones by surgical excision or laser removal."},
+            {"id": 5, "question": "What is the clinical course of an infantile hemangioma?", "options": ["Early growth then spontaneous involution", "Early involution then late growth", "Slow growth then stable size", "Constant size throughout childhood"], "correct": 0, "rationale": "It has a characteristic course of early proliferation followed by spontaneous involution."},
+            {"id": 6, "question": "What is the treatment of a branchial cleft cyst?", "options": ["Complete excision with the tract", "Sclerotherapy injection alone", "Marsupialization of the cyst", "Observation until school age"], "correct": 0, "rationale": "Treatment is complete surgical excision of the cyst and any associated tract or sinus using a stepladder incision."},
+            {"id": 7, "question": "The secondary palate is located between which 2 landmarks?", "options": ["Piriform and maxilla bone", "Incisive foramen and uvula", "Hyoid bone and thyroid gland", "Philtrum and incisive foramen"], "correct": 1, "rationale": "The secondary palate comprises the anatomic structures between the incisive foramen and the uvula."},
+            {"id": 8, "question": "Which 2 sites are common for extension of lymphatic malformations?", "options": ["Mediastinum and axilla", "Liver and spleen", "Orbit and scalp bone", "Groin and thigh bone"], "correct": 0, "rationale": "The mediastinum and axilla are common sites of extension of lymphangiomas."},
+            {"id": 9, "question": "Which description fits a cystic hygroma?", "options": ["Red, raised and shrinking", "Hard, painful and pulsatile", "Soft, compressible and multiloculated", "Firm, fixed and unilocular"], "correct": 2, "rationale": "A cystic hygroma is soft, fluctuant, compressible and often multiloculated."},
+            {"id": 10, "question": "Which feeding sign is typical of cleft palate?", "options": ["Gagging with every sip of water", "Projectile vomiting of bile", "Nasal reflux of milk", "Regurgitation through the ear"], "correct": 2, "rationale": "Communication between the oral and nasal cavities results in nasal reflux during feeds."},
+            {"id": 11, "question": "What is the most common form of lymphangioma?", "options": ["Plunging ranula", "Capillary lymphangioma", "Cavernous lymphangioma", "Cystic hygroma"], "correct": 3, "rationale": "Cystic hygromas are the most common form of lymphangioma, and 75 % occur in the neck."},
+            {"id": 12, "question": "True or False: A ranula is a bluish soft swelling under the tongue.", "options": ["True", "False"], "correct": 0, "rationale": "The features of a ranula are a bluish, soft swelling under the tongue that may interfere with swallowing or speech."},
+            {"id": 13, "question": "Which type of second branchial cleft cyst is the commonest?", "options": ["Type IV", "Type II", "Type III", "Type I"], "correct": 1, "rationale": "Type II is the commonest type, occurring deep to the sternocleidomastoid and lateral to the carotid space."},
+            {"id": 14, "question": "Orofacial clefts result from which mechanism?", "options": ["Failure of obliteration of a duct", "Failure of fusion of facial processes", "Obstruction of the sublingual duct", "Sequestration of lymphatic channels"], "correct": 1, "rationale": "Orofacial clefts result from failure of fusion of facial processes during embryonic development."},
+            {"id": 15, "question": "True or False: Cleft lip is more common in females than in males.", "options": ["True", "False"], "correct": 1, "rationale": "Cleft lip is more common in males; isolated cleft palate is more common in females."},
+            {"id": 16, "question": "Which treatments are used for a vascular malformation?", "options": ["Methylene blue and excision", "Marsupialization or Sistrunk only", "Sclerotherapy, embolization or surgery", "Observation, steroid or laser only"], "correct": 2, "rationale": "Vascular malformation: sclerotherapy, embolization or surgery."},
+            {"id": 17, "question": "True or False: Infantile hemangiomas are benign vascular neoplasms.", "options": ["True", "False"], "correct": 0, "rationale": "Infantile hemangiomas are benign vascular neoplasms with early proliferation followed by spontaneous involution."},
+            {"id": 18, "question": "A cleft involving only the soft palate is classified as which of the following?", "options": ["Complete cleft of the secondary palate", "Incomplete cleft of the secondary palate", "Complete cleft of the primary palate", "Incomplete cleft of the primary palate"], "correct": 1, "rationale": "A cleft that involves only the soft palate, and not the hard palate or alveolus, is an incomplete cleft of the secondary palate."},
+            {"id": 19, "question": "True or False: A second branchial cleft cyst is the commonest branchial cyst.", "options": ["True", "False"], "correct": 0, "rationale": "The book states that the second branchial cleft cyst is the commonest branchial cyst."},
+            {"id": 20, "question": "True or False: A thyroglossal duct cyst moves with tongue protrusion.", "options": ["True", "False"], "correct": 0, "rationale": "A thyroglossal duct cyst characteristically moves upward with swallowing and with tongue protrusion."},
+            {"id": 21, "question": "Why is the thyroid gland palpated in a child with a midline neck cyst?", "options": ["To exclude a plunging ranula", "To detect a branchial fistula", "To confirm normal thyroid function", "To measure the cyst size"], "correct": 2, "rationale": "Confirming a normally functioning thyroid gland is important, so always palpate the thyroid during examination."},
+            {"id": 22, "question": "Which lesion is blue, soft, compressible and persists and grows with the child?", "options": ["Hemangioma", "Ranula", "Thyroglossal cyst", "Vascular malformation"], "correct": 3, "rationale": "A vascular malformation is a blue, soft, compressible swelling that persists and grows with the child."},
+            {"id": 23, "question": "Which of the following is a feeding strategy for an infant with cleft palate?", "options": ["Feeding quickly to reduce fatigue", "Prone positioning with a regular teat", "Lying flat with a regular bottle", "Upright positioning with specialized bottles"], "correct": 3, "rationale": "Feeding strategies include upright positioning, specialized bottles and palatal obturators."},
+            {"id": 24, "question": "True or False: In a baby with cleft palate, a regular bottle is acceptable if the baby is held upright.", "options": ["True", "False"], "correct": 1, "rationale": "Never use a regular bottle for a newborn with cleft palate; use special feeding devices."},
+            {"id": 25, "question": "What is the approximate frequency of cleft lip with palate among orofacial clefts?", "options": ["65 %", "15 %", "45 %", "40 %"], "correct": 2, "rationale": "Distribution: cleft lip alone about 15 %, cleft lip with palate about 45 %, isolated cleft palate about 40 %."},
+            {"id": 26, "question": "According to the rule of 10s, what is the minimum hemoglobin for cleft lip repair?", "options": ["14 g/dL", "12 g/dL", "10 g/dL", "8 g/dL"], "correct": 2, "rationale": "Cleft lip repair follows the rule of 10s: 10 weeks, 10 pounds and Hb of at least 10 g/dL."},
+            {"id": 27, "question": "True or False: Cleft lip with palate is the most common distribution of orofacial clefts.", "options": ["True", "False"], "correct": 0, "rationale": "Cleft lip with palate is about 45 %, versus about 40 % for isolated cleft palate and 15 % for cleft lip alone."},
+            {"id": 28, "question": "Which lesion is a cystic lesion of the floor of the mouth?", "options": ["Thyroglossal duct cyst", "Hemangioma", "Ranula", "Cystic hygroma"], "correct": 2, "rationale": "A ranula represents a cystic lesion of the floor of the mouth."},
+            {"id": 29, "question": "Which finding is the key clinical clue of a thyroglossal duct cyst?", "options": ["Lies along the anterior border of the sternocleidomastoid", "Is blue under the tongue", "Moves upward with swallowing and tongue protrusion", "Transilluminates and is multiloculated"], "correct": 2, "rationale": "A thyroglossal duct cyst moves upward with swallowing and characteristically with tongue protrusion."},
+            {"id": 30, "question": "Which techniques are mentioned for surgical repair of cleft lip?", "options": ["Sistrunk and Millard repair", "Millard and Fisher subunit repair", "Haberman and Sistrunk repair", "Fisher and stepladder repair"], "correct": 1, "rationale": "The conclusion mentions techniques like Millard's and Fisher's subunit repair."},
+            {"id": 31, "question": "Which type of ranula extends into the submandibular space through a mylohyoid defect?", "options": ["Plunging ranula", "Cavernous ranula", "Simple ranula", "Capillary ranula"], "correct": 0, "rationale": "A plunging or diving ranula extends posteriorly into the submandibular space or through a mylohyoid defect."},
+            {"id": 32, "question": "True or False: A cystic hygroma may transilluminate.", "options": ["True", "False"], "correct": 0, "rationale": "The lymphatic malformation is described as soft, compressible, often multiloculated, and it may transilluminate."},
+            {"id": 33, "question": "Where is the thyroglossal duct cyst most commonly located relative to the hyoid bone?", "options": ["At the level of the hyoid bone", "In a suprahyoid location", "Lateral to the hyoid bone", "Below the hyoid bone"], "correct": 3, "rationale": "Location: below the hyoid 25-65 %, at the level of the hyoid 15-50 %, suprahyoid 20-25 %."},
+            {"id": 34, "question": "True or False: A cystic hygroma is firm and non-compressible.", "options": ["True", "False"], "correct": 1, "rationale": "A cystic hygroma is soft, fluctuant and compressible."},
+            {"id": 35, "question": "What is the initial imaging investigation for a thyroglossal duct cyst?", "options": ["Plain x-ray", "MRI", "CT scan", "Ultrasound"], "correct": 3, "rationale": "Ultrasound is usually the initial imaging; it shows the cystic lesion and confirms the presence and location of the thyroid gland."},
+            {"id": 36, "question": "Which type of orofacial cleft is more common in females?", "options": ["Cleft lip with palate", "Isolated cleft palate", "Cleft lip alone", "Bilateral cleft lip"], "correct": 1, "rationale": "Isolated cleft palate is more common in females; cleft lip is more common in males."},
+            {"id": 37, "question": "What must be followed during surgical repair of cleft lip?", "options": ["Closure of the palate first", "Avoidance of the nasal tip", "Speed of closure", "Symmetry of the face"], "correct": 3, "rationale": "The book states that symmetry of the face should be followed during surgical repair of cleft lip."},
+            {"id": 38, "question": "True or False: A hemangioma is present at birth and persists for life.", "options": ["True", "False"], "correct": 1, "rationale": "A hemangioma appears after birth and shrinks with age; a vascular malformation is present at birth and persists."},
+            {"id": 39, "question": "Which condition is more common in males?", "options": ["Thyroglossal duct cyst", "Isolated cleft palate", "Cleft lip", "Cystic hygroma"], "correct": 2, "rationale": "The book states that cleft lip is more common in males, while isolated cleft palate is more common in females."},
+            {"id": 40, "question": "An isolated cleft involving the hard and soft palate without the alveolar ridge is classified as which of the following?", "options": ["Incomplete cleft of the secondary palate", "Complete cleft of the secondary palate", "Incomplete cleft of the primary palate", "Complete cleft of the primary palate"], "correct": 1, "rationale": "Isolated cleft palate involving both hard and soft palate, without affecting the alveolar ridge, is a complete cleft of the secondary palate."},
+            {"id": 41, "question": "The Sistrunk procedure removes the cyst together with what?", "options": ["The whole thyroid gland", "Central hyoid bone and the tract", "The sternocleidomastoid muscle", "The sublingual gland duct"], "correct": 1, "rationale": "Sistrunk procedure: excision of the cyst together with the central portion of the hyoid bone and the associated tract."},
+            {"id": 42, "question": "Which treatment shrinks a cystic hygroma by inducing fibrosis?", "options": ["Marsupialization", "Sistrunk procedure", "Sclerotherapy", "Stepladder incision"], "correct": 2, "rationale": "Injection therapy sclerotherapy shrinks the cyst, induces fibrosis and may facilitate later surgical excision."},
+            {"id": 43, "question": "Which procedure is the treatment of a thyroglossal duct cyst?", "options": ["Stepladder incision", "Sistrunk procedure", "Marsupialization", "Sclerotherapy"], "correct": 1, "rationale": "The Sistrunk procedure excises the cyst with the central portion of the hyoid bone and the associated tract."},
+            {"id": 44, "question": "Cleft palate results in a communication between which cavities?", "options": ["Oral and thoracic cavities", "Oral and nasal cavities", "Nasal and cranial cavities", "Nasal and orbital cavities"], "correct": 1, "rationale": "Cleft palate is a developmental defect in the hard palate that results in a communication between the oral and nasal cavities, causing nasal reflux during feeds."},
+            {"id": 45, "question": "True or False: A branchial cleft cyst is usually found in the midline of the neck.", "options": ["True", "False"], "correct": 1, "rationale": "A branchial cleft cyst is a lateral neck lesion, classically along the anterior border of the sternocleidomastoid."},
+            {"id": 46, "question": "How is cleft palate diagnosed after birth?", "options": ["Barium swallow test", "Thyroid scan study", "Examination of the neonate", "Chest x-ray film"], "correct": 2, "rationale": "After birth, cleft palate is easily diagnosed on examination of the neonate."},
+            {"id": 47, "question": "According to the rule of 10s, at what age is cleft lip repair performed?", "options": ["10 days", "10 years", "10 weeks", "10 months"], "correct": 2, "rationale": "The rule of 10s states 10 weeks of age, 10 pounds weight and Hb of at least 10 g/dL."},
+            {"id": 48, "question": "Which neck cyst typically presents in the midline around or just below the hyoid bone?", "options": ["Cystic hygroma", "Branchial cleft cyst", "Plunging ranula", "Thyroglossal duct cyst"], "correct": 3, "rationale": "The thyroglossal duct cyst is a midline lesion usually around or just below the hyoid bone."},
+            {"id": 49, "question": "Which imaging is particularly useful for defining the extent of a cystic hygroma?", "options": ["Barium study", "Plain x-ray", "MRI", "Nuclear scan"], "correct": 2, "rationale": "MRI is very important to delineate the anatomy and preserve vital vessels and nerves of the neck."},
+            {"id": 50, "question": "A branchial cleft anomaly with both an internal and an external opening is called what?", "options": ["Fistula", "Ranula", "Sinus", "Cyst"], "correct": 0, "rationale": "A fistula is an epithelial-lined tract with both an internal and an external opening."},
+            {"id": 51, "question": "A complete cleft palate includes a cleft of which structures?", "options": ["Hard palate, soft palate and uvula", "Hard palate and lip only", "Uvula and philtrum only", "Soft palate and alveolus only"], "correct": 0, "rationale": "A complete cleft palate constitutes a cleft of the hard palate, soft palate and uvula."},
+            {"id": 52, "question": "Which pair of structures lies in the primary palate?", "options": ["Hard palate and soft palate", "Soft palate and uvula", "Hard palate and uvula", "Alveolus and lip"], "correct": 3, "rationale": "The primary palate comprises the structures anterior to the incisive foramen: alveolus, maxilla, piriform and lip."},
+            {"id": 53, "question": "A branchial cleft anomaly with neither an internal nor an external opening is called what?", "options": ["Hemangioma", "Fistula", "Cyst", "Sinus"], "correct": 2, "rationale": "A cyst is an epithelial-lined cavity with neither an internal nor an external opening."},
+            {"id": 54, "question": "Which structures are involved in a complete cleft of the primary and secondary palates?", "options": ["Lip, alveolus and philtrum only", "Maxilla, alveolus, hard palate and soft palate", "Soft palate, uvula and tongue base", "Hard palate, uvula and pharynx"], "correct": 1, "rationale": "A complete cleft of both primary and secondary palates involves the maxilla, alveolus, hard palate and soft palate."},
+            {"id": 55, "question": "Why is feeding time prolonged in an infant with cleft palate?", "options": ["Delayed gastric emptying", "Excess saliva production", "Inadequate suckling with fatigue", "Poor tongue development"], "correct": 2, "rationale": "Feeding time is generally prolonged with infant fatigue, and most infants have difficulty with adequate suckling."},
+            {"id": 56, "question": "A branchial cleft anomaly with either an internal or an external opening, but not both, is called what?", "options": ["Fistula", "Sinus", "Hygroma", "Cyst"], "correct": 1, "rationale": "A sinus is an incomplete fistula with either an internal or an external opening."},
+            {"id": 57, "question": "A ranula usually occurs secondary to obstruction of which duct?", "options": ["Submandibular duct", "Parotid duct", "Sublingual duct", "Thyroglossal duct"], "correct": 2, "rationale": "Ranulas usually occur secondary to obstruction of the sublingual duct and are also called sublingual gland mucocele."},
+            {"id": 58, "question": "Why can an infant with cleft palate not suckle adequately?", "options": ["Cannot coordinate swallowing and breathing", "Has excessive salivation", "Has a weak rooting reflex", "Cannot generate adequate negative pressure"], "correct": 3, "rationale": "Infants with cleft palate are unable to generate adequate negative pressure for suckling."},
+            {"id": 59, "question": "The typical thyroglossal duct cyst is deep to or embedded in which structures?", "options": ["Sternocleidomastoid muscle", "Platysma muscle", "Mylohyoid muscle", "Infrahyoid strap muscles"], "correct": 3, "rationale": "The typical cyst is deep to or embedded in the infrahyoid strap muscles."},
+            {"id": 60, "question": "Which failure causes a second branchial cleft cyst?", "options": ["Sequestration of embryonic lymphatic channels", "Obstruction of the sublingual duct", "Failure of obliteration of the 2nd branchial arch", "Failure of fusion of the medial nasal process"], "correct": 2, "rationale": "Etiology: failure of obliteration of the 2nd branchial arch."},
+            {"id": 61, "question": "True or False: A plunging ranula may extend into the neck.", "options": ["True", "False"], "correct": 0, "rationale": "If large, a ranula may extend into the neck as a plunging ranula."},
+            {"id": 62, "question": "Which lesion appears after birth, grows, then shrinks with age?", "options": ["Ranula", "Branchial cyst", "Hemangioma", "Vascular malformation"], "correct": 2, "rationale": "A hemangioma appears after birth, grows then shrinks with age; a vascular malformation is present at birth and persists."},
+            {"id": 63, "question": "Which exam clue indicates a lymphatic malformation?", "options": ["Soft, compressible, crosses tissue planes", "Lateral, along the SCM anterior border", "Midline, moves with tongue protrusion", "Bluish swelling under the tongue"], "correct": 0, "rationale": "Exam clue: soft plus compressible plus multiloculated plus crosses tissue planes equals lymphatic malformation."},
+            {"id": 64, "question": "True or False: Cleft palate repair is done at 10 weeks of age.", "options": ["True", "False"], "correct": 1, "rationale": "Cleft lip is repaired at about 10 weeks by the rule of 10s; cleft palate repair is at 9 to 12 months."},
+            {"id": 65, "question": "What is the treatment of a large hemangioma?", "options": ["Marsupialization", "Stepladder excision", "Steroid or laser", "Sistrunk excision"], "correct": 2, "rationale": "Hemangioma treatment is observation, steroid or laser if large."},
+            {"id": 66, "question": "Which complication is associated with delayed repair of cleft lip?", "options": ["Protrusion of the premaxilla", "Fusion of the maxilla", "Collapse of the nasal bridge", "Excess lip growth"], "correct": 0, "rationale": "Complication of delayed repair is protrusion of the premaxilla."},
+            {"id": 67, "question": "Which body systems commonly have anomalies associated with orofacial clefts?", "options": ["Eyes, ears and adrenal glands", "Liver, kidney and spleen", "Lungs, thyroid and skin", "Heart, central nervous system and skeleton"], "correct": 3, "rationale": "Associated anomalies involving the heart, central nervous system and skeletal system are common with orofacial clefts."},
+            {"id": 68, "question": "Which observation during feeding should the nurse report immediately in a baby with cleft palate?", "options": ["Sleepiness after the feed", "Burping", "Choking or cyanosis", "A wet diaper"], "correct": 2, "rationale": "The nurse should watch for choking or cyanosis during feeds."},
+            {"id": 69, "question": "Which form of branchial cleft anomaly is most common?", "options": ["Fistula tract", "Cystic mass", "Sinus tract", "Abscess cavity"], "correct": 1, "rationale": "Branchial cleft anomalies most commonly present as cystic masses rather than sinuses or fistulas."},
+            {"id": 70, "question": "Development of the facial structures starts at the end of which week?", "options": ["8th week", "12th week", "4th week", "2nd week"], "correct": 2, "rationale": "The book states that development of the facial structures starts at the end of the 4th week."},
+            {"id": 71, "question": "Which device should never be used for a newborn with cleft palate?", "options": ["A regular bottle", "A special nipple", "A palatal obturator", "A Haberman feeder"], "correct": 0, "rationale": "Never use a regular bottle for a newborn with cleft palate; use special feeding devices and consult the surgeon or speech therapist."},
+            {"id": 72, "question": "Which dye is injected to facilitate complete excision of a branchial cleft cyst?", "options": ["Fluorescein", "Indocyanine green", "Methylene blue", "Gentian violet"], "correct": 2, "rationale": "Injection of methylene blue dye facilitates complete surgical excision."},
+            {"id": 73, "question": "Which type of vascular malformation is the arterial type?", "options": ["Mixed type", "Low output type", "Capillary type", "High output type"], "correct": 3, "rationale": "High output type is the arterial vascular malformation; low output type is the venous one."},
+            {"id": 74, "question": "What happens to a branchial cleft cyst after an upper respiratory infection?", "options": ["It may suddenly become larger or painful", "It disappears completely", "It becomes blue and compressible", "It moves with swallowing"], "correct": 0, "rationale": "A branchial cleft cyst may suddenly become larger or painful following an upper respiratory infection."},
+            {"id": 75, "question": "True or False: Isolated cleft palate is more common in females.", "options": ["True", "False"], "correct": 0, "rationale": "The book states that isolated cleft palate is more common in females."},
+            {"id": 76, "question": "What is the most common tumor of infancy?", "options": ["Ranula", "Infantile hemangioma", "Cystic hygroma", "Vascular malformation"], "correct": 1, "rationale": "Infantile hemangioma is the most common tumor of infancy and is usually medically insignificant."},
+            {"id": 77, "question": "Cystic hygroma is usually centered in which area?", "options": ["Posterior triangle or sub-mandibular space", "Floor of the mouth", "Midline below the hyoid", "Anterior border of sternocleidomastoid"], "correct": 0, "rationale": "Cystic hygroma is usually centered in the posterior triangle or the sub-mandibular space."},
+            {"id": 78, "question": "Cystic hygromas arise from what?", "options": ["A blocked sublingual duct", "A 2nd branchial arch remnant", "Sequestered embryonic lymphatics", "A persistent thyroglossal duct"], "correct": 2, "rationale": "They arise from early sequestration of embryonic lymphatic channels, mostly along the jugular lymphatic chain."}
+        ];
+
+        // --- 2. SHUFFLE & RENDER LOGIC (DO NOT EDIT) ---
+        const quizData = rawQuizData.map(q => {
+            const opts = q.options.map((text, i) => ({ text, isCorrect: i === q.correct }));
+            for (let i = opts.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [opts[i], opts[j]] = [opts[j], opts[i]];
+            }
+            return { ...q, options: opts.map(o => o.text), correct: opts.findIndex(o => o.isCorrect) };
+        });
+
+        const container = document.getElementById('quiz-container');
+        let score = 0;
+        let answeredCount = 0;
+function renderQuiz() {
+            document.getElementById('total-display').innerText = `/ ${quizData.length}`;
+            container.innerHTML = quizData.map((q, index) => {
+                return `
+                <div class="card bg-purple-100 rounded-xl p-6 mb-6 border border-purple-300 shadow-sm">
+                    <div class="flex justify-between items-center mb-4 border-b border-purple-200 pb-3">
+                        <span class="bg-purple-700 text-white text-xs font-bold px-3 py-1 rounded-full">Question ${index + 1}</span>
+                        ${q.options.length === 2 ? '<span class="bg-fuchsia-700 text-white text-xs font-bold px-2 py-1 rounded-md">True/False</span>' : ''}
+                    </div>
+                    <h3 class="text-purple-950 font-bold mb-6 text-lg leading-relaxed font-cairo" style="direction: ltr; text-align: left;">${q.question}</h3>
+                    <div class="grid gap-3 ${q.options.length === 2 ? 'grid-cols-2' : ''}">
+                        ${q.options.map((opt, i) => `<button onclick="checkAnswer(${index}, ${i})" class="option-btn option-btn-${index} w-full text-left px-5 py-4 rounded-xl border border-purple-300 hover:bg-purple-200 hover:border-purple-500 focus:outline-none flex items-center justify-between group bg-purple-50"><span class="font-medium text-purple-900 group-hover:text-purple-950 font-sans">${opt}</span></button>`).join('')}
+                    </div>
+                    <div id="feedback-${index}" class="hidden-content mt-6 rounded-xl p-5 border animate-fade-in text-left">
+                        <p class="text-sm leading-relaxed"><strong>Rationale:</strong> ${q.rationale}</p>
+                    </div>
+                </div>`;
+            }).join('');
+        }
+
+        window.checkAnswer = function(qIndex, optIndex) {
+            const q = quizData[qIndex];
+            const feedback = document.getElementById(`feedback-${qIndex}`);
+            const btns = document.querySelectorAll(`.option-btn-${qIndex}`);
+            if (!feedback.classList.contains('hidden-content')) return;
+            feedback.classList.remove('hidden-content');
+            btns.forEach((btn, i) => {
+                btn.disabled = true;
+                if (i === q.correct) {
+                    btn.classList.add('correct-answer');
+                    btn.innerHTML += '<i class="fas fa-check float-right"></i>';
+                } else if (i === optIndex) {
+                    btn.classList.add('wrong-answer');
+                    btn.innerHTML += '<i class="fas fa-times float-right"></i>';
+                } else {
+                    btn.classList.add('opacity-50');
+                }
+            });
+            if (optIndex === q.correct) {
+                score++;
+                feedback.classList.add('correct-answer');
+            } else {
+                feedback.classList.add('wrong-answer');
+            }
+            answeredCount++;
+            if (answeredCount === quizData.length) {
+                document.getElementById('result-summary').classList.remove('hidden-content');
+                document.getElementById('score-display').innerText = score;
+                document.getElementById('score-message').innerText = (score / quizData.length * 100) >= 50 ? "Good Job!" : "Keep Studying";
+                setTimeout(() => window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' }), 500);
+            }
+        };
+
+        renderQuiz();
+    </script>
+</body>
+</html>
