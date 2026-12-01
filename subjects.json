@@ -88,9 +88,10 @@
         "questions": 0
       },
       {
-        "name": "14-Puerperal Sepsis",
+        "name": "Puerperal Sepsis",
         "file": "quizzes/14-Puerperal Sepsis.html",
-        "questions": 0
+        "questions": 0,
+        "nameAr": "Puerperal Sepsis"
       },
       {
         "name": "17-Female Genital Cutting",
