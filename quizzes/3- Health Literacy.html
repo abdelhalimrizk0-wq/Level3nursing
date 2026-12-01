@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quiz</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&family=Noto+Sans:wght@400;600;700&display=swap');
+        body { font-family: 'Noto Sans', 'Cairo', sans-serif; background-color: #ddd6fe; }
+        .card { transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); }
+        .card:hover { transform: translateY(-4px); box-shadow: 0 12px 20px -5px rgba(109, 40, 217, 0.15); }
+        .correct-answer { background-color: #dcfce7 !important; border-color: #22c55e !important; color: #15803d !important; }
+        .wrong-answer { background-color: #fee2e2 !important; border-color: #ef4444 !important; color: #b91c1c !important; }
+        .hidden-content { display: none; }
+        .option-btn { transition: all 0.2s; }
+        .option-btn:disabled { cursor: default; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+        .animate-fade-in { animation: fadeIn 0.3s ease-out forwards; }
+    </style>
+</head>
+<body class="pb-12 bg-violet-200">
+    <div class="max-w-3xl mx-auto px-4 py-8">
+        <div class="bg-purple-100 rounded-2xl shadow-md p-8 mb-8 text-center border-t-4 border-purple-700 relative overflow-hidden">
+            <div class="absolute top-0 right-0 p-4 opacity-10"><i class="fas fa-user-md text-8xl text-purple-800"></i></div>
+
+            <h1 class="text-3xl font-bold text-purple-950 mb-2 font-cairo text-center" dir="auto">Health Literacy</h1>
+
+            <div class="flex items-center justify-center gap-2 text-purple-900 font-semibold bg-purple-300/60 w-fit mx-auto px-4 py-1 rounded-full text-sm">
+                <i class="fas fa-check-circle"></i> "تم صنع هذا الامتحان بواسطة عبدالحليم رزق"
+            </div>
+        </div>
+        <div id="quiz-container"></div>
+        <div id="result-summary" class="hidden-content bg-purple-100 rounded-2xl shadow-lg p-8 text-center mt-8 border border-purple-300">
+            <h2 class="text-2xl font-bold text-purple-950">Exam Completed</h2>
+            <div class="mt-4 text-4xl font-bold text-purple-700 mb-2">
+                <span id="score-display">0</span> <span class="text-xl text-purple-500" id="total-display"></span>
+            </div>
+            <p id="score-message" class="text-purple-800 mb-6"></p>
+            <button onclick="location.reload()" class="bg-purple-700 text-white px-8 py-3 rounded-xl hover:bg-purple-800 transition shadow-lg hover:shadow-purple-300">
+                <i class="fas fa-redo mr-2"></i> Restart Exam
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // --- 1. QUESTIONS ARRAY (GENERATE EXACTLY 25 QUESTIONS HERE) ---
+        const rawQuizData = [
+            { id: 1, question: "The lecture defines health literacy as the ability of individuals to:", options: ["Find, understand, evaluate, and use health information and services to make appropriate decisions", "Memorize medical terminology used by health professionals", "Diagnose their own health conditions without professional help", "Access hospitals without needing to understand instructions"], correct: 0, rationale: "The Definition section states that health literacy is the ability of individuals to find, understand, evaluate, and use health information and health services to make appropriate decisions about their health." },
+            { id: 2, question: "Which of the following is NOT among the abilities that health literacy includes, according to the lecture?", options: ["Prescribing medications for family members", "Reading and understanding prescriptions and medical instructions", "Evaluating whether health information is trustworthy", "Navigating the health-care system and obtaining appropriate services"], correct: 0, rationale: "The listed abilities include understanding conditions and risk factors, reading prescriptions, communicating with professionals, evaluating trustworthiness, making informed decisions, navigating the system, and applying information to everyday life. Prescribing medications is not among them." },
+            { id: 3, question: "According to the lecture, responsibility for health literacy in comprehensive health care lies with:", options: ["Patients, health professionals, and health-care organizations", "The patient alone", "Government health agencies only", "Pharmacists only"], correct: 0, rationale: "The lecture states that health literacy is not simply the responsibility of the patient; health professionals and health-care organizations also have a responsibility to communicate information in ways people can understand and use." },
+            { id: 4, question: "The lecture gives which example to show how health literacy supports health promotion?", options: ["Understanding food labels can help a person make healthier dietary choices", "Reading drug advertisements can help a person choose medications", "Watching television can replace routine check-ups", "Following influencers can improve personal hygiene"], correct: 0, rationale: "Under Health Promotion, the lecture states that understanding food labels can help a person make healthier dietary choices." },
+            { id: 5, question: "Regarding disease prevention, the lecture states that a person who understands the purpose of screening is more likely to:", options: ["Seek appropriate screening services", "Avoid all medical tests", "Rely on social media for diagnosis", "Stop following preventive advice"], correct: 0, rationale: "Under Disease Prevention: a person who understands the purpose of screening is more likely to seek appropriate screening services." },
+            { id: 6, question: "Good health literacy supports early detection and treatment by helping individuals:", options: ["Distinguish between symptoms that can be managed at home and symptoms requiring professional evaluation", "Treat all symptoms at home without help", "Recognize that all symptoms require emergency care", "Delay seeking medical attention as long as possible"], correct: 0, rationale: "Under Early Detection and Treatment, good health literacy helps individuals distinguish between symptoms that can be managed at home and symptoms requiring professional evaluation." },
+            { id: 7, question: "For patients with chronic conditions, health literacy helps them understand all of the following EXCEPT:", options: ["The hospital's financial reports", "Their diagnosis and medication schedules", "Warning signs and complications", "Follow-up appointments and monitoring requirements"], correct: 0, rationale: "The chronic disease section lists understanding the diagnosis, medication schedules, diet and lifestyle recommendations, warning signs and complications, follow-up appointments, and monitoring requirements. Hospital financial reports are not mentioned." },
+            { id: 8, question: "When evaluating who provided health information, the lecture advises checking that it comes from:", options: ["A qualified health professional, recognized health organization, university, hospital, or government health agency", "The account with the most followers", "A friend who works in sales", "Any website with a professional design"], correct: 0, rationale: "The first evaluation question is who provided the information, checking whether it comes from a qualified health professional, recognized health organization, university, hospital, or government health agency." },
+            { id: 9, question: "According to the lecture, reliable health information should be supported by:", options: ["Scientific evidence rather than personal opinions or unsupported claims", "Personal opinions and anecdotes", "Celebrity endorsements", "Dramatic promises and guarantees"], correct: 0, rationale: "The second evaluation question states that reliable health information should be supported by scientific evidence rather than personal opinions or unsupported claims." },
+            { id: 10, question: "The lecture advises checking the publication or update date of health information particularly for information about:", options: ["Treatments, medications, or disease outbreaks", "Hospital visiting hours", "The history of nursing", "Medical school admission rules"], correct: 0, rationale: "The third evaluation question notes that medical knowledge changes over time and advises checking the date particularly for information about treatments, medications, or disease outbreaks." },
+            { id: 11, question: "According to the lecture, which statement should raise concerns when evaluating health information?", options: ["This treatment is a miracle cure with 100% guaranteed results", "This information was published by a recognized health organization", "The benefits and risks of this treatment are explained", "The author and publication date are provided"], correct: 0, rationale: "The sixth evaluation question states that statements such as miracle cure, 100% guaranteed, or doctors don't want you to know this should raise concerns." },
+            { id: 12, question: "In the reliable versus unreliable information table, reliable health information is described as information that:", options: ["Gives balanced information about benefits and risks", "Makes exaggerated promises", "Has no identifiable author or date", "Discourages medical advice"], correct: 0, rationale: "The table states that reliable information gives balanced information about benefits and risks, while exaggerated promises, missing author or date, and discouraging medical advice are features of unreliable information." },
+            { id: 13, question: "Which of the following is NOT listed as a positive role of social media in health?", options: ["Replacing professional medical consultation", "Increasing awareness about health issues", "Supporting patients and caregivers", "Helping public-health organizations communicate with communities"], correct: 0, rationale: "The positive roles listed are increasing awareness, promoting healthy lifestyles, sharing information about services, supporting patients and caregivers, providing access to educational materials, and helping public-health organizations communicate. Replacing professional consultation is not listed." },
+            { id: 14, question: "Which of the following is NOT given in the lecture as an example of health misinformation on social media?", options: ["Vaccination schedules published by a government health agency", "False claims about treatments or cures", "Unverified dietary advice", "Misinterpretation of scientific studies"], correct: 0, rationale: "The misinformation examples are false claims about treatments or cures, misleading vaccine information, unverified dietary advice, incorrect medication information, misinterpretation of scientific studies, and promotion of products without scientific evidence." },
+            { id: 15, question: "The lecture explains that popular information on social media is not necessarily accurate because:", options: ["Algorithms may prioritize content that receives high engagement", "Social media platforms verify every post", "Only doctors are allowed to post health content", "Users always check sources before sharing"], correct: 0, rationale: "The lecture states that because social media algorithms may prioritize content that receives high engagement, popular information is not necessarily accurate information." },
+            { id: 16, question: "Which of the following is NOT among the lecture's steps for people to protect themselves before believing or sharing health information online?", options: ["Share sensational information immediately before it is deleted", "Check the source", "Compare the information with trusted health organizations", "Ask a qualified health professional when uncertain"], correct: 0, rationale: "The protection steps are: check the source, check the date, look for scientific evidence, compare with trusted health organizations, avoid sharing sensational information immediately, and ask a qualified health professional when uncertain. Sharing sensational information immediately is what they should avoid." },
+            { id: 17, question: "Instead of saying \"You have hypertension,\" the lecture suggests the health professional explain:", options: ["Your blood pressure is higher than the healthy range, and we need to work together to control it", "Your condition is too complicated to explain", "You must take these pills without asking questions", "Your test results are not important"], correct: 0, rationale: "Under Use Clear Communication, the lecture gives this exact example of replacing medical terminology with a simple, understandable explanation." },
+            { id: 18, question: "In this lecture, the teach-back method is described as a way to:", options: ["Check the effectiveness of the communication rather than test the patient", "Grade the patient's intelligence", "Test the patient's memory of medical terms", "Decide whether the patient deserves treatment"], correct: 0, rationale: "Under Confirm Patient Understanding, the lecture states that teach-back checks the effectiveness of the communication rather than testing the patient." },
+            { id: 19, question: "According to the lecture, educational materials provided to patients should match the patient's:", options: ["Age, education and literacy level, language, culture, health condition, and individual needs", "Favorite websites and hobbies", "Income and job title only", "Nationality and height"], correct: 0, rationale: "Under Provide Appropriate Educational Materials, the information should match the patient's age, education and literacy level, language, culture, health condition, and individual needs." },
+            { id: 20, question: "When patients bring information from social media, the lecture advises health professionals to:", options: ["Listen without judgment, identify inaccurate information, explain the evidence, and provide reliable alternatives", "Refuse to discuss the information", "Criticize the patient for reading it", "Ask the patient to stop using the internet"], correct: 0, rationale: "Under Address Misinformation, health professionals should listen without judgment, identify inaccurate information, explain the evidence, and provide reliable alternatives." },
+            { id: 21, question: "Health literacy is simply the responsibility of the patient.", options: ["True", "False"], correct: 1, rationale: "False. The lecture states that health literacy is not simply the responsibility of the patient; health professionals and health-care organizations also share responsibility." },
+            { id: 22, question: "Reliable health information sources provide the author and the publication date.", options: ["True", "False"], correct: 0, rationale: "True. The comparison table lists providing author and publication date as a feature of reliable health information." },
+            { id: 23, question: "Reliable health information means that every statement in it is necessarily correct.", options: ["True", "False"], correct: 1, rationale: "False. The lecture states that reliable information does not necessarily mean that every statement is correct; people should still compare information and discuss important decisions with qualified professionals." },
+            { id: 24, question: "Health literacy helps ensure that care is continuous, patient-centered, preventive, and holistic rather than limited to treating illness after it occurs.", options: ["True", "False"], correct: 0, rationale: "True. This is the concluding statement of the lecture's final section." },
+            { id: 25, question: "In the teach-back method, the health professional asks the patient to explain the instructions in their own words.", options: ["True", "False"], correct: 0, rationale: "True. Under Confirm Patient Understanding, the health professional asks the patient to explain the instructions in their own words." },
+        ];
+
+        // --- 2. SHUFFLE & RENDER LOGIC (DO NOT EDIT) ---
+        const quizData = rawQuizData.map(q => {
+            const opts = q.options.map((text, i) => ({ text, isCorrect: i === q.correct }));
+            for (let i = opts.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [opts[i], opts[j]] = [opts[j], opts[i]];
+            }
+            return { ...q, options: opts.map(o => o.text), correct: opts.findIndex(o => o.isCorrect) };
+        });
+
+        const container = document.getElementById('quiz-container');
+        let score = 0;
+        let answeredCount = 0;
+function renderQuiz() {
+            document.getElementById('total-display').innerText = `/ ${quizData.length}`;
+            container.innerHTML = quizData.map((q, index) => {
+                return `
+                <div class="card bg-purple-100 rounded-xl p-6 mb-6 border border-purple-300 shadow-sm">
+                    <div class="flex justify-between items-center mb-4 border-b border-purple-200 pb-3">
+                        <span class="bg-purple-700 text-white text-xs font-bold px-3 py-1 rounded-full">Question ${index + 1}</span>
+                        ${q.options.length === 2 ? '<span class="bg-fuchsia-700 text-white text-xs font-bold px-2 py-1 rounded-md">True/False</span>' : ''}
+                    </div>
+                    <h3 class="text-purple-950 font-bold mb-6 text-lg leading-relaxed font-cairo" style="direction: ltr; text-align: left;">${q.question}</h3>
+                    <div class="grid gap-3 ${q.options.length === 2 ? 'grid-cols-2' : ''}">
+                        ${q.options.map((opt, i) => `<button onclick="checkAnswer(${index}, ${i})" class="option-btn option-btn-${index} w-full text-left px-5 py-4 rounded-xl border border-purple-300 hover:bg-purple-200 hover:border-purple-500 focus:outline-none flex items-center justify-between group bg-purple-50"><span class="font-medium text-purple-900 group-hover:text-purple-950 font-sans">${opt}</span></button>`).join('')}
+                    </div>
+                    <div id="feedback-${index}" class="hidden-content mt-6 rounded-xl p-5 border animate-fade-in text-left">
+                        <p class="text-sm leading-relaxed"><strong>Rationale:</strong> ${q.rationale}</p>
+                    </div>
+                </div>`;
+            }).join('');
+        }
+
+        window.checkAnswer = function(qIndex, optIndex) {
+            const q = quizData[qIndex];
+            const feedback = document.getElementById(`feedback-${qIndex}`);
+            const btns = document.querySelectorAll(`.option-btn-${qIndex}`);
+            if (!feedback.classList.contains('hidden-content')) return;
+            feedback.classList.remove('hidden-content');
+            btns.forEach((btn, i) => {
+                btn.disabled = true;
+                if (i === q.correct) {
+                    btn.classList.add('correct-answer');
+                    btn.innerHTML += '<i class="fas fa-check float-right"></i>';
+                } else if (i === optIndex) {
+                    btn.classList.add('wrong-answer');
+                    btn.innerHTML += '<i class="fas fa-times float-right"></i>';
+                } else {
+                    btn.classList.add('opacity-50');
+                }
+            });
+            if (optIndex === q.correct) {
+                score++;
+                feedback.classList.add('correct-answer');
+            } else {
+                feedback.classList.add('wrong-answer');
+            }
+            answeredCount++;
+            if (answeredCount === quizData.length) {
+                document.getElementById('result-summary').classList.remove('hidden-content');
+                document.getElementById('score-display').innerText = score;
+                document.getElementById('score-message').innerText = (score / quizData.length * 100) >= 50 ? "Good Job!" : "Keep Studying";
+                setTimeout(() => window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' }), 500);
+            }
+        };
+
+        renderQuiz();
+    </script>
+</body>
+</html>
