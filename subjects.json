@@ -443,7 +443,58 @@
     "emoji": "🛡️",
     "color": "#2563eb",
     "department": "pediatrics",
-    "lectures": []
+    "lectures": [
+      {
+        "name": "1- Comprehensive Nursing Care",
+        "file": "quizzes/1- Comprehensive Nursing Care.html",
+        "questions": 0
+      },
+      {
+        "name": "2- Comprehensive health care",
+        "file": "quizzes/2- Comprehensive health care.html",
+        "questions": 0
+      },
+      {
+        "name": "3- Health Literacy",
+        "file": "quizzes/3- Health Literacy.html",
+        "questions": 0
+      },
+      {
+        "name": "4- Health systems in Egypt",
+        "file": "quizzes/4- Health systems in Egypt.html",
+        "questions": 0
+      },
+      {
+        "name": "5- Nutrition and wellness",
+        "file": "quizzes/5- Nutrition and wellness.html",
+        "questions": 0
+      },
+      {
+        "name": "6- Social Health and Wellness",
+        "file": "quizzes/6- Social Health and Wellness.html",
+        "questions": 0
+      },
+      {
+        "name": "7- Emotional and Mental Well-Being",
+        "file": "quizzes/7- Emotional and Mental Well-Being.html",
+        "questions": 0
+      },
+      {
+        "name": "8- Whole-Life Health Approach",
+        "file": "quizzes/8- Whole-Life Health Approach.html",
+        "questions": 0
+      },
+      {
+        "name": "9- Patient-Centered Care",
+        "file": "quizzes/9- Patient-Centered Care.html",
+        "questions": 0
+      },
+      {
+        "name": "10- Patient Safety",
+        "file": "quizzes/10- Patient Safety.html",
+        "questions": 0
+      }
+    ]
   },
   {
     "id": "pediatric-practical",
