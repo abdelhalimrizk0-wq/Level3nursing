@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quiz</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&family=Noto+Sans:wght@400;600;700&display=swap');
+        body { font-family: 'Noto Sans', 'Cairo', sans-serif; background-color: #ddd6fe; }
+        .card { transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); }
+        .card:hover { transform: translateY(-4px); box-shadow: 0 12px 20px -5px rgba(109, 40, 217, 0.15); }
+        .correct-answer { background-color: #dcfce7 !important; border-color: #22c55e !important; color: #15803d !important; }
+        .wrong-answer { background-color: #fee2e2 !important; border-color: #ef4444 !important; color: #b91c1c !important; }
+        .hidden-content { display: none; }
+        .option-btn { transition: all 0.2s; }
+        .option-btn:disabled { cursor: default; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+        .animate-fade-in { animation: fadeIn 0.3s ease-out forwards; }
+    </style>
+</head>
+<body class="pb-12 bg-violet-200">
+    <div class="max-w-3xl mx-auto px-4 py-8">
+        <div class="bg-purple-100 rounded-2xl shadow-md p-8 mb-8 text-center border-t-4 border-purple-700 relative overflow-hidden">
+            <div class="absolute top-0 right-0 p-4 opacity-10"><i class="fas fa-user-md text-8xl text-purple-800"></i></div>
+
+            <h1 class="text-3xl font-bold text-purple-950 mb-2 font-cairo text-center" dir="auto">Abdominal Wall Defects</h1>
+
+            <div class="flex items-center justify-center gap-2 text-purple-900 font-semibold bg-purple-300/60 w-fit mx-auto px-4 py-1 rounded-full text-sm">
+                <i class="fas fa-check-circle"></i> "تم صنع هذا الامتحان بواسطة عبدالحليم رزق"
+            </div>
+        </div>
+        <div id="quiz-container"></div>
+        <div id="result-summary" class="hidden-content bg-purple-100 rounded-2xl shadow-lg p-8 text-center mt-8 border border-purple-300">
+            <h2 class="text-2xl font-bold text-purple-950">Exam Completed</h2>
+            <div class="mt-4 text-4xl font-bold text-purple-700 mb-2">
+                <span id="score-display">0</span> <span class="text-xl text-purple-500" id="total-display"></span>
+            </div>
+            <p id="score-message" class="text-purple-800 mb-6"></p>
+            <button onclick="location.reload()" class="bg-purple-700 text-white px-8 py-3 rounded-xl hover:bg-purple-800 transition shadow-lg hover:shadow-purple-300">
+                <i class="fas fa-redo mr-2"></i> Restart Exam
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // --- 1. QUESTIONS ARRAY (GENERATE EXACTLY 27 QUESTIONS HERE) ---
+        const rawQuizData = [
+            {"id": 1, "question": "How may large omphalocele defects be repaired?", "options": ["Primary closure within hours", "Observation only", "Staged repair using a silastic silo", "Laparoscopic repair"], "correct": 2, "rationale": "Large defects may need staged repair or delayed closure using a silastic silo to gradually return organs."},
+            {"id": 2, "question": "What should cover exposed intestines in gastroschisis?", "options": ["Dry sterile gauze and tape", "Warm saline gauze and plastic wrap", "Cold wet cloth and an ice pack", "Nothing, left open in air"], "correct": 1, "rationale": "Cover immediately with warm sterile saline gauze and plastic wrap to prevent fluid loss."},
+            {"id": 3, "question": "True or False: The baby with an abdominal wall defect may be fed orally once stable.", "options": ["True", "False"], "correct": 1, "rationale": "Keep the baby NPO and do not feed orally until after surgical evaluation."},
+            {"id": 4, "question": "True or False: It is normal for an umbilical hernia bulge to enlarge before the hole closes.", "options": ["True", "False"], "correct": 0, "rationale": "The book states it is normal for the bulge to get larger before the hole closes."},
+            {"id": 5, "question": "Which symptom suggests a trapped loop of intestine in an umbilical hernia?", "options": ["Vomiting with pain at the hernia", "A soft painless bulge", "Smaller bulge when calm", "Bulge disappearing at rest"], "correct": 0, "rationale": "If the hernia is not reducible, symptoms include a full round abdomen, vomiting, pain at the hernia, redness or discoloration."},
+            {"id": 6, "question": "Why is dry gauze never used to cover the defect?", "options": ["It increases the temperature", "It blocks the umbilicus", "It causes allergic reactions", "It can stick and tear the bowel"], "correct": 3, "rationale": "Nursing alert: never cover the defect with dry gauze; it can stick and tear the bowel."},
+            {"id": 7, "question": "What happens to most umbilical hernias?", "options": ["They go away by themselves", "They need surgery within weeks", "They grow steadily larger", "They always become incarcerated"], "correct": 0, "rationale": "Most umbilical hernias do not require surgery because they go away by themselves."},
+            {"id": 8, "question": "What do abdominal wall defects require immediate nursing attention to prevent?", "options": ["Vomiting, diarrhea and seizures", "Anemia, jaundice and cyanosis", "Infection, fluid loss and hypothermia", "Obesity, edema and hypertension"], "correct": 2, "rationale": "Abdominal wall defects require immediate attention to prevent infection, fluid loss and hypothermia."},
+            {"id": 9, "question": "What is the prognosis of gastroschisis?", "options": ["Always needs lifelong stoma", "Poor in all cases", "Excellent without bowel damage", "Depends on associated anomalies"], "correct": 2, "rationale": "Gastroschisis prognosis is excellent if no bowel damage and good nursing care; omphalocele depends on size and associated anomalies."},
+            {"id": 10, "question": "Where is the defect located in gastroschisis?", "options": ["To the left of the umbilicus", "Above the xiphoid process", "To the right of the umbilicus", "At the umbilical cord"], "correct": 2, "rationale": "Gastroschisis is to the right of the umbilicus; omphalocele is at the umbilical cord in the midline."},
+            {"id": 11, "question": "Which defect is a true emergency because of the risk of dehydration?", "options": ["Omphalocele", "Umbilical hernia", "Hydrocele", "Gastroschisis"], "correct": 3, "rationale": "Gastroschisis is a true emergency with risk of dehydration and heat loss; omphalocele can be temporarily protected."},
+            {"id": 12, "question": "By what age have nearly all umbilical hernias closed without surgery?", "options": ["5 years", "1 year", "10 years", "6 months"], "correct": 0, "rationale": "By 1 year many umbilical hernias have closed, and nearly all have closed without surgery by age 5."},
+            {"id": 13, "question": "How is the dressing after umbilical hernia surgery managed?", "options": ["Keep it dry and remove as instructed", "Keep it wet to soften", "Change it every hour", "Remove it after bathing daily"], "correct": 0, "rationale": "There is a bulky dressing on the umbilicus; keep it dry and remove it according to the surgeon's instructions."},
+            {"id": 14, "question": "When is an umbilical hernia swelling more noticeable?", "options": ["When the baby cries", "When the baby is lying calm", "When the baby feeds", "When the baby sleeps"], "correct": 0, "rationale": "The swelling may be more noticeable when the baby cries and may get smaller when the baby relaxes."},
+            {"id": 15, "question": "Which condition has common associated anomalies of the heart and kidneys?", "options": ["Inguinal hernia", "Umbilical hernia", "Gastroschisis", "Omphalocele"], "correct": 3, "rationale": "Associated anomalies are common in omphalocele and rare in gastroschisis."},
+            {"id": 16, "question": "What are the 2 main types of anterior abdominal wall defects in the newborn?", "options": ["Omphalocele and gastroschisis", "Hernia and hydrocele", "Gastroschisis and malrotation", "Omphalocele and hypospadias"], "correct": 0, "rationale": "The 2 main types are omphalocele, also called exomphalos, and gastroschisis."},
+            {"id": 17, "question": "Which complication is especially linked to gastroschisis?", "options": ["Hearing loss", "Infection or sepsis", "Cleft palate", "Cardiac failure"], "correct": 1, "rationale": "Complications include infection or sepsis, especially in gastroschisis, fluid and heat loss, adhesive obstruction and wound dehiscence."},
+            {"id": 18, "question": "What should NOT be done to an omphalocele sac after delivery?", "options": ["Rupture it", "Keep it moist", "Place it under a warmer", "Cover it with saline gauze"], "correct": 0, "rationale": "Do not rupture the sac if omphalocele."},
+            {"id": 19, "question": "True or False: Associated anomalies are common in gastroschisis.", "options": ["True", "False"], "correct": 1, "rationale": "Associated anomalies are rare in gastroschisis and common in omphalocele."},
+            {"id": 20, "question": "What covers the organs in omphalocele?", "options": ["A layer of muscle", "A layer of skin", "No covering at all", "A thin membrane"], "correct": 3, "rationale": "Omphalocele is covered by a thin membrane; in gastroschisis there is no covering."},
+            {"id": 21, "question": "Umbilical hernia is more common in which group?", "options": ["Premature infants", "Full term infants", "Older children", "Boys than girls"], "correct": 0, "rationale": "It is more common in African American children, girls more than boys, and premature infants."},
+            {"id": 22, "question": "How is gastroschisis managed after stabilization?", "options": ["Silo bag, slow return, closure", "Dilatation program only", "Immediate colostomy only", "Observation for 2 years"], "correct": 0, "rationale": "Emergency surgery: bowel placed in a silo bag, slowly returned inside over several days, then the abdominal wall is closed."},
+            {"id": 23, "question": "True or False: In omphalocele a shiny membrane sac covers the organs.", "options": ["True", "False"], "correct": 0, "rationale": "In omphalocele a shiny membrane sac covers the organs."},
+            {"id": 24, "question": "In children, hernias usually occur in which 2 places?", "options": ["Belly button and groin", "Lower back and groin", "Chest wall and groin", "Belly button and thigh"], "correct": 0, "rationale": "In children, a hernia usually occurs around the belly button or in the groin area."},
+            {"id": 25, "question": "A hernia in the groin area is called what?", "options": ["Femoral hernia", "Hiatal hernia", "Umbilical hernia", "Inguinal hernia"], "correct": 3, "rationale": "A hernia in the belly button area is umbilical; in the groin area it is inguinal."},
+            {"id": 26, "question": "True or False: In gastroschisis the intestines appear thick or swollen.", "options": ["True", "False"], "correct": 0, "rationale": "In gastroschisis the intestines are uncovered and appear thick or swollen."},
+            {"id": 27, "question": "Which device keeps the baby warm after birth with an abdominal wall defect?", "options": ["Radiant warmer", "Cold pack unit", "Ice bath tub", "Open crib bed"], "correct": 0, "rationale": "Keep the baby under a radiant warmer, with a nasogastric tube, NPO status, IV fluids and antibiotics."}
+        ];
+
+        // --- 2. SHUFFLE & RENDER LOGIC (DO NOT EDIT) ---
+        const quizData = rawQuizData.map(q => {
+            const opts = q.options.map((text, i) => ({ text, isCorrect: i === q.correct }));
+            for (let i = opts.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [opts[i], opts[j]] = [opts[j], opts[i]];
+            }
+            return { ...q, options: opts.map(o => o.text), correct: opts.findIndex(o => o.isCorrect) };
+        });
+
+        const container = document.getElementById('quiz-container');
+        let score = 0;
+        let answeredCount = 0;
+function renderQuiz() {
+            document.getElementById('total-display').innerText = `/ ${quizData.length}`;
+            container.innerHTML = quizData.map((q, index) => {
+                return `
+                <div class="card bg-purple-100 rounded-xl p-6 mb-6 border border-purple-300 shadow-sm">
+                    <div class="flex justify-between items-center mb-4 border-b border-purple-200 pb-3">
+                        <span class="bg-purple-700 text-white text-xs font-bold px-3 py-1 rounded-full">Question ${index + 1}</span>
+                        ${q.options.length === 2 ? '<span class="bg-fuchsia-700 text-white text-xs font-bold px-2 py-1 rounded-md">True/False</span>' : ''}
+                    </div>
+                    <h3 class="text-purple-950 font-bold mb-6 text-lg leading-relaxed font-cairo" style="direction: ltr; text-align: left;">${q.question}</h3>
+                    <div class="grid gap-3 ${q.options.length === 2 ? 'grid-cols-2' : ''}">
+                        ${q.options.map((opt, i) => `<button onclick="checkAnswer(${index}, ${i})" class="option-btn option-btn-${index} w-full text-left px-5 py-4 rounded-xl border border-purple-300 hover:bg-purple-200 hover:border-purple-500 focus:outline-none flex items-center justify-between group bg-purple-50"><span class="font-medium text-purple-900 group-hover:text-purple-950 font-sans">${opt}</span></button>`).join('')}
+                    </div>
+                    <div id="feedback-${index}" class="hidden-content mt-6 rounded-xl p-5 border animate-fade-in text-left">
+                        <p class="text-sm leading-relaxed"><strong>Rationale:</strong> ${q.rationale}</p>
+                    </div>
+                </div>`;
+            }).join('');
+        }
+
+        window.checkAnswer = function(qIndex, optIndex) {
+            const q = quizData[qIndex];
+            const feedback = document.getElementById(`feedback-${qIndex}`);
+            const btns = document.querySelectorAll(`.option-btn-${qIndex}`);
+            if (!feedback.classList.contains('hidden-content')) return;
+            feedback.classList.remove('hidden-content');
+            btns.forEach((btn, i) => {
+                btn.disabled = true;
+                if (i === q.correct) {
+                    btn.classList.add('correct-answer');
+                    btn.innerHTML += '<i class="fas fa-check float-right"></i>';
+                } else if (i === optIndex) {
+                    btn.classList.add('wrong-answer');
+                    btn.innerHTML += '<i class="fas fa-times float-right"></i>';
+                } else {
+                    btn.classList.add('opacity-50');
+                }
+            });
+            if (optIndex === q.correct) {
+                score++;
+                feedback.classList.add('correct-answer');
+            } else {
+                feedback.classList.add('wrong-answer');
+            }
+            answeredCount++;
+            if (answeredCount === quizData.length) {
+                document.getElementById('result-summary').classList.remove('hidden-content');
+                document.getElementById('score-display').innerText = score;
+                document.getElementById('score-message').innerText = (score / quizData.length * 100) >= 50 ? "Good Job!" : "Keep Studying";
+                setTimeout(() => window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' }), 500);
+            }
+        };
+
+        renderQuiz();
+    </script>
+</body>
+</html>
