@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quiz</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&family=Noto+Sans:wght@400;600;700&display=swap');
+        body { font-family: 'Noto Sans', 'Cairo', sans-serif; background-color: #ddd6fe; }
+        .card { transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); }
+        .card:hover { transform: translateY(-4px); box-shadow: 0 12px 20px -5px rgba(109, 40, 217, 0.15); }
+        .correct-answer { background-color: #dcfce7 !important; border-color: #22c55e !important; color: #15803d !important; }
+        .wrong-answer { background-color: #fee2e2 !important; border-color: #ef4444 !important; color: #b91c1c !important; }
+        .hidden-content { display: none; }
+        .option-btn { transition: all 0.2s; }
+        .option-btn:disabled { cursor: default; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+        .animate-fade-in { animation: fadeIn 0.3s ease-out forwards; }
+    </style>
+</head>
+<body class="pb-12 bg-violet-200">
+    <div class="max-w-3xl mx-auto px-4 py-8">
+        <div class="bg-purple-100 rounded-2xl shadow-md p-8 mb-8 text-center border-t-4 border-purple-700 relative overflow-hidden">
+            <div class="absolute top-0 right-0 p-4 opacity-10"><i class="fas fa-user-md text-8xl text-purple-800"></i></div>
+
+            <h1 class="text-3xl font-bold text-purple-950 mb-2 font-cairo text-center" dir="auto">Social Health and Wellness</h1>
+
+            <div class="flex items-center justify-center gap-2 text-purple-900 font-semibold bg-purple-300/60 w-fit mx-auto px-4 py-1 rounded-full text-sm">
+                <i class="fas fa-check-circle"></i> "تم صنع هذا الامتحان بواسطة عبدالحليم رزق"
+            </div>
+        </div>
+        <div id="quiz-container"></div>
+        <div id="result-summary" class="hidden-content bg-purple-100 rounded-2xl shadow-lg p-8 text-center mt-8 border border-purple-300">
+            <h2 class="text-2xl font-bold text-purple-950">Exam Completed</h2>
+            <div class="mt-4 text-4xl font-bold text-purple-700 mb-2">
+                <span id="score-display">0</span> <span class="text-xl text-purple-500" id="total-display"></span>
+            </div>
+            <p id="score-message" class="text-purple-800 mb-6"></p>
+            <button onclick="location.reload()" class="bg-purple-700 text-white px-8 py-3 rounded-xl hover:bg-purple-800 transition shadow-lg hover:shadow-purple-300">
+                <i class="fas fa-redo mr-2"></i> Restart Exam
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // --- 1. QUESTIONS ARRAY (GENERATE EXACTLY 23 QUESTIONS HERE) ---
+        const rawQuizData = [
+            { id: 1, question: "The lecture defines social health as:", options: ["The quality of relationships and interactions individuals have with others in their social environment", "The absence of mental illness", "The number of followers a person has online", "A person's physical fitness in group activities"], correct: 0, rationale: "The Definition section states that social health refers to the quality of relationships and interactions that individuals have with others in their social environment." },
+            { id: 2, question: "Social wellness involves nurturing relationships and fostering a sense of:", options: ["Belonging, support, and community", "Competition and achievement", "Independence from all others", "Privacy and isolation"], correct: 0, rationale: "The Definition section states that social wellness involves nurturing these relationships and fostering a sense of belonging, support, and community." },
+            { id: 3, question: "According to the lecture, individuals with robust social networks tend to have:", options: ["Lower rates of chronic diseases, better immune function, and increased longevity", "Higher rates of chronic diseases", "Weaker immune function", "Shorter life expectancy"], correct: 0, rationale: "The Physical Health importance section states that individuals with robust social networks tend to have lower rates of chronic diseases, better immune function, and even increased longevity." },
+            { id: 4, question: "Which of the following is NOT one of the factors influencing social health listed in the lecture?", options: ["Genetic inheritance", "Social support systems", "Community engagement", "Economic factors"], correct: 0, rationale: "The 7 factors listed are social support systems, relationships and communication, community engagement, cultural influences, technology and social interactions, economic factors, and environmental influences." },
+            { id: 5, question: "Healthy, positive relationships that contribute to social well-being are characterized by:", options: ["Trust, respect, and support", "Control, criticism, and competition", "Secrecy and dependence", "Conflict and blame"], correct: 0, rationale: "Under Quality of Relationships, the lecture states that healthy, positive relationships characterized by trust, respect, and support contribute to social well-being." },
+            { id: 6, question: "According to the lecture, building social capital through community engagement:", options: ["Strengthens social networks and fosters support", "Replaces the need for family support", "Reduces the sense of belonging", "Limits social participation"], correct: 0, rationale: "Under Community Engagement, the lecture states that building social capital through community engagement strengthens social networks and fosters support." },
+            { id: 7, question: "Regarding technology, the lecture warns that over-reliance on digital interactions may:", options: ["Impact face-to-face relationships", "Improve all social skills automatically", "Eliminate the need for communication skills", "Increase social capital"], correct: 0, rationale: "Under Technology and Social Interactions, the lecture states that technology can facilitate social connections, but over-reliance on digital interactions may impact face-to-face relationships." },
+            { id: 8, question: "Which of the following is NOT listed as a benefit of strong social health?", options: ["Guaranteed freedom from any illness", "Improved mental health", "Increased resilience", "Longer life expectancy"], correct: 0, rationale: "The 5 benefits listed are improved mental health, enhanced physical health, increased resilience, longer life expectancy, and improved quality of life. No benefit guarantees freedom from illness." },
+            { id: 9, question: "Studies cited in the lecture show that individuals with strong social ties tend to:", options: ["Live longer than those who are socially isolated", "Live shorter than those who are socially isolated", "Avoid all forms of stress", "Need less medical care than anyone else"], correct: 0, rationale: "Under Longevity, studies show that individuals with strong social ties tend to live longer than those who are socially isolated." },
+            { id: 10, question: "Good social health is linked to a reduced risk of which health conditions?", options: ["Cardiovascular diseases, hypertension, and even some forms of cancer", "Common cold and influenza only", "Bone fractures only", "Food poisoning"], correct: 0, rationale: "Under Lower Risk of Health Conditions, good social health is linked to a reduced risk of cardiovascular diseases, hypertension, and even some forms of cancer." },
+            { id: 11, question: "In the resilience benefit, social support helps individuals cope with life's challenges by:", options: ["Providing a buffer against stress and adversity", "Removing all sources of stress", "Making decisions on their behalf", "Isolating them from problems"], correct: 0, rationale: "Under Coping Mechanisms, social support can help individuals cope better with life's challenges, providing a buffer against stress and adversity." },
+            { id: 12, question: "The strategy \"quality over quantity\" in building relationships means:", options: ["Focusing on developing deep, meaningful connections rather than superficial relationships", "Having as many acquaintances as possible", "Avoiding new relationships altogether", "Meeting people only online"], correct: 0, rationale: "Under Building and Nurturing Relationships, quality over quantity means focusing on developing deep, meaningful connections rather than superficial relationships." },
+            { id: 13, question: "Which of the following is NOT among the effective communication skills listed in the strategies?", options: ["Interrupting others to correct them", "Active listening", "Open communication", "Attention to nonverbal cues"], correct: 0, rationale: "The Effective Communication Skills strategy lists active listening, open communication, and attention to nonverbal cues such as body language and tone of voice." },
+            { id: 14, question: "Setting boundaries in relationships helps maintain:", options: ["A healthy balance between giving and receiving support", "Complete independence from others", "Control over other people's behavior", "Distance from all family members"], correct: 0, rationale: "Under Setting Boundaries, the lecture states that clear boundaries maintain a healthy balance between giving and receiving support." },
+            { id: 15, question: "Which of the following is NOT listed as a challenge to social health?", options: ["Excessive social support", "Social isolation", "Relationship conflicts", "Life transitions"], correct: 0, rationale: "The 6 challenges listed are social isolation, relationship conflicts, cultural barriers, impact of technology, life transitions, and mental health issues." },
+            { id: 16, question: "Under social isolation, geographical barriers refer to:", options: ["Living in remote areas or lacking access to transportation, limiting social interaction", "Moving to a larger city", "Having too many community centers nearby", "Traveling frequently for work"], correct: 0, rationale: "The lecture states that living in remote areas or lacking access to transportation can limit opportunities for social interaction." },
+            { id: 17, question: "According to the lecture, excessive use of social media can lead to feelings of inadequacy because of:", options: ["Constant comparison with others", "Too much face-to-face contact", "Lack of internet access", "Reading scientific articles"], correct: 0, rationale: "Under Social Media Comparison, excessive use of social media can lead to feelings of inadequacy and impact self-esteem due to constant comparison with others." },
+            { id: 18, question: "Career changes or retirement can impact social health by leading to:", options: ["Feelings of isolation or loss of identity", "Guaranteed new friendships", "Higher social capital", "Improved conflict resolution skills"], correct: 0, rationale: "Under Life Transitions, job transitions or retirement can impact social interactions and lead to feelings of isolation or loss of identity." },
+            { id: 19, question: "The use of social media can both enhance and hinder social health, depending on how it is utilized.", options: ["True", "False"], correct: 0, rationale: "True. This is stated under Technology and Social Interactions." },
+            { id: 20, question: "Creating inclusive spaces where individuals from diverse backgrounds feel welcome and valued is essential for strong social health.", options: ["True", "False"], correct: 0, rationale: "True. This is stated under Inclusion in the cultural influences factor." },
+            { id: 21, question: "Cyberbullying can have serious consequences on mental health and social relationships.", options: ["True", "False"], correct: 0, rationale: "True. This is stated under the Impact of Technology challenge." },
+            { id: 22, question: "Social isolation affects mental health only and has no effect on physical health.", options: ["True", "False"], correct: 1, rationale: "False. The lecture states that social isolation can have detrimental effects on mental and physical health." },
+            { id: 23, question: "Substance abuse can impair social functioning, strain relationships, and negatively impact social health.", options: ["True", "False"], correct: 0, rationale: "True. This is stated under Mental Health Issues in the challenges section." },
+        ];
+
+        // --- 2. SHUFFLE & RENDER LOGIC (DO NOT EDIT) ---
+        const quizData = rawQuizData.map(q => {
+            const opts = q.options.map((text, i) => ({ text, isCorrect: i === q.correct }));
+            for (let i = opts.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [opts[i], opts[j]] = [opts[j], opts[i]];
+            }
+            return { ...q, options: opts.map(o => o.text), correct: opts.findIndex(o => o.isCorrect) };
+        });
+
+        const container = document.getElementById('quiz-container');
+        let score = 0;
+        let answeredCount = 0;
+function renderQuiz() {
+            document.getElementById('total-display').innerText = `/ ${quizData.length}`;
+            container.innerHTML = quizData.map((q, index) => {
+                return `
+                <div class="card bg-purple-100 rounded-xl p-6 mb-6 border border-purple-300 shadow-sm">
+                    <div class="flex justify-between items-center mb-4 border-b border-purple-200 pb-3">
+                        <span class="bg-purple-700 text-white text-xs font-bold px-3 py-1 rounded-full">Question ${index + 1}</span>
+                        ${q.options.length === 2 ? '<span class="bg-fuchsia-700 text-white text-xs font-bold px-2 py-1 rounded-md">True/False</span>' : ''}
+                    </div>
+                    <h3 class="text-purple-950 font-bold mb-6 text-lg leading-relaxed font-cairo" style="direction: ltr; text-align: left;">${q.question}</h3>
+                    <div class="grid gap-3 ${q.options.length === 2 ? 'grid-cols-2' : ''}">
+                        ${q.options.map((opt, i) => `<button onclick="checkAnswer(${index}, ${i})" class="option-btn option-btn-${index} w-full text-left px-5 py-4 rounded-xl border border-purple-300 hover:bg-purple-200 hover:border-purple-500 focus:outline-none flex items-center justify-between group bg-purple-50"><span class="font-medium text-purple-900 group-hover:text-purple-950 font-sans">${opt}</span></button>`).join('')}
+                    </div>
+                    <div id="feedback-${index}" class="hidden-content mt-6 rounded-xl p-5 border animate-fade-in text-left">
+                        <p class="text-sm leading-relaxed"><strong>Rationale:</strong> ${q.rationale}</p>
+                    </div>
+                </div>`;
+            }).join('');
+        }
+
+        window.checkAnswer = function(qIndex, optIndex) {
+            const q = quizData[qIndex];
+            const feedback = document.getElementById(`feedback-${qIndex}`);
+            const btns = document.querySelectorAll(`.option-btn-${qIndex}`);
+            if (!feedback.classList.contains('hidden-content')) return;
+            feedback.classList.remove('hidden-content');
+            btns.forEach((btn, i) => {
+                btn.disabled = true;
+                if (i === q.correct) {
+                    btn.classList.add('correct-answer');
+                    btn.innerHTML += '<i class="fas fa-check float-right"></i>';
+                } else if (i === optIndex) {
+                    btn.classList.add('wrong-answer');
+                    btn.innerHTML += '<i class="fas fa-times float-right"></i>';
+                } else {
+                    btn.classList.add('opacity-50');
+                }
+            });
+            if (optIndex === q.correct) {
+                score++;
+                feedback.classList.add('correct-answer');
+            } else {
+                feedback.classList.add('wrong-answer');
+            }
+            answeredCount++;
+            if (answeredCount === quizData.length) {
+                document.getElementById('result-summary').classList.remove('hidden-content');
+                document.getElementById('score-display').innerText = score;
+                document.getElementById('score-message').innerText = (score / quizData.length * 100) >= 50 ? "Good Job!" : "Keep Studying";
+                setTimeout(() => window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' }), 500);
+            }
+        };
+
+        renderQuiz();
+    </script>
+</body>
+</html>
