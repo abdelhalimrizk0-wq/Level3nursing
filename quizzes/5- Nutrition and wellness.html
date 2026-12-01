@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quiz</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&family=Noto+Sans:wght@400;600;700&display=swap');
+        body { font-family: 'Noto Sans', 'Cairo', sans-serif; background-color: #ddd6fe; }
+        .card { transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); }
+        .card:hover { transform: translateY(-4px); box-shadow: 0 12px 20px -5px rgba(109, 40, 217, 0.15); }
+        .correct-answer { background-color: #dcfce7 !important; border-color: #22c55e !important; color: #15803d !important; }
+        .wrong-answer { background-color: #fee2e2 !important; border-color: #ef4444 !important; color: #b91c1c !important; }
+        .hidden-content { display: none; }
+        .option-btn { transition: all 0.2s; }
+        .option-btn:disabled { cursor: default; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+        .animate-fade-in { animation: fadeIn 0.3s ease-out forwards; }
+    </style>
+</head>
+<body class="pb-12 bg-violet-200">
+    <div class="max-w-3xl mx-auto px-4 py-8">
+        <div class="bg-purple-100 rounded-2xl shadow-md p-8 mb-8 text-center border-t-4 border-purple-700 relative overflow-hidden">
+            <div class="absolute top-0 right-0 p-4 opacity-10"><i class="fas fa-user-md text-8xl text-purple-800"></i></div>
+
+            <h1 class="text-3xl font-bold text-purple-950 mb-2 font-cairo text-center" dir="auto">Nutrition and wellness</h1>
+
+            <div class="flex items-center justify-center gap-2 text-purple-900 font-semibold bg-purple-300/60 w-fit mx-auto px-4 py-1 rounded-full text-sm">
+                <i class="fas fa-check-circle"></i> "تم صنع هذا الامتحان بواسطة عبدالحليم رزق"
+            </div>
+        </div>
+        <div id="quiz-container"></div>
+        <div id="result-summary" class="hidden-content bg-purple-100 rounded-2xl shadow-lg p-8 text-center mt-8 border border-purple-300">
+            <h2 class="text-2xl font-bold text-purple-950">Exam Completed</h2>
+            <div class="mt-4 text-4xl font-bold text-purple-700 mb-2">
+                <span id="score-display">0</span> <span class="text-xl text-purple-500" id="total-display"></span>
+            </div>
+            <p id="score-message" class="text-purple-800 mb-6"></p>
+            <button onclick="location.reload()" class="bg-purple-700 text-white px-8 py-3 rounded-xl hover:bg-purple-800 transition shadow-lg hover:shadow-purple-300">
+                <i class="fas fa-redo mr-2"></i> Restart Exam
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // --- 1. QUESTIONS ARRAY (GENERATE EXACTLY 28 QUESTIONS HERE) ---
+        const rawQuizData = [
+            { id: 1, question: "The lecture defines nutrition as:", options: ["The process by which the body takes in and uses food", "A holistic approach to mental well-being", "The avoidance of all fats and sugars", "The treatment of disease with supplements"], correct: 0, rationale: "The Definition section states that nutrition refers to the process by which the body takes in and uses food." },
+            { id: 2, question: "Wellness, as defined in the lecture, is a holistic approach to health focusing on:", options: ["Physical, mental, and emotional well-being", "Physical fitness only", "Absence of chronic disease only", "Body weight only"], correct: 0, rationale: "The Definition section states that wellness is a holistic approach to health, focusing on physical, mental, and emotional well-being." },
+            { id: 3, question: "Which of the following is NOT listed as a benefit of proper nutrition?", options: ["Guaranteeing that a person will never get sick", "Reducing the risk of chronic diseases", "Improving energy levels and cognitive function", "Strengthening the immune system"], correct: 0, rationale: "The listed benefits are reducing chronic disease risk, improving energy and cognitive function, enhancing mood and mental health, and strengthening the immune system. No benefit guarantees never getting sick." },
+            { id: 4, question: "According to the lecture, carbohydrates are described as:", options: ["The body's primary source of energy", "Nutrients needed only for muscle growth", "Substances the body cannot digest", "The main cause of all chronic diseases"], correct: 0, rationale: "The Macronutrients section states that carbohydrates are the body's primary source of energy, found in grains, fruits, and vegetables." },
+            { id: 5, question: "Complex carbohydrates, such as whole grains, provide:", options: ["Sustained energy", "A quick burst of energy", "No usable energy", "Energy only during sleep"], correct: 0, rationale: "The lecture states that complex carbs (e.g., whole grains) provide sustained energy, while simple carbs (e.g., sugar) give a quick burst of energy." },
+            { id: 6, question: "Proteins are essential for:", options: ["Muscle growth, repair, and immune function", "Hormone production only", "Absorption of fat-soluble vitamins", "Maintaining body temperature"], correct: 0, rationale: "The Macronutrients section states that proteins are essential for muscle growth, repair, and immune function." },
+            { id: 7, question: "Fats are necessary for the absorption of which fat-soluble vitamins?", options: ["Vitamins A, D, E, and K", "Vitamins B and C", "Vitamin C only", "Vitamin B12 only"], correct: 0, rationale: "The lecture states that fats are necessary for hormone production, brain function, and absorption of fat-soluble vitamins A, D, E, and K." },
+            { id: 8, question: "In the lecture, iron is described as the mineral that:", options: ["Helps transport oxygen in the blood", "Strengthens bones", "Supports muscle and nerve function", "Maintains body temperature"], correct: 0, rationale: "The Minerals section states that iron helps transport oxygen in the blood. Calcium strengthens bones and magnesium supports muscle and nerve function." },
+            { id: 9, question: "According to the lecture, fiber helps with all of the following EXCEPT:", options: ["Producing hormones", "Digestion", "Reducing the risk of heart disease", "Controlling blood sugar levels"], correct: 0, rationale: "The Fiber section states that fiber helps with digestion, reduces the risk of heart disease, and helps control blood sugar levels. Hormone production is a function of fats." },
+            { id: 10, question: "According to the lecture, an ideal plate should be made up of:", options: ["1/2 vegetables and fruits, 1/4 protein, 1/4 whole grains", "1/2 protein, 1/4 vegetables, 1/4 grains", "1/2 whole grains, 1/4 protein, 1/4 fruits", "1/3 protein, 1/3 grains, 1/3 vegetables"], correct: 0, rationale: "The Creating a Balanced Diet section states that an ideal plate should be 1/4 protein, 1/4 whole grains, and 1/2 vegetables and fruits." },
+            { id: 11, question: "In the hand portion method mentioned in the lecture, protein portions are sized according to:", options: ["The palm", "The fist", "The thumb", "The whole arm"], correct: 0, rationale: "The Portion Control section describes the hand portion method as palm-sized protein and fist-sized carbs." },
+            { id: 12, question: "Mindful eating, according to the lecture, involves:", options: ["Focusing on eating without distractions such as TV or phones", "Eating as quickly as possible", "Counting every calorie in every meal", "Avoiding all snacks between meals"], correct: 0, rationale: "The Mindful Eating section states that focusing on eating without distractions (e.g., TV, phones) helps prevent overeating, with attention to hunger and fullness cues." },
+            { id: 13, question: "For heart health, the lecture says it is key to reduce the intake of:", options: ["Saturated fats, trans fats, and salt", "Fruits and vegetables", "Whole grains and fiber", "Water and natural juices"], correct: 0, rationale: "The Heart Health section states that reducing saturated fats, trans fats, and salt intake is key to reducing cardiovascular disease risk." },
+            { id: 14, question: "Which nutrients does the lecture list as supporting strong bones?", options: ["Calcium, magnesium, and Vitamin D", "Iron, zinc, and Vitamin C", "Protein, fiber, and omega-3", "Vitamin A, Vitamin E, and potassium"], correct: 0, rationale: "The Bone Health section states that nutrients like calcium, magnesium, and Vitamin D support strong bones, with dairy products, leafy greens, and fortified foods as excellent calcium sources." },
+            { id: 15, question: "Omega-3 fatty acids and antioxidants are linked in the lecture to:", options: ["Improved mood and reduced symptoms of depression and anxiety", "Increased blood sugar fluctuations", "Higher risk of food allergies", "Weakened immune function"], correct: 0, rationale: "The Diet and Mood section states that omega-3 fatty acids (found in fish) and antioxidants (found in fruits and vegetables) are linked to improved mood and reduced symptoms of depression and anxiety." },
+            { id: 16, question: "According to the gut-brain connection described in the lecture, probiotics and prebiotics are found in:", options: ["Fermented foods such as yogurt and sauerkraut", "Sugary drinks and candies", "Fried and processed foods", "White bread and rice"], correct: 0, rationale: "The Gut-Brain Connection section states that probiotics and prebiotics found in fermented foods (e.g., yogurt, sauerkraut) can positively influence brain function and mood." },
+            { id: 17, question: "The Mediterranean diet is described as rich in healthy fats, especially:", options: ["Olive oil", "Butter", "Coconut oil", "Animal fat"], correct: 0, rationale: "The Mediterranean Diet section describes it as rich in fruits, vegetables, whole grains, and healthy fats, especially olive oil, and links it to reduced risks of heart disease and cognitive decline." },
+            { id: 18, question: "When following a plant-based diet, the lecture says special attention should be paid to the intake of:", options: ["Protein, iron, and Vitamin B12", "Sugar, salt, and caffeine", "Vitamin C and fiber", "Water and carbohydrates"], correct: 0, rationale: "The Plant-Based Diet section states that special attention should be paid to protein, iron, and Vitamin B12 intake." },
+            { id: 19, question: "The ketogenic diet is described in the lecture as:", options: ["A low-carbohydrate, high-fat diet that can help some individuals lose weight and manage epilepsy", "A high-carbohydrate, low-fat diet for athletes", "A diet based only on fruits and vegetables", "A high-protein diet for children"], correct: 0, rationale: "The Ketogenic Diet section describes it as a low-carbohydrate, high-fat diet that can help some individuals lose weight and manage epilepsy, advising consultation with a healthcare provider first." },
+            { id: 20, question: "Which of the following is NOT one of the groups of factors affecting food choices in the lecture?", options: ["Genetic inheritance", "Cultural and social influences", "Economic factors", "Advertising and media"], correct: 0, rationale: "The lecture lists cultural and social influences, economic factors, personal preferences, health and dietary considerations, environmental factors, psychological and emotional factors, advertising and media, and convenience and time. Genetic inheritance is not listed." },
+            { id: 21, question: "Under economic factors, the lecture notes that processed foods tend to be:", options: ["Cheaper than fresh, whole foods", "More nutritious than fresh foods", "Harder to find than fresh foods", "Free of added sugars"], correct: 0, rationale: "The Food Prices section states that processed foods tend to be cheaper than fresh, whole foods, which might make them more appealing to individuals on a budget." },
+            { id: 22, question: "According to the lecture, sufficient sleep for recovery and mental clarity is:", options: ["7-9 hours", "4-5 hours", "10-12 hours", "5-6 hours"], correct: 0, rationale: "The Sleep and Hydration section states that sufficient sleep (7-9 hours) is essential for recovery and mental clarity." },
+            { id: 23, question: "Vitamin C helps with immune function, while Vitamin D is important for bone health.", options: ["True", "False"], correct: 0, rationale: "True. The Vitamins section gives exactly these examples." },
+            { id: 24, question: "Water is crucial for digestion, nutrient absorption, and maintaining body temperature.", options: ["True", "False"], correct: 0, rationale: "True. This is stated in the Water section." },
+            { id: 25, question: "Simple carbohydrates such as whole grains provide sustained energy.", options: ["True", "False"], correct: 1, rationale: "False. Whole grains are complex carbohydrates, which provide sustained energy; simple carbs such as sugar give a quick burst of energy." },
+            { id: 26, question: "Magnesium supports muscle and nerve function.", options: ["True", "False"], correct: 0, rationale: "True. The Minerals section states that magnesium supports muscle and nerve function." },
+            { id: 27, question: "High sugar and refined carbohydrate diets can lead to blood sugar fluctuations that may affect mood and energy levels.", options: ["True", "False"], correct: 0, rationale: "True. The Impact of Processed Foods section states this directly." },
+            { id: 28, question: "Under reward systems, the lecture notes that food can be used as a reward particularly for children, influencing their view of food as positive reinforcement.", options: ["True", "False"], correct: 0, rationale: "True. The Reward Systems section states that if a child behaves well, they may be rewarded with a treat, influencing their view of food as a form of positive reinforcement." },
+        ];
+
+        // --- 2. SHUFFLE & RENDER LOGIC (DO NOT EDIT) ---
+        const quizData = rawQuizData.map(q => {
+            const opts = q.options.map((text, i) => ({ text, isCorrect: i === q.correct }));
+            for (let i = opts.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [opts[i], opts[j]] = [opts[j], opts[i]];
+            }
+            return { ...q, options: opts.map(o => o.text), correct: opts.findIndex(o => o.isCorrect) };
+        });
+
+        const container = document.getElementById('quiz-container');
+        let score = 0;
+        let answeredCount = 0;
+function renderQuiz() {
+            document.getElementById('total-display').innerText = `/ ${quizData.length}`;
+            container.innerHTML = quizData.map((q, index) => {
+                return `
+                <div class="card bg-purple-100 rounded-xl p-6 mb-6 border border-purple-300 shadow-sm">
+                    <div class="flex justify-between items-center mb-4 border-b border-purple-200 pb-3">
+                        <span class="bg-purple-700 text-white text-xs font-bold px-3 py-1 rounded-full">Question ${index + 1}</span>
+                        ${q.options.length === 2 ? '<span class="bg-fuchsia-700 text-white text-xs font-bold px-2 py-1 rounded-md">True/False</span>' : ''}
+                    </div>
+                    <h3 class="text-purple-950 font-bold mb-6 text-lg leading-relaxed font-cairo" style="direction: ltr; text-align: left;">${q.question}</h3>
+                    <div class="grid gap-3 ${q.options.length === 2 ? 'grid-cols-2' : ''}">
+                        ${q.options.map((opt, i) => `<button onclick="checkAnswer(${index}, ${i})" class="option-btn option-btn-${index} w-full text-left px-5 py-4 rounded-xl border border-purple-300 hover:bg-purple-200 hover:border-purple-500 focus:outline-none flex items-center justify-between group bg-purple-50"><span class="font-medium text-purple-900 group-hover:text-purple-950 font-sans">${opt}</span></button>`).join('')}
+                    </div>
+                    <div id="feedback-${index}" class="hidden-content mt-6 rounded-xl p-5 border animate-fade-in text-left">
+                        <p class="text-sm leading-relaxed"><strong>Rationale:</strong> ${q.rationale}</p>
+                    </div>
+                </div>`;
+            }).join('');
+        }
+
+        window.checkAnswer = function(qIndex, optIndex) {
+            const q = quizData[qIndex];
+            const feedback = document.getElementById(`feedback-${qIndex}`);
+            const btns = document.querySelectorAll(`.option-btn-${qIndex}`);
+            if (!feedback.classList.contains('hidden-content')) return;
+            feedback.classList.remove('hidden-content');
+            btns.forEach((btn, i) => {
+                btn.disabled = true;
+                if (i === q.correct) {
+                    btn.classList.add('correct-answer');
+                    btn.innerHTML += '<i class="fas fa-check float-right"></i>';
+                } else if (i === optIndex) {
+                    btn.classList.add('wrong-answer');
+                    btn.innerHTML += '<i class="fas fa-times float-right"></i>';
+                } else {
+                    btn.classList.add('opacity-50');
+                }
+            });
+            if (optIndex === q.correct) {
+                score++;
+                feedback.classList.add('correct-answer');
+            } else {
+                feedback.classList.add('wrong-answer');
+            }
+            answeredCount++;
+            if (answeredCount === quizData.length) {
+                document.getElementById('result-summary').classList.remove('hidden-content');
+                document.getElementById('score-display').innerText = score;
+                document.getElementById('score-message').innerText = (score / quizData.length * 100) >= 50 ? "Good Job!" : "Keep Studying";
+                setTimeout(() => window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' }), 500);
+            }
+        };
+
+        renderQuiz();
+    </script>
+</body>
+</html>
