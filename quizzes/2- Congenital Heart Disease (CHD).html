@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quiz</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&family=Noto+Sans:wght@400;600;700&display=swap');
+        body { font-family: 'Noto Sans', 'Cairo', sans-serif; background-color: #ddd6fe; }
+        .card { transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); }
+        .card:hover { transform: translateY(-4px); box-shadow: 0 12px 20px -5px rgba(109, 40, 217, 0.15); }
+        .correct-answer { background-color: #dcfce7 !important; border-color: #22c55e !important; color: #15803d !important; }
+        .wrong-answer { background-color: #fee2e2 !important; border-color: #ef4444 !important; color: #b91c1c !important; }
+        .hidden-content { display: none; }
+        .option-btn { transition: all 0.2s; }
+        .option-btn:disabled { cursor: default; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+        .animate-fade-in { animation: fadeIn 0.3s ease-out forwards; }
+    </style>
+</head>
+<body class="pb-12 bg-violet-200">
+    <div class="max-w-3xl mx-auto px-4 py-8">
+        <div class="bg-purple-100 rounded-2xl shadow-md p-8 mb-8 text-center border-t-4 border-purple-700 relative overflow-hidden">
+            <div class="absolute top-0 right-0 p-4 opacity-10"><i class="fas fa-user-md text-8xl text-purple-800"></i></div>
+
+            <h1 class="text-3xl font-bold text-purple-950 mb-2 font-cairo text-center" dir="auto">Congenital Heart Disease (CHD)</h1>
+
+            <div class="flex items-center justify-center gap-2 text-purple-900 font-semibold bg-purple-300/60 w-fit mx-auto px-4 py-1 rounded-full text-sm">
+                <i class="fas fa-check-circle"></i> "تم صنع هذا الامتحان بواسطة عبدالحليم رزق"
+            </div>
+        </div>
+        <div id="quiz-container"></div>
+        <div id="result-summary" class="hidden-content bg-purple-100 rounded-2xl shadow-lg p-8 text-center mt-8 border border-purple-300">
+            <h2 class="text-2xl font-bold text-purple-950">Exam Completed</h2>
+            <div class="mt-4 text-4xl font-bold text-purple-700 mb-2">
+                <span id="score-display">0</span> <span class="text-xl text-purple-500" id="total-display"></span>
+            </div>
+            <p id="score-message" class="text-purple-800 mb-6"></p>
+            <button onclick="location.reload()" class="bg-purple-700 text-white px-8 py-3 rounded-xl hover:bg-purple-800 transition shadow-lg hover:shadow-purple-300">
+                <i class="fas fa-redo mr-2"></i> Restart Exam
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // --- 1. QUESTIONS ARRAY (GENERATE EXACTLY 27 QUESTIONS HERE) ---
+        const rawQuizData = [
+            {"id": 1, "question": "Which symptom is specific to cyanotic congenital heart disease?", "options": ["Squatting", "Poor feeding", "Breathlessness", "Slow growth"], "correct": 0, "rationale": "Cyanotic defects cause cyanosis, squatting, clubbing and easy fatigue; breathlessness, poor feeding and slow growth are listed with acyanotic defects."},
+            {"id": 2, "question": "Which pair of defects is cyanotic with a right to left shunt?", "options": ["PDA and ASD defects", "ASD and VSD defects", "TOF and transposition", "VSD and PDA defects"], "correct": 2, "rationale": "Cyanotic right to left shunt defects include TOF and transposition of the great vessels."},
+            {"id": 3, "question": "True or False: An atrial septal defect is a hole between the ventricles.", "options": ["True", "False"], "correct": 1, "rationale": "ASD is a hole between the atria; VSD is a hole between the ventricles."},
+            {"id": 4, "question": "True or False: Some small heart defects may close spontaneously.", "options": ["True", "False"], "correct": 0, "rationale": "The management section states that some small defects may close spontaneously."},
+            {"id": 5, "question": "Which maternal infection during pregnancy is especially linked to congenital heart disease?", "options": ["Hepatitis A", "Rubella", "Malaria", "Influenza"], "correct": 1, "rationale": "Maternal infections during pregnancy, especially rubella, are listed as a cause of CHD."},
+            {"id": 6, "question": "Which investigation is the main diagnostic tool for congenital heart defects?", "options": ["Echocardiogram", "ECG tracing", "Chest X-ray", "Blood oxygen level"], "correct": 0, "rationale": "The echocardiogram is the main diagnostic tool to visualize defects."},
+            {"id": 7, "question": "What is the most common congenital anomaly in newborns?", "options": ["Hypospadias disorder", "Congenital heart disease", "Cleft lip and palate", "Esophageal atresia"], "correct": 1, "rationale": "The book states that CHD is the most common congenital anomaly in newborns."},
+            {"id": 8, "question": "What is the skin color of a child with an acyanotic defect?", "options": ["Pink", "Pale grey", "Yellow", "Blue"], "correct": 0, "rationale": "In acyanotic defects ASD, VSD and PDA there is no cyanosis and the child looks pink."},
+            {"id": 9, "question": "Which 3 effects can congenital heart defects have on circulation?", "options": ["Block lymph, slow the pulse or shrink the aorta", "Dilate veins, reduce volume or stop contraction", "Obstruct flow, mix blood or change direction", "Raise pressure, thicken valves or enlarge atria"], "correct": 2, "rationale": "CHD defects can obstruct blood flow, cause abnormal mixing of oxygenated and deoxygenated blood, or change the direction of circulation."},
+            {"id": 10, "question": "Which defect is a common trunk of the pulmonary artery and the aorta?", "options": ["Pulmonary stenosis", "Coarctation of aorta", "Tricuspid atresia", "Truncus arteriosus"], "correct": 3, "rationale": "Truncus arteriosus is a common trunk of the pulmonary artery and aorta, and it is a rare anomaly."},
+            {"id": 11, "question": "Which feeding approach is advised preoperatively in a baby with CHD?", "options": ["Nil by mouth routine", "Only formula feeds", "Large infrequent feeds", "Frequent small feeds"], "correct": 3, "rationale": "Preoperative care maintains adequate nutrition with frequent small feeds."},
+            {"id": 12, "question": "Which investigation is used for detailed structure and pressures of the heart?", "options": ["ECG tracing record", "Chest X-ray film", "Pulse oximetry check", "Cardiac catheterization"], "correct": 3, "rationale": "Cardiac catheterization is used for detailed structure and pressures."},
+            {"id": 13, "question": "Which pair of defects is acyanotic with a left to right shunt?", "options": ["TOF and transposition", "TOF and VSD", "ASD and transposition", "ASD and VSD"], "correct": 3, "rationale": "Acyanotic left to right shunt defects include ASD, VSD and PDA; TOF and transposition are cyanotic."},
+            {"id": 14, "question": "The patent ductus arteriosus lies between which 2 vessels?", "options": ["Vena cava and aorta", "Pulmonary artery and aorta", "Pulmonary vein and aorta", "Pulmonary artery and vena cava"], "correct": 1, "rationale": "The ductus arteriosus connects the pulmonary artery and the aorta."},
+            {"id": 15, "question": "What is the role of digoxin in the medical management of CHD?", "options": ["Treats bacterial infection", "Strengthens heart contraction", "Decreases heart workload", "Reduces fluid overload"], "correct": 1, "rationale": "Digoxin strengthens heart contraction."},
+            {"id": 16, "question": "Which catheter-based procedure opens narrow valves or vessels?", "options": ["Valve replacement", "PDA ligation", "Device closure", "Balloon angioplasty"], "correct": 3, "rationale": "Balloon angioplasty opens narrow valves or vessels; device closure is used for ASD, VSD or PDA."},
+            {"id": 17, "question": "What is the main treatment of tetralogy of Fallot?", "options": ["Balloon dilation only", "Medication only", "Surgical ligation", "Open heart repair"], "correct": 3, "rationale": "The summary table lists open heart repair as the main treatment for TOF."},
+            {"id": 18, "question": "What is the main feature of a patent ductus arteriosus?", "options": ["Narrow segment of the aorta wall", "Persistent duct between aorta and pulmonary artery", "Hole between the 2 ventricles and a shunt", "Hole between the 2 atria and a shunt"], "correct": 1, "rationale": "PDA: persistent duct between aorta and pulmonary artery, treated by medication or surgical ligation."},
+            {"id": 19, "question": "Which investigation shows heart size and pulmonary markings?", "options": ["Cardiac catheterization", "Echocardiogram", "ECG tracing", "Chest X-ray"], "correct": 3, "rationale": "A chest X-ray shows heart size and pulmonary markings."},
+            {"id": 20, "question": "True or False: The most common type of congenital heart defect is VSD.", "options": ["True", "False"], "correct": 0, "rationale": "The book states that the most common type is VSD."},
+            {"id": 21, "question": "Which sign is a general sign of congenital heart disease in feeding infants?", "options": ["Vomiting bile during feeding", "Nasal reflux during feeding", "Sweating during feeding", "Drooling during feeding"], "correct": 2, "rationale": "Other general signs include rapid breathing, sweating during feeding, poor weight gain, recurrent chest infections and murmurs."},
+            {"id": 22, "question": "What does the abbreviation TOF stand for?", "options": ["Tricuspid obstruction flow", "Transposition of Fallot", "Truncus of the foramen", "Tetralogy of Fallot"], "correct": 3, "rationale": "TOF is Tetralogy of Fallot."},
+            {"id": 23, "question": "Which fetal bypass shunts blood between the 2 atria?", "options": ["Umbilical vein", "Foramen ovale", "Ductus venosus", "Ductus arteriosus"], "correct": 1, "rationale": "The foramen ovale lies between the 2 atria; the ductus venosus bypasses the liver; the ductus arteriosus connects the pulmonary artery and aorta."},
+            {"id": 24, "question": "True or False: Interventional catheter-based procedures have replaced most open heart surgery.", "options": ["True", "False"], "correct": 0, "rationale": "The book states that interventional catheter-based procedures replace most open heart surgery."},
+            {"id": 25, "question": "Which medication is given to reduce fluid overload in CHD?", "options": ["Digoxin", "Captopril", "Aspirin", "Furosemide"], "correct": 3, "rationale": "Diuretics such as furosemide reduce fluid overload; digoxin strengthens contraction and ACE inhibitors decrease workload."},
+            {"id": 26, "question": "Which measure helps prevent infective endocarditis after CHD treatment?", "options": ["High calorie diet", "Oral hygiene", "Fluid restriction", "Bed rest"], "correct": 1, "rationale": "Discharge teaching includes maintaining oral hygiene to prevent infective endocarditis."},
+            {"id": 27, "question": "True or False: Cyanosis is a main feature of the acyanotic defects ASD, VSD and PDA.", "options": ["True", "False"], "correct": 1, "rationale": "Acyanotic defects such as ASD, VSD and PDA have no cyanosis; the child looks pink."}
+        ];
+
+        // --- 2. SHUFFLE & RENDER LOGIC (DO NOT EDIT) ---
+        const quizData = rawQuizData.map(q => {
+            const opts = q.options.map((text, i) => ({ text, isCorrect: i === q.correct }));
+            for (let i = opts.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [opts[i], opts[j]] = [opts[j], opts[i]];
+            }
+            return { ...q, options: opts.map(o => o.text), correct: opts.findIndex(o => o.isCorrect) };
+        });
+
+        const container = document.getElementById('quiz-container');
+        let score = 0;
+        let answeredCount = 0;
+function renderQuiz() {
+            document.getElementById('total-display').innerText = `/ ${quizData.length}`;
+            container.innerHTML = quizData.map((q, index) => {
+                return `
+                <div class="card bg-purple-100 rounded-xl p-6 mb-6 border border-purple-300 shadow-sm">
+                    <div class="flex justify-between items-center mb-4 border-b border-purple-200 pb-3">
+                        <span class="bg-purple-700 text-white text-xs font-bold px-3 py-1 rounded-full">Question ${index + 1}</span>
+                        ${q.options.length === 2 ? '<span class="bg-fuchsia-700 text-white text-xs font-bold px-2 py-1 rounded-md">True/False</span>' : ''}
+                    </div>
+                    <h3 class="text-purple-950 font-bold mb-6 text-lg leading-relaxed font-cairo" style="direction: ltr; text-align: left;">${q.question}</h3>
+                    <div class="grid gap-3 ${q.options.length === 2 ? 'grid-cols-2' : ''}">
+                        ${q.options.map((opt, i) => `<button onclick="checkAnswer(${index}, ${i})" class="option-btn option-btn-${index} w-full text-left px-5 py-4 rounded-xl border border-purple-300 hover:bg-purple-200 hover:border-purple-500 focus:outline-none flex items-center justify-between group bg-purple-50"><span class="font-medium text-purple-900 group-hover:text-purple-950 font-sans">${opt}</span></button>`).join('')}
+                    </div>
+                    <div id="feedback-${index}" class="hidden-content mt-6 rounded-xl p-5 border animate-fade-in text-left">
+                        <p class="text-sm leading-relaxed"><strong>Rationale:</strong> ${q.rationale}</p>
+                    </div>
+                </div>`;
+            }).join('');
+        }
+
+        window.checkAnswer = function(qIndex, optIndex) {
+            const q = quizData[qIndex];
+            const feedback = document.getElementById(`feedback-${qIndex}`);
+            const btns = document.querySelectorAll(`.option-btn-${qIndex}`);
+            if (!feedback.classList.contains('hidden-content')) return;
+            feedback.classList.remove('hidden-content');
+            btns.forEach((btn, i) => {
+                btn.disabled = true;
+                if (i === q.correct) {
+                    btn.classList.add('correct-answer');
+                    btn.innerHTML += '<i class="fas fa-check float-right"></i>';
+                } else if (i === optIndex) {
+                    btn.classList.add('wrong-answer');
+                    btn.innerHTML += '<i class="fas fa-times float-right"></i>';
+                } else {
+                    btn.classList.add('opacity-50');
+                }
+            });
+            if (optIndex === q.correct) {
+                score++;
+                feedback.classList.add('correct-answer');
+            } else {
+                feedback.classList.add('wrong-answer');
+            }
+            answeredCount++;
+            if (answeredCount === quizData.length) {
+                document.getElementById('result-summary').classList.remove('hidden-content');
+                document.getElementById('score-display').innerText = score;
+                document.getElementById('score-message').innerText = (score / quizData.length * 100) >= 50 ? "Good Job!" : "Keep Studying";
+                setTimeout(() => window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' }), 500);
+            }
+        };
+
+        renderQuiz();
+    </script>
+</body>
+</html>
