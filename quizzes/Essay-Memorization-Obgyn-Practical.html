@@ -655,6 +655,24 @@ function runSelfTest() {
   ok(document.querySelectorAll('.answer .pt .ar').length + document.querySelectorAll('.answer .ar-sub').length === cur.b.filter(function (b) { return !!b.ar; }).length, 'translate-all did not show every arabic line');
   act('ar-all');
   ok(!document.querySelector('.qar') && document.querySelectorAll('.answer .pt .ar').length === 0, 'translate-all did not switch everything off');
+  /* translation must never carry to the next or the previous question */
+  act('ar-all');
+  ok(!!document.querySelector('.qar'), 'reset check: translate-all did not show the question');
+  act('next');
+  ok(!document.querySelector('.qar'), 'arabic carried into the next question');
+  act('reveal-all');
+  ok(document.querySelectorAll('.answer .pt .ar').length === 0 && document.querySelectorAll('.answer .ar-sub').length === 0, 'answer arabic carried into the next question');
+  ok(/ترجمة الكل/.test(document.querySelector('.card-foot').innerText), 'the all-translate label stayed flipped on the next question');
+  act('prev');
+  act('reveal-all');
+  ok(!document.querySelector('.qar') && document.querySelectorAll('.answer .pt .ar').length === 0, 'arabic carried back into the previous question');
+  ok(!('arAll' in ST) && !('arSet' in ST) && !('trAll' in ST), 'translation state is still part of the saved profile');
+  if (pi0 >= 0) {
+    act('ar-p', { dataset: { n: String(cur.n), i: String(pi0) } });
+    ok(document.querySelectorAll('.answer .pt .ar').length === 1, 'reset check: single point translate did not work');
+    act('next');
+    ok(document.querySelectorAll('.ar').length === 0, 'a single point translation carried into the next question');
+  }
   var guard = 0;
   while (S.session && !S.session.finished && guard++ < 40) { act('reveal-all'); act('grade-ok'); }
   ok(S.session && S.session.finished, 'recite session did not finish');
@@ -678,10 +696,10 @@ function runSelfTest() {
   act('check-quiz');
   ok(S.session.res[0] && S.session.res[0].correct === true, 'quiz rejected an all-correct selection');
   ok(document.querySelectorAll('.opt.right').length > 0, 'quiz did not show the graded options');
-  ST.arAll = true; ST.arSet = {}; render();
+  TR.all = true; TR.set = {}; render();
   ok(document.querySelectorAll('.opt .ar').length === document.querySelectorAll('.opt').length, 'quiz options missing arabic translation');
   ok(document.querySelectorAll('.opt .tbtn').length === document.querySelectorAll('.opt').length, 'quiz options missing their own translate button');
-  ST.arAll = false; ST.arSet = {}; render();
+  TR.all = false; TR.set = {}; render();
   ok(document.querySelectorAll('.opt .ar').length === 0, 'quiz arabic did not switch off');
   endSession();
 
@@ -751,14 +769,18 @@ function optCtx(q, text) {
 }
 /* ---------- per-sentence arabic ---------- */
 function arKey(qn, i) { return qn + '_' + i; }
+/* translation lives only on the card you are looking at: it never carries to
+   the next question and it is never written to the saved profile */
+var TR = { all: false, set: {} };
+function trReset() { TR.all = false; TR.set = {}; }
 function arVis(qn, i) {
   var k = arKey(qn, i);
-  return ST.arAll ? !ST.arSet[k] : !!ST.arSet[k];
+  return TR.all ? !TR.set[k] : !!TR.set[k];
 }
 function arFlip(qn, i) {
   var k = arKey(qn, i), v = !arVis(qn, i);
-  ST.arSet[k] = ST.arAll ? !v : v;
-  save(); render();
+  TR.set[k] = TR.all ? !v : v;
+  render();
 }
 function bIdx(q, text) {
   if (!q || !q.b) return -1;
@@ -777,10 +799,10 @@ function qBlock(q) {
 }
 function allBtn() {
   return '<div class="card-foot"><button class="btn btn-ghost btn-sm" data-act="ar-all">' +
-    (ST.arAll ? 'إخفاء الكل' : 'ترجمة الكل') + '</button></div>';
+    (TR.all ? 'إخفاء الكل' : 'ترجمة الكل') + '</button></div>';
 }
 
-var DEFAULT = { srs: {}, stars: {}, theme: 'light', fs: 16, arAll: false, arSet: {}, last: null, streak: { n: 0, day: '' }, stats: { sessions: 0, answers: 0, quizzes: 0, orders: 0, writes: 0 } };
+var DEFAULT = { srs: {}, stars: {}, theme: 'light', fs: 16, last: null, streak: { n: 0, day: '' }, stats: { sessions: 0, answers: 0, quizzes: 0, orders: 0, writes: 0 } };
 
 function loadStore() {
   var raw = null;
@@ -788,6 +810,7 @@ function loadStore() {
   var s = raw ? JSON.parse(raw) : {};
   var out = JSON.parse(JSON.stringify(DEFAULT));
   for (var k in s) if (s[k] !== undefined && s[k] !== null) out[k] = s[k];
+  delete out.arAll; delete out.arSet; delete out.trAll;
   if (!out.streak) out.streak = { n: 0, day: '' };
   if (!out.stats) out.stats = JSON.parse(JSON.stringify(DEFAULT.stats));
   return out;
@@ -1382,11 +1405,9 @@ function scopeSheet(mode) {
 
 function settingsSheet() {
   var h = '<div class="sheet" data-act="close-sheet"><div class="sheet-in" data-stop="1">' +
-    '<h3>الإعدادات</h3><p>الشكل والترجمة</p>' +
+    '<h3>الإعدادات</h3><p>الشكل وحجم الخط</p>' +
     '<div class="switch"><span style="font-size:13.5px;font-weight:700">الوضع الليلي</span>' +
     '<button class="toggle ' + (ST.theme === 'dark' ? 'on' : '') + '" data-act="theme"><i></i></button></div>' +
-    '<div class="switch"><span style="font-size:13.5px;font-weight:700">الترجمة العربية ظاهرة دايماً</span>' +
-    '<button class="toggle ' + (ST.arAll ? 'on' : '') + '" data-act="ar-default"><i></i></button></div>' +
     '<div class="switch"><span style="font-size:13.5px;font-weight:700">حجم الخط</span>' +
     '<div class="fs-btns"><button data-act="fs" data-v="15" class="sm' + (ST.fs === 15 ? ' on' : '') + '">أ</button>' +
     '<button data-act="fs" data-v="16" class="md' + (ST.fs === 16 ? ' on' : '') + '">أ</button>' +
@@ -1437,8 +1458,16 @@ function confetti() {
 }
 
 /* ---------- render ---------- */
+var cardSig = null;
+function cardSigOf() {
+  var s = S.session;
+  if (!s) return 'none';
+  return s.mode + ':' + s.i + ':' + s.ids[s.i];
+}
 function render() {
   var app = $('#app');
+  var sig = cardSigOf();
+  if (sig !== cardSig) { cardSig = sig; trReset(); }
   var view = S.view;
   var body = '';
   if (view === 'home') body = homeView();
@@ -1466,7 +1495,6 @@ function act(a, el) {
   var s = S.session;
   switch (a) {
     case 'theme': ST.theme = ST.theme === 'dark' ? 'light' : 'dark'; save(); render(); break;
-    case 'ar-default': ST.arAll = !ST.arAll; ST.arSet = {}; save(); render(); break;
     case 'fs': ST.fs = +el.dataset.v; save(); render(); break;
     case 'search': S.sheet = 'search'; render(); break;
     case 'settings': S.sheet = 'settings'; render(); break;
@@ -1490,8 +1518,7 @@ function act(a, el) {
     case 'grade-ok': if (s) { grade(s.ids[s.i], true); s.res[s.i] = { ok: true }; nextItem(); } break;
     case 'grade-bad': if (s) { grade(s.ids[s.i], false); s.res[s.i] = { ok: false }; nextItem(); } break;
     case 'star': { var n = +el.dataset.n; if (ST.stars[n]) delete ST.stars[n]; else ST.stars[n] = 1; save(); render(); break; }
-    case 'ar': ST.arAll = !ST.arAll; ST.arSet = {}; save(); render(); break;
-    case 'ar-all': ST.arAll = !ST.arAll; ST.arSet = {}; save(); render(); break;
+    case 'ar': case 'ar-all': TR.all = !TR.all; TR.set = {}; render(); break;
     case 'ar-q': arFlip(+el.dataset.n, -1); break;
     case 'ar-p': arFlip(+el.dataset.n, +el.dataset.i); break;
     case 'next': if (s) nextItem(); break;
