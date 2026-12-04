@@ -46,7 +46,968 @@
 
     <script>
         // --- 1. QUESTIONS ARRAY (80 QUESTIONS) ---
-        const rawQuizData = [{"id": 1, "question": "Retroflexion of the uterus is an abnormal relation between the axis of the uterine body and the:", "options": ["Sacral promontory", "Cervix", "Pelvic floor", "Vagina"], "correct": 1, "rationale": "Retroflexion is an abnormal relation between the axis of the uterine body and the cervix; version is the relation of the body to the vagina."}, {"id": 2, "question": "Which retroversion flexion (RVF) is fixed and not correctable manually?", "options": ["RVF due to a congenital weakness", "RVF due to pelvic adhesions from endometriosis, chronic PID or pelvic peritonitis", "RVF due to a heavy uterus in puerperium", "RVF due to lax ligaments after pregnancy"], "correct": 1, "rationale": "RVF fixed by pelvic adhesions from endometriosis, chronic PID or pelvic peritonitis cannot be corrected manually, while the other forms are mobile."}, {"id": 3, "question": "Which degree of retroversion flexion has the fundus deep in the true pelvis behind the cervix and below the level of the external os?", "options": ["Third degree", "Fourth degree", "First degree", "Second degree"], "correct": 0, "rationale": "Third degree: Fundus deep in the true pelvis behind the cervix and below the level of the external os."}, {"id": 4, "question": "In second degree RVF the fundus lies:", "options": ["Behind the cervix below the external os", "At the introitus", "Above the sacral promontory", "Below the promontory but above the level of the external os"], "correct": 3, "rationale": "Second degree: Fundus below the promontory but above the level of the external os."}, {"id": 5, "question": "Uterine inversion diagnosed more than 24 hours but less than four weeks after delivery is:", "options": ["Immediate", "Subacute", "Acute", "Chronic"], "correct": 1, "rationale": "Subacute inversion is diagnosed after 24 hours and before four weeks; acute is within 24 hours and chronic one month or more."}, {"id": 6, "question": "Which is a cause of acute uterine inversion?", "options": ["Oligohydramnios", "Excessive cord traction with a fundal placenta", "Rapid fetal movement", "Contracted uterus"], "correct": 1, "rationale": "Excessive cord traction on a fundal placenta pulls the fundus down and causes acute inversion, as does fundal pressure on a relaxed uterus."}, {"id": 7, "question": "Which is a risk factor for acute uterine inversion?", "options": ["Prolonged labor", "Anemia", "Short cord", "Oligohydramnios"], "correct": 2, "rationale": "A short cord pulls the fundus down as the baby descends, a risk factor for acute inversion, along with rapid labor and manual removal of the placenta."}, {"id": 8, "question": "What is characteristic of the shock in acute uterine inversion?", "options": ["It is mild", "It appears only after 24 hours", "It is profound and out of proportion to the amount of hemorrhage", "It is proportional to blood loss"], "correct": 2, "rationale": "Shock is usually profound, out of proportion to the amount of hemorrhage."}, {"id": 9, "question": "Why is the placenta not removed before the inverted uterus is replaced?", "options": ["It prevents infection", "It prevents reinversion", "It prevents shock", "Removal first increases blood loss"], "correct": 3, "rationale": "The placenta is left in place because removing it first increases blood loss; shock is corrected and the uterus replaced first."}, {"id": 10, "question": "Which clinical picture suggests chronic uterine inversion?", "options": ["Massive hemorrhage", "Sudden collapse at delivery", "Septic leucorrhea, blood-stained discharge and constant colicky suprapubic pain", "Profound shock"], "correct": 2, "rationale": "Chronic inversion presents with septic leucorrhea, blood-stained discharge and constant colicky suprapubic pain."}, {"id": 11, "question": "Herniation of the pouch of Douglas into the posterior fornix and upper posterior vaginal wall is:", "options": ["Urethrocele", "Cystocele", "Rectocele", "Enterocele"], "correct": 3, "rationale": "Enterocele (posterior fornix and upper posterior vaginal wall with herniation of the pouch of Douglas)."}, {"id": 12, "question": "Which prolapse involves the upper two thirds of the anterior vaginal wall with the base of the bladder?", "options": ["Cystocele", "Enterocele", "Urethrocele", "Rectocele"], "correct": 0, "rationale": "A cystocele involves the upper two thirds of the anterior vaginal wall, while a urethrocele involves the lower third."}, {"id": 13, "question": "Which is a PRECIPITATING factor for genital prolapse?", "options": ["Rapid succession of pregnancies", "Congenital weakness of supports", "Chronic cough", "Estrogen deficiency atrophy"], "correct": 2, "rationale": "Precipitating: increased intra-abdominal pressure (cough, constipation, ascites, tumors) and increased uterine weight."}, {"id": 14, "question": "Which symptom is typical of uterine prolapse?", "options": ["Painful menstrual cramps before menstruation", "Pain relieved by standing", "A sensation of something coming down that is relieved by lying down", "A sensation that worsens when lying down"], "correct": 2, "rationale": "She feels something coming down that is relieved by lying down, and backache that is worse on standing is another symptom."}, {"id": 15, "question": "Which sign differentiates rectocele from enterocele?", "options": ["A mass in the anterior wall", "Gurgling on pressure", "A soft reducible mass", "On rectal examination the finger passes into the rectocele"], "correct": 3, "rationale": "On rectal examination the finger passes into the rectocele, while gurgling indicates an enterocele."}, {"id": 16, "question": "Why does stress incontinence occur with urethrocele and cystocele?", "options": ["Loss of the posterior urethrovesical angle", "Bladder atony", "A urinary tract infection", "Ureteric obstruction"], "correct": 0, "rationale": "Stress incontinence (loss of posterior urethrovesical angle)."}, {"id": 17, "question": "Which is the surgical treatment for cystocele?", "options": ["Sacrospinous fixation", "Posterior colporrhaphy", "Anterior colporrhaphy", "Myomectomy"], "correct": 2, "rationale": "A cystocele is repaired by anterior colporrhaphy; a rectocele is repaired by posterior colporrhaphy."}, {"id": 18, "question": "Which surgery is chosen for third or fourth degree uterine prolapse in a young woman?", "options": ["Shortening of Mackenrodt's ligaments", "Hysterectomy", "Anterior colporrhaphy", "Sacrospinous fixation"], "correct": 3, "rationale": "Sacrospinous fixation is chosen for third or fourth degree prolapse in a woman who wants to keep her uterus; hysterectomy is for old age and ligament shortening for first and second degree."}, {"id": 19, "question": "Which is a contraindication of surgery for genital prolapse?", "options": ["Rectocele", "Cystocele", "Postmenopausal status", "Chronic cough"], "correct": 3, "rationale": "Chronic cough raises intra-abdominal pressure and is a contraindication to prolapse surgery, as are pregnancy and the puerperium until involution is complete."}, {"id": 20, "question": "Which labor event is the cause of vesico-vaginal fistula?", "options": ["Prolonged labor", "Shortened second stage", "Breech delivery", "Precipitate labor"], "correct": 0, "rationale": "Prolonged labor is the labor event that causes vesico-vaginal fistula, when the bladder is compressed against the symphysis by the fetal head."}, {"id": 21, "question": "Which is a fetal-related predisposing factor for genital injury?", "options": ["Large baby or multiple pregnancy", "Rigid perineum", "Narrow introitus", "Primigravida"], "correct": 0, "rationale": "A large baby or multiple pregnancy overdistends the birth canal and is a fetal-related predisposing factor; the other options are maternal factors."}, {"id": 22, "question": "In which degree does the laceration extend to the rectal mucosa exposing its lumen?", "options": ["First degree", "Second degree", "Third degree", "Fourth degree"], "correct": 3, "rationale": "Fourth degree extends to the rectal mucosa, exposing its lumen."}, {"id": 23, "question": "Which laceration involves only the skin of the fourchette, vaginal mucosa and perineal skin?", "options": ["Third degree", "Second degree", "First degree", "Fourth degree"], "correct": 2, "rationale": "First degree involves only the skin of the fourchette, the vaginal mucosa and the perineal skin, with the muscles intact."}, {"id": 24, "question": "How is the anal sphincter repaired in third and fourth degree tears?", "options": ["With two or three interrupted stitches", "By a stent", "By secondary healing", "With one continuous stitch"], "correct": 0, "rationale": "The anal sphincter is repaired with two or three interrupted stitches, in the operating room."}, {"id": 25, "question": "Which measure prevents perineal tears?", "options": ["Delivering the head slowly between uterine contractions", "Wide abduction of the thighs", "Early bearing down", "Delivering the head at the height of a contraction"], "correct": 0, "rationale": "Delivering the head slowly between uterine contractions lets the perineum stretch gradually and prevents tears, as do warm cloths and massage with vegetable oil."}, {"id": 26, "question": "Which is a cause of cervical laceration?", "options": ["A slow delivery", "Median episiotomy", "Forceps with an incompletely dilated cervix", "A prolonged second stage with an episiotomy"], "correct": 2, "rationale": "Applying forceps to an incompletely dilated cervix tears the cervix, as do precipitate labor and bearing down in the first stage."}, {"id": 27, "question": "When does a fistula appear after prolonged obstructed labor?", "options": ["After 24 hours", "When the slough separates after 7 to 10 days", "After 6 months", "Immediately at delivery"], "correct": 1, "rationale": "The compressed tissue necroses and sloughs, so the fistula appears when the slough separates after 7 to 10 days."}, {"id": 28, "question": "Which retained foreign body can cause a genital tract fistula?", "options": ["A condom", "A copper IUD", "A contraceptive pill", "A pessary"], "correct": 3, "rationale": "A neglected pessary presses on the vaginal wall and causes a fistula, as can retained tampons and cervical caps."}, {"id": 29, "question": "What is the main symptom of vesico-vaginal fistula?", "options": ["Dysuria only", "Passing feces from the vagina", "Hematuria without leakage", "Continuous leakage of urine"], "correct": 3, "rationale": "Continuous leakage of urine is the main symptom of vesico-vaginal fistula, the most common urogenital fistula."}, {"id": 30, "question": "For how long is the bladder drained by a catheter in a small VVF after difficult labor?", "options": ["3 days", "24 hours", "6 months", "4 weeks"], "correct": 3, "rationale": "Bladder drained by catheter for 4 weeks often heals."}, {"id": 31, "question": "Where is the opening of an uretero-vaginal fistula?", "options": ["The introitus", "The posterior fornix", "The lateral vaginal fornix", "The anterior vaginal wall"], "correct": 2, "rationale": "Abnormal connection between the ureter and lateral vaginal fornix."}, {"id": 32, "question": "Which sign is typical of recto-vaginal fistula?", "options": ["Passing flatus from the vagina", "Hematuria", "Red cells in urine", "Continuous urine leakage"], "correct": 0, "rationale": "Passing flatus from the vagina is typical of recto-vaginal fistula, with feces in the vagina and recurrent vaginitis."}, {"id": 33, "question": "Which obstetric cause leads to recto-vaginal fistula?", "options": ["A second degree tear", "3rd and 4th degree tears with incomplete healing of the perineal repair", "A first degree tear", "A median episiotomy that healed well"], "correct": 1, "rationale": "3rd and 4th degree tears with incomplete healing of the perineal repair."}, {"id": 34, "question": "Which recto-vaginal fistula may need a colostomy?", "options": ["A non-malignant fistula", "Any fistula after delivery", "A malignant fistula", "A small fistula in the posterior fornix"], "correct": 2, "rationale": "A malignant recto-vaginal fistula may need a colostomy; a small non-malignant fistula in the posterior fornix is repaired by the abdominal route."}, {"id": 35, "question": "Which factor influences the time of onset of menopause?", "options": ["Smoking history", "Blood group", "Height", "Eye color"], "correct": 0, "rationale": "Smoking lowers estrogen and brings menopause earlier, as do family history, early menarche and low socioeconomic status."}, {"id": 36, "question": "How long does a hot flash last?", "options": ["1 hour", "10 seconds", "1 day", "4 to 5 minutes"], "correct": 3, "rationale": "A hot flash lasts 4 to 5 minutes and ends with diaphoresis."}, {"id": 37, "question": "Which of the following triggers hot flashes?", "options": ["Sleep", "Cold drinks", "Spicy foods", "Cool temperature"], "correct": 2, "rationale": "Spicy foods trigger hot flashes, as do hot drinks, smoking, alcohol and warmer temperatures."}, {"id": 38, "question": "What is the vaginal pH in menopause?", "options": ["Above 5", "Below 4", "4", "3"], "correct": 0, "rationale": "Vaginal pH rises above 5 in menopause because lactobacilli decrease, which raises the risk of infection."}, {"id": 39, "question": "Which long term effect of menopause results from decreased bone formation and increased resorption?", "options": ["Osteoporosis", "Urethral syndrome", "Hot flashes", "Atrophic vaginitis"], "correct": 0, "rationale": "Decreased bone formation and increased resorption cause osteoporosis."}, {"id": 40, "question": "HRT is NOT indicated for:", "options": ["Vaginal dryness", "Osteoporosis", "Treatment or prevention of cardiovascular disease", "Hot flashes"], "correct": 2, "rationale": "Not indicated for treatment or prevention of cardiovascular disease."}, {"id": 41, "question": "After more than 5 years of HRT the risk is increased for:", "options": ["Endometriosis", "Anemia", "Osteoporosis", "Breast cancer"], "correct": 3, "rationale": "After more than 5 years of HRT the risk of breast cancer is increased, along with blood clots, heart attack, stroke and dementia."}, {"id": 42, "question": "Clonidine is used in menopause for:", "options": ["Sexual desire", "Hot flushes and night sweats", "Vaginal dryness", "Osteoporosis"], "correct": 1, "rationale": "Clonidine is used for hot flushes and night sweats, while calcitonin increases bone mineral density and testosterone increases sexual desire."}, {"id": 43, "question": "How often is a DEXA scan advised for the menopausal woman?", "options": ["Every 3 years", "Every 10 years", "Yearly", "Every 6 months"], "correct": 2, "rationale": "A DEXA scan is advised yearly in the menopausal woman, with serum calcium every 6 months and a Pap smear every 3 years."}, {"id": 44, "question": "Which of the following is an AUXILIARY factor for normal menstruation?", "options": ["An intact outflow tract", "Normal ovarian function", "Normal thyroid function", "A healthy responsive endometrium"], "correct": 2, "rationale": "Normal thyroid function is an auxiliary factor for normal menstruation; the other three options are essential factors."}, {"id": 45, "question": "What is the age limit for primary amenorrhea in a girl with secondary sexual characteristics?", "options": ["18 years", "16 years", "14 years", "12 years"], "correct": 1, "rationale": "Primary amenorrhea is diagnosed at 16 years when secondary sexual characteristics are present, and at 14 years when they are absent."}, {"id": 46, "question": "Secondary amenorrhea is the stopping of menses for:", "options": ["1 month", "More than three consecutive cycle intervals or 3 to 6 months", "2 weeks", "2 years"], "correct": 1, "rationale": "Secondary: Stopping of menses for more than three consecutive cycle intervals or 3 to 6 months in women."}, {"id": 47, "question": "Which amenorrhea is physiological?", "options": ["Sheehan's syndrome", "Lactation", "Turner's syndrome", "Imperforate hymen"], "correct": 1, "rationale": "Lactation is due to high prolactin."}, {"id": 48, "question": "Which is the most important cause of false amenorrhea (cryptomenorrhea)?", "options": ["Asherman's syndrome", "Turner's syndrome", "Imperforate hymen", "Premature ovarian failure"], "correct": 2, "rationale": "Imperforate hymen is the most important cause of false amenorrhea, because the menstrual blood cannot escape."}, {"id": 49, "question": "Which finding suggests imperforate hymen?", "options": ["A uterine sound that passes", "Hematometria only", "A normal hymen without bulge", "A bulging bluish distended hymen"], "correct": 3, "rationale": "Bulging bluish distended hymen."}, {"id": 50, "question": "What is Asherman's syndrome?", "options": ["Anovulation with hyperandrogenism", "Intrauterine adhesions causing amenorrhea", "Destruction of the pituitary after hemorrhage", "Gonadal dysgenesis"], "correct": 1, "rationale": "Asherman's syndrome (intrauterine adhesions)."}, {"id": 51, "question": "Which condition is gonadal dysgenesis causing amenorrhea?", "options": ["Sheehan's syndrome", "Turner's syndrome", "Asherman's syndrome", "Polycystic ovarian syndrome"], "correct": 1, "rationale": "Ovarian: Gonadal dysgenesis (Turner's syndrome)."}, {"id": 52, "question": "Sheehan's syndrome is:", "options": ["A prolactin-secreting adenoma", "A tumor of the hypothalamus", "Destruction of the pituitary by severe antepartum or postpartum hemorrhage", "Intrauterine adhesions"], "correct": 2, "rationale": "Sheehan's syndrome (destruction of pituitary by severe antepartum or postpartum hemorrhage)."}, {"id": 53, "question": "Which drug treats amenorrhea due to hyperprolactinemia?", "options": ["Thyroid hormone", "GnRH", "Cyclic progesterone", "Bromocriptine"], "correct": 3, "rationale": "Bromocriptine for hyperprolactinemia."}, {"id": 54, "question": "When does spasmodic (primary) dysmenorrhea usually start?", "options": ["2 to 3 years after menarche", "With the first menstruation", "After pregnancy", "After 40 years"], "correct": 0, "rationale": "Spasmodic dysmenorrhea starts 2 to 3 years after menarche, once ovulatory cycles begin, and pregnancy and childbirth usually cure it."}, {"id": 55, "question": "Which is a cause of spasmodic dysmenorrhea?", "options": ["Endometriosis", "Chronic PID", "Increased prostaglandin F2 alpha in menstrual blood", "Pelvic varicose veins"], "correct": 2, "rationale": "Increased prostaglandin F2 alpha in menstrual blood causes spasmodic dysmenorrhea; the other options cause congestive dysmenorrhea."}, {"id": 56, "question": "Which drug group is used in spasmodic dysmenorrhea?", "options": ["Prostaglandin synthetase inhibitors", "GnRH analogues", "Antifibrinolytics", "Antibiotics"], "correct": 0, "rationale": "Prostaglandin synthetase inhibitors."}, {"id": 57, "question": "Which feature describes congestive (secondary) dysmenorrhea?", "options": ["Pain starting with the onset of flow", "Prevalent in virgins at 15 to 25", "Appearing 2 years after menarche", "Pain starting days before menstruation and relieved by the flow"], "correct": 3, "rationale": "Congestive dysmenorrhea starts days before menstruation and is relieved by the flow, with deep dyspareunia and menorrhagia."}, {"id": 58, "question": "Which is a cause of congestive dysmenorrhea?", "options": ["Increased endothelin", "Uterine hypoplasia", "Endometriosis", "Congenital pinhole cervix"], "correct": 2, "rationale": "Congestive (secondary) dysmenorrhea comes from pelvic congestion: inflammation, uterine displacement, varicose veins and neoplasms including endometriosis."}, {"id": 59, "question": "Premenstrual syndrome occurs in which phase of the cycle?", "options": ["The menstrual phase", "The luteal phase", "The follicular phase", "The ovulation phase"], "correct": 1, "rationale": "PMS occurs in the luteal phase and resolves with menstruation."}, {"id": 60, "question": "Which is a possible cause of PMS?", "options": ["Low prostaglandin", "Low serotonin levels", "High serotonin", "High GABA"], "correct": 1, "rationale": "Low serotonin levels are a proposed cause of PMS, as is progesterone decreasing GABA."}, {"id": 61, "question": "About what percentage of heavy menstrual bleeding is due to fibroids?", "options": ["About 70 percent", "About 30 percent", "About 90 percent", "About 3 percent"], "correct": 1, "rationale": "Fibroids (about 30 percent)."}, {"id": 62, "question": "What is the first line treatment of heavy menstrual bleeding?", "options": ["GnRH analogues", "Hysterectomy", "NSAIDs", "Levonorgestrel intrauterine system"], "correct": 3, "rationale": "First line: Levonorgestrel intrauterine system (LNG-IUS)."}, {"id": 63, "question": "Antifibrinolytics can reduce menstrual loss by up to:", "options": ["100 percent", "10 percent", "90 percent", "50 percent"], "correct": 3, "rationale": "Antifibrinolytics (reduce loss up to 50 percent)."}, {"id": 64, "question": "Which statement describes a malignant neoplasm?", "options": ["It is well differentiated and slow", "It infiltrates and destroys surrounding tissue and metastasizes", "It grows by expansion without infiltration", "It usually does not cause death"], "correct": 1, "rationale": "A malignant neoplasm infiltrates and destroys surrounding tissue and metastasizes."}, {"id": 65, "question": "Genetic factors account for about what percentage of neoplasms?", "options": ["About 1 percent", "About 10 percent", "About 90 percent", "About 50 percent"], "correct": 1, "rationale": "Genetic factors account for about 10 percent of neoplasms, while environmental factors account for 90 to 95 percent."}, {"id": 66, "question": "According to the WHO 2020 ranking, which is the least common among these female reproductive tract neoplasms?", "options": ["Vaginal", "Ovarian", "Breast", "Uterine"], "correct": 0, "rationale": "In the WHO 2020 ranking vaginal neoplasm is last, after breast, uterine, ovarian and cervical."}, {"id": 67, "question": "Vaginal adenosis due to maternal ingestion of which drug is a risk factor of vaginal neoplasm?", "options": ["Diethylstilbestrol (DES)", "Progesterone", "Clomiphene", "Tamoxifen"], "correct": 0, "rationale": "Hormones: Vaginal adenosis due to maternal ingestion of diethylstilbestrol (DES) during pregnancy."}, {"id": 68, "question": "What is the main etiology of cervical neoplasm?", "options": ["Diabetes", "HPV", "Herpes simplex", "Chlamydia"], "correct": 1, "rationale": "HPV is the main etiology of cervical neoplasm; herpes simplex and chlamydia are other infections listed."}, {"id": 69, "question": "What proportion of invasive cervical cancer occurs in multipara?", "options": ["5 percent", "50 percent", "95 percent", "25 percent"], "correct": 2, "rationale": "95 percent of invasive cervical cancer occurs in multipara, from repeated trauma, cervical tears or ectropion and chronic cervicitis."}, {"id": 70, "question": "Which statement about pre-invasive cervical neoplasm is correct?", "options": ["It causes severe backache", "It causes contact bleeding", "It is asymptomatic", "It causes cachexia"], "correct": 2, "rationale": "Pre-invasive cervical neoplasm is asymptomatic; symptoms appear once it becomes invasive."}, {"id": 71, "question": "Which tumor marker is used in cervical neoplasm?", "options": ["PSA", "Alpha-fetoprotein", "Squamous cell carcinoma antigen", "CA-125"], "correct": 2, "rationale": "Squamous cell carcinoma antigen is the tumor marker used in cervical neoplasm, and CEA is also listed."}, {"id": 72, "question": "Wertheim's radical hysterectomy removes which of the following in addition to the uterus, cervix, adnexa and upper vagina?", "options": ["Part of the bladder", "Only the cervix", "Parametrium and pelvic lymph nodes", "Part of the rectum"], "correct": 2, "rationale": "Wertheim's radical hysterectomy also removes the parametrium and pelvic lymph nodes; pelvic exenteration additionally removes parts of the bladder or rectum."}, {"id": 73, "question": "Pelvic exenteration is:", "options": ["Radical hysterectomy plus parts of the bladder or rectum", "Cone biopsy", "Radical trachelectomy", "Simple hysterectomy"], "correct": 0, "rationale": "Pelvic exenteration: Radical hysterectomy plus parts of bladder or rectum."}, {"id": 74, "question": "Which type of uterine fibroid is the most dangerous?", "options": ["Submucosal", "Cervical", "Intramural", "Subserosal"], "correct": 0, "rationale": "Submucosal fibroids are the most dangerous type because they lie near the endometrium and can protrude into the cavity."}, {"id": 75, "question": "Most women with uterine fibroids have:", "options": ["No symptoms", "Subfertility", "Severe pain", "Heavy bleeding"], "correct": 0, "rationale": "Most women with fibroids have no symptoms; when symptomatic they have heavy painful periods, anemia and pressure effects."}, {"id": 76, "question": "Which drug decreases the size of fibroids?", "options": ["Estrogen", "NSAIDs", "GnRH agonist", "Antibiotics"], "correct": 2, "rationale": "GnRH agonist (decrease size)."}, {"id": 77, "question": "Clark's (sound) test is positive when there is:", "options": ["Pain on introduction", "Bleeding after removal of the uterine sound", "No passage of the sound", "Cervical discharge"], "correct": 1, "rationale": "Clark's test is positive when bleeding follows removal of the uterine sound, which is a sign of endometrial cancer."}, {"id": 78, "question": "Why are blood studies explained to a woman receiving radiotherapy?", "options": ["To monitor white blood cells", "To monitor fibrinogen", "To monitor glucose", "To monitor calcium"], "correct": 0, "rationale": "Explain need for blood studies to monitor white blood cells."}, {"id": 79, "question": "Which is a WHO recommendation to prevent the spread of STIs?", "options": ["Routine antibiotics for everyone", "Pre-exposure vaccination for vaccine-preventable STIs", "Isolation of infected persons", "Mandatory sterilization"], "correct": 1, "rationale": "WHO recommends pre-exposure vaccination for vaccine-preventable STIs, with risk assessment, counseling and partner treatment."}, {"id": 80, "question": "Which infection is characterized by a genital ulcer?", "options": ["Gonorrhea", "Trichomoniasis", "Chlamydia", "Syphilis"], "correct": 3, "rationale": "Syphilis and genital herpes simplex are the infections characterized by a genital ulcer; gonorrhea and chlamydia cause cervicitis and trichomoniasis causes vaginal discharge."}];
+        const rawQuizData = [
+ {
+  "question": "In the normal position of the uterus, the angle between the axis of the uterus and that of the vagina in anteversion is:",
+  "options": [
+   "90 degrees",
+   "160-170 degrees",
+   "45 degrees",
+   "180 degrees"
+  ],
+  "correct": 0,
+  "rationale": "Anteversion means the whole uterus bends forwards over the vagina, with an angle of 90 degrees between the axis of the uterus and that of the vagina; anteflexion is the body bending over the cervix at about 160-170 degrees (p.4).",
+  "id": 1
+ },
+ {
+  "question": "Which ligament provides the major support for the uterus?",
+  "options": [
+   "The cardinal (Mackenrodt's) ligaments",
+   "The round ligaments",
+   "The ovarian ligaments",
+   "The uterosacral ligaments"
+  ],
+  "correct": 0,
+  "rationale": "Laterally the cardinal ligaments (Mackenrodt's) provide the major support for the uterus; anteriorly are the pubocervical ligaments, posteriorly the uterosacral ligaments (p.4).",
+  "id": 2
+ },
+ {
+  "question": "Retroversion means an abnormal relation between:",
+  "options": [
+   "The axis of the body of the uterus and the vagina",
+   "The axis of the body of the uterus and the cervix",
+   "The uterus and the bladder",
+   "The cervix and the perineum"
+  ],
+  "correct": 0,
+  "rationale": "Abnormal versions are abnormal relations between the axis of the body of the uterus and vagina (retroversion), while abnormal flexions are abnormal relations between the axis of the body of the uterus and cervix (retroflexion) (p.5).",
+  "id": 3
+ },
+ {
+  "question": "In retroversion flexion of the uterus, the fundus lies:",
+  "options": [
+   "In the pouch of Douglas, felt through the posterior fornix",
+   "Above the promontory of the sacrum",
+   "Anterior to the bladder",
+   "At the level of the ischial spine"
+  ],
+  "correct": 0,
+  "rationale": "RVF is backward displacement of the uterus, so the fundus lies in the pouch of Douglas and can be felt through the posterior fornix on vaginal examination (p.5).",
+  "id": 4
+ },
+ {
+  "question": "In second degree retroversion flexion, the fundus is:",
+  "options": [
+   "Below the promontory but still above the level of the external os",
+   "Above the promontory of the sacrum",
+   "Deep in the true pelvis below the external os",
+   "Outside the introitus"
+  ],
+  "correct": 0,
+  "rationale": "First degree: the fundus is above the promontory; second degree: below the promontory but still above the level of the external os; third degree: deep in the true pelvis behind the cervix and below the external os (p.6).",
+  "id": 5
+ },
+ {
+  "question": "Which symptom of retroversion flexion is caused by malposition of the uterus?",
+  "options": [
+   "Spasmodic dysmenorrhea, as the uterus contracts to push blood against gravity",
+   "Leucorrhea",
+   "Menorrhagia",
+   "Congestive dysmenorrhea"
+  ],
+  "correct": 0,
+  "rationale": "Symptoms from malposition include deep dyspareunia from prolapsed ovaries in the Douglas pouch and spasmodic dysmenorrhea, while leucorrhea, congestive dysmenorrhea and menstrual irregularity come from pelvic congestion (p.7).",
+  "id": 6
+ },
+ {
+  "question": "What percentage of women with retroversion flexion may suffer from infertility?",
+  "options": [
+   "25%",
+   "50%",
+   "75%",
+   "5%"
+  ],
+  "correct": 0,
+  "rationale": "Most cases of RVF conceive, but a few, about 25%, may suffer infertility from improper insemination, deep dyspareunia, blocked tubes or associated pelvic pathology (p.7).",
+  "id": 7
+ },
+ {
+  "question": "Most cases of retroversion flexion in pregnancy correct themselves spontaneously:",
+  "options": [
+   "At the end of the third month of pregnancy",
+   "At the end of the first month",
+   "At 20 weeks",
+   "Only after delivery"
+  ],
+  "correct": 0,
+  "rationale": "Most cases (92%) of RVF correct themselves spontaneously at the end of the third month of pregnancy; a pessary may be used in early pregnancy until 16 weeks (p.8).",
+  "id": 8
+ },
+ {
+  "question": "A pessary for retroversion flexion holds the cervix and vaginal fornices:",
+  "options": [
+   "Above the ischial spines",
+   "Below the introitus",
+   "Against the symphysis pubis",
+   "In the pouch of Douglas"
+  ],
+  "correct": 0,
+  "rationale": "The action of the pessary is to hold the cervix and with it the vaginal fornices above the ischial spines; ring pessaries are tried first but need an intact perineal body (p.18).",
+  "id": 9
+ },
+ {
+  "question": "Acute inversion of the uterus occurs:",
+  "options": [
+   "Within 24 hours of delivery",
+   "Between 24 hours and four weeks postpartum",
+   "After four weeks postpartum",
+   "Only in the second stage of labor"
+  ],
+  "correct": 0,
+  "rationale": "Acute inversion occurs within 24 hours of delivery, subacute more than 24 hours but less than four weeks postpartum, and chronic inversion occurs in non-pregnant women (p.8-10).",
+  "id": 10
+ },
+ {
+  "question": "In third degree chronic inversion of the uterus:",
+  "options": [
+   "The whole uterine wall is inverted inside out with no uterine cavity",
+   "There is only a depression of the fundus",
+   "The fundus passes through the cervix but part of the wall is not inverted",
+   "The cervix is normal and only the fundus descends"
+  ],
+  "correct": 0,
+  "rationale": "In third degree (complete) inversion the whole uterine wall is inverted inside out and there is no uterine cavity, with the cervical rim forming the boundary between vaginal and uterine walls (p.11).",
+  "id": 11
+ },
+ {
+  "question": "Which measure during labor prevents uterine inversion?",
+  "options": [
+   "Avoiding fundal pressure and traction on the cord before complete separation of the placenta",
+   "Pulling firmly on the cord after delivery",
+   "Applying fundal pressure to deliver the placenta",
+   "Massaging the fundus before separation"
+  ],
+  "correct": 0,
+  "rationale": "Prevention during labor means avoiding pressure from above (fundal pressure) or traction from below before complete separation, and avoiding traction on the cord after separation while the uterus is not contracted (p.12).",
+  "id": 12
+ },
+ {
+  "question": "Genital prolapse is defined as:",
+  "options": [
+   "Descent of the pelvic organs below their normal anatomical position due to distortion of their support",
+   "Backward displacement of the uterus",
+   "Inversion of the uterus",
+   "Inflammation of the pelvic organs"
+  ],
+  "correct": 0,
+  "rationale": "Pelvic organ prolapse is descent of the pelvic organs (bladder, rectum, vagina, uterus) below their normal anatomical position due to distortion of their dynamic and integrated support (p.13).",
+  "id": 13
+ },
+ {
+  "question": "A cystocele is a prolapse of:",
+  "options": [
+   "The upper two thirds of the anterior vaginal wall with descent of the base of the bladder",
+   "The lower third of the anterior vaginal wall with the urethra",
+   "The posterior vaginal wall with the rectum",
+   "The posterior fornix with loops of intestine"
+  ],
+  "correct": 0,
+  "rationale": "Urethrocele is prolapse of the lower third of the anterior wall with the urethra, cystocele of the upper two thirds with the base of the bladder, cystourethrocele of the whole anterior wall, rectocele of the posterior wall and enterocele involves intestine in the posterior fornix (p.13-14).",
+  "id": 14
+ },
+ {
+  "question": "Which examination sign differentiates a rectocele from an enterocele?",
+  "options": [
+   "On rectal examination the finger can pass into the rectocele",
+   "A gurgling sensation on pressure",
+   "The mass bulges into the anterior wall",
+   "The mass is irreducible"
+  ],
+  "correct": 0,
+  "rationale": "Rectal examination reveals that the finger can pass into the rectocele, which differentiates it from an enterocele; an enterocele may give a gurgling sensation from loops of intestine (p.17).",
+  "id": 15
+ },
+ {
+  "question": "In third degree uterine prolapse:",
+  "options": [
+   "The cervix and part of the uterus protrude outside the vaginal opening",
+   "The cervix descends into the upper vagina only",
+   "The entire uterus is outside the vaginal opening",
+   "The external os lies at the ischial spines"
+  ],
+  "correct": 0,
+  "rationale": "First degree: the cervix descends into the upper vagina; second degree: the cervix protrudes through the opening but the uterus does not fully exit; third degree: the cervix and part of the uterus protrude; fourth degree: the entire uterus is outside (procidentia) (p.16).",
+  "id": 16
+ },
+ {
+  "question": "Which factor predisposes to genital prolapse?",
+  "options": [
+   "Early bearing down in the first stage of labor and poorly repaired perineal tears",
+   "Cesarean delivery at term",
+   "A short second stage of labor",
+   "Kegel exercises in the puerperium"
+  ],
+  "correct": 0,
+  "rationale": "Predisposing factors include congenital weakness, stretching and damage from early bearing down, traction or forceps before full dilatation, large fetus, prolonged second stage, poorly repaired episiotomy or tears, early heavy activity postpartum and rapid successive pregnancies (p.15).",
+  "id": 17
+ },
+ {
+  "question": "Which surgery is performed for a cystocele?",
+  "options": [
+   "Anterior colporrhaphy",
+   "Posterior colporrhaphy",
+   "Sacrospinous fixation",
+   "Hysterectomy"
+  ],
+  "correct": 0,
+  "rationale": "Surgery is the only curative treatment: anterior colporrhaphy for cystocele, posterior colporrhaphy for rectocele, shortening of Mackenrodt's ligaments for first and second degree uterine prolapse, hysterectomy in old age and sacrospinous fixation in young women for third and fourth degree (p.18).",
+  "id": 18
+ },
+ {
+  "question": "Which is a contraindication to surgery for genital prolapse?",
+  "options": [
+   "Chronic cough, because of great liability for recurrence",
+   "Prolapse of the third degree",
+   "Stress incontinence",
+   "Backache"
+  ],
+  "correct": 0,
+  "rationale": "Contraindications to surgery are pregnancy, puerperium until complete involution (6 months after childbirth), refusal of the operation and chronic cough because there is a great liability for recurrence (p.18).",
+  "id": 19
+ },
+ {
+  "question": "Genital injury is defined as:",
+  "options": [
+   "Any trauma or laceration of the genital tract including the perineum, vagina, uterus and their support tissue occurring during childbirth",
+   "An infection of the genital tract after delivery",
+   "A congenital abnormality of the genital tract",
+   "Inflammation of the uterus after abortion"
+  ],
+  "correct": 0,
+  "rationale": "Genital injury means any trauma or laceration of the genital tract including the perineum, vagina, uterus and their support tissue occurring during childbirth (p.21).",
+  "id": 20
+ },
+ {
+  "question": "Which is a cause of genital injury?",
+  "options": [
+   "Prolonged labor and instrumental delivery",
+   "Kegel exercises",
+   "Breastfeeding",
+   "Early ambulation"
+  ],
+  "correct": 0,
+  "rationale": "Causes include direct trauma, prolonged labor which can result in vesico-vaginal fistula, instrumental delivery causing cervical tear, vaginal laceration and perineal tear, burns, female circumcision and operations such as hysterectomy and D&C (p.21).",
+  "id": 21
+ },
+ {
+  "question": "A second degree perineal laceration extends:",
+  "options": [
+   "Through the muscles of the perineal body but not the anal sphincter",
+   "Only through the skin of the fourchette",
+   "Through the anal sphincter",
+   "Through the rectal mucosa"
+  ],
+  "correct": 0,
+  "rationale": "First degree is limited to the skin of the fourchette, second degree extends through the muscles of the perineal body but does not involve the sphincter, third degree involves the anal sphincter and fourth degree exposes the rectal lumen (p.22).",
+  "id": 22
+ },
+ {
+  "question": "Where is repair of a third or fourth degree perineal tear carried out?",
+  "options": [
+   "In the operating room",
+   "At the bedside",
+   "In the antenatal clinic",
+   "In the delivery room without anesthesia"
+  ],
+  "correct": 0,
+  "rationale": "Repair of third and fourth degree tears is done in the operating room, examining the vagina, cervix, perineum and rectum, closing the capsule of the rectum and repairing the sphincter with two or three interrupted stitches of 0-2 suture (p.23).",
+  "id": 23
+ },
+ {
+  "question": "Which action helps prevent perineal tears during delivery of the head?",
+  "options": [
+   "Maintaining flexion of the head until the suboccipital region appears under the symphysis pubis",
+   "Delivering the head rapidly between contractions",
+   "Applying fundal pressure",
+   "Delivering the head with the thighs fully abducted and flexed"
+  ],
+  "correct": 0,
+  "rationale": "Prevention includes massaging the vaginal opening with oil, warm cloths, maintaining flexion of the head until the suboccipital region appears under the symphysis pubis, delivering the head between contractions, slowly, and avoiding over abduction and flexion of the thighs (p.24).",
+  "id": 24
+ },
+ {
+  "question": "Cervical lacerations are usually found:",
+  "options": [
+   "On the sides of the cervix near branches of the uterine artery",
+   "At the anterior lip only",
+   "At the posterior lip only",
+   "In the cervical canal"
+  ],
+  "correct": 0,
+  "rationale": "Cervical lacerations are usually found on the sides of the cervix near branches of the uterine artery, and if the artery is torn the blood loss will be great (p.24).",
+  "id": 25
+ },
+ {
+  "question": "Which is the main symptom of a vesico-vaginal fistula?",
+  "options": [
+   "Constant dribbling of urine",
+   "Passing flatus from the vagina",
+   "Constipation",
+   "Amenorrhea"
+  ],
+  "correct": 0,
+  "rationale": "Constant dribbling of urine is the main symptom of VVF, with soreness of the vagina, vulva, perineum and inner thigh, foul ammoniacal odor and phosphate crystals (p.26).",
+  "id": 26
+ },
+ {
+  "question": "Which statement about a small vesico-vaginal fistula developing after difficult labor is correct?",
+  "options": [
+   "Continuous drainage of the bladder by catheter for 3 weeks often heals it successfully",
+   "It never heals without surgery",
+   "It requires immediate hysterectomy",
+   "It is treated with antibiotics alone"
+  ],
+  "correct": 0,
+  "rationale": "For a small fistula developing after difficult labor, continuous drainage of the bladder by catheter for 3 weeks often heals it successfully; large fistulas from direct operative injury are repaired immediately in two layers (p.26-27).",
+  "id": 27
+ },
+ {
+  "question": "How long does a uretero-vaginal fistula usually take to develop after trauma?",
+  "options": [
+   "One to three weeks",
+   "Immediately",
+   "Six months",
+   "One year"
+  ],
+  "correct": 0,
+  "rationale": "True incontinence appears earlier in cases of trauma but usually takes one to three weeks to develop; with a unilateral lesion the bladder fills and passes urine normally with incontinence, and the opening is seen at the lateral vaginal fornices (p.27).",
+  "id": 28
+ },
+ {
+  "question": "After repair of a fistula, how long must the urinary catheter be kept in place?",
+  "options": [
+   "10 to 15 days",
+   "24 hours",
+   "3 days",
+   "2 months"
+  ],
+  "correct": 0,
+  "rationale": "Postoperative care includes washing the area only with water, keeping the urinary catheter inserted 10 to 15 days, avoiding scented tampons and douches, intake and output charting, contraceptive use for 2 years and avoiding strains such as cough or constipation (p.29).",
+  "id": 29
+ },
+ {
+  "question": "Premature menopause (premature ovarian failure) means occurrence of menopause:",
+  "options": [
+   "Before the age of 40 years",
+   "Before the age of 30 years",
+   "After the age of 55 years",
+   "At exactly 50 years"
+  ],
+  "correct": 0,
+  "rationale": "Premature menopause or premature ovarian failure means menopause before the age of 40 years, from autoimmune disease, destruction after chemotherapy or radiotherapy, or severe infection such as TB or mumps (p.32).",
+  "id": 30
+ },
+ {
+  "question": "Delayed menopause means menstruation continues after the age of:",
+  "options": [
+   "55 years",
+   "45 years",
+   "50 years",
+   "60 years"
+  ],
+  "correct": 0,
+  "rationale": "Delayed menopause means menstruation continues after the age of 55 years and may be due to uterine carcinoma (p.32).",
+  "id": 31
+ },
+ {
+  "question": "At how many weeks of fetal life does the ovary have its maximum number of follicles?",
+  "options": [
+   "20 weeks",
+   "8 weeks",
+   "32 weeks",
+   "At birth"
+  ],
+  "correct": 0,
+  "rationale": "The ovary has a maximum number of about 6-7 million ovarian follicles at 20 weeks of fetal life, and from mid-gestation onwards there is a reduction until the oocyte store is exhausted, on average at the age of 51 years (p.32).",
+  "id": 32
+ },
+ {
+  "question": "Which is a short term effect of menopause?",
+  "options": [
+   "Vasomotor symptoms",
+   "Osteoporosis",
+   "Cardiovascular disease",
+   "Cerebral disease"
+  ],
+  "correct": 0,
+  "rationale": "Short term effects are vasomotor symptoms, psychological changes, connective tissue atrophy, genitourinary changes, sexual dysfunction and breast atrophy; long term effects are osteopenia and osteoporosis, cardiovascular diseases and cerebral diseases (p.33).",
+  "id": 33
+ },
+ {
+  "question": "Vasomotor symptoms affect approximately what proportion of perimenopausal women?",
+  "options": [
+   "70%",
+   "10%",
+   "30%",
+   "95%"
+  ],
+  "correct": 0,
+  "rationale": "Vasomotor symptoms are the most common symptoms, affecting approximately 70% of perimenopausal women, and include hot flashes lasting 4-5 minutes with flushing, diaphoresis and coldness (p.33).",
+  "id": 34
+ },
+ {
+  "question": "A hot flash in menopause is characterized by:",
+  "options": [
+   "A subjective sensation of hotness of the upper body lasting 4-5 minutes, ending with sweating and coldness",
+   "A permanent rise in body temperature",
+   "Coldness of the hands and feet only",
+   "A rash on the face and neck"
+  ],
+  "correct": 0,
+  "rationale": "A hot flash is a subjective sensation of hotness of the upper body (face, neck and chest) lasting 4-5 minutes, associated with hot flushes, ending with diaphoresis and a coldness sensation, often at night causing insomnia and headache (p.33).",
+  "id": 35
+ },
+ {
+  "question": "Which screening is recommended for the breast during and after the menopause?",
+  "options": [
+   "Monthly breast examination and mammography every 2-3 years",
+   "Mammography every month",
+   "Breast examination every 5 years",
+   "No screening is needed"
+  ],
+  "correct": 0,
+  "rationale": "Screening recommended is breast examination monthly and mammography every 2-3 years, Pap smear every 3 years, serum calcium every 6 months and DEXA scan every year, and lipid profile every 6 months with regular blood pressure measurement (p.38).",
+  "id": 36
+ },
+ {
+  "question": "Which exercise is advised to strengthen the pelvic floor in menopause?",
+  "options": [
+   "Kegel exercises",
+   "Weight lifting",
+   "Running",
+   "Jumping"
+  ],
+  "correct": 0,
+  "rationale": "Strengthening the pelvic floor with Kegel exercises can help give more control of incontinence; managing vaginal discomfort with lubricants or moisturizers and staying sexually active are also advised (p.38).",
+  "id": 37
+ },
+ {
+  "question": "Which change in the breasts occurs with menopause?",
+  "options": [
+   "The nipples become smaller and flattened and the breasts droop and flatten",
+   "The breasts become larger and firmer",
+   "The nipples become erect permanently",
+   "Breast tissue increases"
+  ],
+  "correct": 0,
+  "rationale": "With menopause the nipples become smaller and flattened and the breasts droop and flatten, along with drier skin, vaginal dryness and shrinking, loss of bone mass, stress or urge incontinence and increased risk of cardiovascular disease (p.33).",
+  "id": 38
+ },
+ {
+  "question": "Amenorrhea is defined as:",
+  "options": [
+   "Absence or stopping of menstruation during the reproductive years",
+   "Painful menstruation",
+   "Excessive menstrual bleeding",
+   "Bleeding between periods"
+  ],
+  "correct": 0,
+  "rationale": "Amenorrhea means absence or stopping of menstruation during the reproductive years and is considered a symptom, not a disease (p.43).",
+  "id": 39
+ },
+ {
+  "question": "Primary amenorrhea is defined as absence of menstruation until the age of 16 years:",
+  "options": [
+   "In the presence of secondary sexual characteristics",
+   "In the absence of secondary sexual characteristics",
+   "With normal ovaries on ultrasound",
+   "After a normal pregnancy"
+  ],
+  "correct": 0,
+  "rationale": "Primary amenorrhea is absence of menstruation until 16 years with secondary sexual characteristics, or until 14 years without secondary sexual characteristics (p.43).",
+  "id": 40
+ },
+ {
+  "question": "Secondary amenorrhea is defined as stopping of menses for:",
+  "options": [
+   "More than three consecutive cycle intervals or 3-6 months in a previously menstruating woman",
+   "More than one month",
+   "More than two years",
+   "Any missed period"
+  ],
+  "correct": 0,
+  "rationale": "Secondary amenorrhea is stopping of menses for more than three consecutive cycle intervals or 3-6 months in women who were previously menstruating (p.43).",
+  "id": 41
+ },
+ {
+  "question": "Which is a physiological cause of amenorrhea?",
+  "options": [
+   "Lactation, with high prolactin production causing ovarian suppression",
+   "Imperforate hymen",
+   "Asherman's syndrome",
+   "Polycystic ovarian syndrome"
+  ],
+  "correct": 0,
+  "rationale": "Physiological amenorrhea occurs before puberty, during pregnancy, during lactation from high prolactin causing ovarian suppression, and after menopause from exhaustion of ovarian follicles (p.43).",
+  "id": 42
+ },
+ {
+  "question": "Cryptomenorrhea (false amenorrhea) is:",
+  "options": [
+   "Menstruation that occurs but is not visible because of obstruction of the outflow tract",
+   "Absence of the uterus",
+   "Failure of the ovaries to produce estrogen",
+   "Absence of the pituitary gland"
+  ],
+  "correct": 0,
+  "rationale": "Cryptomenorrhea is menstruation that occurs but is not visible due to obstruction of the outflow tract, with blood retained in the vagina (hematocolpos) or uterus (hematometra) and cyclic menstrual pain (p.44).",
+  "id": 43
+ },
+ {
+  "question": "What is the most important cause of cryptomenorrhea?",
+  "options": [
+   "Imperforate hymen",
+   "Cervical atresia",
+   "Vaginal septum",
+   "Uterine hypoplasia"
+  ],
+  "correct": 0,
+  "rationale": "The causes are congenital, including cervical atresia and vaginal causes, with imperforate hymen considered the most important cause (p.44).",
+  "id": 44
+ },
+ {
+  "question": "Asherman's syndrome causing amenorrhea is:",
+  "options": [
+   "Intrauterine adhesions",
+   "Absence of the uterus at birth",
+   "Pituitary destruction after hemorrhage",
+   "Ovarian tumour"
+  ],
+  "correct": 0,
+  "rationale": "Uterine causes of amenorrhea include mullerian agenesis, severe uterine hypoplasia, surgical removal of the uterus, tuberculous endometritis and Asherman's syndrome (intrauterine adhesions) (p.45).",
+  "id": 45
+ },
+ {
+  "question": "Sheehan's syndrome means destruction of the pituitary gland by:",
+  "options": [
+   "Severe antepartum or postpartum hemorrhage",
+   "A pituitary adenoma",
+   "Radiotherapy",
+   "Mumps infection"
+  ],
+  "correct": 0,
+  "rationale": "Sheehan's syndrome means destruction of the pituitary gland by obstetric causes such as severe antepartum or postpartum hemorrhage (p.46).",
+  "id": 46
+ },
+ {
+  "question": "Athletic amenorrhea results from:",
+  "options": [
+   "Stress from strenuous exercise inhibiting GnRH release with increased prolactin",
+   "Excess estrogen production",
+   "Ovarian tumour",
+   "Uterine adhesions"
+  ],
+  "correct": 0,
+  "rationale": "In athletes, stress from strenuous exercise inhibits GnRH release from the hypothalamus with an increase in prolactin level, with amenorrhea as the ultimate result (p.47).",
+  "id": 47
+ },
+ {
+  "question": "Dysmenorrhea is defined as:",
+  "options": [
+   "Painful menstruation that incapacitates the woman and makes her unable to perform her work",
+   "Absence of menstruation",
+   "Excessive menstrual flow",
+   "Irregular cycles"
+  ],
+  "correct": 0,
+  "rationale": "Dysmenorrhea is painful menstruation that incapacitates the woman, making her unable to perform her work, keeping her in bed or forcing her to ask for medical advice (p.49).",
+  "id": 48
+ },
+ {
+  "question": "Spasmodic (primary) dysmenorrhea is prevalent in:",
+  "options": [
+   "Virgins and nulliparous women between 15 and 25 years",
+   "Multiparous women between 30 and 40 years",
+   "Women after menopause",
+   "Women with pelvic inflammatory disease"
+  ],
+  "correct": 0,
+  "rationale": "Spasmodic dysmenorrhea is menstrual pain without organic pelvic pathology, usually starting a few years after menarche and prevalent in virgins and nullipara women between 15-25 years; pregnancy and childbirth usually cure it (p.49).",
+  "id": 49
+ },
+ {
+  "question": "Which prostaglandin is a potent uterotonic agent causing uterine angina in primary dysmenorrhea?",
+  "options": [
+   "Prostaglandin F2 alpha",
+   "Prostaglandin E only",
+   "Prostacyclin",
+   "Thromboxane"
+  ],
+  "correct": 0,
+  "rationale": "Increased prostaglandins in menstrual blood cause the pain: prostaglandin F2 alpha is a potent uterotonic agent causing uterine angina while prostaglandin E increases sensitivity of nerve endings (p.49).",
+  "id": 50
+ },
+ {
+  "question": "Congestive (secondary) dysmenorrhea is more prevalent between the ages of:",
+  "options": [
+   "30 and 40 years",
+   "15 and 25 years",
+   "45 and 55 years",
+   "12 and 15 years"
+  ],
+  "correct": 0,
+  "rationale": "Congestive dysmenorrhea appears at a later time than menarche and is more prevalent between 30-40 years, with pain from increased pelvic congestion due to inflammation, uterine displacement, varicose veins or endometriosis (p.51).",
+  "id": 51
+ },
+ {
+  "question": "Premenstrual syndrome occurs in which phase of the menstrual cycle?",
+  "options": [
+   "The luteal phase, resolving by the onset of menstruation",
+   "The follicular phase",
+   "During menstruation only",
+   "After ovulation has been confirmed by ultrasound"
+  ],
+  "correct": 0,
+  "rationale": "PMS is the occurrence of cyclical somatic and psychological symptoms in the luteal phase of the menstrual cycle that resolve by the onset of menstruation, possibly related to reduced GABA and low serotonin (p.52).",
+  "id": 52
+ },
+ {
+  "question": "Heavy menstrual bleeding is objectively defined as blood loss of:",
+  "options": [
+   "More than 80 mL in an otherwise normal menstrual cycle",
+   "More than 20 mL",
+   "More than 200 mL",
+   "More than 500 mL"
+  ],
+  "correct": 0,
+  "rationale": "The objective definition is blood loss of more than 80 mL in an otherwise normal menstrual cycle, while the clinical definition is excessive loss interfering with physical, emotional, social and quality of life (p.53).",
+  "id": 53
+ },
+ {
+  "question": "Which is the first line treatment for heavy menstrual bleeding in a woman who also wants long-acting contraception?",
+  "options": [
+   "The levonorgestrel-releasing intrauterine system",
+   "Hysterectomy",
+   "GnRH analogues",
+   "Antifibrinolytics"
+  ],
+  "correct": 0,
+  "rationale": "First line is the levonorgestrel-releasing intrauterine system, an excellent alternative to surgery; second line includes antifibrinolytics which reduce blood loss by up to 50%, NSAIDs and combined oral contraceptives, and third line progestogens and GnRH analogues (p.54).",
+  "id": 54
+ },
+ {
+  "question": "Hypomenorrhea means:",
+  "options": [
+   "A decrease in the amount of menstrual flow while periods remain regular in rhythm",
+   "Normal periods at longer intervals",
+   "Too frequent menstruation",
+   "Bleeding between periods"
+  ],
+  "correct": 0,
+  "rationale": "Hypomenorrhea is a decrease in the amount of menstrual flow with regular rhythm, the deficiency being in the amount lost or a duration of less than two days, and is frequently a step towards amenorrhea (p.54).",
+  "id": 55
+ },
+ {
+  "question": "Oligomenorrhea means a cycle length of:",
+  "options": [
+   "More than 35 days",
+   "Less than 21 days",
+   "Exactly 28 days",
+   "Less than 3 weeks"
+  ],
+  "correct": 0,
+  "rationale": "Oligomenorrhea means normal periods at longer intervals, with infrequent menstruation and a cycle length of more than 35 days (p.54).",
+  "id": 56
+ },
+ {
+  "question": "Polymenorrhea means menstruation:",
+  "options": [
+   "At intervals of less than 3 weeks",
+   "At intervals of more than 35 days",
+   "With excessive flow",
+   "With bleeding between periods"
+  ],
+  "correct": 0,
+  "rationale": "Polymenorrhea means short menstrual cycles or too frequent menstruation at regular intervals of less than 3 weeks, with more periods per year, and the bleeding may not be excessive (p.55).",
+  "id": 57
+ },
+ {
+  "question": "Neoplasia is defined as:",
+  "options": [
+   "Abnormal and uncontrolled growth of cells serving no physiologic function",
+   "Inflammation of tissue",
+   "Death of tissue",
+   "Repair of tissue after injury"
+  ],
+  "correct": 0,
+  "rationale": "Neoplasia is the process of abnormal and uncontrolled growth of cells (growth of new tissue) that serves no physiologic function; the end product is a neoplasm, an abnormal mass of tissue (p.58).",
+  "id": 58
+ },
+ {
+  "question": "Which genes encourage cell division and become oncogenes when mutated?",
+  "options": [
+   "Proto-oncogenes",
+   "Tumor-suppressor genes",
+   "Housekeeping genes",
+   "Repair genes"
+  ],
+  "correct": 0,
+  "rationale": "Proto-oncogenes encourage cell division and when mutated become oncogenes that stimulate excessive division, while mutations in tumor-suppressor genes inactivate the inhibition of cell division (p.58).",
+  "id": 59
+ },
+ {
+  "question": "Which characteristic describes a malignant rather than a benign neoplasm?",
+  "options": [
+   "It can metastasize to other areas of the body",
+   "It grows by expansion without infiltrating",
+   "It is well differentiated",
+   "It has only a localized effect"
+  ],
+  "correct": 0,
+  "rationale": "Malignant cells are poorly differentiated, grow at the periphery infiltrating and destroying surrounding tissue, grow rapidly, can metastasize and cause generalized effects such as anemia, weight loss and weakness (p.59).",
+  "id": 60
+ },
+ {
+  "question": "What percentage of neoplasms are attributed to environmental factors?",
+  "options": [
+   "90-95%",
+   "50%",
+   "10%",
+   "70%"
+  ],
+  "correct": 0,
+  "rationale": "Neoplasms are primarily an environmental disease with 90-95% of cases attributed to environmental factors and 10% to genetics (p.60).",
+  "id": 61
+ },
+ {
+  "question": "Which environmental factor contributes most to cancer death?",
+  "options": [
+   "Diet and obesity (30-35%)",
+   "Radiation (up to 10%)",
+   "Infections (15-20%)",
+   "Environmental pollutants"
+  ],
+  "correct": 0,
+  "rationale": "Common environmental factors contributing to cancer death include tobacco (25-30%), diet and obesity (30-35%), infections (15-20%), radiation (up to 10%), stress, lack of physical activity and pollutants (p.60).",
+  "id": 62
+ },
+ {
+  "question": "A virus that can cause cancer is called:",
+  "options": [
+   "An oncovirus",
+   "A retrovirus only",
+   "A bacteriophage",
+   "A prion"
+  ],
+  "correct": 0,
+  "rationale": "A virus that can cause cancer is called an oncovirus; these include human papillomavirus which causes cervical carcinoma, and about 18% of cancers are related to infectious diseases (p.60).",
+  "id": 63
+ },
+ {
+  "question": "Which is the ranking order of female reproductive tract neoplasms according to WHO 2020?",
+  "options": [
+   "Breast, uterine, ovarian, cervical, vaginal",
+   "Cervical, breast, ovarian, uterine, vaginal",
+   "Ovarian, breast, cervical, uterine, vaginal",
+   "Uterine, cervical, breast, vaginal, ovarian"
+  ],
+  "correct": 0,
+  "rationale": "The ranking is breast neoplasm first, then uterine, ovarian, cervical and vaginal neoplasms (p.61).",
+  "id": 64
+ },
+ {
+  "question": "Vaginal neoplasm accounts for what proportion of gynecologic malignancies?",
+  "options": [
+   "1-2%",
+   "10-15%",
+   "25%",
+   "50%"
+  ],
+  "correct": 0,
+  "rationale": "Vaginal neoplasm ranks 5 among genital malignancies and accounts for only 1-2% of gynecologic malignancies, with peak incidence between 45 and 65 years (p.61).",
+  "id": 65
+ },
+ {
+  "question": "Which drug taken by the mother in pregnancy predisposes her daughter to vaginal adenocarcinoma?",
+  "options": [
+   "Diethylstilbestrol",
+   "Folic acid",
+   "Iron",
+   "Progesterone"
+  ],
+  "correct": 0,
+  "rationale": "Vaginal adenosis due to maternal ingestion of diethylstilbestrol, a synthetic estrogen, during pregnancy can predispose to cell adenocarcinoma (p.61).",
+  "id": 66
+ },
+ {
+  "question": "Cervical cancer incidence peaks in which age group?",
+  "options": [
+   "30-34 years",
+   "15-19 years",
+   "50-55 years",
+   "65-70 years"
+  ],
+  "correct": 0,
+  "rationale": "Incidence rates rise sharply starting from age 15-19 and peak in the 30-34 age group, after which rates fluctuate and may decline slightly in older women (p.62).",
+  "id": 67
+ },
+ {
+  "question": "Which is the main etiological factor for cervical neoplasm?",
+  "options": [
+   "Human papillomavirus",
+   "Chlamydia",
+   "Candida",
+   "Trichomonas"
+  ],
+  "correct": 0,
+  "rationale": "Human papillomavirus is the main etiology of cervical neoplasm, with co-factors such as chlamydia, immunodeficiency, parity, low socioeconomic status and long-term use of combined oral contraceptives (p.62-63).",
+  "id": 68
+ },
+ {
+  "question": "Which screening schedule is recommended for cervical cancer prevention?",
+  "options": [
+   "Screening every 5-10 years starting at age 30, and every 3 years from age 25 for women living with HIV",
+   "Screening every year from age 15 for all women",
+   "A single screen at age 50",
+   "Screening only after symptoms appear"
+  ],
+  "correct": 0,
+  "rationale": "Cytological and colposcopic screening is done every 5-10 years starting at age 30, women living with HIV every 3 years starting at age 25, and the global strategy encourages a minimum of two lifetime screens with a high-performance HPV test by age 35 and again by 45 (p.64).",
+  "id": 69
+ },
+ {
+  "question": "Sexually transmitted diseases are caused by:",
+  "options": [
+   "Viruses, bacteria and parasites",
+   "Fungi only",
+   "Genetic mutations",
+   "Hormonal imbalance"
+  ],
+  "correct": 0,
+  "rationale": "STDs are diseases transmitted through body contact during sex, caused by viruses, bacteria and parasites, also known as sexually transmitted infections or venereal diseases (p.80).",
+  "id": 70
+ },
+ {
+  "question": "According to WHO 2020, which curable STI had the highest number of new infections?",
+  "options": [
+   "Trichomoniasis (156 million)",
+   "Chlamydia (129 million)",
+   "Gonorrhoea (82 million)",
+   "Syphilis (7.1 million)"
+  ],
+  "correct": 0,
+  "rationale": "In 2020 there were an estimated 374 million new infections in people 15-49 years with one of four curable STIs: chlamydia 129 million, gonorrhoea 82 million, syphilis 7.1 million and trichomoniasis 156 million (p.80).",
+  "id": 71
+ },
+ {
+  "question": "Vulvovaginal candidiasis presents with:",
+  "options": [
+   "Thick white curd-like cheese, odorless discharge with pruritus",
+   "A heavy yellow-green frothy discharge",
+   "A thin white homogeneous discharge with fishy odor",
+   "A painless genital ulcer"
+  ],
+  "correct": 0,
+  "rationale": "Candidiasis, caused by Candida albicans, presents with thick white curd-like cheese, odorless discharge with pruritus, erythema and vulval soreness; treatment is miconazole cream or a 400 mg suppository nightly for 3 days (p.83).",
+  "id": 72
+ },
+ {
+  "question": "Trichomoniasis classically presents with:",
+  "options": [
+   "A heavy yellow-green frothy or bubbly discharge with a strawberry appearance of the cervix",
+   "A curd-like white discharge",
+   "A fishy smelling thin discharge",
+   "A painless ulcer"
+  ],
+  "correct": 0,
+  "rationale": "Trichomoniasis, caused by Trichomonas vaginalis, gives a heavy yellow-green frothy or bubbly discharge with pruritus, vulval soreness and a strawberry look on the cervix; treatment is a single oral dose of metronidazole for both partners (p.84).",
+  "id": 73
+ },
+ {
+  "question": "Which finding supports the diagnosis of bacterial vaginosis?",
+  "options": [
+   "A positive whiff test with a thin white homogeneous discharge and fishy odor",
+   "A curd-like discharge",
+   "A strawberry cervix",
+   "A genital ulcer"
+  ],
+  "correct": 0,
+  "rationale": "Bacterial vaginosis (Gardnerella vaginalis) gives a thin white homogeneous discharge with a fishy odor especially with intercourse and a positive whiff test on wet smear; treatment is oral metronidazole or clindamycin cream (p.85).",
+  "id": 74
+ },
+ {
+  "question": "Chlamydia infection typically causes:",
+  "options": [
+   "A mucopurulent vaginal discharge with urethritis, sometimes called the silent infection",
+   "A curd-like discharge",
+   "A painless ulcer",
+   "Genital warts"
+  ],
+  "correct": 0,
+  "rationale": "Chlamydia trachomatis causes a mucopurulent vaginal discharge with urethritis and burning sensation, sometimes called the silent infection, and can cause endometritis, salpingitis, infertility and low birth weight (p.86).",
+  "id": 75
+ },
+ {
+  "question": "Which infections are characterized by a genital ulcer?",
+  "options": [
+   "Genital herpes simplex and syphilis",
+   "Candidiasis and trichomoniasis",
+   "Chlamydia and gonorrhea",
+   "Bacterial vaginosis and candidiasis"
+  ],
+  "correct": 0,
+  "rationale": "Infections characterized by genital ulcer are genital herpes simplex and syphilis, while vaginal discharge infections are candidiasis, trichomoniasis and bacterial vaginosis and cervicitis infections are chlamydia and gonorrhea (p.79).",
+  "id": 76
+ },
+ {
+  "question": "In which age group is the prevalence of sexually transmitted diseases highest?",
+  "options": [
+   "15-49 years",
+   "Under 15 years",
+   "50-65 years",
+   "Over 65 years"
+  ],
+  "correct": 0,
+  "rationale": "The prevalence of STDs is highest in those between 15-49 years, and because many patients are asymptomatic routine screening of individuals at risk is encouraged (p.80).",
+  "id": 77
+ },
+ {
+  "question": "AIDS develops when the CD4 positive T cell count falls below:",
+  "options": [
+   "200 cells per microliter",
+   "500 cells per microliter",
+   "1000 cells per microliter",
+   "50 cells per microliter"
+  ],
+  "correct": 0,
+  "rationale": "The AIDS stage happens when CD4 positive T cells are destroyed and the count falls below 200 cells per microliter; without treatment about half of people infected with HIV develop AIDS within 10 years (p.81).",
+  "id": 78
+ },
+ {
+  "question": "How many different types of human papillomavirus are there?",
+  "options": [
+   "More than 200",
+   "About 20",
+   "About 60",
+   "Exactly 4"
+  ],
+  "correct": 0,
+  "rationale": "There are more than 200 different types of HPV affecting the skin, genital area and throat; most infections are asymptomatic and cleared within 2 years, while some high-risk types can cause genital warts or cancer (p.81).",
+  "id": 79
+ },
+ {
+  "question": "Which is one of the WHO strategies for prevention and control of STIs?",
+  "options": [
+   "Evaluation, treatment and counseling of sex partners of infected persons",
+   "Isolation of all infected persons",
+   "Routine surgery for all patients",
+   "Banning condom use"
+  ],
+  "correct": 0,
+  "rationale": "WHO strategies are accurate risk assessment and education, pre-exposure vaccination for vaccine-preventable STIs, identification of asymptomatic and symptomatic infected persons, effective diagnosis, treatment, counseling and follow-up, and evaluation, treatment and counseling of sex partners (p.81-82).",
+  "id": 80
+ }
+];
 
         // --- 2. SHUFFLE & RENDER LOGIC (DO NOT EDIT) ---
         const quizData = rawQuizData.map(q => {

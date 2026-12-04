@@ -46,7 +46,968 @@
 
     <script>
         // --- 1. QUESTIONS ARRAY (80 QUESTIONS) ---
-        const rawQuizData = [{"id": 1, "question": "Which placental function makes the placenta act as the fetal kidney?", "options": ["Producing placental blocking antibodies", "Forming fetal hemoglobin", "Converting complex foods into simpler forms", "Excreting urea into the maternal circulation"], "correct": 3, "rationale": "The excretory function excretes urea into the maternal circulation."}, {"id": 2, "question": "In what form does the placenta store glucose?", "options": ["Amino acids", "Glycogen", "Fatty acids", "Urea"], "correct": 1, "rationale": "The placenta stores glucose as glycogen, plus vitamins A and D and iron. Amino acids and fatty acids are products of food conversion."}, {"id": 3, "question": "Which organisms cannot pass the placental barrier?", "options": ["Syphilis bacteria", "Small pox virus", "Rubella virus", "Malaria and TB organisms"], "correct": 3, "rationale": "Malaria and TB are blocked. Syphilis, rubella and small pox cross and cause congenital abnormalities."}, {"id": 4, "question": "IgG antibodies that pass the placenta give the fetus immunity for the first:", "options": ["6 months of life", "3 months of life", "2 weeks of life", "12 months of life"], "correct": 1, "rationale": "IgG antibodies pass to the fetus and give immunity for the first 3 months of life."}, {"id": 5, "question": "What is the role of HCG in early pregnancy?", "options": ["It reflects fetoplacental well-being as estriol", "It relaxes smooth muscle of the uterus and stomach", "It stimulates the corpus luteum to continue progesterone and estrogen until the placenta takes over", "It starts lactation after the placenta is expelled"], "correct": 2, "rationale": "HCG stimulates the corpus luteum to keep producing progesterone and estrogen until the placenta takes over; it is made by the chorionic villi and appears in urine."}, {"id": 6, "question": "HCG level peaks at:", "options": ["10 to 20 days", "60 to 80 days", "120 days", "30 days"], "correct": 1, "rationale": "HCG is detected from about day 30, peaks at 60 to 80 days and drops at about the 12th week."}, {"id": 7, "question": "In what form is progesterone excreted?", "options": ["Lactogen", "Estriol", "HCG", "Pregnanediol"], "correct": 3, "rationale": "Progesterone is broken down to pregnanediol and excreted in the urine."}, {"id": 8, "question": "Which urine or serum estimation reflects fetoplacental well-being?", "options": ["HCG", "Pregnanediol", "Prolactin", "Estriol"], "correct": 3, "rationale": "Estriol is the urine or serum estrogen estimate that reflects fetoplacental well-being; estrogen rises until term and falls when the placenta is expelled."}, {"id": 9, "question": "Which placental hormone has a metabolic effect on carbohydrate and lipids and its blood level reflects placental function?", "options": ["Progesterone", "HCG", "Human placental lactogen", "Estriol"], "correct": 2, "rationale": "Human placental lactogen has a metabolic effect on carbohydrate and lipids, and its blood level reflects placental function."}, {"id": 10, "question": "What is the normal volume of amniotic fluid?", "options": ["500 to 1,500 ml", "Less than 500 ml", "More than 1,500 ml", "100 to 300 ml"], "correct": 0, "rationale": "Normal amniotic fluid volume is 500 to 1,500 ml; below 500 ml is oligohydramnios and above 1,500 ml is polyhydramnios."}, {"id": 11, "question": "Which statement describes the function of amniotic fluid?", "options": ["It aids effacement and dilatation of the cervix", "It excretes urea to the mother", "It secretes HCG", "It forms fetal hemoglobin"], "correct": 0, "rationale": "Amniotic fluid aids effacement and dilatation of the cervix, and also protects against trauma, permits movement and prevents ascent of infection."}, {"id": 12, "question": "Which abnormal placenta has a small central chorionic plate surrounded by a thick whitish ring and may cause premature separation?", "options": ["Succenturiate placenta", "Circumvallate placenta", "Placenta fenestrata", "Bipartite placenta"], "correct": 1, "rationale": "A small central chorionic plate with a thick whitish ring is the circumvallate placenta, which may cause premature separation, antepartum hemorrhage and preterm labor."}, {"id": 13, "question": "A succenturiate lobe is retained in the uterus. What is the risk and what is done?", "options": ["Antepartum hemorrhage, and the cord is clamped", "Fetal asphyxia, and a section is done", "Postpartum hemorrhage or infection, and the uterus is explored and the lobe removed manually", "Vasa praevia, and the membranes are ruptured"], "correct": 2, "rationale": "A retained succenturiate lobe causes postpartum hemorrhage or infection, so the uterus is explored and the lobe removed manually."}, {"id": 14, "question": "Which cord abnormality has vessels running through the membranes (vasa praevia) and may cause fetal distress?", "options": ["Battledore insertion", "True knot", "Velamentous insertion", "Short cord"], "correct": 2, "rationale": "In velamentous insertion the vessels run through the membranes unsupported, so vasa praevia can tear and cause fetal distress; battledore insertion is at the edge of the placenta."}, {"id": 15, "question": "A false knot of the cord is:", "options": ["A cord coiled around the neck", "A cord inserted at the margin of the placenta", "A local collection of Wharton's jelly with a loop of vessels", "A loop the fetus passes through that can cause asphyxia"], "correct": 2, "rationale": "A false knot is a local collection of Wharton's jelly containing a loop of vessels, unlike a true knot through which the fetus passes."}, {"id": 16, "question": "Which temporary fetal structure connects the umbilical vein to the inferior vena cava?", "options": ["Hypogastric artery", "Ductus arteriosus", "Foramen ovale", "Ductus venosus"], "correct": 3, "rationale": "The ductus venosus carries blood from the umbilical vein straight to the inferior vena cava, bypassing the liver."}, {"id": 17, "question": "What is the function of the foramen ovale?", "options": ["To let most IVC blood pass from the right to the left atrium", "To return blood to the placenta", "To carry blood from the pulmonary artery to the descending aorta", "To carry oxygenated blood from the placenta to the liver"], "correct": 0, "rationale": "The foramen ovale lets most of the well-oxygenated blood from the inferior vena cava pass from the right to the left atrium."}, {"id": 18, "question": "After birth the ductus arteriosus becomes the:", "options": ["Ligamentum teres", "Ligamentum venosum", "Ligamentum arteriosum", "Obliterated hypogastric ligament"], "correct": 2, "rationale": "After birth the ductus arteriosus closes and becomes the ligamentum arteriosum."}, {"id": 19, "question": "What do the hypogastric arteries become after birth?", "options": ["Obliterated hypogastric ligaments", "Ligamentum teres", "Ligamentum arteriosum", "Ligamentum venosum"], "correct": 0, "rationale": "The hypogastric arteries obliterate after birth into the obliterated hypogastric ligaments, with a few cm staying patent as the internal iliac and superior vesical arteries."}, {"id": 20, "question": "Which of the following is a maternal indication for CTG?", "options": ["Intrauterine growth restriction", "Multiple pregnancy", "Meconium-stained liquor", "Post-term pregnancy over 41 weeks"], "correct": 3, "rationale": "Post-term pregnancy over 41 weeks is a maternal indication for CTG; IUGR, multiple pregnancy and meconium-stained liquor are fetal indications."}, {"id": 21, "question": "Which of the following is a fetal indication for CTG?", "options": ["Diabetes mellitus", "Hypertension", "Rh isoimmunization", "Previous intrauterine fetal death"], "correct": 2, "rationale": "Rh isoimmunization threatens the fetus, so it is a fetal indication for CTG; the other options are maternal indications."}, {"id": 22, "question": "Which of the following contraindicates internal CTG?", "options": ["Unruptured membranes", "Post-term pregnancy", "Oligohydramnios", "Ruptured membranes with a vertex presentation"], "correct": 0, "rationale": "Internal CTG needs a scalp electrode applied through ruptured membranes, so unruptured membranes contraindicate it."}, {"id": 23, "question": "In the CTG reading mnemonic DR C BRa V A D, what does \"DR\" stand for?", "options": ["Decelerations rate", "Dilatation rate", "Define risk", "Duration of rest"], "correct": 2, "rationale": "DR means define risk: the reading starts by deciding whether the woman is low or high risk."}, {"id": 24, "question": "What is the normal baseline fetal heart rate?", "options": ["90 to 110 bpm", "160 to 180 bpm", "60 to 100 bpm", "110 to 160 bpm"], "correct": 3, "rationale": "The normal baseline is 110 to 160 bpm, averaged over 10 minutes excluding accelerations and decelerations."}, {"id": 25, "question": "How many contractions in 10 minutes constitute a tachysystole risk?", "options": ["More than 5", "2", "4", "3"], "correct": 0, "rationale": "More than 5 contractions in 10 minutes is tachysystole, counted in 10 minutes and averaged over 30 minutes."}, {"id": 26, "question": "A rise in FHR of 15 bpm or more for 15 seconds or more in a term fetus is:", "options": ["An acceleration", "Marked variability", "A late deceleration", "A variable deceleration"], "correct": 0, "rationale": "A rise of 15 bpm or more lasting 15 seconds or more at term is an acceleration, and accelerations are reassuring."}, {"id": 27, "question": "Which category of FHR variability is normal and reassuring?", "options": ["Absent", "Minimal, 5 bpm or less", "Moderate, 6 to 25 bpm", "Marked, more than 25 bpm"], "correct": 2, "rationale": "Moderate variability, 6 to 25 bpm, is the normal and reassuring category."}, {"id": 28, "question": "What does marked FHR variability suggest?", "options": ["A variation of 6 to 25 bpm that is reassuring", "A variation of 5 bpm or less", "Undetectable amplitude", "A variation of more than 25 bpm that may indicate hypoxia and needs further assessment"], "correct": 3, "rationale": "Marked variability, more than 25 bpm, may indicate hypoxia and needs further assessment."}, {"id": 29, "question": "Early decelerations mirror the contractions and are due to:", "options": ["Cord compression", "Head compression", "Maternal hypotension", "Uteroplacental insufficiency"], "correct": 1, "rationale": "Early decelerations mirror the contractions because head compression raises vagal tone, and they are benign."}, {"id": 30, "question": "Variable decelerations with abrupt onset and offset are due to:", "options": ["Head compression", "Uteroplacental insufficiency", "Cord compression", "Maternal fever"], "correct": 2, "rationale": "Variable: Abrupt onset and offset, due to cord compression."}, {"id": 31, "question": "Which deceleration starts after the peak of the contraction and is concerning for uteroplacental insufficiency?", "options": ["Early deceleration", "Late deceleration", "Variable deceleration", "Acceleration"], "correct": 1, "rationale": "A late deceleration starts after the peak of the contraction, which shows uteroplacental insufficiency."}, {"id": 32, "question": "Which category of FHR variability is detectable but 5 bpm or less?", "options": ["Absent", "Minimal", "Marked", "Moderate"], "correct": 1, "rationale": "Minimal: Detectable but 5 bpm or less."}, {"id": 33, "question": "Which of the following is a maternal benefit of episiotomy?", "options": ["It lengthens the second stage", "It avoids perineal tears and anal sphincter damage", "It eliminates postpartum pain", "It increases pressure on the fetal head"], "correct": 1, "rationale": "Episiotomy avoids perineal tears and anal sphincter damage, which is the maternal benefit."}, {"id": 34, "question": "Which of the following is a fetal benefit of episiotomy?", "options": ["Longer second stage", "Less pressure on the fetal head", "Prevention of neonatal jaundice", "Prevention of cord prolapse"], "correct": 1, "rationale": "An episiotomy shortens the second stage, so the fetal head bears less pressure."}, {"id": 35, "question": "Which of the following is a maternal indication for episiotomy?", "options": ["A very small baby", "A rapid second stage with a lax perineum", "A multipara with an intact elastic perineum", "Prolonged second stage due to a rigid perineum"], "correct": 3, "rationale": "A rigid perineum prolonging the second stage is a maternal indication; primipara, old scar, instrumental delivery and maternal disease are others."}, {"id": 36, "question": "Which of the following is a fetal indication for episiotomy?", "options": ["A normal fetal heart rate", "Occipito-anterior small baby", "Post-term small baby", "Preterm baby"], "correct": 3, "rationale": "A preterm baby has a fragile head, so the cut shortens the compression; twins, large baby, malpresentation and fetal distress are fetal indications too."}, {"id": 37, "question": "Which type of episiotomy risks injury to Bartholin's duct?", "options": ["Median", "Mediolateral", "Lateral (transverse)", "J-shaped"], "correct": 2, "rationale": "The lateral cut begins about 1 cm from the centre of the fourchette and runs sideways, which is why it can injure Bartholin's duct."}, {"id": 38, "question": "The mediolateral episiotomy is directed at what angle?", "options": ["45 degrees", "90 degrees", "0 degrees", "15 degrees"], "correct": 0, "rationale": "The mediolateral cut is directed at 45 degrees, about 2.5 cm from the anus, toward a point between the ischial tuberosity and the anus."}, {"id": 39, "question": "Which episiotomy begins median at the fourchette and is then directed laterally downward?", "options": ["J-shaped", "Mediolateral", "Lateral", "Median"], "correct": 0, "rationale": "The J-shaped cut starts median at the fourchette and then turns laterally downward, giving less sphincter damage and more widening."}, {"id": 40, "question": "Which is an advantage of median episiotomy?", "options": ["More enlargement of the opening", "Avoids anal sphincter damage", "Less risk of extension", "Easier to repair"], "correct": 3, "rationale": "Median episiotomy is easier to repair, with less blood loss, less pain and dyspareunia and rapid healing."}, {"id": 41, "question": "Which is an advantage of mediolateral episiotomy?", "options": ["Less dyspareunia", "Rapid healing", "Avoids anal sphincter damage", "Less blood loss"], "correct": 2, "rationale": "Mediolateral avoids anal sphincter damage and gives more enlargement of the opening."}, {"id": 42, "question": "Which is a disadvantage of median episiotomy?", "options": ["A higher risk of anal sphincter damage", "Longer healing", "More postpartum pain", "Prolonged dyspareunia"], "correct": 0, "rationale": "The median incision runs straight toward the anal sphincter, so it is more likely to extend into the sphincter and rectum; the other listed disadvantages belong to the mediolateral and J-shaped incisions."}, {"id": 43, "question": "Which suture size is used for episiotomy repair?", "options": ["5 silk", "2-0 or 3-0 vicryl or catgut", "4 steel", "1 nylon"], "correct": 1, "rationale": "Episiotomy is repaired with 2-0 or 3-0 vicryl or catgut sutures."}, {"id": 44, "question": "Which tissue is repaired last in episiotomy repair?", "options": ["The submucosal tissue", "The muscle", "The skin", "The vaginal mucosa"], "correct": 2, "rationale": "Identify the apex, secure a suture, re-approximate submucosa and mucosa, repair muscle, finally skin."}, {"id": 45, "question": "Which perineal laceration involves the anal sphincter?", "options": ["Second degree", "First degree", "Third degree", "Fourth degree"], "correct": 2, "rationale": "Third degree tears the anal sphincter; fourth degree also tears the anterior rectal wall."}, {"id": 46, "question": "A second degree perineal laceration is one that:", "options": ["Goes through the perineal body muscles without involving the sphincter ani", "Tears the anterior rectal wall", "Involves the sphincter ani", "Involves skin only"], "correct": 0, "rationale": "Second degree goes through the muscles of the perineal body but not the anal sphincter."}, {"id": 47, "question": "In which perineal laceration is the anterior rectal wall torn?", "options": ["Second degree", "First degree", "Third degree", "Fourth degree"], "correct": 3, "rationale": "Fourth degree: Anterior rectal wall also torn."}, {"id": 48, "question": "In the REEDA scale, what does the letter A stand for?", "options": ["Absorption", "Anesthesia", "Approximation", "Abscess"], "correct": 2, "rationale": "Redness, Edema, Ecchymosis, Discharge, Approximation."}, {"id": 49, "question": "What is the correct use of ice packs and heat after episiotomy?", "options": ["Ice for one week", "Ice in the first 24 hours, heat in the following 24 hours", "Heat only", "Heat in the first 24 hours, ice afterward"], "correct": 1, "rationale": "Ice relieves pain and swelling. Heat increases blood supply and healing."}, {"id": 50, "question": "When are episiotomy sutures expected to be reabsorbed?", "options": ["In 1 week", "In 6 to 8 weeks", "In 3 months", "They need removal on day 5"], "correct": 1, "rationale": "The sutures are absorbed in 6 to 8 weeks, so they need no removal."}, {"id": 51, "question": "At what point is episiotomy performed?", "options": ["After the head is born", "At the height of a contraction", "Between contractions", "Before crowning"], "correct": 1, "rationale": "During: Identify type of episiotomy and give at the height of a contraction."}, {"id": 52, "question": "When should the woman void after labor with an episiotomy?", "options": ["Within 24 hours", "After 48 hours", "Within 6 to 8 hours", "Within 1 hour"], "correct": 2, "rationale": "Voiding: Void within 6 to 8 hours after labor."}, {"id": 53, "question": "When can the woman resume intercourse after episiotomy?", "options": ["Immediately", "After 1 week", "After the site is completely healed", "After the first postpartum visit regardless of healing"], "correct": 2, "rationale": "Intercourse: Avoid until the site is completely healed."}, {"id": 54, "question": "What is the correct sitz bath instruction after episiotomy?", "options": ["Iodine bath twice daily", "Hot bath once weekly", "Avoid water for 7 days", "Saline sitz bath three times daily or after using the toilet"], "correct": 3, "rationale": "Hygiene: Saline sitz bath three times daily or after using the toilet."}, {"id": 55, "question": "How should the used pad be removed after episiotomy?", "options": ["Backwards, to avoid contaminating the site", "Forwards", "Together with cotton wool", "It is not changed until dry"], "correct": 0, "rationale": "The pad is removed backwards, away from the vagina, so the site is not contaminated."}, {"id": 56, "question": "Which sign should make the woman call the provider after episiotomy?", "options": ["A pad changed every 4 hours", "A blood clot larger than a walnut", "Itching from healing", "Mild soreness that improves"], "correct": 1, "rationale": "Blood clot larger than a walnut."}, {"id": 57, "question": "What fever level should make the woman call the provider after episiotomy?", "options": ["36.5", "37.2", "37.5", "39 or more"], "correct": 3, "rationale": "A fever of 39 or more is one of the signs that should make her call the provider."}, {"id": 58, "question": "Which suture of the fetal skull separates the frontal and parietal bones?", "options": ["Frontal", "Lambdoidal", "Sagittal", "Coronal"], "correct": 3, "rationale": "The coronal suture separates the frontal from the parietal bones; the sagittal separates the two parietals and the lambdoidal separates the occipital from the parietals."}, {"id": 59, "question": "Which suture separates the occipital bone from the parietal bones?", "options": ["Coronal", "Lambdoidal", "Frontal", "Sagittal"], "correct": 1, "rationale": "Lambdoidal suture: Separates the occipital and parietal bones."}, {"id": 60, "question": "The anterior fontanelle closes at:", "options": ["3 months after birth", "At birth", "6 weeks after birth", "18 to 24 months after birth"], "correct": 3, "rationale": "The anterior fontanelle closes 18 to 24 months after birth, later than the posterior fontanelle at 6 weeks."}, {"id": 61, "question": "Which finding at the anterior fontanelle suggests dehydration?", "options": ["It bulges", "It is large", "It is closed", "It is depressed"], "correct": 3, "rationale": "A depressed anterior fontanelle suggests dehydration; it bulges with brain infection or raised pressure."}, {"id": 62, "question": "The posterior fontanelle is the junction of:", "options": ["The coronal and frontal sutures", "The sagittal, frontal and coronal sutures", "The sagittal and lambdoidal sutures", "The frontal and lambdoidal sutures"], "correct": 2, "rationale": "The posterior fontanelle is the small triangular junction of the sagittal and lambdoidal sutures."}, {"id": 63, "question": "Which region of the fetal skull is the normal and safest presentation?", "options": ["Occiput", "Vertex", "Brow", "Face"], "correct": 1, "rationale": "The vertex is the normal and safest presentation; brow and face carry significant risk."}, {"id": 64, "question": "Severe parietal moulding is a sign of:", "options": ["Normal labor", "Cephalopelvic disproportion", "Polyhydramnios", "Prematurity"], "correct": 1, "rationale": "Severe parietal moulding means the head is being squeezed against a pelvis it does not fit, so it is a sign of cephalopelvic disproportion."}, {"id": 65, "question": "Which swelling crosses the suture lines?", "options": ["Neither", "Cephalohematoma", "Caput succedaneum", "Both"], "correct": 2, "rationale": "Caput succedaneum is the swelling that crosses the suture lines, while cephalohematoma is limited to one bone."}, {"id": 66, "question": "When does a cephalohematoma appear?", "options": ["24 to 48 hours after birth", "During labor", "After 1 week", "Present at birth"], "correct": 0, "rationale": "A cephalohematoma appears 24 to 48 hours after birth, later than caput succedaneum, which is present at birth."}, {"id": 67, "question": "How long does caput succedaneum last?", "options": ["Weeks to months", "2 weeks", "3 to 4 days", "6 months"], "correct": 2, "rationale": "Caput succedaneum subsides in 3 to 4 days, while cephalohematoma lasts weeks to months."}, {"id": 68, "question": "Which condition is an indication for oxytocin?", "options": ["Classic uterine incision", "Placenta previa", "Active vaginal herpes", "Premature rupture of membranes"], "correct": 3, "rationale": "PROM is an indication because oxytocin is used to induce or augment labor; the other options are contraindications of vaginal birth."}, {"id": 69, "question": "Which of the following is a contraindication of vaginal birth listed with oxytocin?", "options": ["Rh problems", "Maternal diabetes", "PROM", "Classic uterine incision"], "correct": 3, "rationale": "A classic uterine incision is listed among the contraindications of vaginal birth with oxytocin because of the risk of uterine rupture."}, {"id": 70, "question": "Which of the following stimulates oxytocin secretion?", "options": ["Hunger", "Cold", "Anxiety", "Laughter"], "correct": 3, "rationale": "Laughter stimulates oxytocin secretion, as do breastfeeding, childbirth, exercise, acupuncture, meditation and massage."}, {"id": 71, "question": "Which side effect of oxytocin is metabolic?", "options": ["Water intoxication", "Nausea", "Jaundice", "Rupture of the uterus"], "correct": 0, "rationale": "Water intoxication with convulsion, coma and death."}, {"id": 72, "question": "Which of the following is a genitourinary side effect of oxytocin?", "options": ["Rupture of the uterus", "Seizure", "Water intoxication", "Vomiting"], "correct": 0, "rationale": "Rupture of the uterus is listed under the genitourinary side effects of oxytocin, with increased uterine contraction."}, {"id": 73, "question": "What is the usual Syntocinon dose?", "options": ["0.2 mg IM", "50 units in 100 ml", "0.2 mg every 8 hours", "5 to 10 units in 500 ml electrolyte solution"], "correct": 3, "rationale": "Syntocinon is given as 5 to 10 units in 500 ml of electrolyte solution, while Methergin is 0.2 mg IM or IV."}, {"id": 74, "question": "Which drug starts acting within 7 to 10 minutes and has a long duration?", "options": ["Syntocinon", "Both", "Methergin", "Neither"], "correct": 2, "rationale": "Methergin acts within 7 to 10 minutes and lasts long, while Syntocinon starts within 2.5 minutes with a short duration."}, {"id": 75, "question": "Which side effects belong to Methergin?", "options": ["Hypertension and headache", "Abdominal cramps and chest pain", "Uterine rupture", "Hypertonic uterus"], "correct": 1, "rationale": "Methergin's side effects are abdominal cramps and chest pain, and no complications are listed for it."}, {"id": 76, "question": "Which complication belongs to Syntocinon?", "options": ["Hypertonic uterus", "None", "Abdominal cramps", "Chest pain"], "correct": 0, "rationale": "Hypertonic uterus is listed as a Syntocinon complication, along with uterine rupture and fetal distress."}, {"id": 77, "question": "What is the first action in uterine hyperstimulation during oxytocin infusion?", "options": ["Turn off the oxytocin", "Increase the oxytocin rate", "Place the woman supine", "Stop the primary infusion"], "correct": 0, "rationale": "The oxytocin is turned off first; then the primary infusion is speeded up, the woman is placed on her left side and given oxygen 6 to 8 L/min."}, {"id": 78, "question": "What oxygen flow is given by face mask in hyperstimulation?", "options": ["15 to 20 L/min", "10 to 12 L/min", "1 to 2 L/min", "6 to 8 L/min"], "correct": 3, "rationale": "Oxygen is given at 6 to 8 L/min by face mask during hyperstimulation."}, {"id": 79, "question": "At what cervical dilatation is the oxytocin infusion stopped once good contractions are established?", "options": ["8 to 9 cm", "Full dilatation", "5 to 6 cm", "1 to 2 cm"], "correct": 2, "rationale": "The infusion is stopped once good contractions are established and the cervix has reached 5 to 6 cm dilatation."}, {"id": 80, "question": "What is the purpose of the primary electrolyte infusion during oxytocin?", "options": ["To increase fibrinogen", "To raise blood pressure", "To speed up labor", "To minimize water intoxication"], "correct": 3, "rationale": "During: Primary electrolyte infusion minimizes water intoxication."}];
+        const rawQuizData = [
+ {
+  "question": "Which part of the trophoblast develops into the placenta?",
+  "options": [
+   "The chorionic frondosum",
+   "The chorion leave",
+   "The amnion",
+   "The decidua capsularis"
+  ],
+  "correct": 0,
+  "rationale": "The chorionic villi become more profuse in the decidua basalis where the blood supply is richest; this part is the chorionic frondosum and develops into the placenta, while villi under the capsular decidua degenerate to form the chorionic membrane.",
+  "id": 1
+ },
+ {
+  "question": "The placenta is completely formed and functioning from:",
+  "options": [
+   "4-6 weeks after fertilization",
+   "10-12 weeks after fertilization",
+   "20 weeks of gestation",
+   "28 weeks of gestation"
+  ],
+  "correct": 1,
+  "rationale": "The placenta is completely formed and functioning from 10-12 weeks after fertilization.",
+  "id": 2
+ },
+ {
+  "question": "A placenta at term weighs about:",
+  "options": [
+   "One sixth of the baby's weight at birth",
+   "One twelfth of the baby's weight",
+   "The same as the baby's weight",
+   "500 g regardless of the baby"
+  ],
+  "correct": 0,
+  "rationale": "The placenta at term is about 20 cm in diameter, 2.5 cm thick at the centre and weighs about one sixth of the baby's weight at birth.",
+  "id": 3
+ },
+ {
+  "question": "How many cotyledons are found on the maternal surface of a term placenta?",
+  "options": [
+   "5-10",
+   "15-20",
+   "25-30",
+   "More than 40"
+  ],
+  "correct": 1,
+  "rationale": "The maternal surface is dark red and made up of chorionic villi arranged between 15-20 cotyledons or lobes separated by sulci, each cotyledon containing a single villus with its branches.",
+  "id": 4
+ },
+ {
+  "question": "Which placental function excretes urea from the fetus into the maternal circulation?",
+  "options": [
+   "The respiratory function",
+   "The excretory function",
+   "The storage function",
+   "The haemopoietic function"
+  ],
+  "correct": 1,
+  "rationale": "The excretory function makes the placenta act as a fetal kidney, excreting waste products such as urea from the fetus into the maternal circulation.",
+  "id": 5
+ },
+ {
+  "question": "Human chorionic gonadotrophin reaches its peak at about:",
+  "options": [
+   "30 days of conception",
+   "60-80 days of pregnancy",
+   "12 weeks",
+   "20 weeks"
+  ],
+  "correct": 1,
+  "rationale": "hCG can be detected from about the 30th day of conception, reaches its peak about 60-80 days of pregnancy, drops at about the 12th week and is maintained at a low level; it is excreted in urine and forms the basis of the immunological pregnancy test.",
+  "id": 6
+ },
+ {
+  "question": "Progesterone produced by the placenta is excreted in urine as:",
+  "options": [
+   "Pregnanediol",
+   "Estriol",
+   "Chorionic gonadotrophin",
+   "Pregnanetriol"
+  ],
+  "correct": 0,
+  "rationale": "Placental progesterone is produced in the syncytial layer from about the 3rd month, relaxes smooth muscle, is excreted in urine as pregnanediol and its level drops immediately before labor.",
+  "id": 7
+ },
+ {
+  "question": "Why does the estrogen level fall when the placenta is expelled?",
+  "options": [
+   "To allow prolactin to initiate lactation",
+   "To allow progesterone to rise",
+   "To start the second stage of labor",
+   "To reduce blood loss"
+  ],
+  "correct": 0,
+  "rationale": "Estrogen is produced from the 6th week, rises steadily until term and falls when the placenta is expelled to allow prolactin to initiate lactation; urinary or serum estriol indicates fetoplacental well being.",
+  "id": 8
+ },
+ {
+  "question": "Which placental function explains the infant's immunity during the first three months of life?",
+  "options": [
+   "Transfer of immunoglobulin G from mother to fetus",
+   "Production of placental blocking antibodies",
+   "Storage of vitamin A and D",
+   "Formation of fetal haemoglobin"
+  ],
+  "correct": 0,
+  "rationale": "Antibodies, immunoglobulin G, are transferred to the fetus from the mother and give immunity to the infant for the first 3 months of life; blocking antibodies are part of the immunological function against rejection.",
+  "id": 9
+ },
+ {
+  "question": "Which statement describes the chorion?",
+  "options": [
+   "A thick, rough, opaque and fragile outer membrane continuous with the placenta at its edge",
+   "A smooth, translucent and tough inner membrane",
+   "The membrane that contains the fetus and amniotic fluid",
+   "The layer that forms the amniotic fluid"
+  ],
+  "correct": 0,
+  "rationale": "The chorion is the outer membrane under the capsular decidua, thick, rough, opaque and fragile, continuous with the placenta at its edge; the amnion is the inner membrane, smooth, translucent and tough.",
+  "id": 10
+ },
+ {
+  "question": "Which amniotic fluid volume is regarded as polyhydramnios?",
+  "options": [
+   "More than 500 ml",
+   "More than 1000 ml",
+   "More than 1500 ml",
+   "More than 3000 ml"
+  ],
+  "correct": 2,
+  "rationale": "Normal volume is 500-1500 ml; less than 500 ml is oligohydramnios and more than 1500 ml is polyhydramnios. The fluid is clear pale straw colored, alkaline with pH 7.0-7.5 and 99% water.",
+  "id": 11
+ },
+ {
+  "question": "How many vessels does a normal umbilical cord contain?",
+  "options": [
+   "One vein and two arteries",
+   "Two veins and one artery",
+   "Two veins and two arteries",
+   "One vein and one artery"
+  ],
+  "correct": 0,
+  "rationale": "The cord contains one large umbilical vein carrying oxygenated blood from placenta to fetus and two arteries, continuations of the hypogastric arteries, carrying deoxygenated blood from fetus to placenta; it is about 50 cm long.",
+  "id": 12
+ },
+ {
+  "question": "Velamentous insertion of the cord means:",
+  "options": [
+   "The cord is inserted into the membranes some distance from the edge of the placenta, with vessels running through the membranes",
+   "The cord is attached to the edge of the placenta",
+   "The cord has a localised collection of Wharton's jelly",
+   "The cord is attached at the centre of the placenta"
+  ],
+  "correct": 0,
+  "rationale": "In velamentous insertion the cord inserts into the membranes some distance from the placental edge and the umbilical vessels run through the membranes (vasa praevia), where they may be compressed across the cervix causing fetal distress.",
+  "id": 13
+ },
+ {
+  "question": "Which complication is associated with a short umbilical cord?",
+  "options": [
+   "Inversion of the uterus",
+   "Cord prolapse",
+   "Coiling of the cord around the neck",
+   "True knots of the cord"
+  ],
+  "correct": 0,
+  "rationale": "A short cord may cause intrapartum haemorrhage from premature separation of the placenta, delayed descent of the fetus and inversion of the uterus; a long cord predisposes to cord presentation and prolapse, coiling around the neck and true knots.",
+  "id": 14
+ },
+ {
+  "question": "What proportion of blood entering the right atrium shunts through the foramen ovale in fetal circulation?",
+  "options": [
+   "About 25%",
+   "About 50%",
+   "About 75%",
+   "About 95%"
+  ],
+  "correct": 2,
+  "rationale": "Most of the blood, about 75%, shunts through the foramen ovale to the left atrium, then the left ventricle and aorta, so the brain and heart receive freshly oxygenated blood.",
+  "id": 15
+ },
+ {
+  "question": "At birth, the ductus arteriosus atrophies to become:",
+  "options": [
+   "The ligamentum arteriosum",
+   "The ligamentum venosum",
+   "The ligamentum teres",
+   "The obliterated hypogastric ligament"
+  ],
+  "correct": 0,
+  "rationale": "After birth the ductus arteriosus closes and atrophies to become the ligamentum arteriosum; the ductus venosus becomes the ligamentum venosum and the umbilical vein becomes the ligamentum teres.",
+  "id": 16
+ },
+ {
+  "question": "Cardiotocography records which two things at the same time?",
+  "options": [
+   "Fetal heart rate and uterine contractions",
+   "Maternal blood pressure and fetal heart rate",
+   "Fetal movements and amniotic fluid volume",
+   "Uterine contractions and maternal pulse"
+  ],
+  "correct": 0,
+  "rationale": "CTG is a diagnostic method that records fetal heart rate and uterine contractions simultaneously, antenatally or intrapartum, to assess fetal well being, using one sensor on the abdomen for the fetal heart rate and another for contractions.",
+  "id": 17
+ },
+ {
+  "question": "From which gestation can CTG be used?",
+  "options": [
+   "From 20-24 weeks",
+   "From 28-32 weeks",
+   "From 34-36 weeks",
+   "Only in labor"
+  ],
+  "correct": 1,
+  "rationale": "The timing of CTG is from 28-32 weeks of gestation.",
+  "id": 18
+ },
+ {
+  "question": "Which equipment is used for external CTG?",
+  "options": [
+   "An ultrasound transducer and a tocodynamometer on the abdomen",
+   "A fetal scalp electrode and an intrauterine pressure catheter",
+   "A Doppler probe only",
+   "An amniotic fluid pressure gauge"
+  ],
+  "correct": 0,
+  "rationale": "External CTG is non-invasive and uses an ultrasound transducer on the mother's abdomen to detect fetal heart rate and a tocodynamometer to measure uterine contractions; internal CTG uses a fetal scalp electrode and intrauterine pressure catheter.",
+  "id": 19
+ },
+ {
+  "question": "Internal CTG is only possible:",
+  "options": [
+   "During labor after rupture of the membranes",
+   "Before 28 weeks of gestation",
+   "In the first trimester",
+   "When the membranes are intact"
+  ],
+  "correct": 0,
+  "rationale": "Internal CTG is invasive and only possible during labor after rupture of the membranes, using a fetal scalp electrode for the heart rate and an intrauterine pressure catheter for contraction strength.",
+  "id": 20
+ },
+ {
+  "question": "Which is a contraindication to internal CTG?",
+  "options": [
+   "Placenta previa",
+   "Gestational diabetes",
+   "Post-term pregnancy",
+   "Previous cesarean section"
+  ],
+  "correct": 0,
+  "rationale": "Contraindications include maternal infections that can be transmitted to the fetus such as HIV, active genital herpes and hepatitis B or C, placenta previa, unruptured membranes, unknown presentation, maternal and fetal bleeding disorders and suspected prematurity.",
+  "id": 21
+ },
+ {
+  "question": "What is the normal baseline fetal heart rate?",
+  "options": [
+   "90-110 bpm",
+   "110-160 bpm",
+   "160-180 bpm",
+   "80-100 bpm"
+  ],
+  "correct": 1,
+  "rationale": "The baseline fetal heart rate is determined by ignoring accelerations and decelerations over a 10-minute period; normal is 110-160 bpm.",
+  "id": 22
+ },
+ {
+  "question": "Moderate variability of the fetal heart rate has an amplitude of:",
+  "options": [
+   "Undetectable",
+   "5 bpm or less",
+   "6 to 25 bpm",
+   "More than 25 bpm"
+  ],
+  "correct": 2,
+  "rationale": "Moderate variability is an amplitude between 6 and 25 bpm and is considered normal and reassuring; minimal is 5 bpm or less, absent is undetectable and marked is more than 25 bpm.",
+  "id": 23
+ },
+ {
+  "question": "Which acceleration of the fetal heart rate is reassuring in a term fetus?",
+  "options": [
+   "A rise of at least 15 bpm lasting at least 15 seconds",
+   "A rise of 5 bpm lasting 5 seconds",
+   "A rise of 30 bpm lasting 2 seconds",
+   "Any rise above baseline regardless of duration"
+  ],
+  "correct": 0,
+  "rationale": "Sudden rises above baseline of at least 15 bpm lasting at least 15 seconds in the term fetus are good signs of fetal reactivity and their presence is reassuring.",
+  "id": 24
+ },
+ {
+  "question": "Early decelerations in CTG are usually caused by:",
+  "options": [
+   "Head compression",
+   "Cord compression",
+   "Uteroplacental insufficiency",
+   "Maternal fever"
+  ],
+  "correct": 0,
+  "rationale": "Early decelerations mirror contractions and are benign, often due to head compression; variable decelerations have abrupt onset and offset and are often due to cord compression; late decelerations begin after the contraction peak and are concerning for uteroplacental insufficiency.",
+  "id": 25
+ },
+ {
+  "question": "Variable decelerations on CTG most often indicate:",
+  "options": [
+   "Cord compression",
+   "Head compression",
+   "Uteroplacental insufficiency",
+   "Fetal sleep"
+  ],
+  "correct": 0,
+  "rationale": "Variable decelerations have an abrupt onset and offset and are often due to cord compression.",
+  "id": 26
+ },
+ {
+  "question": "Late decelerations, with onset after the contraction peak, suggest:",
+  "options": [
+   "Uteroplacental insufficiency",
+   "Cord compression",
+   "Head compression",
+   "Maternal pyrexia only"
+  ],
+  "correct": 0,
+  "rationale": "Late decelerations begin after the contraction peak and are concerning for uteroplacental insufficiency.",
+  "id": 27
+ },
+ {
+  "question": "A reactive non-stress test is defined as:",
+  "options": [
+   "Two or more accelerations within 20 minutes",
+   "One acceleration within 60 minutes",
+   "Absence of accelerations",
+   "Presence of late decelerations"
+  ],
+  "correct": 0,
+  "rationale": "A reactive NST shows two or more accelerations within 20 minutes; a non-reactive NST has an absence of accelerations and may require further testing.",
+  "id": 28
+ },
+ {
+  "question": "Which is a nursing corrective action for fetal distress during CTG monitoring?",
+  "options": [
+   "Reposition the mother laterally, give oxygen, discontinue oxytocin and increase IV fluids",
+   "Increase the oxytocin infusion rate",
+   "Place the mother supine and stop oxygen",
+   "Wait for the next contraction before acting"
+  ],
+  "correct": 0,
+  "rationale": "Corrective actions for fetal distress are repositioning the mother to a lateral position, administering oxygen, discontinuing oxytocin if infusing and increasing IV fluids to correct maternal hypovolemia, with documentation and notification of the physician.",
+  "id": 29
+ },
+ {
+  "question": "Episiotomy is defined as:",
+  "options": [
+   "A surgical incision on the perineum and posterior wall of the vagina during the second stage of labor",
+   "A tear of the perineum occurring during delivery",
+   "An incision of the cervix to speed dilatation",
+   "A surgical cut made after delivery of the placenta"
+  ],
+  "correct": 0,
+  "rationale": "Episiotomy is a surgical incision on the perineum and posterior wall of the vagina during the second stage of labor to widen the vaginal orifice and facilitate passing of the fetus; it is also called preniotomy.",
+  "id": 30
+ },
+ {
+  "question": "Which is a maternal benefit of episiotomy?",
+  "options": [
+   "Avoidance of perineal tears and damage to the anal sphincter",
+   "A longer second stage of labor",
+   "Increased pelvic floor stretching",
+   "Prevention of postpartum hemorrhage"
+  ],
+  "correct": 0,
+  "rationale": "Maternal benefits include avoiding perineal tears and lacerations or damage to the anal sphincter, facilitating delivery, avoiding stretching of pelvic floor muscle so reducing subsequent genital prolapse, and shortening the second stage.",
+  "id": 31
+ },
+ {
+  "question": "Which is a fetal indication for episiotomy?",
+  "options": [
+   "Preterm baby",
+   "Post-term pregnancy",
+   "Oligohydramnios",
+   "Grand multiparity"
+  ],
+  "correct": 0,
+  "rationale": "Fetal indications include preterm baby, large baby, malpresentation and fetal distress; maternal indications include primipara, old perineal scar, rigid perineum, instrumental delivery, previous perineal surgery, heart disease, preeclampsia and gestational diabetes.",
+  "id": 32
+ },
+ {
+  "question": "Which type of episiotomy follows the natural line of insertion of the perineal muscles?",
+  "options": [
+   "Median",
+   "Lateral",
+   "Mediolateral",
+   "J shaped"
+  ],
+  "correct": 0,
+  "rationale": "The median episiotomy is a midline incision following the natural line of insertion of the perineal muscles, from the posterior fourchette downwards but not to the anal sphincter.",
+  "id": 33
+ },
+ {
+  "question": "Which is a disadvantage of the median episiotomy?",
+  "options": [
+   "Higher incidence of damage to the anal sphincter",
+   "Greater blood loss",
+   "More difficult repair",
+   "Slower healing"
+  ],
+  "correct": 0,
+  "rationale": "The median episiotomy has reduced blood loss, easier repair, less pain and dyspareunia, rapid healing and less disfigurement, but a higher incidence of damage to the anal sphincter and limited enlargement of the vaginal opening.",
+  "id": 34
+ },
+ {
+  "question": "Why do some practitioners advise against a lateral episiotomy?",
+  "options": [
+   "Risk of injury to the Bartholin's duct",
+   "Risk of injury to the anal sphincter",
+   "It cannot be repaired",
+   "It causes fetal distress"
+  ],
+  "correct": 0,
+  "rationale": "The lateral incision begins about a centimeter from the center of the fourchette and extends laterally; because of the risk of injury to the Bartholin's duct some practitioners strongly advise against it.",
+  "id": 35
+ },
+ {
+  "question": "The mediolateral episiotomy is directed at what angle to the midline?",
+  "options": [
+   "45 degrees",
+   "20 degrees",
+   "90 degrees",
+   "10 degrees"
+  ],
+  "correct": 0,
+  "rationale": "The mediolateral incision begins at the midpoint of the fourchette and is directed at a 45 degree angle to the midline towards a point midway between the ischial tuberosity and the anus, about 2.5 cm away from the anus.",
+  "id": 36
+ },
+ {
+  "question": "Which is an advantage of the mediolateral over the median episiotomy?",
+  "options": [
+   "It avoids damage to the anal sphincter and gives more enlargement of the vaginal opening",
+   "It causes less blood loss",
+   "It is easier to repair",
+   "It heals faster"
+  ],
+  "correct": 0,
+  "rationale": "The mediolateral episiotomy avoids danger of damage to the anal sphincter and gives more enlargement of the vaginal opening, but is more difficult to repair, has increased blood loss, more postpartum pain, prolonged dyspareunia and longer healing.",
+  "id": 37
+ },
+ {
+  "question": "What is the appropriate time to perform an episiotomy?",
+  "options": [
+   "At the time of crowning",
+   "At full dilatation before the head descends",
+   "Immediately after delivery of the head",
+   "Before the onset of the second stage"
+  ],
+  "correct": 0,
+  "rationale": "The appropriate time for incision is the time of crowning; too early may lead to hemorrhage and too late leaves not enough time to infiltrate with local anesthetic, and the incision should be made during a contraction when the tissues are stretched.",
+  "id": 38
+ },
+ {
+  "question": "Which local anesthetic dose is used for perineal infiltration?",
+  "options": [
+   "Lidocaine 0.5% 10 ml or 1% 5 ml",
+   "Lidocaine 2% 20 ml",
+   "Bupivacaine 0.5% 30 ml",
+   "Normal saline 10 ml"
+  ],
+  "correct": 0,
+  "rationale": "Lidocaine is commonly used at 0.5% 10 ml or 1% 5 ml and takes 3-4 minutes to act; if possible two or three contractions should be allowed between infiltration and incision.",
+  "id": 39
+ },
+ {
+  "question": "Why is the syringe piston withdrawn before injecting the local anesthetic?",
+  "options": [
+   "To check whether the needle is in a blood vessel",
+   "To measure the dose accurately",
+   "To reduce the pain of injection",
+   "To test the anesthetic potency"
+  ],
+  "correct": 0,
+  "rationale": "The piston is withdrawn before injection to check whether the needle is in a blood vessel; if blood is aspirated the needle is repositioned and the procedure repeated until no blood is withdrawn.",
+  "id": 40
+ },
+ {
+  "question": "A pudendal block provides anesthesia for:",
+  "options": [
+   "The lower two thirds of the vagina and the perineum",
+   "The whole uterus",
+   "The upper third of the vagina only",
+   "The cervix only"
+  ],
+  "correct": 0,
+  "rationale": "The pudendal block guides a long needle into the vaginal wall near the ischial spines and injects lidocaine, blocking pain impulses through the pudendal nerve and providing anesthesia for the lower two thirds of vagina and perineum; a disadvantage is that it may block the urge to bear down.",
+  "id": 41
+ },
+ {
+  "question": "How long is the episiotomy incision?",
+  "options": [
+   "4-5 cm",
+   "1-2 cm",
+   "8-10 cm",
+   "2-3 cm"
+  ],
+  "correct": 0,
+  "rationale": "A single cut 4-5 cm long is made at the correct angle, and delivery of the head follows immediately with controlled advance to avoid extension of the episiotomy.",
+  "id": 42
+ },
+ {
+  "question": "Which sutures are used to repair an episiotomy?",
+  "options": [
+   "2-0 or 3-0 vicryl or catgut",
+   "Silk 4-0",
+   "Nylon 1-0",
+   "Stainless steel wire"
+  ],
+  "correct": 0,
+  "rationale": "Either 2-0 or 3-0 vicryl or catgut sutures are used, the apex is secured, the submucosal tissue and vaginal mucosa are re-approximated continuously, muscle is repaired and finally the skin.",
+  "id": 43
+ },
+ {
+  "question": "A third degree perineal laceration involves:",
+  "options": [
+   "The sphincter ani",
+   "Only the skin and superficial structures",
+   "The muscles of the perineal body but not the sphincter",
+   "The anterior rectal wall"
+  ],
+  "correct": 0,
+  "rationale": "First degree lacerations extend through skin and superficial structures above the muscles, second degree through the muscles of the perineal body but not the sphincter ani, third degree involve the sphincter ani and fourth degree also tear the anterior rectal wall.",
+  "id": 44
+ },
+ {
+  "question": "In the REEDA assessment of an episiotomy site, the two E's stand for:",
+  "options": [
+   "Edema and ecchymosis",
+   "Erythema and exudate",
+   "Edema and erythema",
+   "Erosion and ecchymosis"
+  ],
+  "correct": 0,
+  "rationale": "REEDA stands for Redness, Edema, Ecchymosis, Discharge and Approximation.",
+  "id": 45
+ },
+ {
+  "question": "Which application is used on the episiotomy site during the first 24 hours?",
+  "options": [
+   "Ice packs",
+   "Heat application",
+   "Alcohol compresses",
+   "Tight bandaging"
+  ],
+  "correct": 0,
+  "rationale": "Ice packs are applied during the first 24 hours to decrease pain and swelling, and heat application is used in the following 24 hours to increase blood supply and promote healing.",
+  "id": 46
+ },
+ {
+  "question": "How long do episiotomy sutures take to be absorbed?",
+  "options": [
+   "6 to 8 weeks",
+   "3 to 5 days",
+   "2 weeks",
+   "6 months"
+  ],
+  "correct": 0,
+  "rationale": "The sutures used to close an episiotomy do not require removal and will reabsorb in the tissues within 6 to 8 weeks.",
+  "id": 47
+ },
+ {
+  "question": "Within what time should a woman be encouraged to void after labor?",
+  "options": [
+   "6-8 hours",
+   "12-24 hours",
+   "1-2 hours",
+   "48 hours"
+  ],
+  "correct": 0,
+  "rationale": "The woman is encouraged to void within 6-8 hours after labor; urination can be stimulated by opening a tap of running water or pouring water over the vulva.",
+  "id": 48
+ },
+ {
+  "question": "Which finding should a woman report to her provider after episiotomy?",
+  "options": [
+   "A blood clot larger than a walnut",
+   "Mild discomfort when sitting",
+   "Light pinkish discharge",
+   "Sutures that have not dissolved in a week"
+  ],
+  "correct": 0,
+  "rationale": "She should call her provider if pain gets worse, she passes a blood clot larger than a walnut, has discharge with a bad odor, fever of 39 or more, foul-smelling or greenish discharge, redness and swelling around the stitches or visible pus.",
+  "id": 49
+ },
+ {
+  "question": "Which type of episiotomy combines the median and lateral types?",
+  "options": [
+   "J shaped",
+   "Mediolateral",
+   "Supralevator",
+   "Schuchardt"
+  ],
+  "correct": 0,
+  "rationale": "The J shaped episiotomy is a combination of the two types, median and lateral; it starts from median at the fourchette and is then directed laterally downward.",
+  "id": 50
+ },
+ {
+  "question": "How many bones make up the vault of the fetal skull?",
+  "options": [
+   "Five bones, with two entering the lateral wall",
+   "Three bones only",
+   "Seven bones",
+   "Two bones only"
+  ],
+  "correct": 0,
+  "rationale": "The vault is made up of 5 bones: the two frontal bones which fuse after the age of eight years, the two parietal bones, the occipital bone and the two temporal bones, one on each side.",
+  "id": 51
+ },
+ {
+  "question": "Which suture separates the two parietal bones?",
+  "options": [
+   "The sagittal suture",
+   "The coronal suture",
+   "The frontal suture",
+   "The lambdoidal suture"
+  ],
+  "correct": 0,
+  "rationale": "The sagittal suture separates the two parietal bones; the frontal suture separates the two frontal bones, the coronal suture separates frontal and parietal bones and the lambdoidal suture separates occipital and parietal bones.",
+  "id": 52
+ },
+ {
+  "question": "The anterior fontanelle is formed at the junction of which sutures?",
+  "options": [
+   "Sagittal, frontal and coronal",
+   "Sagittal and lambdoidal",
+   "Coronal and lambdoidal",
+   "Frontal and lambdoidal"
+  ],
+  "correct": 0,
+  "rationale": "The anterior fontanelle (bregma) is formed at the junction of the sagittal, frontal and coronal sutures; the posterior fontanelle (lambda) is formed at the junction of the sagittal and lambdoidal sutures.",
+  "id": 53
+ },
+ {
+  "question": "What is the shape and size of the anterior fontanelle?",
+  "options": [
+   "A diamond shaped space about 3-4 cm long and 1.5 cm wide",
+   "A triangular space 1.5 cm by 1.5 cm",
+   "A circular space 6 cm across",
+   "A rectangular space 2 cm by 4 cm"
+  ],
+  "correct": 0,
+  "rationale": "The anterior fontanelle is a diamond shaped membranous space about 3-4 cm long and 1.5 cm wide, with four angles corresponding with the entry of each suture.",
+  "id": 54
+ },
+ {
+  "question": "When does the anterior fontanelle close?",
+  "options": [
+   "18-24 months after birth",
+   "6 weeks after birth",
+   "6 months after birth",
+   "At birth"
+  ],
+  "correct": 0,
+  "rationale": "The anterior fontanelle closes 18-24 months after birth, while the posterior fontanelle closes at 6 weeks after birth.",
+  "id": 55
+ },
+ {
+  "question": "When does the posterior fontanelle close?",
+  "options": [
+   "6 weeks after birth",
+   "18 months after birth",
+   "2 years after birth",
+   "12 months after birth"
+  ],
+  "correct": 0,
+  "rationale": "The posterior fontanelle is a small triangular space about 1.5 cm by 1.5 cm that closes at 6 weeks after birth.",
+  "id": 56
+ },
+ {
+  "question": "Which presentation is described as the normal and safest for vaginal delivery?",
+  "options": [
+   "Vertex presentation",
+   "Brow presentation",
+   "Face presentation",
+   "Shoulder presentation"
+  ],
+  "correct": 0,
+  "rationale": "The vertex is the area midway between the anterior fontanelle, the two parietal bones and the posterior fontanelle; a vertex presentation is the normal and safest presentation for vaginal delivery, while brow and face presentations are significant risks.",
+  "id": 57
+ },
+ {
+  "question": "Moulding of the fetal skull is:",
+  "options": [
+   "The extent of overlapping of fetal skull bones through movement in the sutures and fontanelles",
+   "The swelling of the scalp over the presenting part",
+   "The collection of blood under the periosteum",
+   "The early fusion of the skull sutures"
+  ],
+  "correct": 0,
+  "rationale": "Moulding is the extent of overlapping of fetal skull bones through movement in the sutures and fontanelles, allowing the head to change shape during passage through the birth canal.",
+  "id": 58
+ },
+ {
+  "question": "Which degree of moulding is never normal and suggests cephalopelvic disproportion?",
+  "options": [
+   "+3 moulding with irreducible overlap",
+   "+1 moulding with touching bones",
+   "No moulding",
+   "+2 moulding with easily reduced overlap"
+  ],
+  "correct": 0,
+  "rationale": "In +3 moulding the parietal bones have overlapped and are irreducible; severe parietal moulding is never normal and should be interpreted as a sign of cephalopelvic disproportion.",
+  "id": 59
+ },
+ {
+  "question": "Which anteroposterior diameter is the engagement diameter in occipito-anterior with complete flexion?",
+  "options": [
+   "Suboccipito-bregmatic, 9.5 cm",
+   "Occipito-frontal, 11.5 cm",
+   "Mento-vertical, 13.5 cm",
+   "Suboccipito-frontal, 10 cm"
+  ],
+  "correct": 0,
+  "rationale": "The suboccipito-bregmatic diameter is 9.5 cm, from below the occipital protuberance to the centre of the bregma, and is the engagement diameter in occipito-anterior with complete flexion.",
+  "id": 60
+ },
+ {
+  "question": "Which diameter is the engagement diameter in occipito-anterior with incomplete flexion?",
+  "options": [
+   "Suboccipito-frontal, 10 cm",
+   "Suboccipito-bregmatic, 9.5 cm",
+   "Occipito-frontal, 11.5 cm",
+   "Submento-bregmatic, 9.5 cm"
+  ],
+  "correct": 0,
+  "rationale": "The suboccipito-frontal diameter is 10 cm, from below the occipital protuberance to the anterior end of the bregma, and is the engagement diameter in occipito-anterior with incomplete flexion.",
+  "id": 61
+ },
+ {
+  "question": "Which diameter distends the vulva in a face to pubis delivery?",
+  "options": [
+   "Occipito-frontal, 11.5 cm",
+   "Biparietal, 9.5 cm",
+   "Suboccipito-bregmatic, 9.5 cm",
+   "Bitemporal, 8 cm"
+  ],
+  "correct": 0,
+  "rationale": "The occipito-frontal diameter is 11.5 cm, from the occipital eminence to the root of the nose; it is the engagement diameter in occipito-posterior position and the diameter that distends the vulva in face to pubis delivery.",
+  "id": 62
+ },
+ {
+  "question": "Why can the head not enter the pelvis in a brow presentation?",
+  "options": [
+   "The mento-vertical diameter of 13.5 cm is longer than the largest diameter of the pelvic brim",
+   "The biparietal diameter is too small",
+   "The posterior fontanelle closes early",
+   "The face is completely extended"
+  ],
+  "correct": 0,
+  "rationale": "The mento-vertical diameter is 13.5 cm, from the midpoint of the chin to the highest point on the vertex, and is the engagement diameter in brow presentation; as it is longer than the largest diameter of the pelvic brim, the head cannot enter the pelvis.",
+  "id": 63
+ },
+ {
+  "question": "Which diameter is the engagement diameter in face presentation with complete extension?",
+  "options": [
+   "Submento-bregmatic, 9.5 cm",
+   "Submento-vertical, 11.5 cm",
+   "Mento-vertical, 13.5 cm",
+   "Occipito-frontal, 11.5 cm"
+  ],
+  "correct": 0,
+  "rationale": "The submento-bregmatic diameter is 9.5 cm, from where the chin joins the neck to the center of the bregma, and is the engagement diameter in face presentation when the head is completely extended; submento-vertical 11.5 cm is for the incompletely extended face.",
+  "id": 64
+ },
+ {
+  "question": "What is the biparietal diameter of the fetal skull?",
+  "options": [
+   "9.5 cm between the two parietal eminences",
+   "8 cm between the anterior ends of the coronal suture",
+   "10 cm between the frontal bones",
+   "11.5 cm between the temporal bones"
+  ],
+  "correct": 0,
+  "rationale": "The biparietal diameter is 9.5 cm and extends between the two parietal eminences; the bitemporal diameter is 8 cm, the distance between the anterior ends of the coronal suture.",
+  "id": 65
+ },
+ {
+  "question": "Caput succedaneum is:",
+  "options": [
+   "An edematous swelling over the most dependent portion of the presenting fetal head that crosses suture lines",
+   "A collection of blood between the periosteum and the skull bone",
+   "A swelling that appears 24-48 hours after birth",
+   "A swelling limited to one cranial bone"
+  ],
+  "correct": 0,
+  "rationale": "Caput succedaneum is an edematous swelling over the most dependent portion of the presenting fetal head caused by pressure around the presenting part by the cervical opening; it crosses suture lines and is soft and puffy.",
+  "id": 66
+ },
+ {
+  "question": "Which statement about cephalohematoma is correct?",
+  "options": [
+   "It is a collection of blood between the periosteum and the bone that does not cross suture lines",
+   "It crosses suture lines and is present at birth",
+   "It is absorbed within 3-4 days",
+   "It needs no observation"
+  ],
+  "correct": 0,
+  "rationale": "Cephalohematoma is a collection of blood between the periosteum of the skull bone and the bone itself; it is limited to each individual bone and does not cross sutures, and the swelling is not present at birth but develops within the first 24 to 48 hours.",
+  "id": 67
+ },
+ {
+  "question": "How long does a cephalohematoma take to be absorbed?",
+  "options": [
+   "A few weeks to months",
+   "3-4 days",
+   "24 hours",
+   "6 weeks exactly"
+  ],
+  "correct": 0,
+  "rationale": "The period of absorption is 3-4 days for caput succedaneum and a few weeks to months for cephalohematoma; jaundice may occur in both as the bruise breaks down into bilirubin.",
+  "id": 68
+ },
+ {
+  "question": "Craniosynostosis is:",
+  "options": [
+   "Early fusion of one or more sutures, potentially leading to abnormal head shape and affecting brain growth",
+   "An unusually small head",
+   "An unusually large head",
+   "A collection of blood under the scalp"
+  ],
+  "correct": 0,
+  "rationale": "Craniosynostosis occurs when one or more sutures fuses too early, potentially leading to an abnormal head shape and possibly affecting brain growth; early intervention is crucial.",
+  "id": 69
+ },
+ {
+  "question": "What does a bulging anterior fontanelle suggest?",
+  "options": [
+   "Brain infection or increased pressure",
+   "Dehydration",
+   "Normal development",
+   "Prematurity"
+  ],
+  "correct": 0,
+  "rationale": "Cerebral pulsation can be felt through the anterior fontanelle and it is a guide to the baby's health: it bulges in brain infection or increased pressure and is depressed in dehydration.",
+  "id": 70
+ },
+ {
+  "question": "Where is natural oxytocin produced and stored?",
+  "options": [
+   "Produced by the hypothalamus and stored in the posterior pituitary gland",
+   "Produced and stored in the anterior pituitary",
+   "Produced by the placenta and stored in the ovary",
+   "Produced by the adrenal cortex"
+  ],
+  "correct": 0,
+  "rationale": "Oxytocin is a hormone produced by the hypothalamus and secreted from the posterior pituitary gland, acting upon uterine muscle and breast tissue.",
+  "id": 71
+ },
+ {
+  "question": "Which is an indication for oxytocin?",
+  "options": [
+   "Induction of labor in preeclampsia and to control postpartum bleeding",
+   "Placenta previa",
+   "Fetal distress",
+   "Active genital herpes"
+  ],
+  "correct": 0,
+  "rationale": "Indications are to induce or stimulate labor in medical indications such as Rh problems, maternal diabetes, preeclampsia and PROM, to augment weak ineffective contractions, to control postpartum bleeding and in incomplete abortion.",
+  "id": 72
+ },
+ {
+  "question": "Which is an absolute contraindication to oxytocin?",
+  "options": [
+   "Fetal distress",
+   "Grand multiparity",
+   "Twin pregnancy",
+   "Polyhydramnios"
+  ],
+  "correct": 0,
+  "rationale": "Absolute contraindications include any obstruction interfering with descent of the fetus, hypertonic or uncoordinated uterine contraction, hypersensitivity to the drug, fetal distress and any contraindication to vaginal birth such as placenta previa, classic uterine incision, active vaginal herpes and invasive cervical carcinoma.",
+  "id": 73
+ },
+ {
+  "question": "Which is a relative contraindication to oxytocin?",
+  "options": [
+   "Grand multiparity and over distention of the uterus",
+   "Fetal distress",
+   "Placenta previa",
+   "Hypersensitivity to the drug"
+  ],
+  "correct": 0,
+  "rationale": "Relative contraindications are conditions that increase the risk of uterine rupture: grand multipara and over distention of the uterus as with twins, triplets or polyhydramnios.",
+  "id": 74
+ },
+ {
+  "question": "Which of these stimulates the secretion of natural oxytocin?",
+  "options": [
+   "Breastfeeding",
+   "Atropine",
+   "Beta blockers",
+   "Fasting"
+  ],
+  "correct": 0,
+  "rationale": "Stimulants of oxytocin secretion include childbirth, breastfeeding, laughter, exercise, acupuncture, meditation, massage, relaxation and a positive environment.",
+  "id": 75
+ },
+ {
+  "question": "Which serious metabolic side effect can oxytocin cause?",
+  "options": [
+   "Water intoxication with convulsion",
+   "Hyperglycemia",
+   "Hypocalcemia",
+   "Metabolic acidosis"
+  ],
+  "correct": 0,
+  "rationale": "Metabolic and nutritional side effects of oxytocin include water intoxication with convulsion, coma and death; other effects include uterine rupture, jaundice, abnormal heart rate, nausea and vomiting.",
+  "id": 76
+ },
+ {
+  "question": "What is the usual dose and route of syntocinon for infusion?",
+  "options": [
+   "5 to 10 units added to 500 ml electrolyte solution intravenously",
+   "20 units intramuscularly",
+   "0.2 mg intravenously",
+   "1 tablet every 8 hours"
+  ],
+  "correct": 0,
+  "rationale": "Syntocinon is given as 5 to 10 units added to 500 ml electrolyte solution intravenously; it is short acting, starting within 2.5 minutes, and is used in the first, second and third stages.",
+  "id": 77
+ },
+ {
+  "question": "How is methergin given and what is its maximum number of doses?",
+  "options": [
+   "0.2 mg IM or IV, not more than 2 doses",
+   "5 units IV in 500 ml",
+   "1 mg IM in four doses",
+   "0.5 mg subcutaneously once"
+  ],
+  "correct": 0,
+  "rationale": "Methergin is long acting, starting within 7-10 minutes, given as 0.2 mg IM or IV not more than 2 doses, and as a tablet 0.2 mg every 8-12 hours in the third stage and postpartum to control bleeding.",
+  "id": 78
+ },
+ {
+  "question": "What should the nurse do first if hyperstimulation occurs during oxytocin infusion?",
+  "options": [
+   "Turn off the oxytocin infusion and speed up the primary infusion",
+   "Increase the oxytocin rate",
+   "Give a second dose of oxytocin",
+   "Ask the woman to push"
+  ],
+  "correct": 0,
+  "rationale": "For hyperstimulation the nurse turns off the oxytocin infusion, speeds up the primary infusion, changes position to the left side, gives oxygen 6-8 L/min by face mask, then notifies and documents.",
+  "id": 79
+ },
+ {
+  "question": "At what cervical dilatation should the oxytocin infusion be stopped once the desired contraction is reached?",
+  "options": [
+   "5-6 cm",
+   "2-3 cm",
+   "8-9 cm",
+   "Full dilatation"
+  ],
+  "correct": 0,
+  "rationale": "Once the desired contraction and cervical dilatation of 5-6 cm are reached, the infusion should be stopped, with monitoring of fetal heart rate, uterine contraction, blood pressure and pulse throughout.",
+  "id": 80
+ }
+];
 
         // --- 2. SHUFFLE & RENDER LOGIC (DO NOT EDIT) ---
         const quizData = rawQuizData.map(q => {

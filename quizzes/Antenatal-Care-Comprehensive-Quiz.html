@@ -46,7 +46,1208 @@
 
     <script>
         // --- 1. QUESTIONS ARRAY (100 QUESTIONS) ---
-        const rawQuizData = [{"id": 1, "question": "Which of the following women belongs to a high risk group for anemia in pregnancy?", "options": ["A woman with a single pregnancy and no history of blood loss", "A woman in her first pregnancy with a long interval since her last birth and a normal diet", "A woman with a normal hemoglobin before pregnancy and a diet rich in iron", "An adolescent woman under 17 years"], "correct": 3, "rationale": "High risk groups include adolescents under 17, multiple pregnancies, short birth interval, severe nausea or vomiting, previous anemia, poor iron intake, infection and antepartum hemorrhage."}, {"id": 2, "question": "In the classification of anemia by causes, which type is a hemolytic anemia caused by excessive destruction of erythrocytes?", "options": ["Anemia caused by infection", "Sickle cell anemia", "Iron deficiency anemia", "Folic acid deficiency anemia"], "correct": 1, "rationale": "Excessive destruction of erythrocytes (hemolytic) includes thalassemia and sickle cell anemia. The other three are inadequate production of hemoglobin."}, {"id": 3, "question": "Which complication of maternal anemia affects the fetus during labor?", "options": ["Intrauterine hypoxia", "Growth retardation", "Impaired uteroplacental oxygen", "Prematurity"], "correct": 3, "rationale": "In labor the fetal effects are stillbirth and prematurity. Growth retardation, hypoxia and impaired uteroplacental oxygen are antenatal effects."}, {"id": 4, "question": "By about how much does the total blood volume increase in pregnancy?", "options": ["10 to 15 percent", "40 to 50 percent", "20 to 25 percent", "70 to 80 percent"], "correct": 1, "rationale": "Total blood volume rises by about 40 to 50 percent, more in plasma than in red cells."}, {"id": 5, "question": "What is hydremia of pregnancy?", "options": ["A decrease in red blood cells in relation to the increased plasma volume", "A fall in plasma volume caused by fluid loss", "A rise in red cell mass that is larger than the rise in plasma volume", "An absolute destruction of red blood cells by maternal antibodies"], "correct": 0, "rationale": "Plasma increases more than red cells, so red cells are relatively decreased. This is hydremia."}, {"id": 6, "question": "Which finding distinguishes physiological anemia of pregnancy from pathological anemia?", "options": ["Low red cell indices with normal serum ferritin", "Normal red cell indices and normal serum ferritin", "Low serum ferritin with small red cells", "A total blood volume that does not increase"], "correct": 1, "rationale": "Physiological anemia keeps normal red cell indices and normal serum ferritin."}, {"id": 7, "question": "Which of the following should the pregnant woman avoid because it inhibits iron absorption?", "options": ["Lean red meat", "Excessive tea", "Citrus fruits", "Tomatoes and bell peppers"], "correct": 1, "rationale": "Tea, coffee, high calcium foods or supplements taken with iron, and antacids inhibit iron absorption. Vitamin C foods improve it."}, {"id": 8, "question": "Which advice about oral iron is correct for the pregnant woman?", "options": ["It should be taken together with antacids to improve absorption", "It never causes nausea or epigastric pain", "Stool will stay normal in color", "Taking it after meals reduces discomfort"], "correct": 3, "rationale": "Teach that stool may turn black, nausea, epigastric pain, diarrhea or constipation may occur, and that discomfort is reduced by taking iron after meals. Antacids inhibit absorption."}, {"id": 9, "question": "Which statement describes type 1 diabetes mellitus?", "options": ["Glucose intolerance first recognized in pregnancy", "Autoimmune destruction of pancreatic beta cells with absolute insulin deficiency", "A disease usually managed by lifestyle modification and oral drugs", "Insulin resistance with progressive impaired secretion, linked to obesity"], "correct": 1, "rationale": "Type 1 is autoimmune, begins in childhood or adolescence and needs lifelong insulin. The other options describe type 2 and GDM."}, {"id": 10, "question": "Gestational diabetes mellitus is glucose intolerance that is first recognized in pregnancy, usually in which period?", "options": ["The first four weeks only", "The second or third trimester", "Only after delivery", "Before conception"], "correct": 1, "rationale": "GDM is usually recognized in the second or third trimester because of pregnancy-induced insulin resistance."}, {"id": 11, "question": "Which of the following is a risk factor for gestational diabetes mellitus?", "options": ["Maternal age under 20 years with normal weight", "Maternal age of 35 years or more", "Previous delivery of a low birth weight infant", "Hypotension"], "correct": 1, "rationale": "Listed risk factors include previous GDM, a previous macrosomic infant, obesity, a first-degree relative with diabetes, age 35 or more, unexplained stillbirth, congenital anomalies, abnormal glucose tolerance test and hypertension."}, {"id": 12, "question": "Which hormone acts peripherally against insulin and prevents glucose utilization in pregnancy?", "options": ["Oxytocin", "Antidiuretic hormone", "Thyroxine", "Human placental lactogen"], "correct": 3, "rationale": "Human placental lactogen has a peripheral anti-insulin effect. Corticosteroids, estrogen, progesterone, prolactin and cortisol also oppose insulin."}, {"id": 13, "question": "A woman with pre-existing diabetes is at risk of which problem in the first trimester?", "options": ["Declining insulin sensitivity with lower glycogen stores", "Hypoglycemia, so lower insulin doses may be needed", "Insulin requirement that doubles", "Hyperglycemia from rising insulin resistance"], "correct": 1, "rationale": "In the first trimester insulin secretion and sensitivity rise, fasting glucose falls, so hypoglycemia is a risk. Resistance rises in the second and third trimesters."}, {"id": 14, "question": "By the end of pregnancy the insulin requirement of a diabetic woman may:", "options": ["Fall to half", "Rise by only 10 percent", "Double or quadruple", "Stay unchanged"], "correct": 2, "rationale": "Insulin resistance rises in the second and third trimesters, and the requirement may double or quadruple, declining slightly after 36 weeks."}, {"id": 15, "question": "Why does the insulin requirement drop after birth?", "options": ["The fetus no longer consumes maternal insulin", "Delivery of the placenta causes a rapid fall in placental hormones and insulin resistance falls", "Insulinase production increases after delivery", "Breastfeeding raises insulin resistance"], "correct": 1, "rationale": "At birth the placenta is delivered, placental hormones fall quickly, resistance falls and the requirement drops."}, {"id": 16, "question": "Polyhydramnios occurs in 20 to 30 percent of diabetic pregnancies. What is the stated cause?", "options": ["Maternal polyuria", "Fetal polyuria", "Reduced fetal urine output", "Placental hormone excess"], "correct": 1, "rationale": "Polyhydramnios in diabetic pregnancy is due to fetal polyuria."}, {"id": 17, "question": "Compared with non-diabetic women, the risk of pre-eclampsia in diabetic pregnancy is:", "options": ["The same", "Ten times higher", "Half", "Three times higher"], "correct": 3, "rationale": "Pre-eclampsia is three times that of non-diabetic women."}, {"id": 18, "question": "What is the target 2-hour postprandial glucose for a pregnant woman with diabetes?", "options": ["Less than 120 mg/dL", "Less than 140 mg/dL", "Less than 180 mg/dL", "Less than 95 mg/dL"], "correct": 0, "rationale": "Targets are fasting less than 95, 1-hour postprandial less than 140 and 2-hour postprandial less than 120 mg/dL."}, {"id": 19, "question": "A conscious pregnant diabetic woman has sweating, tremors, hunger and confusion. What is the first treatment?", "options": ["15 to 20 g of fast-acting carbohydrate", "An extra dose of insulin", "Insulin infusion", "IV dextrose"], "correct": 0, "rationale": "A conscious woman with hypoglycemia receives 15 to 20 g fast-acting carbohydrate. IV dextrose is for severe cases."}, {"id": 20, "question": "When is the 75 g OGTT done after a pregnancy complicated by diabetes?", "options": ["Within 24 hours after delivery", "At 6 months postpartum", "At 4 to 12 weeks postpartum", "Only at the next pregnancy"], "correct": 2, "rationale": "A 75 g OGTT is done at 4 to 12 weeks postpartum, then screening every 1 to 3 years."}, {"id": 21, "question": "In which parental combination is the newborn at risk of Rh incompatibility?", "options": ["Mother Rh negative and father Rh negative", "Mother Rh negative and father Rh positive", "Mother Rh positive and father Rh positive", "Mother Rh positive and father Rh negative"], "correct": 1, "rationale": "Only an Rh negative mother with an Rh positive father can have an Rh positive baby and a newborn at risk."}, {"id": 22, "question": "Which antibody class crosses the placenta and destroys fetal red blood cells in a subsequent pregnancy?", "options": ["IgA anti-D", "IgG anti-D", "IgM anti-D", "IgE anti-D"], "correct": 1, "rationale": "IgM made at first exposure does not cross the placenta. IgG anti-D is small and crosses it."}, {"id": 23, "question": "When does the first exposure to fetal Rh positive blood usually occur in the first pregnancy?", "options": ["At the first antenatal visit", "During breastfeeding", "During the first trimester", "At delivery when the placenta separates"], "correct": 3, "rationale": "Maternal and fetal circulations are separated by the placental barrier until placental separation at delivery."}, {"id": 24, "question": "Which of the following is a NON-fetal exposure to Rh positive blood?", "options": ["Needle-stick injury", "Ectopic pregnancy", "Amniocentesis", "External cephalic version"], "correct": 0, "rationale": "Transfusion, bone marrow transplantation and needle-stick injury are non-fetal exposures. The others are fetal exposures."}, {"id": 25, "question": "Which complication of Rh incompatibility results from the waste products of hemolysis?", "options": ["Hydrops fetalis", "Cardiomegaly", "Splenomegaly", "Kernicterus"], "correct": 3, "rationale": "Waste products cause hepatomegaly, hepatic failure, kernicterus, kidney toxicity and renal failure. Cardiomegaly, hydrops fetalis and splenomegaly come from reduced red cells."}, {"id": 26, "question": "When is prophylactic Rh immunoglobulin given as primary prevention?", "options": ["At 36 weeks of gestation only", "At 28 weeks of gestation and within 72 hours after labor", "At 12 weeks of gestation and within 24 hours after labor", "Within 1 week after labor only"], "correct": 1, "rationale": "Prophylactic Rh immunoglobulin is given at 28 weeks and within 72 hours after labor, plus after any sensitizing event."}, {"id": 27, "question": "Which measure during labor reduces the amount of Rh blood entering the maternal circulation?", "options": ["Manual removal of the placenta", "Fundal pressure", "Early cord milking", "Avoiding cord milking"], "correct": 3, "rationale": "Cord milking pushes extra fetal blood through the cord, so avoiding it limits how much fetal blood reaches the maternal circulation."}, {"id": 28, "question": "Which of the following is a secondary prevention of Rh incompatibility?", "options": ["Raising community awareness", "Giving RhoGAM at 28 weeks", "Measuring the maternal antibody titer", "Joining support groups"], "correct": 2, "rationale": "Secondary prevention is after sensitization: early case finding by antibody titer, fetal CBC and ultrasound, intrauterine exchange, plasmapheresis, early C.S. and neonatal phototherapy."}, {"id": 29, "question": "Which of the following is a tertiary prevention measure?", "options": ["Prophylactic Rh immunoglobulin", "Reintegration into social life with family and community support", "Plasmapheresis for the mother", "Phototherapy for the newborn"], "correct": 1, "rationale": "Tertiary prevention is rehabilitation, so reintegration into social life with family and community support is the tertiary measure."}, {"id": 30, "question": "Which of the following is a maternal complication of Rh incompatibility?", "options": ["Hepatic failure", "Kernicterus", "Hydrops fetalis", "Marital breakdown"], "correct": 3, "rationale": "Maternal complications are relative infertility, obstetric complications from repeated stillbirths, psychological trauma and marital breakdown."}, {"id": 31, "question": "What weight gain is expected in the first trimester?", "options": ["About 10 to 12 kg", "About 3 to 4 kg", "About 6 to 7 kg", "About 1 to 2 kg"], "correct": 3, "rationale": "First trimester about 1 to 2 kg, second about 6 to 7 kg, third about 3 to 4 kg, total 10 to 12 kg."}, {"id": 32, "question": "The fetal alcohol syndrome includes which features?", "options": ["Macrosomia and polyhydramnios", "Low birth weight with more respiratory infections in the first year", "Growth retardation, mental deficiency and craniofacial or musculoskeletal abnormalities", "Hemolysis and kernicterus"], "correct": 2, "rationale": "Alcohol causes fetal alcohol syndrome, whose features are growth retardation, mental deficiency and craniofacial or musculoskeletal abnormalities."}, {"id": 33, "question": "What is the daily recommended dose of folic acid in pregnancy and its purpose?", "options": ["100 mg, to repair tissue", "2.5 mg, to form new red blood cells", "1 mg, to reduce the risk of birth defects", "30 mg, to prevent anemia"], "correct": 2, "rationale": "1 mg of folic acid daily reduces the risk of birth defects."}, {"id": 34, "question": "Which nutrient helps regulate insulin and blood sugar in pregnancy?", "options": ["Vitamin A", "Magnesium", "Calcium", "Potassium"], "correct": 1, "rationale": "Magnesium 350 mg/day regulates insulin and blood sugar. Potassium keeps fluid and electrolyte balance, calcium builds bones and teeth, vitamin A supports cell and bone growth and eye development."}, {"id": 35, "question": "Which of the following is NOT a goal of modified activity during pregnancy?", "options": ["Promote relaxation and diversion", "Prevent muscle atrophy", "Promote rapid weight gain", "Continue good muscle tone"], "correct": 2, "rationale": "Goals are to promote health of mother and fetus, relaxation and diversion, good muscle tone and prevention of muscle atrophy."}, {"id": 36, "question": "In which trimester is travel most comfortable, with at least one companion?", "options": ["The second trimester", "The third trimester after 32 weeks", "Travel is never comfortable in pregnancy", "The first trimester"], "correct": 0, "rationale": "Travel has no restriction, is most comfortable in the second trimester, and seat belts should always be used."}, {"id": 37, "question": "Which activity should be avoided during pregnancy?", "options": ["Contact sports such as basketball", "Swimming", "Pelvic rocking exercise", "Walking"], "correct": 0, "rationale": "Contact sports, jumping, hopping, running, waist-twisting and exercise in hot humid weather are avoided."}, {"id": 38, "question": "Which of the following is an absolute contraindication to exercise in pregnancy?", "options": ["Poorly controlled hypertension", "Chronic bronchitis", "Anemia", "Placenta previa after 26 weeks of gestation"], "correct": 3, "rationale": "Placenta previa after 26 weeks is absolute because exercise can provoke bleeding from the placenta lying over the cervix; anemia, chronic bronchitis and poorly controlled hypertension are only relative."}, {"id": 39, "question": "Calf pain or swelling during exercise should alert the woman to which problem?", "options": ["Round ligament pain", "A possible blood clot", "Supine hypotension", "Normal muscle fatigue of pregnancy"], "correct": 1, "rationale": "Calf pain or swelling is a warning sign to stop exercise because of a possible blood clot."}, {"id": 40, "question": "Which tetanus toxoid dose gives 99 percent protection for life?", "options": ["The fifth dose, 1 year after the fourth", "The fourth dose, 1 year after the third", "The third dose, 6 months after the second", "The second dose, 4 weeks after the first"], "correct": 0, "rationale": "Dose 1 gives no protection, dose 2 gives 80 percent for 3 years, dose 3 gives 95 percent for 5 years, dose 4 gives 99 percent for 10 years, dose 5 gives 99 percent lifelong."}, {"id": 41, "question": "What protection does the first dose of tetanus toxoid give, when given at the first antenatal visit?", "options": ["99 percent protection for 10 years", "No protection", "95 percent protection for 5 years", "80 percent protection for 3 years"], "correct": 1, "rationale": "The first dose gives no protection."}, {"id": 42, "question": "Which is a danger sign that the pregnant woman should report in the first trimester?", "options": ["Mild morning nausea", "Vaginal discharge with odor or itching", "Frequency of micturition", "Fatigue"], "correct": 1, "rationale": "First trimester danger signs are persistent vomiting, severe persistent abdominal pain, vaginal bleeding and vaginal discharge with odor or itching."}, {"id": 43, "question": "What is the total expected weight gain over the whole pregnancy?", "options": ["18 to 20 kg", "6 to 7 kg", "3 to 4 kg", "10 to 12 kg"], "correct": 3, "rationale": "The total is 10 to 12 kg."}, {"id": 44, "question": "Why are wet tea bags applied to the nipples in the third trimester?", "options": ["They prevent stretch marks of the breast", "They stop colostrum leakage", "Tannic acid toughens the skin", "They soften the nipple for the infant"], "correct": 2, "rationale": "Tannic acid in wet tea bags toughens the nipple skin before breastfeeding."}, {"id": 45, "question": "After which week do airlines not permit a pregnant woman to fly?", "options": ["The 32nd week", "The 38th week", "The 24th week", "The 28th week"], "correct": 0, "rationale": "Airlines need a doctor's certificate and do not permit flying after the 32nd week."}, {"id": 46, "question": "The minor disorders of pregnancy are mainly caused by:", "options": ["Chronic maternal disease", "Fetal malformation", "Urinary tract infection", "Hormonal, metabolic and postural changes as the body accommodates to pregnancy"], "correct": 3, "rationale": "Minor disorders are caused by hormonal, metabolic and postural changes, with psychological factors."}, {"id": 47, "question": "Which is a PSYCHOLOGICAL cause of insomnia in the third trimester?", "options": ["Dyspnea", "Nocturnal frequency", "Frequent and frightening dreams about labor and the infant", "Vigorous fetal activity"], "correct": 2, "rationale": "Frightening dreams about labor and the infant are the psychological cause in the third trimester; the other options are physical causes."}, {"id": 48, "question": "Which measure helps a woman with insomnia in pregnancy?", "options": ["Drink extra fluids just before sleeping", "Lie flat on the back with no pillows", "Decrease fluid intake at night and take a warm bath at bedtime", "Avoid all daytime rest so that she is tired at night"], "correct": 2, "rationale": "Nursing management includes less fluid at night, a warm bath, back rub, side lying with small pillows, rest in the day and psychological support."}, {"id": 49, "question": "What causes carpal tunnel syndrome in pregnancy?", "options": ["Low serum calcium causing tetany", "Direct pressure of the uterus on the radial nerve", "Fluid retention from pregnancy hormones compressing the median nerve", "Compression of the ulnar nerve by the heavy breasts"], "correct": 2, "rationale": "Fluid retention compresses the median nerve, and repeated hand movements add to it."}, {"id": 50, "question": "What is the sign in which tapping or pressing the median nerve at the wrist causes tingling or an electric-shock sensation?", "options": ["Tinel's sign", "Chadwick's sign", "Homan's sign", "Hegar's sign"], "correct": 0, "rationale": "This is Tinel's sign."}, {"id": 51, "question": "Which management is appropriate for carpal tunnel syndrome in pregnancy?", "options": ["Extreme wrist flexion exercises", "Wrist splinting in a neutral position", "Prolonged driving to improve circulation", "Routine surgery"], "correct": 1, "rationale": "Splint the wrist in neutral position, avoid extreme flexion or extension, vibration and repetitive actions. Surgery is generally not recommended."}, {"id": 52, "question": "The woman asks when carpal tunnel syndrome will stop. What is the correct answer?", "options": ["It resolves by 22 weeks of gestation", "It resolves after 12 weeks of gestation", "It does not resolve without surgery", "It usually resolves within two weeks after delivery"], "correct": 3, "rationale": "Explain that it usually resolves within two weeks after delivery."}, {"id": 53, "question": "Why does shortness of breath occur in the first trimester?", "options": ["The subcostal angle becomes narrow", "The uterus displaces the diaphragm upward", "The respiratory center becomes more sensitive to CO2 and the BMR rises", "The respiratory rate rises above 20 per minute"], "correct": 2, "rationale": "In the first trimester BMR and oxygen requirement rise and the respiratory center is more sensitive to CO2. The rate stays 14 to 15 per minute."}, {"id": 54, "question": "By how much can the enlarged uterus displace the diaphragm upward in the third trimester?", "options": ["It does not displace it", "Up to 4 cm", "Up to 8 cm", "Up to 1 cm"], "correct": 1, "rationale": "The diaphragm is displaced up to 4 cm."}, {"id": 55, "question": "Which position relieves dyspnea in the third trimester?", "options": ["Semi-sitting with the arms extended above the head", "Lying flat on the back", "Knee-chest position", "Lying on the left side with the legs elevated 45 degrees"], "correct": 0, "rationale": "Sitting up in a straight chair or propped on pillows with the arms extended above the head lifts the uterus off the diaphragm and eases dyspnea."}, {"id": 56, "question": "What causes nasal congestion and nose bleeding in pregnancy?", "options": ["Decreased capillary permeability", "Low blood osmotic pressure", "Increased insulin resistance", "High estrogen and progesterone increasing blood flow to the mucous membranes"], "correct": 3, "rationale": "Mucous membranes swell and soften due to the increased blood flow."}, {"id": 57, "question": "What is the correct first aid for a nosebleed in pregnancy?", "options": ["Blow the nose forcefully", "Lie flat and pack the nose with gauze", "Lean slightly forward and pinch above the nostrils for 5 minutes", "Lean the head back and pinch for 1 minute"], "correct": 2, "rationale": "Lean forward, not back, and pinch for 5 minutes, repeating if bleeding continues. Seek advice if frequent."}, {"id": 58, "question": "What causes fainting in the first trimester?", "options": ["Compression of the inferior vena cava by the heavy uterus", "Physiological hydremia", "Excessive salivation", "Progesterone vasodilatation leading to hypotension and less blood to the brain"], "correct": 3, "rationale": "Progesterone vasodilatation causes the hypotension. Vena cava compression is supine hypotensive syndrome."}, {"id": 59, "question": "Which advice reduces fainting in the first trimester?", "options": ["Stand for long periods to improve tone", "Divide meals into 6 small meals to reduce blood pooling in the stomach", "Get up quickly after lying down", "Restrict fluids"], "correct": 1, "rationale": "Six small meals leave less blood pooling in the stomach after eating, so blood pressure drops less; rising slowly and avoiding long standing help too."}, {"id": 60, "question": "What is the cause of supine hypotensive syndrome?", "options": ["The heavy uterus compresses the inferior vena cava when supine, decreasing venous return", "Anemia", "Progesterone vasodilatation of the first trimester", "Compression of the aorta by the bladder"], "correct": 0, "rationale": "Lying supine, the heavy uterus compresses the inferior vena cava, venous return falls and the resulting hypotension reduces oxygen to the brain."}, {"id": 61, "question": "What is the immediate management of supine hypotensive syndrome?", "options": ["Change to the right side", "Sit up quickly", "Lie flat with the legs elevated", "Change immediately to the left side"], "correct": 3, "rationale": "Turning to the left side takes the heavy uterus off the inferior vena cava, so venous return and blood pressure recover."}, {"id": 62, "question": "What is the main cause of varicosities in pregnancy?", "options": ["Uterine pressure on the great abdominal veins hinders venous return from the legs", "Hormonal softening of the pelvic ligaments", "Increased insulin", "Increased blood osmotic pressure"], "correct": 0, "rationale": "Pressure of the uterus on the great abdominal veins hinders venous return from the legs, and progesterone relaxing vein walls adds to it."}, {"id": 63, "question": "When should elastic stockings be put on for varicose veins?", "options": ["Only at night", "At the end of the day", "After a long walk", "Before getting up or after resting with the leg elevated"], "correct": 3, "rationale": "Stockings prevent blood pooling, so they go on before getting up or after resting with the leg elevated."}, {"id": 64, "question": "Which is a measure for vulvar varicosities?", "options": ["A pillow under the buttocks or elevated Sims' position several times a day", "Lying prone", "Heat compress to the vulva", "Pressure on the legs only"], "correct": 0, "rationale": "A pillow under the buttocks or the elevated Sims' position several times a day drains the vulvar varices, and pressure with a folded towel helps too."}, {"id": 65, "question": "What causes hemorrhoids in pregnancy?", "options": ["Low serum calcium", "Fetal movement", "Low blood osmotic pressure", "Straining from constipation and pressure from the enlarging uterus"], "correct": 3, "rationale": "Straining from constipation and pressure from the enlarging uterus raise venous pressure in the anorectal veins."}, {"id": 66, "question": "Which statement about hemorrhoids in pregnancy is correct?", "options": ["Hot compresses to the anus are the first choice", "Surgery is the usual first treatment", "An operation is rarely used because of marked improvement after delivery", "Straining is encouraged to empty the bowel"], "correct": 2, "rationale": "Operation is rarely needed because hemorrhoids improve markedly after delivery."}, {"id": 67, "question": "Which factor lowers the blood osmotic pressure and contributes to edema in the lower limbs?", "options": ["Hydremia of pregnancy", "Supine position", "Increased intake of salt", "Hypochlorhydria"], "correct": 0, "rationale": "Hydremia of pregnancy lowers the plasma osmotic pressure, so fluid leaves the vessels and collects in the lower limbs."}, {"id": 68, "question": "Which position is advised for edema of the lower limbs?", "options": ["Stand still", "Lie on the side with the legs elevated 45 degrees for 5 to 10 minutes, 3 to 4 times a day", "Sit with the legs dependent", "Lie supine with the legs flat"], "correct": 1, "rationale": "Lying on the side with the legs raised 45 degrees for 5 to 10 minutes, 3 to 4 times a day, drains the legs and reduces the edema."}, {"id": 69, "question": "Which statement about the management of lower limb edema is correct?", "options": ["Diuretics are the first treatment", "Diuretics are contraindicated", "Salt must be strictly restricted", "Fluids should be limited"], "correct": 1, "rationale": "Diuretics are contraindicated because the edema is postural rather than fluid overload, and salt restriction is not indicated either."}, {"id": 70, "question": "Pica is associated with which conditions?", "options": ["Anemia and lead poisoning", "Carpal tunnel syndrome", "Hyperemesis gravidarum", "Diabetes mellitus"], "correct": 0, "rationale": "Pica is associated with anemia and lead poisoning; its cause is unknown."}, {"id": 71, "question": "In which period does ptyalism occur?", "options": ["From 8 weeks until the end of the first trimester", "Only after delivery", "Throughout the third trimester", "From 20 weeks until delivery"], "correct": 0, "rationale": "Ptyalism runs from 8 weeks until the end of the first trimester because pregnancy hormones stimulate the salivary glands."}, {"id": 72, "question": "Which hormone rises rapidly in the first trimester and is linked to nausea and vomiting?", "options": ["hCG", "Insulin", "Oxytocin", "Aldosterone"], "correct": 0, "rationale": "hCG rises rapidly in the first trimester, reaching up to 100,000 mIU/mL, and stimulates the emetic center."}, {"id": 73, "question": "Why is a carbohydrate snack advised at bedtime and before rising in morning sickness?", "options": ["To prevent weight loss", "To decrease salivation", "To raise blood pressure", "To prevent hypoglycemia"], "correct": 3, "rationale": "A carbohydrate snack at bedtime and before rising prevents the hypoglycemia that triggers the nausea."}, {"id": 74, "question": "In hyperemesis gravidarum, which vitamin is given before glucose to prevent Wernicke encephalopathy?", "options": ["Vitamin C", "Pyridoxine (vitamin B6)", "Thiamine (vitamin B1)", "Folic acid"], "correct": 2, "rationale": "Thiamine is given before glucose because a glucose load can precipitate Wernicke encephalopathy in hyperemesis."}, {"id": 75, "question": "In inpatient management of hyperemesis gravidarum which nutritional support is preferred?", "options": ["TPN as the first choice", "Fluid restriction", "Oral solid meals only", "Enteral nutrition by nasogastric tube"], "correct": 3, "rationale": "Enteral feeding by nasogastric tube is preferred, and TPN is used only if enteral feeding is not tolerated."}, {"id": 76, "question": "What causes heartburn in pregnancy?", "options": ["High estrogen shrinking the stomach", "Increased gastric motility", "Progesterone relaxes the lower oesophageal (cardiac) sphincter allowing reflux", "Rapid stomach emptying"], "correct": 2, "rationale": "Progesterone relaxes the lower oesophageal sphincter, so acid refluxes into the oesophagus and causes heartburn."}, {"id": 77, "question": "By how much should the head of the bed be raised for heartburn?", "options": ["45 cm", "5 cm", "10 to 15 cm", "25 cm"], "correct": 2, "rationale": "Raise 10 to 15 cm, lie on the left side and stay upright after meals. Antacids are the last choice."}, {"id": 78, "question": "Which food should be avoided in heartburn as a gastric irritant?", "options": ["Fiber-rich foods", "Tomato products", "Sips of cold milk", "Protein foods"], "correct": 1, "rationale": "Avoid chocolate, coffee, citrus juices, tomato products, alcohol, fizzy drinks and spicy food."}, {"id": 79, "question": "Indigestion in pregnancy is more likely with:", "options": ["Avoiding gas forming foods", "Eating slowly", "Eating rapidly and not chewing food thoroughly", "Small frequent meals"], "correct": 2, "rationale": "Indigestion is more likely with eating rapidly and not chewing food thoroughly, and with eating more than the stomach holds."}, {"id": 80, "question": "Which mechanism contributes to constipation in pregnancy?", "options": ["Decreased progesterone", "Enhanced sodium and water absorption in the colon making small dry stools", "Increased peristalsis", "Decreased fiber excreted"], "correct": 1, "rationale": "Enhanced sodium and water absorption in the colon leaves small dry stools, and progesterone reducing peristalsis adds to it."}, {"id": 81, "question": "Why is mineral oil contraindicated in constipation of pregnancy?", "options": ["It causes fluid retention", "It is ineffective and inhibits absorption of fat-soluble vitamins", "It increases sodium absorption", "It causes abortion"], "correct": 1, "rationale": "Mineral oil is contraindicated (ineffective, inhibits absorption of fat-soluble vitamins)."}, {"id": 82, "question": "Why are enemas avoided in constipation of pregnancy unless all else has failed?", "options": ["Risk of abortion", "Risk of infection of the perineum", "Risk of dehydration", "Risk of hemorrhoids"], "correct": 0, "rationale": "Enemas avoided unless all else failed (risk of abortion)."}, {"id": 83, "question": "Why does frequency of micturition occur in the first trimester?", "options": ["Reduced bladder capacity from pressure of the growing uterus, which is still a pelvic organ", "Insulin resistance", "Increased fluid intake", "Pressure of the presenting part after engagement"], "correct": 0, "rationale": "In the first trimester the uterus is still a pelvic organ, so its pressure reduces bladder capacity; in the third trimester the presenting part does it."}, {"id": 84, "question": "Which advice helps frequency of micturition?", "options": ["Avoid Kegel exercises", "Limit fluids before bedtime but take adequate fluids in the day", "Restrict fluids all day", "Sleep supine"], "correct": 1, "rationale": "Limiting fluids before bedtime reduces night-time frequency, while drinking adequately during the day helps prevent infection."}, {"id": 85, "question": "What causes leukorrhea in pregnancy?", "options": ["Hypochlorhydria", "Hormonal stimulation of the cervix with abundant thick mucus and shedding of superficial vaginal cells", "Chronic vaginal infection", "Decreased blood supply to the vagina"], "correct": 1, "rationale": "Pregnancy hormones stimulate the cervix to produce abundant thick mucus and cause marked shedding of superficial vaginal cells."}, {"id": 86, "question": "Which advice for leukorrhea is correct?", "options": ["Use synthetic underwear", "Use thick pads", "Douche daily", "Avoid douching unless advised by the health care provider"], "correct": 3, "rationale": "Douching is avoided unless the provider advises it because it disturbs the normal flora; the discharge is normal and ends with pregnancy."}, {"id": 87, "question": "What sleep pattern is advised for fatigue in pregnancy?", "options": ["4 hours at night only", "6 hours at night without naps", "At least 8 hours at night and a 2-hour nap in the day", "Daytime sleep only"], "correct": 2, "rationale": "At least 8 hours at night plus a 2-hour daytime nap restores energy, and pathological anemia must be excluded."}, {"id": 88, "question": "Which hormone contributes to relaxation of the sacroiliac joint and backache in pregnancy?", "options": ["Relaxin, with steroid sex hormones", "Aldosterone", "Insulin", "Prolactin only"], "correct": 0, "rationale": "Relaxation of the sacroiliac joint (steroid sex hormones and relaxin)."}, {"id": 89, "question": "Which exercise strengthens the muscles and ligaments in backache?", "options": ["Skipping", "Waist-twisting standing", "Pelvic rocking", "Running"], "correct": 2, "rationale": "Pelvic rocking strengthens the muscles and ligaments that support the back."}, {"id": 90, "question": "By which week does round ligament pain usually resolve?", "options": ["28 weeks", "36 weeks", "12 weeks", "22 weeks"], "correct": 3, "rationale": "Usually resolves by 22 weeks."}, {"id": 91, "question": "Before managing round ligament pain, which condition must be excluded?", "options": ["Pre-term labor, placental abruption and uterine rupture", "Hemorrhoids", "Heartburn", "Fatigue"], "correct": 0, "rationale": "Pre-term labor, placental abruption and uterine rupture must be excluded first, because they are dangerous causes of the same pain."}, {"id": 92, "question": "Which blood changes are listed as a cause of leg muscle cramps?", "options": ["Low sodium", "Raised calcium and reduced phosphorus", "Reduced diffusible serum calcium or raised serum phosphorus", "Raised potassium"], "correct": 2, "rationale": "A reduced diffusible serum calcium or a raised serum phosphorus causes muscular tetany, which is the cramp."}, {"id": 93, "question": "How is an acute leg cramp relieved at the time?", "options": ["Walk fast", "Plantar flex the foot", "Lie on the back, extend the limb, press the knee and sharply flex the foot", "Apply cold only"], "correct": 2, "rationale": "Lie on the back, extend the limb, press the knee and sharply flex the foot to stretch the cramped muscle."}, {"id": 94, "question": "Which supplement has the best evidence for leg cramps in pregnancy?", "options": ["Magnesium lactate or citrate", "Folic acid", "Iron", "Vitamin C"], "correct": 0, "rationale": "Magnesium lactate or citrate has the best evidence among the supplements used for leg cramps."}, {"id": 95, "question": "Which feature suggests obstetric cholestasis?", "options": ["Severe generalized itching without rash, mostly in the last four months", "Localized itching of the vulva only", "Itching with rash on the palms", "Itching in the first trimester only"], "correct": 0, "rationale": "Severe generalized itching without a rash, mostly in the last four months, is obstetric cholestasis."}, {"id": 96, "question": "Which advice for pruritus in pregnancy is correct?", "options": ["Bathe in tepid water and wear loose cotton clothes", "Antihistamines are recommended routinely", "Bathe in hot water", "Wear synthetic clothes"], "correct": 0, "rationale": "Tepid water and loose cotton clothes avoid the heat and friction that worsen the itching, and antihistamines are not recommended."}, {"id": 97, "question": "What is the evidence about creams and oils for striae gravidarum?", "options": ["They must be avoided", "They prevent striae completely", "They are proved to remove the lines", "They are used but no evidence shows they work"], "correct": 3, "rationale": "Oils (vitamin E cream, aloe vera lotion, olive oil) are used but no evidence they work."}, {"id": 98, "question": "Which preventive measure helps hyperpigmentation in pregnancy?", "options": ["Oral contraceptives", "Sun exposure", "Hormonal treatment", "High-potency broad-spectrum (UVA and UVB) sunscreen"], "correct": 3, "rationale": "High-potency broad-spectrum (UVA and UVB) sunscreen."}, {"id": 99, "question": "Which of the following is a benefit of antenatal exercise?", "options": ["It reduces appetite and mood", "It shortens labor", "It increases the need for obstetric interventions", "It promotes excess weight gain"], "correct": 1, "rationale": "Antenatal exercise shortens labor, along with improving circulation and tone and reducing obstetric interventions."}, {"id": 100, "question": "In which situation should sexual intercourse be avoided during pregnancy?", "options": ["Heartburn", "Mild backache", "Frequency of micturition", "Ruptured membranes"], "correct": 3, "rationale": "With ruptured membranes intercourse is avoided because of the risk of infection; the other listed situations restrict it too."}];
+        const rawQuizData = [
+ {
+  "id": 1,
+  "question": "Anemia in pregnancy is defined as a haemoglobin concentration below which value?",
+  "options": [
+   "12 g/dl",
+   "11 g/dl",
+   "10 g/dl",
+   "9 g/dl"
+  ],
+  "correct": 1,
+  "rationale": "The lecture defines anemia in pregnancy as haemoglobin less than 11 g/dl or haematocrit less than 30 percent."
+ },
+ {
+  "id": 2,
+  "question": "A pregnant woman has a haemoglobin of 8 g/dl. According to the degrees of severity in the lecture, her anemia is classified as:",
+  "options": [
+   "Mild anemia",
+   "Moderate anemia",
+   "Severe anemia",
+   "Very severe anemia"
+  ],
+  "correct": 1,
+  "rationale": "Moderate anemia is 7-9 g/dl; mild is 9-11, severe is 4-7 and very severe is below 4 g/dl."
+ },
+ {
+  "id": 3,
+  "question": "Which woman is in a high risk group for anemia in pregnancy?",
+  "options": [
+   "A 25 year old with a single pregnancy and a long birth interval",
+   "An adolescent woman under 17 years",
+   "A woman with no history of anemia before pregnancy",
+   "A woman with a diet rich in iron"
+  ],
+  "correct": 1,
+  "rationale": "High risk groups listed are adolescent women under 17 years, multiple pregnancies, short birth interval, severe nausea or vomiting, previous anemia, poor iron intake, infection such as amoebic dysentery and antepartum hemorrhage."
+ },
+ {
+  "id": 4,
+  "question": "In the classification of anemia by causes, which anemia results from excessive destruction of erythrocytes?",
+  "options": [
+   "Iron deficiency anemia",
+   "Folic acid deficiency anemia",
+   "Thalassemia",
+   "Aplastic anemia"
+  ],
+  "correct": 2,
+  "rationale": "Hemolytic anemia from excessive destruction of erythrocytes includes thalassemia and sickle cell anemia. Iron and folic acid deficiency come from inadequate production of haemoglobin, and aplastic anemia is bone marrow failure."
+ },
+ {
+  "id": 5,
+  "question": "Why does physiological anemia of pregnancy develop?",
+  "options": [
+   "Because red blood cells are destroyed faster than they are made",
+   "Because plasma volume increases more than the red cell mass",
+   "Because iron absorption from the gut stops during pregnancy",
+   "Because the fetus consumes maternal haemoglobin directly"
+  ],
+  "correct": 1,
+  "rationale": "Total blood volume rises 40-50 percent, more in plasma than in red cells, producing hydremia, a decrease in red cells relative to the increased plasma volume."
+ },
+ {
+  "id": 6,
+  "question": "Which finding distinguishes physiological anemia of pregnancy from pathological anemia?",
+  "options": [
+   "A raised white cell count",
+   "Normal red cell indices and a normal serum ferritin",
+   "A low platelet count",
+   "Presence of megaloblasts in the bone marrow"
+  ],
+  "correct": 1,
+  "rationale": "Physiological anemia is distinguished by normal indices of red blood cells and a normal serum ferritin level, which evaluates the body's iron stores."
+ },
+ {
+  "id": 7,
+  "question": "Which antenatal effect of anemia on the fetus is stated in the lecture?",
+  "options": [
+   "Intrauterine hypoxia and growth retardation",
+   "Polyhydramnios",
+   "Macrosomia",
+   "Congenital heart block"
+  ],
+  "correct": 0,
+  "rationale": "Fetal antenatal effects are intrauterine hypoxia, impaired uteroplacental oxygen and growth retardation; in labor stillbirth and prematurity are listed."
+ },
+ {
+  "id": 8,
+  "question": "Why is adequate iron intake important in the latter part of the second trimester?",
+  "options": [
+   "The fetus draws iron from the mother and stores it in the liver for the first four to six months of life",
+   "The placenta stops transferring iron after 28 weeks",
+   "Maternal haemoglobin falls because iron is excreted in urine",
+   "Iron is needed to build the amniotic fluid volume"
+  ],
+  "correct": 0,
+  "rationale": "In the latter part of the second trimester the fetus starts to draw iron from the mother and stores it in the liver for use during the first four to six months of his life."
+ },
+ {
+  "id": 9,
+  "question": "Which serum ferritin value supports the diagnosis of iron deficiency anemia in pregnancy?",
+  "options": [
+   "Below 100 ug/100ml",
+   "Below 60 ug/100ml",
+   "Below 30 ug/100ml",
+   "Below 11 ug/100ml"
+  ],
+  "correct": 2,
+  "rationale": "The complete blood picture shows Hb below 11 g/dl, hematocrit below 30 percent, serum ferritin below 30 ug/100ml and serum iron below 60 ug/100ml."
+ },
+ {
+  "id": 10,
+  "question": "A woman is found to have anemia at 37 weeks with a haemoglobin of 6.5 g/dl. Which treatment does the lecture recommend?",
+  "options": [
+   "Oral ferrous sulphate 300 mg daily",
+   "Parenteral iron therapy",
+   "Dietary advice alone",
+   "Wait until after delivery to treat"
+  ],
+  "correct": 1,
+  "rationale": "Parenteral iron replaces oral iron when anemia is detected after the 36th week or in severe cases with Hb below 7 g/dl; oral iron is used when anemia is found before 36 weeks with Hb above 7 g/dl."
+ },
+ {
+  "id": 11,
+  "question": "Folic acid deficiency anemia in pregnancy is characterized by which blood picture?",
+  "options": [
+   "Hypochromic microcytic cells",
+   "Hyperchromic macrocytic cells",
+   "Sickle shaped cells",
+   "Pancytopenia with leucopenia"
+  ],
+  "correct": 1,
+  "rationale": "Folic acid deficiency produces hyperchromic macrocytic cells with megaloblasts in the bone marrow, so it is called megaloblastic anemia of pregnancy; hypochromic microcytic is iron deficiency."
+ },
+ {
+  "question": "Which fetal problem is linked to folic acid deficiency in pregnancy?",
+  "options": [
+   "Neural tube abnormalities such as spina bifida",
+   "Congenital heart block",
+   "Cleft palate only",
+   "Renal agenesis"
+  ],
+  "correct": 0,
+  "rationale": "Folic acid deficiency can directly contribute to certain types of birth defects, such as neural tube abnormalities (spina bifida).",
+  "id": 12
+ },
+ {
+  "question": "Which factors enhance sickling in a woman with sickle cell anemia?",
+  "options": [
+   "Hypoxia, dehydration, acidosis, trauma and infection",
+   "Iron supplements and folic acid",
+   "Rest and hydration",
+   "A diet rich in vitamin C"
+  ],
+  "correct": 0,
+  "rationale": "Sickling is enhanced by hypoxia, dehydration, acidosis, trauma and infection, so it is common in labor and postpartum; sickle cells cannot pass capillaries, leading to vasoocclusion and crises with severe abdominal, bone and joint pain.",
+  "id": 13
+ },
+ {
+  "id": 14,
+  "question": "Gestational diabetes mellitus is defined as:",
+  "options": [
+   "Diabetes diagnosed before conception that continues through pregnancy",
+   "Carbohydrate intolerance of varying severity with onset or first recognition during pregnancy",
+   "Glucose intolerance that persists for six weeks after delivery",
+   "Diabetes caused by pancreatic beta-cell destruction during pregnancy"
+  ],
+  "correct": 1,
+  "rationale": "GDM is carbohydrate intolerance of varying degrees of severity with onset or first recognition during pregnancy; it is not clearly overt diabetes."
+ },
+ {
+  "id": 15,
+  "question": "According to the International Diabetes Federation, what proportion of hyperglycemia in pregnancy is due to gestational diabetes?",
+  "options": [
+   "About 20-30%",
+   "About 50%",
+   "About 80-90%",
+   "About 95-99%"
+  ],
+  "correct": 2,
+  "rationale": "Around 1 in 6 live births, about 17%, is affected by hyperglycemia in pregnancy, and 80-90% of these cases are GDM; the remainder are pre-existing type 1 or type 2 diabetes."
+ },
+ {
+  "id": 16,
+  "question": "Type 1 diabetes mellitus is characterized by:",
+  "options": [
+   "Insulin resistance with progressive impairment of insulin secretion",
+   "Autoimmune destruction of pancreatic beta-cells causing absolute insulin deficiency",
+   "Glucose intolerance first recognized in the second trimester",
+   "Diabetes induced by glucocorticoid drugs"
+  ],
+  "correct": 1,
+  "rationale": "Type 1 is an autoimmune disease with destruction of the pancreatic beta-cells, resulting in absolute insulin deficiency and a need for lifelong insulin therapy."
+ },
+ {
+  "id": 17,
+  "question": "Which woman is at increased risk of developing gestational diabetes mellitus?",
+  "options": [
+   "A 26 year old with a normal BMI and no family history of diabetes",
+   "A woman who previously delivered a macrosomic infant",
+   "A woman with a long interval since her last pregnancy",
+   "A woman with a previous uncomplicated term delivery"
+  ],
+  "correct": 1,
+  "rationale": "Risk factors include previous GDM, previous delivery of a macrosomic infant, overweight or obesity, first-degree relative with diabetes, maternal age 35 or more, previous unexplained stillbirth, previous infant with congenital anomalies, previous abnormal glucose tolerance test and hypertension."
+ },
+ {
+  "id": 18,
+  "question": "Which placental hormone raises maternal insulin resistance by its peripheral anti-insulin effect?",
+  "options": [
+   "Human placental lactogen",
+   "Oxytocin",
+   "Prolactin",
+   "Human chorionic gonadotropin"
+  ],
+  "correct": 0,
+  "rationale": "Human placental lactogen secreted from the placenta has a peripheral anti-insulin effect that prevents utilization of glucose; corticosteroids also elevate glucose and insulinase plays a minor role."
+ },
+ {
+  "id": 19,
+  "question": "By the end of pregnancy, what happens to maternal insulin requirement in a woman with pre-existing diabetes?",
+  "options": [
+   "It falls steadily from the first trimester onwards",
+   "It may double or quadruple, usually declining slightly after 36 weeks",
+   "It stays exactly the same throughout pregnancy",
+   "It falls by half in the third trimester"
+  ],
+  "correct": 1,
+  "rationale": "Because of rising human placental lactogen, estrogen, progesterone, prolactin and cortisol, insulin requirement may double or quadruple by the end of pregnancy and usually declines slightly after 36 weeks."
+ },
+ {
+  "id": 20,
+  "question": "Why are women with pre-existing type 1 diabetes at risk of hypoglycemia in the first trimester?",
+  "options": [
+   "Because insulin sensitivity rises and fasting blood glucose falls",
+   "Because placental hormones sharply increase insulin resistance",
+   "Because the fetus secretes insulin into the maternal circulation",
+   "Because renal glucose excretion stops in early pregnancy"
+  ],
+  "correct": 0,
+  "rationale": "In the first trimester insulin secretion increases, insulin sensitivity rises slightly and fasting glucose falls from maternal glucose use and transfer to the fetus, so insulin doses may need to be lower."
+ },
+ {
+  "id": 21,
+  "question": "What is the recommended screening test for gestational diabetes?",
+  "options": [
+   "A fasting plasma glucose at 12 weeks only",
+   "Plasma glucose measured at any time of day after a 50 gram oral glucose load",
+   "A 100 gram glucose load after an overnight fast at 20 weeks",
+   "Urine glucose testing at every antenatal visit"
+  ],
+  "correct": 1,
+  "rationale": "Screening is by plasma glucose measured at any time of day after 50 grams of oral glucose; a level of 140 mg/100 ml or more requires a three-hour glucose tolerance test."
+ },
+ {
+  "id": 22,
+  "question": "Gestational diabetes is diagnosed on the three-hour glucose tolerance test when:",
+  "options": [
+   "Any single value equals or exceeds the threshold",
+   "Two or more values equal or exceed the thresholds",
+   "The fasting value alone is above 95 mg/100 ml",
+   "All four values are below the thresholds"
+  ],
+  "correct": 1,
+  "rationale": "GDM is diagnosed when two or more glucose tolerance test levels equal or exceed fasting 95, one hour 180, two hours 155 and three hours 140 mg/100 ml; a single abnormal value gets dietary and activity counseling."
+ },
+ {
+  "id": 23,
+  "question": "Why is testing urine for glucose unreliable in pregnancy?",
+  "options": [
+   "Glucose does not appear in urine during pregnancy",
+   "Renal glucosuria is common in pregnancy",
+   "Urine glucose changes with the fetal sex",
+   "Glucose is destroyed by bacteria in the urine"
+  ],
+  "correct": 1,
+  "rationale": "The lecture states that testing the urine for glucose in pregnancy is unreliable because renal glucosuria is common."
+ },
+ {
+  "id": 24,
+  "question": "Which maternal complication of diabetes in pregnancy occurs about three times as often as in non-diabetic women?",
+  "options": [
+   "Placenta previa",
+   "Pre-eclampsia",
+   "Gestational trophoblastic disease",
+   "Cervical incompetence"
+  ],
+  "correct": 1,
+  "rationale": "Diabetes increases the incidence of pre-eclampsia to about three times that of non-diabetic women."
+ },
+ {
+  "id": 25,
+  "question": "Polyhydramnios in a diabetic pregnancy is caused by:",
+  "options": [
+   "Fetal polyuria secondary to hyperglycemia",
+   "Maternal polyuria from osmotic diuresis",
+   "Premature rupture of membranes",
+   "Fetal oliguria from renal agenesis"
+  ],
+  "correct": 0,
+  "rationale": "Polyhydramnios occurs in 20-30% of diabetic pregnancies because of fetal polyuria secondary to hyperglycemia."
+ },
+ {
+  "id": 26,
+  "question": "Which preconception care is advised for a woman with diabetes?",
+  "options": [
+   "Folic acid 5 mg daily from before conception until 12 weeks",
+   "Stop all insulin before conception",
+   "Folic acid 500 mcg daily only in the third trimester",
+   "Start a 1000 calorie diet before conception"
+  ],
+  "correct": 0,
+  "rationale": "Preconception care includes folic acid 5 mg per day before conception until 12 weeks of pregnancy, optimal glycemic control, screening for complications and review of contraindicated drugs."
+ },
+ {
+  "id": 27,
+  "question": "If diet and exercise fail to achieve glycemic targets in gestational diabetes, which treatment is preferred?",
+  "options": [
+   "Insulin",
+   "Metformin alone",
+   "Sulfonylurea",
+   "No treatment until delivery"
+  ],
+  "correct": 0,
+  "rationale": "Insulin is the preferred treatment when diet and exercise fail; metformin may be considered in selected women after counseling according to local guidelines."
+ },
+ {
+  "id": 28,
+  "question": "How should a conscious pregnant woman with hypoglycemia be treated?",
+  "options": [
+   "15-20 g of fast-acting carbohydrate",
+   "An immediate dose of long-acting insulin",
+   "Restriction of all oral intake",
+   "IV dextrose in every case"
+  ],
+  "correct": 0,
+  "rationale": "Conscious women are treated with 15-20 g of fast-acting carbohydrate; severe hypoglycemia requires IV dextrose."
+ },
+ {
+  "id": 29,
+  "question": "What maternal blood glucose range is maintained during labor?",
+  "options": [
+   "40-60 mg/dL",
+   "70-110 mg/dL",
+   "120-160 mg/dL",
+   "180-200 mg/dL"
+  ],
+  "correct": 1,
+  "rationale": "During labor maternal glucose is kept between 70 and 110 mg/dL with insulin and glucose infusion as needed, and blood glucose is monitored every 1-2 hours."
+ },
+ {
+  "id": 30,
+  "question": "Cesarean delivery may be considered in a diabetic woman when the estimated fetal weight is:",
+  "options": [
+   "3000 g or more",
+   "3500 g or more",
+   "4000 g or more",
+   "4500 g or more"
+  ],
+  "correct": 3,
+  "rationale": "Cesarean delivery may be considered when estimated fetal weight is 4500 g or more because of the risk of shoulder dystocia; vaginal delivery is preferred otherwise."
+ },
+ {
+  "question": "What postpartum test is arranged for a woman who had gestational diabetes?",
+  "options": [
+   "A 75 g oral glucose tolerance test at 4-12 weeks postpartum",
+   "A fasting glucose on the first postpartum day only",
+   "A three-hour glucose tolerance test at 24 weeks",
+   "No test is needed if glucose was normal in labor"
+  ],
+  "correct": 0,
+  "rationale": "A 75 g OGTT is performed at 4-12 weeks postpartum, with screening for diabetes every 1-3 years thereafter; women with impaired glucose tolerance need annual testing.",
+  "id": 31
+ },
+ {
+  "question": "Which treatment is given for diabetic ketoacidosis in pregnancy?",
+  "options": [
+   "IV fluids, insulin infusion, electrolyte replacement and continuous maternal and fetal monitoring",
+   "Oral hypoglycemic tablets alone",
+   "Fluid restriction and bed rest",
+   "Immediate cesarean section"
+  ],
+  "correct": 0,
+  "rationale": "DKA is treated promptly with IV fluids, insulin infusion, electrolyte replacement and continuous maternal and fetal monitoring, with blood glucose and ketones monitored when indicated.",
+  "id": 32
+ },
+ {
+  "id": 33,
+  "question": "What percentage of people are Rh-positive?",
+  "options": [
+   "About 15%",
+   "About 50%",
+   "About 65%",
+   "About 85%"
+  ],
+  "correct": 3,
+  "rationale": "Rh factor is a protein on the outside of red blood cells, genetically inherited; the majority of people, about 85%, are Rh-positive."
+ },
+ {
+  "id": 34,
+  "question": "Rh incompatibility occurs when:",
+  "options": [
+   "A Rh-negative mother carries a Rh-positive fetus",
+   "A Rh-positive mother carries a Rh-negative fetus",
+   "Both parents are Rh-negative",
+   "The mother is Rh-positive and the father is Rh-negative"
+  ],
+  "correct": 0,
+  "rationale": "Rh incompatibility is the discordant pairing of maternal and fetal Rh type, occurring when a woman has Rh-negative blood and her baby has Rh-positive blood, with maternal sensitization and hemolytic disease of the neonate."
+ },
+ {
+  "id": 35,
+  "question": "Which event in a first pregnancy can expose a Rh-negative mother to fetal Rh-positive blood?",
+  "options": [
+   "A normal term delivery with no intervention",
+   "Amniocentesis",
+   "Taking iron supplements",
+   "A vaginal examination in labor"
+  ],
+  "correct": 1,
+  "rationale": "Risk factors for sensitization in a first pregnancy include threatened miscarriage, ectopic pregnancy, molar pregnancy, antepartum hemorrhage, trauma, external cephalic version and invasive procedures such as chorionic villus sampling and amniocentesis."
+ },
+ {
+  "id": 36,
+  "question": "Why is the first pregnancy with a Rh-positive fetus usually not affected by hemolysis?",
+  "options": [
+   "IgM antibodies produced at delivery do not cross the placental barrier",
+   "The fetus makes its own anti-D antibodies",
+   "Maternal anti-D antibodies are destroyed by the placenta",
+   "The Rh antigen appears only after birth"
+  ],
+  "correct": 0,
+  "rationale": "Initial exposure usually happens at delivery when the placenta separates; the mother produces IgM-secreting plasma B cells and IgM antibodies do not cross the placental barrier."
+ },
+ {
+  "id": 37,
+  "question": "How do anti-D antibodies damage the fetus in a subsequent Rh-positive pregnancy?",
+  "options": [
+   "IgG antibodies cross the placenta and bind to the D antigen on fetal red cells, causing hemolysis",
+   "IgM antibodies block the umbilical cord",
+   "Maternal platelets destroy fetal red cells in the liver",
+   "Antibodies prevent the fetus from making haemoglobin"
+  ],
+  "correct": 0,
+  "rationale": "In subsequent pregnancies IgG memory B cells produce IgG anti-Rh(D) antibodies, which are small, cross the placenta and bind to the D antigen on fetal red cells, causing their destruction."
+ },
+ {
+  "id": 38,
+  "question": "Which test detects anti-D antibodies that have already bound to fetal red blood cells?",
+  "options": [
+   "Indirect Coombs test",
+   "Direct Coombs test",
+   "Maternal blood grouping",
+   "Doppler screening"
+  ],
+  "correct": 1,
+  "rationale": "The direct Coombs test detects maternal anti-D antibodies already bound to fetal red cells, while the indirect Coombs test finds anti-D antibodies in the mother's serum."
+ },
+ {
+  "id": 39,
+  "question": "When is Rh immunoglobulin given to prevent sensitization?",
+  "options": [
+   "At 12 weeks and again at 20 weeks",
+   "At 28 weeks of gestation and within 72 hours of labor",
+   "Only after a second pregnancy",
+   "At the first antenatal visit only"
+  ],
+  "correct": 1,
+  "rationale": "Prophylactic Rh immunoglobulin is given at 28 weeks of gestation and within 72 hours from labor; RhoGAM is also given after any event that risks exposure to Rh-positive blood."
+ },
+ {
+  "id": 40,
+  "question": "Which fetal complication of Rh incompatibility results from severe red cell destruction?",
+  "options": [
+   "Hydrops fetalis",
+   "Polyhydramnios",
+   "Gestational diabetes",
+   "Placenta accreta"
+  ],
+  "correct": 0,
+  "rationale": "Complications from absolute reduction of red cells are severe anemia, cardiomegaly, heart failure, hydrops fetalis, splenomegaly and bone marrow failure; waste products cause hepatomegaly, kernicterus and renal failure, and finally intrauterine fetal death."
+ },
+ {
+  "question": "Why should cord milking be avoided during labor in a Rh-negative woman?",
+  "options": [
+   "To decrease entry of Rh-positive blood into the maternal circulation",
+   "To prevent cord prolapse",
+   "To reduce the risk of postpartum hemorrhage",
+   "To shorten the third stage"
+  ],
+  "correct": 0,
+  "rationale": "The lecture notes to avoid cord milking during labor to decrease Rh-positive blood entry to the maternal circulation as far as possible.",
+  "id": 41
+ },
+ {
+  "question": "Which statement about plasmapheresis in Rh sensitization is correct?",
+  "options": [
+   "It is a temporary treatment because the mother's immune response can reproduce the antibodies",
+   "It permanently cures the sensitization",
+   "It replaces intrauterine transfusion in all cases",
+   "It is used only after delivery"
+  ],
+  "correct": 0,
+  "rationale": "Plasmapheresis (maternal plasma exchange) is a temporary treatment, as the antibodies can be reproduced by the mother's immune response to the fetus' blood.",
+  "id": 42
+ },
+ {
+  "id": 43,
+  "question": "How much weight does a woman normally gain during the first trimester?",
+  "options": [
+   "1-2 kg",
+   "3-4 kg",
+   "6-7 kg",
+   "10-12 kg"
+  ],
+  "correct": 0,
+  "rationale": "The first trimester gain is about 1-2 kg, the second trimester about 6-7 kg and the third about 3-4 kg."
+ },
+ {
+  "id": 44,
+  "question": "What is the total weight a pregnant woman should gain?",
+  "options": [
+   "5-6 kg",
+   "7-9 kg",
+   "10-12 kg",
+   "15-18 kg"
+  ],
+  "correct": 2,
+  "rationale": "The total weight the pregnant woman should gain is 10-12 kg."
+ },
+ {
+  "id": 45,
+  "question": "How many calories per day does the lecture state are essential during pregnancy?",
+  "options": [
+   "About 1500 calories",
+   "About 2000 calories",
+   "About 2500 calories",
+   "About 3000 calories"
+  ],
+  "correct": 3,
+  "rationale": "About 3000 calories per day is essential for fetal development throughout pregnancy, alongside about 85 g protein, 300-400 g carbohydrate and 90 g fat."
+ },
+ {
+  "id": 46,
+  "question": "What daily iron intake is recommended in pregnancy to reduce the risk of anemia later in pregnancy?",
+  "options": [
+   "About 30 mg",
+   "About 10 mg",
+   "About 60 mg",
+   "About 100 mg"
+  ],
+  "correct": 0,
+  "rationale": "Iron about 30 mg per day reduces the risk of anemia later in pregnancy; folic acid is 1 mg per day to reduce the risk of birth defects."
+ },
+ {
+  "id": 47,
+  "question": "How much folic acid per day does the lecture advise during pregnancy?",
+  "options": [
+   "1 mg",
+   "500 mcg",
+   "5 mg",
+   "100 mcg"
+  ],
+  "correct": 0,
+  "rationale": "The nutritional requirement stated is folic acid 1 mg per day to reduce the risk of birth defects."
+ },
+ {
+  "id": 48,
+  "question": "How long should a pregnant woman spend in fresh air each day?",
+  "options": [
+   "30 minutes",
+   "1 hour",
+   "2 hours",
+   "4 hours"
+  ],
+  "correct": 2,
+  "rationale": "She is advised to spend 2 hours a day in fresh air away from busy streets, preferably walking or sitting in a garden or park."
+ },
+ {
+  "id": 49,
+  "question": "In which situation should sexual intercourse be avoided during pregnancy?",
+  "options": [
+   "Heartburn",
+   "Mild backache",
+   "Frequency of micturition",
+   "Ruptured membranes"
+  ],
+  "correct": 3,
+  "rationale": "Intercourse is unrestricted except for women with a history of ruptured membranes, vaginal spotting or treatment for preterm labor in this pregnancy; repeated abortion history may also warrant avoidance at the time of previous losses."
+ },
+ {
+  "id": 50,
+  "question": "Which condition is associated with alcohol consumption in pregnancy?",
+  "options": [
+   "Fetal alcohol syndrome with growth retardation and mental deficiency",
+   "Gestational diabetes mellitus",
+   "Placenta previa",
+   "Polyhydramnios"
+  ],
+  "correct": 0,
+  "rationale": "Alcohol should be avoided to prevent fetal alcohol syndrome, which includes growth retardation, mental deficiency and craniofacial or musculoskeletal abnormalities."
+ },
+ {
+  "id": 51,
+  "question": "How does smoking harm the fetus?",
+  "options": [
+   "It causes vasoconstriction of vessels including placental vessels and lowers oxygen and nutrients",
+   "It increases maternal blood volume excessively",
+   "It prevents implantation of the ovum",
+   "It raises fetal haemoglobin production"
+  ],
+  "correct": 0,
+  "rationale": "Smoking causes vasoconstriction of blood vessels including those of the placenta and decreases oxygen and nutrients to the infant, with a direct correlation to low infant birth weight."
+ },
+ {
+  "id": 52,
+  "question": "Which is an absolute contraindication to exercise in pregnancy?",
+  "options": [
+   "Anemia",
+   "Chronic bronchitis",
+   "Placenta previa after 26 weeks",
+   "Mild obesity"
+  ],
+  "correct": 2,
+  "rationale": "Absolute contraindications include haemodynamically significant heart disease, restrictive lung disease, incompetent cervix, multiple gestation at risk of premature labor, persistent second or third trimester bleeding, placenta previa after 26 weeks, premature labor, ruptured membranes and pre-eclampsia; anemia and chronic bronchitis are relative."
+ },
+ {
+  "id": 53,
+  "question": "Which prenatal exercise stretches the perineal muscles and strengthens the thigh muscles?",
+  "options": [
+   "Pelvic rocking",
+   "Tailor sitting",
+   "Abdominal muscle contractions",
+   "Kegel exercise"
+  ],
+  "correct": 1,
+  "rationale": "Tailor sitting stretches the perineal muscles and strengthens the thigh muscles; pelvic rocking stretches back muscles and relieves backache."
+ },
+ {
+  "id": 54,
+  "question": "Which prenatal exercise helps to alleviate backache?",
+  "options": [
+   "Tailor sitting",
+   "Kegel exercise",
+   "Pelvic rocking",
+   "Squatting"
+  ],
+  "correct": 2,
+  "rationale": "Pelvic rocking stretches the back muscles and helps alleviate backache."
+ },
+ {
+  "id": 55,
+  "question": "How often should Kegel exercises be performed?",
+  "options": [
+   "5 to 10 times per day",
+   "20 to 30 times per day",
+   "75 to 100 times per day",
+   "Once a week"
+  ],
+  "correct": 2,
+  "rationale": "Kegel exercise strengthens the perineal floor muscles and should be repeated 75 to 100 times per day."
+ },
+ {
+  "id": 56,
+  "question": "When are tub baths contraindicated in pregnancy?",
+  "options": [
+   "After rupture of the membranes",
+   "During the first trimester",
+   "When the woman has backache",
+   "When the woman is taking iron"
+  ],
+  "correct": 0,
+  "rationale": "Tub baths are contraindicated after rupture of the membranes because of the possibility of infecting the vaginal tract; hot baths are avoided because they may cause fainting."
+ },
+ {
+  "id": 57,
+  "question": "How often should a pregnant woman visit the dentist?",
+  "options": [
+   "Once during pregnancy",
+   "Twice during pregnancy",
+   "Every month",
+   "Only if she has pain"
+  ],
+  "correct": 1,
+  "rationale": "The pregnant woman should visit the dentist twice during pregnancy; a tooth can be extracted with local analgesia but major dental work is postponed until after pregnancy."
+ },
+ {
+  "id": 58,
+  "question": "Which measure is advised to prevent or relieve constipation in pregnancy?",
+  "options": [
+   "A diet high in fiber, adequate fluids and walking",
+   "Regular enemas",
+   "Reducing fluid intake",
+   "Stopping iron supplements without advice"
+  ],
+  "correct": 0,
+  "rationale": "Constipation is managed with a high fiber diet, adequate fluid intake and exercise especially walking; catheter and enema should be avoided."
+ },
+ {
+  "id": 59,
+  "question": "How long before trying to conceive should contraceptive pills be discontinued?",
+  "options": [
+   "1 week",
+   "1 month",
+   "3-6 months",
+   "12 months"
+  ],
+  "correct": 2,
+  "rationale": "Contraceptive pills should be discontinued 3-6 months before a woman tries to become pregnant."
+ },
+ {
+  "id": 60,
+  "question": "How is tetanus toxoid given to a pregnant woman who has not been immunized before?",
+  "options": [
+   "A single dose at term",
+   "Two doses 4 weeks apart starting from the 4th month",
+   "Three doses in the first trimester",
+   "One dose in each trimester"
+  ],
+  "correct": 1,
+  "rationale": "If TT vaccine was not given before, it is given during pregnancy as 2 doses 4 weeks apart starting from the 4th month, with remaining doses completed later according to the schedule."
+ },
+ {
+  "id": 61,
+  "question": "Why is breast massage not recommended during pregnancy?",
+  "options": [
+   "It may stimulate oxytocin secretion and possibly lead to abortion",
+   "It causes cracked nipples",
+   "It blocks the milk ducts permanently",
+   "It increases colostrum leakage only"
+  ],
+  "correct": 0,
+  "rationale": "Breast massage is not recommended because it may stimulate oxytocin hormone secretion and possibly lead to abortion; the nipples should not be touched for the same reason."
+ },
+ {
+  "id": 62,
+  "question": "Which symptom in the third trimester should be reported at once?",
+  "options": [
+   "Mild ankle swelling at the end of the day",
+   "Blurring of vision",
+   "Occasional heartburn",
+   "Mild backache"
+  ],
+  "correct": 1,
+  "rationale": "Third trimester warning symptoms include severe recurring frontal headache, sudden swelling of face, fingers and feet, blurring of vision, flashes of light before the eyes, sudden enlargement of the abdomen, severe abdominal pain, chills or fever, marked change in fetal movements, premature contractions, vaginal bleeding and sudden escape of fluid."
+ },
+ {
+  "id": 63,
+  "question": "Which position is advised at night to relieve dyspnea in late pregnancy?",
+  "options": [
+   "Lying flat on the back",
+   "Semi-sitting with more pillows under the head",
+   "Lying prone",
+   "Standing by an open window"
+  ],
+  "correct": 1,
+  "rationale": "Sleeping in a semi-sitting position with more pillows below the head helps relieve dyspnea, along with good posture, avoiding overeating and deep breathing exercise."
+ },
+ {
+  "id": 64,
+  "question": "Carpal tunnel syndrome in pregnancy is caused by:",
+  "options": [
+   "Fluid retention compressing the median nerve in the wrist",
+   "Compression of the sciatic nerve by the uterus",
+   "Calcium deficiency in the bones of the hand",
+   "Inflammation of the tendons of the fingers"
+  ],
+  "correct": 0,
+  "rationale": "Fluid retention secondary to pregnancy hormones leads to edema and compression of the median nerve in the wrist; repeated hand movements are another cause."
+ },
+ {
+  "id": 65,
+  "question": "When does carpal tunnel syndrome usually present in pregnancy?",
+  "options": [
+   "Early first trimester",
+   "Late second or third trimester",
+   "Only during labor",
+   "Six weeks after delivery"
+  ],
+  "correct": 1,
+  "rationale": "Carpal tunnel syndrome in pregnancy usually presents in the late second or third trimester and affects up to one half of all pregnancies."
+ },
+ {
+  "id": 66,
+  "question": "A pregnant woman reports tingling when the median nerve at the wrist is tapped. This positive test is called:",
+  "options": [
+   "Phalen's sign",
+   "Tinel's sign",
+   "Flick sign",
+   "Coombs test"
+  ],
+  "correct": 1,
+  "rationale": "Tapping or pressing on the median nerve in the wrist producing tingling or an electric shock sensation is a positive Tinel's sign; the flick sign is shaking the wrist as if shaking down a thermometer."
+ },
+ {
+  "id": 67,
+  "question": "Which measure relieves carpal tunnel syndrome by maximizing carpal tunnel volume?",
+  "options": [
+   "Wrist splinting in a neutral position",
+   "Wrapping the wrist tightly in flexion",
+   "Surgery during pregnancy",
+   "Resting the hand in extreme extension"
+  ],
+  "correct": 0,
+  "rationale": "Wrist splinting may be started, as a neutral position maximizes carpal tunnel volume and decreases pressure on the median nerve; surgical options are generally not recommended during pregnancy."
+ },
+ {
+  "id": 68,
+  "question": "What usually happens to carpal tunnel syndrome after delivery?",
+  "options": [
+   "It resolves spontaneously within two weeks",
+   "It becomes permanent",
+   "It requires surgery in most women",
+   "It spreads to the other hand permanently"
+  ],
+  "correct": 0,
+  "rationale": "The woman should be told that the syndrome usually resolves spontaneously within two weeks following delivery."
+ },
+ {
+  "id": 69,
+  "question": "What happens to the respiratory rate during pregnancy?",
+  "options": [
+   "It increases to about 20 per minute",
+   "It does not increase from the normal 14-15 per minute",
+   "It falls to about 10 per minute",
+   "It doubles in the third trimester"
+  ],
+  "correct": 1,
+  "rationale": "The respiratory rate does not increase during pregnancy from its normal rate of 14-15 per minute, although oxygen requirement rises by 30-50 ml/min."
+ },
+ {
+  "id": 70,
+  "question": "Dyspnea in the third trimester is mainly caused by:",
+  "options": [
+   "The enlarged uterus displacing the diaphragm up to 4 cm",
+   "A rise in maternal haemoglobin",
+   "Compression of the trachea by the thyroid",
+   "Fluid in the pleural cavity"
+  ],
+  "correct": 0,
+  "rationale": "The enlarged uterus displaces the diaphragm up to 4 cm, reducing diaphragmatic mobility so respiration becomes mainly thoracic, with decreased functional residual capacity, aggravated by lying down."
+ },
+ {
+  "id": 71,
+  "question": "Nasal congestion and nosebleeds in pregnancy are caused by:",
+  "options": [
+   "High levels of estrogen and progesterone increasing blood flow to mucous membranes",
+   "A fall in platelet count",
+   "Vitamin K deficiency",
+   "Raised blood pressure in the nose"
+  ],
+  "correct": 0,
+  "rationale": "Congestion occurs when high levels of estrogen and progesterone increase blood flow to all mucous membranes including the nose, causing them to swell and soften and often leading to nosebleeds."
+ },
+ {
+  "id": 72,
+  "question": "What should a pregnant woman do when she has a nosebleed?",
+  "options": [
+   "Lean slightly forward and pinch the area just above the nostrils for five minutes",
+   "Lean backward and tilt the head up",
+   "Lie flat and blow the nose hard",
+   "Apply ice to the forehead only"
+  ],
+  "correct": 0,
+  "rationale": "She should lean slightly forward rather than back and pinch the area right above the nostrils and below the bridge of the nose closed for five minutes, repeating if bleeding continues."
+ },
+ {
+  "id": 73,
+  "question": "Fainting in early pregnancy is caused by:",
+  "options": [
+   "Vasodilatation from progesterone causing hypotension and reduced blood supply to the brain",
+   "A sudden rise in blood pressure",
+   "Hypoglycemia from skipped meals only",
+   "Compression of the inferior vena cava"
+  ],
+  "correct": 0,
+  "rationale": "Fainting is due to the vasodilatation effect of progesterone, which leads to hypotension and consequently decreased blood supply to the brain."
+ },
+ {
+  "id": 74,
+  "question": "Supine hypotensive syndrome in the third trimester is caused by:",
+  "options": [
+   "Compression of the inferior vena cava by the heavy pregnant uterus",
+   "Compression of the aorta by the fetal head",
+   "A drop in maternal blood volume",
+   "Excess progesterone secretion"
+  ],
+  "correct": 0,
+  "rationale": "The inferior vena cava may be compressed by the heavy pregnant uterus when the woman is supine, decreasing venous return to the heart and causing systemic hypotension with nausea, cold clammy skin, faintness and dizziness."
+ },
+ {
+  "id": 75,
+  "question": "What is the immediate management of supine hypotensive syndrome?",
+  "options": [
+   "Change position to the left side",
+   "Sit the woman upright",
+   "Give intravenous fluids rapidly",
+   "Apply a tight abdominal binder"
+  ],
+  "correct": 0,
+  "rationale": "Immediate change of position to the left side is important; a folded towel under the right hip in supine position displaces the uterus enough to relieve symptoms, and she should get up slowly."
+ },
+ {
+  "id": 76,
+  "question": "Which factor contributes to varicose veins in pregnancy?",
+  "options": [
+   "Progesterone relaxing the smooth muscle of the vein wall with sluggish circulation",
+   "Increased clotting of blood in the legs",
+   "Excess vitamin C in the diet",
+   "A rise in serum calcium"
+  ],
+  "correct": 0,
+  "rationale": "Causes are pelvic pressure from the uterus interfering with venous return, progesterone relaxing venous smooth muscle producing sluggish circulation, family history, and standing for long periods or sitting with legs dependent."
+ },
+ {
+  "id": 77,
+  "question": "When should elastic stockings be applied for varicose veins in pregnancy?",
+  "options": [
+   "Before getting up in the morning or after resting with the leg elevated",
+   "After a long day of standing",
+   "Only at night in bed",
+   "Only after delivery"
+  ],
+  "correct": 0,
+  "rationale": "Elastic stockings or spiral elastic bandages give relief and prevent the veins enlarging, and should be put on before getting up in the morning or after resting a few minutes with the leg elevated."
+ },
+ {
+  "id": 78,
+  "question": "How may varicosities of the vulva be relieved?",
+  "options": [
+   "Placing a pillow under the buttocks to elevate the hips and taking the elevated Sims' position",
+   "Applying heat to the vulva",
+   "Standing for long periods",
+   "Wearing tight supportive underwear"
+  ],
+  "correct": 0,
+  "rationale": "Vulval varicosities may be relieved by a pillow under the buttocks to elevate the hips for frequent rest periods, the elevated Sims' position several times a day, and pressure on the vulva with a folded hand towel or sanitary pads."
+ },
+ {
+  "id": 79,
+  "question": "Hemorrhoids in pregnancy are:",
+  "options": [
+   "Varicose veins protruding from the rectum",
+   "Polyps of the rectal mucosa",
+   "Tears in the anal canal",
+   "Inflamed lymph nodes around the anus"
+  ],
+  "correct": 0,
+  "rationale": "Hemorrhoids are varicose veins that protrude from the rectum; they are extremely painful and may itch and bleed, caused by straining from constipation and pressure from the enlarging uterus."
+ },
+ {
+  "id": 80,
+  "question": "Which statement about edema of the lower limbs in pregnancy is correct?",
+  "options": [
+   "Dietary salt restriction is indicated",
+   "Diuretics are contraindicated",
+   "Fluid intake should be limited to one liter a day",
+   "Sodium retention is the main cause"
+  ],
+  "correct": 1,
+  "rationale": "Diuretics are contraindicated and dietary salt restriction is not indicated because sodium retention is not the etiological factor and sodium is needed for normal maternal and fetal electrolyte balance."
+ },
+ {
+  "id": 81,
+  "question": "Pica in pregnancy is associated with which risks?",
+  "options": [
+   "Anemia and lead poisoning",
+   "Gestational diabetes and macrosomia",
+   "Placenta previa and abruption",
+   "Polyhydramnios and preterm labor"
+  ],
+  "correct": 0,
+  "rationale": "Pica is craving certain foods or unnatural substances such as dust or coal, and studies have shown anemia and lead poisoning among women who practice pica."
+ },
+ {
+  "id": 82,
+  "question": "When does ptyalism (excessive salivation) usually begin and end?",
+  "options": [
+   "Begins at 8 weeks and disappears by the end of the first trimester",
+   "Begins at 20 weeks and lasts until delivery",
+   "Begins in labor and lasts a week",
+   "Begins at 30 weeks and lasts until delivery"
+  ],
+  "correct": 0,
+  "rationale": "Ptyalism occurs from 8 weeks gestation and disappears by the end of the first trimester; it may accompany heartburn and needs mouth care and reassurance."
+ },
+ {
+  "id": 83,
+  "question": "Approximately what proportion of women experience nausea and vomiting in early pregnancy?",
+  "options": [
+   "10%",
+   "25%",
+   "50%",
+   "90%"
+  ],
+  "correct": 2,
+  "rationale": "About 50% of women experience nausea and vomiting in early pregnancy and only a small minority, 0.3-1%, are diagnosed with hyperemesis gravidarum."
+ },
+ {
+  "id": 84,
+  "question": "Which hormone is thought to cause nausea in early pregnancy?",
+  "options": [
+   "Rapidly rising human chorionic gonadotropin",
+   "Progesterone",
+   "Oxytocin",
+   "Prolactin"
+  ],
+  "correct": 0,
+  "rationale": "The nausea probably results from rapidly rising serum levels of human chorionic gonadotropin, which may reach 100,000 mIU/mL in the first trimester."
+ },
+ {
+  "id": 85,
+  "question": "Which finding distinguishes hyperemesis gravidarum from morning sickness?",
+  "options": [
+   "Weight loss greater than 5% of pre-pregnancy weight",
+   "Nausea occurring in the morning",
+   "Vomiting that ends by the first trimester",
+   "A single episode of vomiting"
+  ],
+  "correct": 0,
+  "rationale": "Hyperemesis gravidarum is protracted persistent vomiting with dehydration and ketonuria, weight loss greater than 5% of pre-pregnancy weight, fluid and electrolyte imbalance, and deterioration of the maternal general condition."
+ },
+ {
+  "id": 86,
+  "question": "Which woman is at increased risk of hyperemesis gravidarum?",
+  "options": [
+   "A woman with a twin pregnancy",
+   "A woman with a long birth interval",
+   "A woman who has never had motion sickness",
+   "A woman carrying a single male fetus"
+  ],
+  "correct": 0,
+  "rationale": "Risk factors include HG in a prior pregnancy, multiple pregnancy, first pregnancy, family history of severe morning sickness, history of motion sickness or migraine and gestational trophoblastic disease."
+ },
+ {
+  "id": 87,
+  "question": "What is the recommended dose of ginger for nausea in pregnancy?",
+  "options": [
+   "125-250 mg every 6 hours, not exceeding 1 g in 24 hours",
+   "1 g every 2 hours",
+   "5 g per day",
+   "500 mg once weekly"
+  ],
+  "correct": 0,
+  "rationale": "Ginger supplementation is recommended at 125-250 mg every 6 hours and the dose should not exceed 1 g in 24 hours."
+ },
+ {
+  "id": 88,
+  "question": "Why is thiamine given before glucose in severe hyperemesis gravidarum?",
+  "options": [
+   "To prevent Wernicke encephalopathy",
+   "To reduce vomiting directly",
+   "To correct sodium imbalance",
+   "To improve fetal growth"
+  ],
+  "correct": 0,
+  "rationale": "In inpatient management, thiamine (vitamin B1) is given before glucose administration to prevent Wernicke encephalopathy, with multivitamin supplementation as needed."
+ },
+ {
+  "id": 89,
+  "question": "Heartburn in pregnancy is caused by:",
+  "options": [
+   "Progesterone relaxing the lower oesophageal sphincter and allowing gastric reflux",
+   "Excess hydrochloric acid from increased gastric secretion",
+   "Pressure of the fetal head on the stomach",
+   "A gastric ulcer"
+  ],
+  "correct": 0,
+  "rationale": "Elevated progesterone relaxes the lower oesophageal (cardiac) sphincter allowing gastric reflux, and decreased gut tone and mobility allow regurgitation, with gastro-oesophageal reflux occurring in two thirds of pregnant women by the third trimester."
+ },
+ {
+  "id": 90,
+  "question": "Why is taking baking soda for heartburn contraindicated in pregnancy?",
+  "options": [
+   "It may cause sodium retention and edema",
+   "It raises blood pressure instantly",
+   "It causes fetal malformation",
+   "It increases gastric acidity"
+  ],
+  "correct": 0,
+  "rationale": "Baking soda is contraindicated because of possible sodium retention and subsequent edema, unstudied chemical reaction inside the stomach causing irritation, and decreased acidity with recurrent use leading to indigestion and disturbed gastric pH."
+ },
+ {
+  "id": 91,
+  "question": "How should the head of the bed be positioned at night for heartburn?",
+  "options": [
+   "Elevated by 10-15 cm",
+   "Flat with no pillow",
+   "Lowered below the body",
+   "Raised by 50 cm"
+  ],
+  "correct": 0,
+  "rationale": "Positioning measures include elevating the head of the bed by 10-15 cm at night, lying on the left side and avoiding lying down or bending over after meals."
+ },
+ {
+  "id": 92,
+  "question": "Which daily fluid intake is suggested for constipation in pregnancy?",
+  "options": [
+   "At least 2 liters per day",
+   "About 1 liter per day",
+   "About 500 ml per day",
+   "No fluid restriction is needed"
+  ],
+  "correct": 0,
+  "rationale": "The suggested fluid intake is at least 2 liters per day, with caffeine beverages kept to a minimum to avoid diuresis and dehydration; fiber, light activity such as walking and bowel training are also advised."
+ },
+ {
+  "id": 93,
+  "question": "Why is mineral oil contraindicated for constipation in pregnancy?",
+  "options": [
+   "It is ineffective and inhibits absorption of fat-soluble vitamins",
+   "It causes uterine contractions",
+   "It raises blood glucose",
+   "It causes diarrhea in the fetus"
+  ],
+  "correct": 0,
+  "rationale": "Mineral oil is contraindicated as it is ineffective and inhibits the absorption of fat-soluble vitamins; enemas are avoided unless all other treatment has been ineffective because of the risk of abortion."
+ },
+ {
+  "id": 94,
+  "question": "Frequency of micturition in the first trimester is caused by:",
+  "options": [
+   "Reduction of bladder capacity from pressure of the growing uterus on the bladder",
+   "Infection of the urinary tract",
+   "Increased urine production by the kidneys only",
+   "Relaxation of the bladder muscle"
+  ],
+  "correct": 0,
+  "rationale": "In the first trimester it is caused by reduction of bladder capacity secondary to pressure of the growing uterus on the bladder, when the uterus is still a pelvic organ; it resolves when the uterus rises into the abdomen after 12 weeks."
+ },
+ {
+  "id": 95,
+  "question": "Leukorrhea in pregnancy is:",
+  "options": [
+   "A white or yellowish non-irritating mucous discharge from the cervical canal or vagina",
+   "A green frothy discharge with odor",
+   "Blood-stained discharge from the cervix",
+   "A purulent discharge caused by gonorrhea"
+  ],
+  "correct": 0,
+  "rationale": "Leukorrhea is defined as a white or yellowish, non-irritating mucous discharge from the cervical canal or the vagina, caused by hormonal stimulation of the cervix and Bartholin's glands and by pelvic congestion."
+ },
+ {
+  "id": 96,
+  "question": "Which advice is given for leukorrhea in pregnancy?",
+  "options": [
+   "Douching should be avoided except when advised by health care providers",
+   "Douche daily with an antiseptic solution",
+   "Use feminine hygiene deodorant sprays",
+   "Wear synthetic underwear"
+  ],
+  "correct": 0,
+  "rationale": "Management includes reassurance, avoiding douching except when advised by health care providers, good hygiene rinsing the vulva from front to back, and wearing cotton underwear changed frequently."
+ },
+ {
+  "id": 97,
+  "question": "When does the marked fatigue of early pregnancy usually disappear?",
+  "options": [
+   "By the end of the third month",
+   "By the end of the first week",
+   "Only after delivery",
+   "At 20 weeks"
+  ],
+  "correct": 0,
+  "rationale": "Marked fatigue and lassitude early in pregnancy disappear by the end of the third month and reappear in the third trimester."
+ },
+ {
+  "id": 98,
+  "question": "Which hormone relaxes the sacroiliac joint and contributes to backache in pregnancy?",
+  "options": [
+   "Relaxin",
+   "Oxytocin",
+   "Prolactin",
+   "Human placental lactogen"
+  ],
+  "correct": 0,
+  "rationale": "Relaxation of the sacroiliac joint due to increased steroid sex hormones and relaxin results in slight joint and muscle relaxation and increased mobility, contributing to backache."
+ },
+ {
+  "id": 99,
+  "question": "Round ligament pain in pregnancy usually resolves by:",
+  "options": [
+   "22 weeks",
+   "36 weeks",
+   "Delivery only",
+   "6 weeks postpartum"
+  ],
+  "correct": 0,
+  "rationale": "As the uterus grows, pulling and stretching of pelvic structures causes ligament pain, which usually resolves by 22 weeks; other causes of pelvic pain such as preterm labor, abruption and uterine rupture must be excluded."
+ },
+ {
+  "id": 100,
+  "question": "Which supplement has the best evidence for leg cramps in pregnancy?",
+  "options": [
+   "Magnesium lactate or citrate",
+   "Vitamin C",
+   "Iron",
+   "Folic acid"
+  ],
+  "correct": 0,
+  "rationale": "Of the supplements claimed to help leg cramps in pregnancy, the best evidence is for magnesium lactate or citrate; vitamin B complex and lidocaine are also mentioned in treatment."
+ }
+];
 
         // --- 2. SHUFFLE & RENDER LOGIC (DO NOT EDIT) ---
         const quizData = rawQuizData.map(q => {
