@@ -107,6 +107,14 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
 .re-txt b{font-size:15px;font-weight:900}
 .re-txt .sub{font-size:12px;font-weight:700;color:var(--ink-3)}
 .random-entry .chev{flex:0 0 auto;display:flex}
+.mem-entry{margin-top:10px;background:linear-gradient(135deg,color-mix(in srgb,var(--ok) 12%,var(--card)),color-mix(in srgb,var(--a3) 10%,var(--card)));border-color:color-mix(in srgb,var(--ok) 26%,transparent)}
+.mem-entry .re-ic{color:var(--ok)}
+.btn-mem{background:linear-gradient(135deg,var(--ok),#2BC9A8);color:#fff;border-color:transparent;box-shadow:0 12px 24px -12px rgba(14,166,114,.5)}
+.btn-mem-done{background:var(--ok-soft);color:var(--ok);border-color:color-mix(in srgb,var(--ok) 36%,transparent)}
+.pill-mem{background:var(--ok-soft);color:var(--ok);border-color:transparent}
+.pill-mem svg{width:13px;height:13px}
+.memtick{display:inline-flex;align-items:center;gap:2px;font-size:11px;font-weight:800;color:var(--ok);background:var(--ok-soft);border-radius:999px;padding:1px 7px;margin-inline-start:6px;flex:0 0 auto}
+.memtick svg{width:12px;height:12px}
 .btn-rev-all{background:linear-gradient(135deg,var(--brand),var(--brand-2));color:#fff;box-shadow:0 12px 24px -12px color-mix(in srgb,var(--brand) 70%, transparent)}
 .btn-ok{background:linear-gradient(135deg,var(--ok-soft),var(--card));color:var(--ok);border-color:color-mix(in srgb,var(--ok) 34%,transparent);box-shadow:0 10px 20px -14px color-mix(in srgb,var(--ok) 70%, transparent)}
 .btn-warn{background:linear-gradient(135deg,var(--warn-soft),var(--card));color:var(--warn);border-color:color-mix(in srgb,var(--warn) 34%,transparent);box-shadow:0 10px 20px -14px color-mix(in srgb,var(--warn) 70%, transparent)}
@@ -710,6 +718,25 @@ function runSelfTest() {
   ok(S.session.res[0] && S.session.res[0].perfect === true, 'order game did not accept the correct order');
   endSession();
 
+  /* memorize mode: everything visible, one tap to mark it done */
+  startSession('mem', 'all');
+  var mq0 = BYN[S.session.ids[0]];
+  ok(S.view === 'mem', 'memorize mode did not open');
+  ok(S.session.ids.length === Q.length, 'memorize mode over all questions did not keep every question');
+  ok(document.querySelectorAll('.answer .pt').length === mq0.b.length, 'memorize mode did not show every answer line without a tap');
+  ok(document.querySelectorAll('[data-act="reveal"],[data-act="reveal-all"]').length === 0, 'memorize mode still shows reveal buttons');
+  ok(!!document.querySelector('[data-act="mem-done"]'), 'memorize mode has no done button');
+  ok(document.querySelectorAll('.qnav .navbtn').length === 2, 'memorize mode has no next/previous arrows');
+  var wasMem = isMem(mq0.n);
+  act('mem-done', { dataset: { n: String(mq0.n) } });
+  ok(isMem(mq0.n) !== wasMem, 'the done button did not record the question as memorized');
+  ok(S.session.i === 1, 'the done button did not move to the next question');
+  act('prev');
+  ok(!!document.querySelector('.pill-mem'), 'a memorized question does not show its tick');
+  act('mem-done', { dataset: { n: String(mq0.n) } });
+  ok(isMem(mq0.n) === wasMem, 'pressing the done button again did not clear the memorized mark');
+  endSession();
+
   S.view = 'stats'; render();
   ok(!!document.querySelector('.badge') && !!document.querySelector('.area'), 'stats view incomplete');
   ok(brokenHTML() === '', 'stats view shows a broken value: ' + brokenHTML());
@@ -802,7 +829,7 @@ function allBtn() {
     (TR.all ? 'إخفاء الكل' : 'ترجمة الكل') + '</button></div>';
 }
 
-var DEFAULT = { srs: {}, stars: {}, theme: 'light', fs: 16, last: null, streak: { n: 0, day: '' }, stats: { sessions: 0, answers: 0, quizzes: 0, orders: 0, writes: 0 } };
+var DEFAULT = { srs: {}, stars: {}, mem: {}, theme: 'light', fs: 16, last: null, streak: { n: 0, day: '' }, stats: { sessions: 0, answers: 0, quizzes: 0, orders: 0, writes: 0 } };
 
 function loadStore() {
   var raw = null;
@@ -835,16 +862,19 @@ function rec(n) { return ST.srs[n] || null; }
 function isDone(n) { return MQ.isDone(rec(n)); }
 function isMastered(n) { return MQ.isMastered(rec(n)); }
 function isStar(n) { return !!ST.stars[n]; }
+function isMem(n) { return !!(ST.mem && ST.mem[n]); }
+function memCount(ids) { return ids.filter(function (q) { return isMem(q.n); }).length; }
 function dueIds() { var now = Date.now(); return Q.filter(function (q) { return MQ.isDue(rec(q.n), now); }).map(function (q) { return q.n; }); }
 function counts() {
-  var d = 0, m = 0, s = 0;
-  Q.forEach(function (q) { if (isDone(q.n)) d++; if (isMastered(q.n)) m++; if (isStar(q.n)) s++; });
-  return { done: d, mastered: m, star: s, total: Q.length, due: dueIds().length };
+  var d = 0, m = 0, s = 0, mem = 0;
+  Q.forEach(function (q) { if (isDone(q.n)) d++; if (isMastered(q.n)) m++; if (isStar(q.n)) s++; if (isMem(q.n)) mem++; });
+  return { done: d, mastered: m, star: s, mem: mem, total: Q.length, due: dueIds().length };
 }
 function pct(a, b) { return b ? Math.round(a * 100 / b) : 0; }
 function shuffleR(a, seed) { return MQ.shuffle(a, MQ.mulberry32(seed || (Date.now() & 0x7fffffff))); }
 function toast(msg) {
   var t = document.createElement('div'); t.className = 'toast'; t.textContent = msg;
+  if (document.querySelector('.qnav')) t.style.bottom = 'calc(90px + env(safe-area-inset-bottom))';
   document.body.appendChild(t); setTimeout(function () { t.remove(); }, 1900);
 }
 function tint(hex, i) { return 'var(--a' + i + ')'; }
@@ -918,7 +948,7 @@ function badgesHTML(c) {
 function areaStats(a) {
   var ids = Q.filter(function (q) { return q.a === a.n; });
   var d = ids.filter(function (q) { return isDone(q.n); }).length;
-  return { total: ids.length, done: d, pct: pct(d, ids.length) };
+  return { total: ids.length, done: d, mem: memCount(ids), pct: pct(d, ids.length) };
 }
 
 function homeView() {
@@ -934,7 +964,7 @@ function homeView() {
   h += '<div class="card hero">' +
     '<div class="hero-main">' +
     '<h2>' + (due > 0 ? 'عندك ' + due + ' سؤال مستحق النهارده' : 'خلصت المستحق النهارده') + '</h2>' +
-    '<p>' + c.done + ' من ' + c.total + ' · ' + c.mastered + ' متقن · ' + c.star + ' مفضلة</p>' +
+    '<p>' + c.done + ' من ' + c.total + ' · ' + c.mastered + ' متقن · ' + c.mem + ' محفوظة · ' + c.star + ' مفضلة</p>' +
     '<div class="hero-actions">' +
     '<button class="btn btn-primary" data-act="pick" data-mode="recite">' + ICON.play + (due > 0 ? 'ابدأ المراجعة' : 'ابدأ اختبار الحفظ') + '</button>' +
     '<button class="btn btn-ghost" data-act="pick" data-mode="quiz">' + ICON.check + 'اختياري سريع</button>' +
@@ -944,6 +974,10 @@ function homeView() {
       '<span class="ic" style="background:' + o.bg + ';color:' + o.fg + '">' + o.ic + '</span>' +
       '<b>' + o.t + '</b></button>';
   }).join('') + '</div>';
+  h += '<button class="random-entry mem-entry" data-act="pick" data-mode="mem">' +
+    '<span class="re-ic">' + ICON.book + '</span>' +
+    '<span class="re-txt"><b>وضع الحفظ</b><span class="sub">الإجابة كلها ظاهرة · علّم اللي حفظته</span></span>' +
+    '<span class="chev" style="color:var(--ink-3)">' + ICON.back + '</span></button>';
   h += '<div class="sec-title">اختر أريا للحفظ<span class="line"></span></div>';
   h += AREAS.map(function (a) {
     var st = areaStats(a), open = S.openArea === a.n;
@@ -995,7 +1029,7 @@ function scopeLabel(scope) {
   return scope;
 }
 var LEN = { recite: 12, write: 10, quiz: 8, order: 8 };
-var MODE_NAME = { recite: 'اختبار الحفظ', write: 'كتابة', quiz: 'اختياري', order: 'الترتيب' };
+var MODE_NAME = { recite: 'اختبار الحفظ', mem: 'وضع الحفظ', write: 'كتابة', quiz: 'اختياري', order: 'الترتيب' };
 
 function poolFor(mode, ids) {
   if (mode === 'quiz') return ids.filter(function (n) { return MQ.quizEligible(BYN[n]); });
@@ -1007,6 +1041,13 @@ function startSession(mode, scope, onlyIds) {
   var ids = onlyIds || poolFor(mode, scopeIds(scope));
   ids = poolFor(mode, ids);
   if (!ids.length) { toast('مفيش أسئلة في الاختيار ده'); return; }
+  if (mode === 'mem') {
+    S.session = { mode: 'mem', scope: scope, ids: ids.slice(), i: 0, res: [], rev: 0, sel: {}, text: '', start: Date.now(), qcache: {}, ord: null, graded: false };
+    S.view = 'mem';
+    render();
+    window.scrollTo({ top: 0 });
+    return;
+  }
   var now = Date.now();
   ids = ids.slice().sort(function (a, b) {
     var ra = rec(a), rb = rec(b);
@@ -1112,11 +1153,12 @@ function pageTop(title) {
     '<span style="width:38px"></span></div>';
 }
 
-function qHead(q) {
+function qHead(q, mem) {
   return '<div class="qmeta">' +
     '<span class="qnum" style="background:var(--a' + q.a + ')">' + q.n + '</span>' +
     '<span class="pill pill-ltr" style="background:var(--a' + q.a + 's);color:var(--a' + q.a + ');border-color:transparent">' + AREA_EN[q.a] + '</span>' +
     '<span class="pill pill-ltr">' + esc(q.l) + '</span>' +
+    (mem && isMem(q.n) ? '<span class="pill pill-mem">محفوظة ' + ICON.check + '</span>' : '') +
     (q.dup ? '<span class="pill" dir="rtl" title="نفس السؤال موجود في مكان تاني">مكرر · ' + esc(q.dup) + '</span>' : '') +
     '</div>';
 }
@@ -1173,6 +1215,26 @@ function reciteView() {
 }
 
 /* ---------- write ---------- */
+function memView() {
+  var s = S.session;
+  var q = BYN[s.ids[s.i]];
+  var done = isMem(q.n);
+  var h = '<div class="wrap has-qnav">' + sessionTop(MODE_NAME.mem, scopeLabel(s.scope)) +
+    '<div class="card qcard">' + qHead(q, true) +
+    qBlock(q) +
+    '<div class="answer">' + answerHTML(q, q.b.length) + '</div>' +
+    '<div class="actions">' +
+    '<button class="btn ' + (done ? 'btn-mem-done' : 'btn-mem') + '" data-act="mem-done" data-n="' + q.n + '">' +
+    ICON.check + (done ? 'محفوظة' : 'حفظتها') + '</button>' +
+    '<button class="star ' + (isStar(q.n) ? 'on' : '') + '" data-act="star" data-n="' + q.n + '" aria-label="مفضلة">' + (isStar(q.n) ? ICON.starFill : ICON.star) + '</button>' +
+    '</div>';
+  h += navRow();
+  h += allBtn();
+  h += '<div class="muted" style="font-size:11.5px;margin-top:10px;text-align:center">اقرا الإجابة كلها · لما تحفظها اضغط حفظتها</div>';
+  h += '</div></div>';
+  return h;
+}
+
 function writeView() {
   var s = S.session;
   if (s.finished) return summaryView();
@@ -1385,12 +1447,17 @@ function scopeSheet(mode) {
       if (open) {
         body = '<div class="pick-lecs">' +
           '<button class="scope-item pick-lec pick-all" dir="rtl" data-act="start-area" data-mode="' + mode + '" data-a="' + a.n + '">' +
-          '<span class="t">كل الأريا</span><span class="c" dir="ltr">' + st.done + '/' + st.total + '</span></button>' +
+          '<span class="t">كل الأريا</span>' +
+          (st.mem ? '<span class="memtick" dir="ltr">' + ICON.check + st.mem + '</span>' : '') +
+          '<span class="c" dir="ltr">' + st.done + '/' + st.total + '</span></button>' +
           a.lects.map(function (l) {
             var ids = Q.filter(function (q) { return q.a === a.n && q.l === l.t; });
             var d = ids.filter(function (q) { return isDone(q.n); }).length;
+            var mdone = memCount(ids);
             return '<button class="scope-item pick-lec" data-act="start-lec" data-mode="' + mode + '" data-a="' + a.n + '" data-l="' + esc(l.t) + '">' +
-              '<span class="t"><bdi>' + esc(l.t) + '</bdi></span><span class="c" dir="ltr">' + d + '/' + ids.length + '</span></button>';
+              '<span class="t"><bdi>' + esc(l.t) + '</bdi></span>' +
+              (mdone ? '<span class="memtick" dir="ltr">' + ICON.check + mdone + '</span>' : '') +
+              '<span class="c" dir="ltr">' + d + '/' + ids.length + '</span></button>';
           }).join('') + '</div>';
       }
       return '<div class="pick-area">' +
@@ -1472,6 +1539,7 @@ function render() {
   var body = '';
   if (view === 'home') body = homeView();
   else if (view === 'recite') body = reciteView();
+  else if (view === 'mem') body = memView();
   else if (view === 'write') body = writeView();
   else if (view === 'quiz') body = quizView();
   else if (view === 'order') body = orderView();
@@ -1512,6 +1580,16 @@ function act(a, el) {
       var ids = Q.filter(function (q) { return q.a === a2 && q.l === l; }).map(function (q) { return q.n; });
       S.sheet = null; S.pickArea = null;
       startSession(el.dataset.mode || 'recite', l, ids); break;
+    }
+    case 'mem-done': {
+      var mn = +el.dataset.n, was = isMem(mn);
+      if (was) { delete ST.mem[mn]; save(); render(); toast('شيلنا العلامة'); break; }
+      if (!ST.mem) ST.mem = {};
+      ST.mem[mn] = Date.now(); save();
+      var lastOne = s && s.mode === 'mem' && s.i >= s.ids.length - 1;
+      if (s && s.mode === 'mem' && !lastOne) { nextItem(); toast('تمام، اتسجلت محفوظة'); }
+      else { render(); toast('تمام، اتسجلت محفوظة'); }
+      break;
     }
     case 'reveal': if (s) { s.rev = Math.min(s.rev + 1, BYN[s.ids[s.i]].b.length); render(); } break;
     case 'reveal-all': if (s) { s.rev = BYN[s.ids[s.i]].b.length; render(); } break;
@@ -1600,7 +1678,7 @@ function act(a, el) {
       inp2.click(); break;
     }
     case 'reset': {
-      if (confirm('هيتشال كل تقدمك. متأكد؟')) { ST.srs = {}; ST.stars = {}; ST.stats = JSON.parse(JSON.stringify(DEFAULT.stats)); ST.streak = { n: 0, day: '' }; save(); render(); toast('اتصفّر'); }
+      if (confirm('هيتشال كل تقدمك. متأكد؟')) { ST.srs = {}; ST.stars = {}; ST.mem = {}; ST.stats = JSON.parse(JSON.stringify(DEFAULT.stats)); ST.streak = { n: 0, day: '' }; save(); render(); toast('اتصفّر'); }
       break;
     }
   }
