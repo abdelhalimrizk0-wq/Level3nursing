@@ -104,31 +104,6 @@
         "file": "quizzes/19-Pelvic Inflammatory Diseases.html",
         "questions": 0,
         "nameAr": "Pelvic Inflammatory Diseases"
-      },
-      {
-        "name": "شامل - Antenatal Care (100 سؤال)",
-        "file": "quizzes/Antenatal-Care-Comprehensive-Quiz.html",
-        "questions": 100
-      },
-      {
-        "name": "شامل - Labor (80 سؤال)",
-        "file": "quizzes/Labor-Comprehensive-Quiz.html",
-        "questions": 80
-      },
-      {
-        "name": "شامل - Postpartum (80 سؤال)",
-        "file": "quizzes/Postpartum-Comprehensive-Quiz.html",
-        "questions": 80
-      },
-      {
-        "name": "شامل - Family Planning (80 سؤال)",
-        "file": "quizzes/Family-Planning-Comprehensive-Quiz.html",
-        "questions": 80
-      },
-      {
-        "name": "شامل - Gynecology (80 سؤال)",
-        "file": "quizzes/Gynecology-Comprehensive-Quiz.html",
-        "questions": 80
       }
     ]
   },
@@ -386,6 +361,31 @@
         "name": "Gynecological Quizs",
         "file": "quizzes/Gynecological Quizs.html",
         "questions": 0
+      },
+      {
+        "name": "شامل - Antenatal Care (100 سؤال)",
+        "file": "quizzes/Antenatal-Care-Comprehensive-Quiz.html",
+        "questions": 100
+      },
+      {
+        "name": "شامل - Labor (80 سؤال)",
+        "file": "quizzes/Labor-Comprehensive-Quiz.html",
+        "questions": 80
+      },
+      {
+        "name": "شامل - Postpartum (80 سؤال)",
+        "file": "quizzes/Postpartum-Comprehensive-Quiz.html",
+        "questions": 80
+      },
+      {
+        "name": "شامل - Family Planning (80 سؤال)",
+        "file": "quizzes/Family-Planning-Comprehensive-Quiz.html",
+        "questions": 80
+      },
+      {
+        "name": "شامل - Gynecology (80 سؤال)",
+        "file": "quizzes/Gynecology-Comprehensive-Quiz.html",
+        "questions": 80
       }
     ]
   },
