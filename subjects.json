@@ -386,6 +386,11 @@
         "name": "شامل - Gynecology (80 سؤال)",
         "file": "quizzes/Gynecology-Comprehensive-Quiz.html",
         "questions": 80
+      },
+      {
+        "name": "حفظ مقالي نساء عملي",
+        "file": "quizzes/Essay-Memorization-Obgyn-Practical.html",
+        "questions": 316
       }
     ]
   },
