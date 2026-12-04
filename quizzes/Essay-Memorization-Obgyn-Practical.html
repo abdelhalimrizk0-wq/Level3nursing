@@ -107,10 +107,14 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
 .re-txt b{font-size:15px;font-weight:900}
 .re-txt .sub{font-size:12px;font-weight:700;color:var(--ink-3)}
 .random-entry .chev{flex:0 0 auto;display:flex}
-.mem-entry{margin-top:10px;background:linear-gradient(135deg,color-mix(in srgb,var(--ok) 12%,var(--card)),color-mix(in srgb,var(--a3) 10%,var(--card)));border-color:color-mix(in srgb,var(--ok) 26%,transparent)}
-.mem-entry .re-ic{color:var(--ok)}
-.btn-mem{background:linear-gradient(135deg,var(--ok),#2BC9A8);color:#fff;border-color:transparent;box-shadow:0 12px 24px -12px rgba(14,166,114,.5)}
-.btn-mem-done{background:var(--ok-soft);color:var(--ok);border-color:color-mix(in srgb,var(--ok) 36%,transparent)}
+.mem-actions{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:18px}
+.mem-actions .star{width:44px;height:44px;flex:0 0 auto}
+.btn-mem{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:44px;padding:0 18px;border-radius:14px;
+  font-size:13.5px;font-weight:900;background:var(--ok-soft);color:var(--ok);
+  border:1px solid color-mix(in srgb,var(--ok) 32%,transparent);box-shadow:none;transition:.15s}
+.btn-mem svg{width:17px;height:17px;flex:0 0 auto}
+.btn-mem:active{transform:scale(.98)}
+.btn-mem.on{background:var(--ok);color:#fff;border-color:transparent;box-shadow:0 12px 22px -14px color-mix(in srgb,var(--ok) 78%, transparent)}
 .pill-mem{background:var(--ok-soft);color:var(--ok);border-color:transparent}
 .pill-mem svg{width:13px;height:13px}
 .memtick{display:inline-flex;align-items:center;gap:2px;font-size:11px;font-weight:800;color:var(--ok);background:var(--ok-soft);border-radius:999px;padding:1px 7px;margin-inline-start:6px;flex:0 0 auto}
@@ -167,7 +171,12 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
 
 /* ---------- areas ---------- */
 .area{background:var(--card);border:1px solid var(--line);border-left:3px solid var(--ac,var(--line));border-radius:18px;box-shadow:var(--shadow-sm);overflow:hidden;margin-bottom:10px;background:linear-gradient(120deg, color-mix(in srgb,var(--ac,var(--card)) 5%, var(--card)), var(--card) 55%)}
-.area-head{display:flex;align-items:center;gap:10px;padding:13px 15px;width:100%;text-align:left;direction:ltr}
+.area-head{display:flex;align-items:center;gap:2px;padding:0 6px 0 0;width:100%;text-align:left;direction:ltr}
+.area-main{display:flex;align-items:center;gap:10px;flex:1;min-width:0;padding:13px 8px 13px 15px;text-align:left}
+.area-exp{flex:0 0 auto;width:38px;height:38px;border-radius:12px;display:grid;place-items:center;color:var(--ink-3);transition:.15s}
+.area-exp:active{background:var(--card-2)}
+.area-exp svg{width:18px;height:18px;transform:rotate(90deg);transition:.2s}
+.area-exp.up svg{transform:rotate(-90deg)}
 .area-dot{width:11px;height:11px;border-radius:50%;flex:0 0 auto;box-shadow:0 0 0 3px color-mix(in srgb,currentColor 0%, #fff), 0 2px 6px -1px rgba(70,50,120,.35)}
 .area-txt{flex:1;min-width:0}
 .area-head b{display:block;font-size:14.5px;font-weight:800;letter-spacing:-.1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -718,6 +727,24 @@ function runSelfTest() {
   ok(S.session.res[0] && S.session.res[0].perfect === true, 'order game did not accept the correct order');
   endSession();
 
+  /* the home area list is the memorize entry */
+  S.view = 'home'; S.session = null; S.openArea = null; S.sheet = null; render();
+  ok(!document.querySelector('.mem-entry'), 'the separate memorize tile is still on the home screen');
+  var areaBtn = document.querySelector('[data-act="start-mem-area"]');
+  ok(!!areaBtn, 'area cards do not start the memorize session');
+  var aN = +areaBtn.dataset.a;
+  areaBtn.click();
+  ok(S.view === 'mem' && S.session && S.session.mode === 'mem', 'tapping an area card did not open the memorize session');
+  ok(S.session.ids.length === Q.filter(function (q) { return q.a === aN; }).length, 'the area memorize session does not cover every question of the area');
+  endSession();
+  S.view = 'home'; S.session = null; S.openArea = aN; render();
+  var lecBtn = document.querySelector('.lec[data-act="start-lec"]');
+  ok(!!lecBtn && lecBtn.dataset.mode === 'mem', 'lecture rows do not start the memorize session');
+  lecBtn.click();
+  ok(S.view === 'mem' && S.session && S.session.mode === 'mem', 'tapping a lecture row did not open the memorize session');
+  ok(S.session.ids.length > 0 && S.session.ids.every(function (n) { return BYN[n].a === aN; }), 'the lecture memorize session mixes areas');
+  endSession();
+
   /* memorize mode: everything visible, one tap to mark it done */
   startSession('mem', 'all');
   var mq0 = BYN[S.session.ids[0]];
@@ -974,10 +1001,6 @@ function homeView() {
       '<span class="ic" style="background:' + o.bg + ';color:' + o.fg + '">' + o.ic + '</span>' +
       '<b>' + o.t + '</b></button>';
   }).join('') + '</div>';
-  h += '<button class="random-entry mem-entry" data-act="pick" data-mode="mem">' +
-    '<span class="re-ic">' + ICON.book + '</span>' +
-    '<span class="re-txt"><b>وضع الحفظ</b><span class="sub">الإجابة كلها ظاهرة · علّم اللي حفظته</span></span>' +
-    '<span class="chev" style="color:var(--ink-3)">' + ICON.back + '</span></button>';
   h += '<div class="sec-title">اختر أريا للحفظ<span class="line"></span></div>';
   h += AREAS.map(function (a) {
     var st = areaStats(a), open = S.openArea === a.n;
@@ -986,20 +1009,21 @@ function homeView() {
       body = '<div class="area-body">' + a.lects.map(function (l) {
         var ids = Q.filter(function (q) { return q.a === a.n && q.l === l.t; });
         var d = ids.filter(function (q) { return isDone(q.n); }).length;
-        return '<button class="lec" data-act="start-lec" data-a="' + a.n + '" data-l="' + esc(l.t) + '">' +
+        return '<button class="lec" data-act="start-lec" data-mode="mem" data-a="' + a.n + '" data-l="' + esc(l.t) + '">' +
           '<span class="area-dot" style="background:var(--a' + a.n + ')"></span>' +
           '<span class="t"><bdi>' + esc(l.t) + '</bdi></span>' +
           '<span class="mini"><span class="bar"><i style="width:' + pct(d, ids.length) + '%;background:var(--a' + a.n + ')"></i></span></span>' +
           '<span class="c" dir="ltr">' + d + '/' + ids.length + '</span></button>';
       }).join('') + '</div>';
     }
-    return '<div class="area" style="--ac:var(--a' + a.n + ')"><button class="area-head" data-act="toggle-area" data-a="' + a.n + '">' +
+    return '<div class="area" style="--ac:var(--a' + a.n + ')"><div class="area-head">' +
+      '<button class="area-main" data-act="start-mem-area" data-a="' + a.n + '">' +
       '<span class="area-dot" style="background:var(--a' + a.n + ')"></span>' +
       '<span class="area-txt"><b><bdi>' + esc(a.name) + '</bdi></b>' +
       '<span class="sub"><bdi>' + a.lects.length + ' lectures · ' + st.total + ' questions</bdi></span></span>' +
       '<span class="area-prog"><span class="bar"><i style="width:' + st.pct + '%;background:var(--a' + a.n + ')"></i></span>' +
-      '<span class="c" dir="ltr">' + st.done + '/' + st.total + '</span></span>' +
-      '<span class="chev ' + (open ? 'up' : '') + '" style="color:var(--ink-3)">' + ICON.back + '</span></button>' + body + '</div>';
+      '<span class="c" dir="ltr">' + st.done + '/' + st.total + '</span></span></button>' +
+      '<button class="area-exp ' + (open ? 'up' : '') + '" data-act="toggle-area" data-a="' + a.n + '" aria-label="محاضرات الأريا">' + ICON.back + '</button></div>' + body + '</div>';
   }).join('');
   h += '<button class="random-entry" data-act="random">' +
     '<span class="re-ic">' + ICON.shuffle + '</span>' +
@@ -1029,7 +1053,7 @@ function scopeLabel(scope) {
   return scope;
 }
 var LEN = { recite: 12, write: 10, quiz: 8, order: 8 };
-var MODE_NAME = { recite: 'اختبار الحفظ', mem: 'وضع الحفظ', write: 'كتابة', quiz: 'اختياري', order: 'الترتيب' };
+var MODE_NAME = { recite: 'اختبار الحفظ', mem: 'حفظ', write: 'كتابة', quiz: 'اختياري', order: 'الترتيب' };
 
 function poolFor(mode, ids) {
   if (mode === 'quiz') return ids.filter(function (n) { return MQ.quizEligible(BYN[n]); });
@@ -1223,8 +1247,8 @@ function memView() {
     '<div class="card qcard">' + qHead(q, true) +
     qBlock(q) +
     '<div class="answer">' + answerHTML(q, q.b.length) + '</div>' +
-    '<div class="actions">' +
-    '<button class="btn ' + (done ? 'btn-mem-done' : 'btn-mem') + '" data-act="mem-done" data-n="' + q.n + '">' +
+    '<div class="mem-actions">' +
+    '<button class="btn-mem' + (done ? ' on' : '') + '" data-act="mem-done" data-n="' + q.n + '">' +
     ICON.check + (done ? 'محفوظة' : 'حفظتها') + '</button>' +
     '<button class="star ' + (isStar(q.n) ? 'on' : '') + '" data-act="star" data-n="' + q.n + '" aria-label="مفضلة">' + (isStar(q.n) ? ICON.starFill : ICON.star) + '</button>' +
     '</div>';
@@ -1571,6 +1595,10 @@ function act(a, el) {
     case 'pick': S.sheet = 'scope'; S.sheetMode = el.dataset.mode; S.pickArea = null; render(); break;
     case 'pick-area': S.pickArea = (S.pickArea === +el.dataset.a) ? null : +el.dataset.a; render(); break;
     case 'start': S.sheet = null; startSession(el.dataset.mode, el.dataset.scope); break;
+    case 'start-mem-area': {
+      var am = +el.dataset.a, mids = Q.filter(function (q) { return q.a === am; }).map(function (q) { return q.n; });
+      S.sheet = null; startSession('mem', 'area' + am, mids); break;
+    }
     case 'start-area': {
       var a1 = +el.dataset.a, ids = Q.filter(function (q) { return q.a === a1; }).map(function (q) { return q.n; });
       S.sheet = null; startSession(el.dataset.mode, 'area' + a1, ids); break;
