@@ -91,6 +91,22 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
 .btn-primary{background:linear-gradient(135deg,var(--brand),var(--brand-2));color:#fff;box-shadow:0 12px 24px -12px color-mix(in srgb,var(--brand) 70%, transparent)}
 .btn-ghost{background:var(--card);border-color:var(--line);color:var(--ink);box-shadow:var(--shadow-sm)}
 .btn-rev-one{background:linear-gradient(135deg,#0ea5a4,#2bc9a8);color:#fff;box-shadow:0 12px 24px -12px rgba(14,165,164,.55)}
+.qnav{position:fixed;left:0;right:0;bottom:calc(10px + env(safe-area-inset-bottom));z-index:30;display:flex;gap:10px;margin:0 auto;max-width:848px;padding:8px 16px;border-radius:18px;background:color-mix(in srgb,var(--card) 94%,transparent);border:1px solid var(--line);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);box-shadow:0 18px 34px -22px rgba(25,28,40,.5)}
+.wrap.has-qnav{padding-bottom:calc(104px + env(safe-area-inset-bottom))}
+.navbtn{flex:1;display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:52px;padding:0 10px;border-radius:14px;background:var(--card);border:1px solid var(--line);color:var(--ink);font-weight:800;font-size:13px;box-shadow:var(--shadow-sm)}
+.navbtn:active{transform:scale(.98)}
+.navbtn[disabled]{opacity:.38;pointer-events:none}
+.navbtn svg{width:20px;height:20px;flex:0 0 auto}
+.nav-next{background:color-mix(in srgb,var(--brand) 11%,var(--card));border-color:color-mix(in srgb,var(--brand) 26%,transparent);color:var(--brand)}
+.nav-next svg{transform:scaleX(-1)}
+.random-entry{display:flex;align-items:center;gap:12px;width:100%;margin-top:16px;padding:14px 16px;border-radius:18px;background:linear-gradient(135deg,color-mix(in srgb,var(--brand) 10%,var(--card)),color-mix(in srgb,var(--brand-2) 12%,var(--card)));border:1px solid color-mix(in srgb,var(--brand) 22%,transparent);box-shadow:var(--shadow-sm);text-align:right;direction:rtl}
+.random-entry:active{transform:scale(.99)}
+.re-ic{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;background:var(--card);color:var(--brand);box-shadow:var(--shadow-sm);flex:0 0 auto}
+.re-ic svg{width:22px;height:22px}
+.re-txt{flex:1;display:flex;flex-direction:column;gap:3px;align-items:flex-start}
+.re-txt b{font-size:15px;font-weight:900}
+.re-txt .sub{font-size:12px;font-weight:700;color:var(--ink-3)}
+.random-entry .chev{flex:0 0 auto;display:flex}
 .btn-rev-all{background:linear-gradient(135deg,var(--brand),var(--brand-2));color:#fff;box-shadow:0 12px 24px -12px color-mix(in srgb,var(--brand) 70%, transparent)}
 .btn-ok{background:linear-gradient(135deg,var(--ok-soft),var(--card));color:var(--ok);border-color:color-mix(in srgb,var(--ok) 34%,transparent);box-shadow:0 10px 20px -14px color-mix(in srgb,var(--ok) 70%, transparent)}
 .btn-warn{background:linear-gradient(135deg,var(--warn-soft),var(--card));color:var(--warn);border-color:color-mix(in srgb,var(--warn) 34%,transparent);box-shadow:0 10px 20px -14px color-mix(in srgb,var(--warn) 70%, transparent)}
@@ -828,6 +844,7 @@ var ICON = {
   cards: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="13" height="15" rx="3"/><path d="M8 3h9a3 3 0 0 1 3 3v10"/></svg>',
   chart: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>',
   play: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l11-6.5z"/></svg>',
+  shuffle: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 3h5v5"/><path d="M4 20L21 3"/><path d="M21 16v5h-5"/><path d="M15 15l6 6"/><path d="M4 4l5 5"/></svg>',
   refresh: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0-2.3 6.3"/><path d="M20 4v7h-7"/></svg>',
   book: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 1 6.5 18H20v3H6.5"/></svg>'
 };
@@ -896,8 +913,8 @@ function homeView() {
     '<h2>' + (due > 0 ? 'عندك ' + due + ' سؤال مستحق النهارده' : 'خلصت المستحق النهارده') + '</h2>' +
     '<p>' + c.done + ' من ' + c.total + ' · ' + c.mastered + ' متقن · ' + c.star + ' مفضلة</p>' +
     '<div class="hero-actions">' +
-    '<button class="btn btn-primary" data-act="start" data-mode="recite" data-scope="due">' + ICON.play + (due > 0 ? 'ابدأ المراجعة' : 'ابدأ اختبار الحفظ') + '</button>' +
-    '<button class="btn btn-ghost" data-act="start" data-mode="quiz" data-scope="all">' + ICON.check + 'اختياري سريع</button>' +
+    '<button class="btn btn-primary" data-act="pick" data-mode="recite">' + ICON.play + (due > 0 ? 'ابدأ المراجعة' : 'ابدأ اختبار الحفظ') + '</button>' +
+    '<button class="btn btn-ghost" data-act="pick" data-mode="quiz">' + ICON.check + 'اختياري سريع</button>' +
     '</div></div>' + ringHTML(c.done, c.total) + '</div>';
   h += '<div class="modes">' + modes.map(function (o) {
     return '<button class="mode" data-act="pick" data-mode="' + o.m + '">' +
@@ -927,6 +944,10 @@ function homeView() {
       '<span class="c" dir="ltr">' + st.done + '/' + st.total + '</span></span>' +
       '<span class="chev ' + (open ? 'up' : '') + '" style="color:var(--ink-3)">' + ICON.back + '</span></button>' + body + '</div>';
   }).join('');
+  h += '<button class="random-entry" data-act="random">' +
+    '<span class="re-ic">' + ICON.shuffle + '</span>' +
+    '<span class="re-txt"><b>اختبار عشوائي</b><span class="sub">' + c.total + ' سؤال · ترتيب عشوائي · من غير اختيار أريا</span></span>' +
+    '<span class="chev" style="color:var(--ink-3)">' + ICON.back + '</span></button>';
   h += '<div class="foot">أسئلة وإجابات من المحاضرات · <b>عبدالحليم رزق</b> · دعواتك</div>';
   h += '</div>';
   return h;
@@ -946,6 +967,7 @@ function scopeLabel(scope) {
   if (scope === 'star') return 'المفضلة';
   if (scope === 'notdone') return 'اللي لسه ما اتسمّعش';
   if (scope === 'all') return 'كل الأسئلة';
+  if (scope === 'random') return 'اختبار عشوائي';
   if (/^area[1-5]$/.test(scope)) return AREA_EN[+scope.slice(4)];
   return scope;
 }
@@ -990,8 +1012,44 @@ function grade(n, ok) {
 function nextItem() {
   var s = S.session;
   s.i++; s.rev = 0; s.sel = {}; s.text = ''; s.graded = false; s.ord = null;
+  if (s.random) {
+    if (s.i >= s.ids.length) {
+      var cur = s.ids[s.i - 1];
+      var pool = Q.map(function (q) { return q.n; }).filter(function (n) { return n !== cur; });
+      s.ids.push(pool[Math.floor(Math.random() * pool.length)]);
+    }
+    render(); window.scrollTo({ top: 0, behavior: 'smooth' });
+    return;
+  }
   if (s.i >= s.ids.length) { finishSession(); return; }
   render(); window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function prevItem() {
+  var s = S.session;
+  if (!s || s.i <= 0) return;
+  s.i--; s.rev = 0; s.sel = {}; s.text = ''; s.graded = false; s.ord = null;
+  render(); window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function startRandom() {
+  var all = Q.map(function (q) { return q.n; });
+  var first = all[Math.floor(Math.random() * all.length)];
+  S.session = { mode: 'recite', random: true, scope: 'random', ids: [first], i: 0, res: [], rev: 0,
+    sel: {}, text: '', start: Date.now(), qcache: {}, ord: null, graded: false };
+  S.sheet = null; S.pickArea = null; S.view = 'recite';
+  render(); window.scrollTo({ top: 0 });
+}
+
+function navRow() {
+  var s = S.session;
+  if (!s) return '';
+  var first = s.i <= 0;
+  var last = !s.random && s.i >= s.ids.length - 1;
+  return '<div class="qnav">' +
+    '<button class="navbtn nav-prev" data-act="prev"' + (first ? ' disabled' : '') + '>' + ICON.back + '<span>السؤال اللي فات</span></button>' +
+    '<button class="navbtn nav-next" data-act="next"' + (last ? ' disabled' : '') + '><span>السؤال اللي بعده</span>' + ICON.back + '</button>' +
+    '</div>';
 }
 
 function finishSession() {
@@ -1011,6 +1069,7 @@ function isLatin(t) { return /[A-Za-z]/.test(String(t || '')); }
 function sessionTop(title, scope) {
   var s = S.session;
   var p = pct(s.i, s.ids.length);
+  if (title === 'random') title = 'اختبار عشوائي';
   var sub = '';
   if (scope) {
     var lat = isLatin(scope);
@@ -1020,7 +1079,7 @@ function sessionTop(title, scope) {
     '<button class="icon-btn" data-act="end">' + ICON.back + '</button>' +
     '<div class="prog"><b class="st-mode">' + title + '</b>' + sub +
     '<span class="bar"><i style="width:' + p + '%;background:linear-gradient(90deg,var(--brand),var(--brand-2))"></i></span></div>' +
-    '<span class="pill" dir="ltr">' + (s.i + 1) + ' / ' + s.ids.length + '</span></div>';
+    '<span class="pill" dir="ltr">' + (s.random ? (s.i + 1) : (s.i + 1) + ' / ' + s.ids.length) + '</span></div>';
 }
 
 function pageTop(title) {
@@ -1063,7 +1122,7 @@ function reciteView() {
   if (s.finished) return summaryView();
   var q = BYN[s.ids[s.i]];
   var total = q.b.length;
-  var h = '<div class="wrap">' + sessionTop(MODE_NAME[s.mode], scopeLabel(s.scope)) + '<div class="card qcard">' + qHead(q) +
+  var h = '<div class="wrap has-qnav">' + sessionTop(s.random ? 'random' : MODE_NAME[s.mode], s.random ? '' : scopeLabel(s.scope)) + '<div class="card qcard">' + qHead(q) +
     qBlock(q) +
     '<div class="answer">';
   if (s.rev === 0) {
@@ -1083,6 +1142,7 @@ function reciteView() {
   }
   h += '<button class="star ' + (isStar(q.n) ? 'on' : '') + '" data-act="star" data-n="' + q.n + '" aria-label="مفضلة">' + (isStar(q.n) ? ICON.starFill : ICON.star) + '</button>';
   h += '</div>';
+  h += navRow();
   h += allBtn();
   h += '<div class="muted" style="font-size:11.5px;margin-top:10px;text-align:center">اسحب يمين = أتقنتها · اسحب شمال = راجعها</div>';
   h += '</div></div>';
@@ -1096,7 +1156,7 @@ function writeView() {
   var q = BYN[s.ids[s.i]];
   var pts = q.b.filter(function (b) { return b.t === 'i'; }).map(function (b) { return b.x; });
   var res = s.res[s.i];
-  var h = '<div class="wrap">' + sessionTop(MODE_NAME.write, scopeLabel(s.scope)) + '<div class="card qcard">' + qHead(q) +
+  var h = '<div class="wrap has-qnav">' + sessionTop(MODE_NAME.write, scopeLabel(s.scope)) + '<div class="card qcard">' + qHead(q) +
     qBlock(q) +
     '<div class="answer">';
   if (!res) {
@@ -1123,6 +1183,7 @@ function writeView() {
       '<button class="btn btn-ghost" data-act="retry-write">أعيد المحاولة</button></div>';
   }
   h += '</div>';
+  h += navRow();
   h += allBtn();
   h += '</div></div>';
   return h;
@@ -1146,7 +1207,7 @@ function quizView() {
   var q = BYN[s.ids[s.i]];
   var st = quizState(q);
   var res = s.res[s.i];
-  var h = '<div class="wrap">' + sessionTop(MODE_NAME[s.mode], scopeLabel(s.scope)) + '<div class="card qcard">' + qHead(q) +
+  var h = '<div class="wrap has-qnav">' + sessionTop(MODE_NAME[s.mode], scopeLabel(s.scope)) + '<div class="card qcard">' + qHead(q) +
     qBlock(q) +
     '<div class="hint" style="margin:14px 0 12px">' + ICON.check + ' اختار النقط اللي تخص الإجابة دي بس' +
     (st.total > st.shown ? ' · (معروض ' + st.shown + ' من ' + st.total + ' نقطة)' : '') + '</div>';
@@ -1176,6 +1237,7 @@ function quizView() {
     h += '<button class="btn btn-primary" data-act="next">التالي</button>';
   }
   h += '</div>';
+  h += navRow();
   h += allBtn();
   h += '</div></div>';
   return h;
@@ -1197,7 +1259,7 @@ function orderView() {
   if (s.finished) return summaryView();
   var q = BYN[s.ids[s.i]];
   var o = orderState(q);
-  var h = '<div class="wrap">' + sessionTop(MODE_NAME[s.mode], scopeLabel(s.scope)) + '<div class="card qcard">' + qHead(q) +
+  var h = '<div class="wrap has-qnav">' + sessionTop(MODE_NAME[s.mode], scopeLabel(s.scope)) + '<div class="card qcard">' + qHead(q) +
     qBlock(q) +
     '<div class="hint" style="margin:14px 0 12px">' + ICON.sort + ' دوس على النقط بالترتيب اللي في المحاضرة · أخطاء: ' + o.err + '</div>';
   if (o.placed.length) {
@@ -1225,6 +1287,7 @@ function orderView() {
       return '<div class="pt"><span class="bullet"></span><span class="en">' + esc(b.x) + ' ' + tbtn('ar-p', q.n, i, on) + arLine(b.ar, on) + '</span></div>';
     }).join('') + '</div>';
   }
+  h += navRow();
   h += allBtn();
   h += '</div></div>';
   return h;
@@ -1432,9 +1495,14 @@ function act(a, el) {
     case 'ar-q': arFlip(+el.dataset.n, -1); break;
     case 'ar-p': arFlip(+el.dataset.n, +el.dataset.i); break;
     case 'next': if (s) nextItem(); break;
+    case 'prev': if (s) prevItem(); break;
+    case 'random': startRandom(); break;
     case 'end': endSession(); break;
     case 'home': S.session = null; S.view = 'home'; render(); break;
-    case 'again': if (s) { var m = s.mode, sc = s.scope; startSession(m, sc); } break;
+    case 'again': if (s) {
+      if (s.random) { startRandom(); }
+      else { var m0 = s.mode; S.session = null; S.view = 'home'; S.sheet = 'scope'; S.sheetMode = m0; S.pickArea = null; render(); }
+    } break;
     case 'opt': if (s && !s.res[s.i]) { var i = +el.dataset.i; if (s.sel[i]) delete s.sel[i]; else s.sel[i] = 1; render(); } break;
     case 'check-quiz': {
       if (!s) break;
