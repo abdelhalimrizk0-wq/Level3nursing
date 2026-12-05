@@ -107,14 +107,46 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
 .re-txt b{font-size:15px;font-weight:900}
 .re-txt .sub{font-size:12px;font-weight:700;color:var(--ink-3)}
 .random-entry .chev{flex:0 0 auto;display:flex}
+.imp-entry{margin-top:10px;background:linear-gradient(135deg,color-mix(in srgb,var(--warn) 10%,var(--card)),color-mix(in srgb,var(--a4) 8%,var(--card)));border-color:color-mix(in srgb,var(--warn) 26%,transparent)}
+.imp-entry .re-ic{color:var(--warn)}
+.imp-group{background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow-sm);padding:10px 12px;margin-bottom:10px}
+.imp-head{display:flex;align-items:center;gap:8px;padding:2px 2px 8px;border-bottom:1px solid var(--line-2)}
+.imp-head b{flex:1;min-width:0;font-size:13px;font-weight:800;direction:ltr;text-align:left;line-height:1.32;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.imp-head .c{font-size:11.5px;font-weight:800;color:var(--ink-3);font-variant-numeric:tabular-nums}
+.imp-row{display:flex;align-items:center;gap:9px;width:100%;padding:9px 2px;text-align:left;direction:ltr;border-bottom:1px solid var(--line-2)}
+.imp-row:last-child{border-bottom:0}
+.imp-row .qnum{flex:0 0 auto;min-width:30px;height:24px;border-radius:8px;display:grid;place-items:center;color:#fff;font-size:11.5px;font-weight:900;font-variant-numeric:tabular-nums;padding:0 6px}
+.imp-row .qt{flex:1;min-width:0;font-size:12.5px;font-weight:700;color:var(--ink);line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.imp-row .chev svg{width:15px;height:15px}
+.imp-ctl{display:flex;gap:4px;margin-top:14px;padding:4px;max-width:420px;background:var(--card-2);border:1px solid var(--line);border-radius:14px}
+.imp-opt{flex:1 1 0;min-width:0;min-height:40px;display:flex;align-items:center;justify-content:center;gap:5px;padding:0 5px;
+  border:1px solid transparent;border-radius:11px;background:transparent;color:var(--ink-3);font:inherit;
+  font-size:11.5px;font-weight:800;line-height:1.15;white-space:nowrap;transition:.15s;cursor:pointer}
+.imp-opt .io-ic{display:inline-flex;flex:0 0 auto}
+.imp-opt .io-ic svg{width:13px;height:13px}
+.imp-opt.on{background:color-mix(in srgb,var(--lc) 13%,var(--card));border-color:color-mix(in srgb,var(--lc) 34%,transparent);color:var(--lc)}
+.imp-opt:active{transform:scale(.97)}
+.imp-opt.pop{animation:mempop .5s cubic-bezier(.2,1.4,.4,1)}
+.imp-lvl{display:flex;align-items:center;gap:8px;margin:22px 0 8px;padding:6px 8px;border-radius:13px;
+  background:color-mix(in srgb,var(--lc) 9%,var(--card));border:1px solid color-mix(in srgb,var(--lc) 22%,transparent)}
+.imp-lvl .bd{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:900;color:var(--lc);
+  background:var(--card);border:1px solid color-mix(in srgb,var(--lc) 28%,transparent);
+  border-radius:999px;padding:4px 10px}
+.imp-lvl .bd svg{width:13px;height:13px}
+.imp-lvl .line{flex:1;height:1px;background:color-mix(in srgb,var(--lc) 20%,transparent)}
+.imp-lvl .c{font-size:11.5px;font-weight:800;color:var(--lc);font-variant-numeric:tabular-nums;opacity:.8}
 .mem-actions{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:18px}
-.mem-actions .star{width:44px;height:44px;flex:0 0 auto}
-.btn-mem{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:44px;padding:0 18px;border-radius:14px;
+.mem-actions .star{flex:0 0 auto}
+.btn-mem{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-width:120px;min-height:44px;padding:0 18px;border-radius:14px;
   font-size:13.5px;font-weight:900;background:var(--ok-soft);color:var(--ok);
   border:1px solid color-mix(in srgb,var(--ok) 32%,transparent);box-shadow:none;transition:.15s}
 .btn-mem svg{width:17px;height:17px;flex:0 0 auto}
 .btn-mem:active{transform:scale(.98)}
 .btn-mem.on{background:var(--ok);color:#fff;border-color:transparent;box-shadow:0 12px 22px -14px color-mix(in srgb,var(--ok) 78%, transparent)}
+html[data-theme="dark"] .btn-mem.on{color:#062A21;box-shadow:0 12px 22px -16px rgba(0,0,0,.55)}
+.btn-mem.pop{animation:mempop .5s cubic-bezier(.2,1.4,.4,1)}
+@keyframes mempop{0%{transform:scale(.94)}55%{transform:scale(1.05)}100%{transform:scale(1)}}
+@media (prefers-reduced-motion:reduce){.btn-mem.pop{animation:none}}
 .pill-mem{background:var(--ok-soft);color:var(--ok);border-color:transparent}
 .pill-mem svg{width:13px;height:13px}
 .memtick{display:inline-flex;align-items:center;gap:2px;font-size:11px;font-weight:800;color:var(--ok);background:var(--ok-soft);border-radius:999px;padding:1px 7px;margin-inline-start:6px;flex:0 0 auto}
@@ -233,9 +265,11 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
 @keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 .actions{display:flex;gap:10px;margin-top:18px;flex-wrap:wrap}
 .actions .btn{flex:1 1 130px}
-.star{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;border:1px solid var(--line);background:var(--card);color:var(--ink-3)}
+.star{min-width:54px;height:44px;padding:0 8px;border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border:1px solid var(--line);background:var(--card);color:var(--ink-3);flex:0 0 auto}
 .star.on{color:var(--warn);background:var(--warn-soft);border-color:color-mix(in srgb,var(--warn) 35%,transparent)}
-.star svg{width:19px;height:19px}
+.star .st-ic{display:grid;place-items:center}
+.star svg{width:17px;height:17px}
+.star .st-tx{font-size:9px;font-weight:800;line-height:1;white-space:nowrap}
 
 /* write */
 textarea{width:100%;min-height:150px;direction:ltr;text-align:left;border-radius:16px;border:1px solid var(--line);background:var(--card-2);
@@ -635,7 +669,7 @@ function runSelfTest() {
   } catch (e) { ok(false, 'localStorage threw: ' + e.message); }
 
   /* every view renders */
-  ST.srs = {}; ST.stars = {}; save();
+  ST.srs = {}; ST.stars = {}; ST.imp = {}; save();
   S.view = 'home'; render();
   ok(!!document.querySelector('.hero') && !!document.querySelector('.area') && !!document.querySelector('.mode'), 'home view incomplete');
   var ab = document.querySelector('.area-head b');
@@ -754,15 +788,76 @@ function runSelfTest() {
   ok(document.querySelectorAll('[data-act="reveal"],[data-act="reveal-all"]').length === 0, 'memorize mode still shows reveal buttons');
   ok(!!document.querySelector('[data-act="mem-done"]'), 'memorize mode has no done button');
   ok(document.querySelectorAll('.qnav .navbtn').length === 2, 'memorize mode has no next/previous arrows');
-  var wasMem = isMem(mq0.n);
+  if (isMem(mq0.n)) act('mem-done', { dataset: { n: String(mq0.n) } });
+  ok(!isMem(mq0.n), 'the memorized mark could not be cleared before testing the done button');
+  var ubtn0 = document.querySelector('[data-act="mem-done"]');
+  ok(!!ubtn0 && !ubtn0.querySelector('svg'), 'the unpressed done button still shows a tick');
+  var mi0 = S.session.i;
   act('mem-done', { dataset: { n: String(mq0.n) } });
-  ok(isMem(mq0.n) !== wasMem, 'the done button did not record the question as memorized');
-  ok(S.session.i === 1, 'the done button did not move to the next question');
-  act('prev');
+  ok(isMem(mq0.n), 'the done button did not record the question as memorized');
+  ok(S.session.i === mi0, 'the done button moved to the next question instead of staying on the card');
+  var mbtn = document.querySelector('[data-act="mem-done"]');
+  ok(!!mbtn && /محفوظة/.test(mbtn.innerText), 'the done button did not change its label to محفوظة');
+  ok(!!mbtn && mbtn.classList.contains('on'), 'the done button did not switch to its filled green state');
+  ok(!!mbtn && !!mbtn.querySelector('svg'), 'the pressed button does not show a tick next to محفوظة');
   ok(!!document.querySelector('.pill-mem'), 'a memorized question does not show its tick');
   act('mem-done', { dataset: { n: String(mq0.n) } });
-  ok(isMem(mq0.n) === wasMem, 'pressing the done button again did not clear the memorized mark');
+  ok(!isMem(mq0.n), 'pressing the done button again did not clear the memorized mark');
+  var ubtn = document.querySelector('[data-act="mem-done"]');
+  ok(!!ubtn && /حفظتها/.test(ubtn.innerText) && !ubtn.classList.contains('on'), 'the button did not return to حفظتها after undoing');
+  ok(S.session.i === mi0, 'undoing the mark moved the question');
   endSession();
+
+  /* importance levels: three-option control, level sections, grouped by lecture */
+  ST.imp = {}; save();
+  S.view = 'home'; S.session = null; render();
+  ok(!!document.querySelector('[data-act="imp"]'), 'home has no important-questions entry');
+  startSession('mem', 'all', [57]);
+  ok(document.querySelectorAll('.imp-ctl .imp-opt').length === 3, 'the importance control does not have three options');
+  var optLbl = Array.prototype.map.call(document.querySelectorAll('.imp-ctl .imp-opt'), function (b) { return b.innerText.replace(/\s+/g, ' ').trim(); }).join('|');
+  ok(/مهم قوي/.test(optLbl) && /متوسط الأهمية/.test(optLbl) && /قليل الأهمية/.test(optLbl), 'the options are not labelled مهم قوي / متوسط الأهمية / قليل الأهمية: ' + optLbl);
+  act('imp-set', { dataset: { n: '57', lv: '1' } });
+  ok(impLevel(57) === 1, 'tapping مهم قوي did not set the level');
+  var onOpt = document.querySelector('.imp-ctl .imp-opt.on');
+  ok(!!onOpt && onOpt.dataset.lv === '1', 'the pressed option is not shown as selected');
+  act('imp-set', { dataset: { n: '57', lv: '2' } });
+  ok(impLevel(57) === 2, 'tapping متوسط الأهمية did not switch the level');
+  ok(document.querySelectorAll('.imp-ctl .imp-opt.on').length === 1, 'more than one option looks selected after switching');
+  act('imp-set', { dataset: { n: '57', lv: '2' } });
+  ok(impLevel(57) === 0, 'tapping the selected option again did not clear it');
+  ok(document.querySelectorAll('.imp-ctl .imp-opt.on').length === 0, 'the control still shows a selected option after clearing');
+  act('imp-set', { dataset: { n: '57', lv: '1' } });
+  act('imp-set', { dataset: { n: '58', lv: '2' } });
+  act('imp-set', { dataset: { n: '60', lv: '3' } });
+  S.view = 'home'; S.session = null; render();
+  var entTxt = document.querySelector('[data-act="imp"]').innerText.replace(/\s+/g, ' ');
+  ok(/مهم قوي/.test(entTxt) && /متوسط/.test(entTxt) && /قليل/.test(entTxt), 'the home entry does not summarise the three levels: ' + entTxt);
+  act('imp');
+  ok(S.view === 'imp', 'the important-questions entry did not open its list');
+  ok(document.querySelectorAll('.imp-lvl').length === 3, 'the important list is not split into the three levels');
+  var lvBd = Array.prototype.map.call(document.querySelectorAll('.imp-lvl .bd'), function (e) { return e.innerText.replace(/\s+/g, ' ').trim(); }).join('|');
+  ok(/مهم قوي/.test(lvBd) && /متوسط الأهمية/.test(lvBd) && /قليل الأهمية/.test(lvBd), 'the level sections are not labelled correctly: ' + lvBd);
+  var irow = document.querySelector('.imp-row');
+  ok(!!irow && !!document.querySelector('.imp-head'), 'the important list has no lecture grouping');
+  ok(irow.dataset.lv === '1', 'the first row does not sit under the very-important level');
+  var iqn = +irow.dataset.n;
+  irow.click();
+  ok(S.view === 'mem' && S.session && S.session.mode === 'mem', 'an important question did not open in the memorize view');
+  ok(S.session.ids.indexOf(iqn) >= 0, 'the memorize session does not contain the tapped question');
+  ok(S.session.ids.every(function (n) { return impLevel(n) === 1; }), 'the opened session mixes importance levels');
+  ok(document.querySelectorAll('.answer .pt').length === BYN[S.session.ids[S.session.i]].b.length, 'the important question opened without its answers');
+  endSession();
+  /* an old saved star migrates to مهم قوي */
+  var rawKeep = null;
+  try { rawKeep = localStorage.getItem(KEY); } catch (e) {}
+  try {
+    localStorage.setItem(KEY, JSON.stringify({ srs: {}, stars: { '57': 1 }, mem: {} }));
+    var mig = loadStore();
+    ok(!!mig.imp && mig.imp['57'] === 1, 'an existing starred question was not migrated to مهم قوي');
+  } catch (e) { ok(false, 'could not test the star migration'); }
+  try { if (rawKeep === null) localStorage.removeItem(KEY); else localStorage.setItem(KEY, rawKeep); } catch (e) {}
+  ST.imp = {}; save();
+  S.view = 'home'; S.session = null; render();
 
   S.view = 'stats'; render();
   ok(!!document.querySelector('.badge') && !!document.querySelector('.area'), 'stats view incomplete');
@@ -856,7 +951,7 @@ function allBtn() {
     (TR.all ? 'إخفاء الكل' : 'ترجمة الكل') + '</button></div>';
 }
 
-var DEFAULT = { srs: {}, stars: {}, mem: {}, theme: 'light', fs: 16, last: null, streak: { n: 0, day: '' }, stats: { sessions: 0, answers: 0, quizzes: 0, orders: 0, writes: 0 } };
+var DEFAULT = { srs: {}, stars: {}, imp: {}, mem: {}, theme: 'light', fs: 16, last: null, streak: { n: 0, day: '' }, stats: { sessions: 0, answers: 0, quizzes: 0, orders: 0, writes: 0 } };
 
 function loadStore() {
   var raw = null;
@@ -867,6 +962,11 @@ function loadStore() {
   delete out.arAll; delete out.arSet; delete out.trAll;
   if (!out.streak) out.streak = { n: 0, day: '' };
   if (!out.stats) out.stats = JSON.parse(JSON.stringify(DEFAULT.stats));
+  if (!out.imp || typeof out.imp !== 'object') out.imp = {};
+  if (out.stars && typeof out.stars === 'object') {
+    for (var sk in out.stars) { if (out.stars[sk] && !out.imp[sk]) { var lv0 = +out.stars[sk]; out.imp[sk] = (lv0 >= 1 && lv0 <= 3) ? lv0 : 1; } }
+  }
+  out.stars = {};
   return out;
 }
 var ST = loadStore();
@@ -888,14 +988,15 @@ function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').
 function rec(n) { return ST.srs[n] || null; }
 function isDone(n) { return MQ.isDone(rec(n)); }
 function isMastered(n) { return MQ.isMastered(rec(n)); }
-function isStar(n) { return !!ST.stars[n]; }
+function impLevel(n) { var lv = +(ST.imp && ST.imp[n]); return (lv === 1 || lv === 2 || lv === 3) ? lv : 0; }
+function isStar(n) { return impLevel(n) > 0; }
 function isMem(n) { return !!(ST.mem && ST.mem[n]); }
 function memCount(ids) { return ids.filter(function (q) { return isMem(q.n); }).length; }
 function dueIds() { var now = Date.now(); return Q.filter(function (q) { return MQ.isDue(rec(q.n), now); }).map(function (q) { return q.n; }); }
 function counts() {
-  var d = 0, m = 0, s = 0, mem = 0;
-  Q.forEach(function (q) { if (isDone(q.n)) d++; if (isMastered(q.n)) m++; if (isStar(q.n)) s++; if (isMem(q.n)) mem++; });
-  return { done: d, mastered: m, star: s, mem: mem, total: Q.length, due: dueIds().length };
+  var d = 0, m = 0, s = 0, mem = 0, l1 = 0, l2 = 0, l3 = 0;
+  Q.forEach(function (q) { if (isDone(q.n)) d++; if (isMastered(q.n)) m++; var lv = impLevel(q.n); if (lv) { s++; if (lv === 1) l1++; else if (lv === 2) l2++; else l3++; } if (isMem(q.n)) mem++; });
+  return { done: d, mastered: m, star: s, mem: mem, l1: l1, l2: l2, l3: l3, total: Q.length, due: dueIds().length };
 }
 function pct(a, b) { return b ? Math.round(a * 100 / b) : 0; }
 function shuffleR(a, seed) { return MQ.shuffle(a, MQ.mulberry32(seed || (Date.now() & 0x7fffffff))); }
@@ -928,6 +1029,13 @@ var ICON = {
   refresh: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0-2.3 6.3"/><path d="M20 4v7h-7"/></svg>',
   book: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 1 6.5 18H20v3H6.5"/></svg>'
 };
+
+var IMP_LV = [
+  { n: 1, label: 'مهم قوي', short: 'مهم قوي', c: 'var(--bad)' },
+  { n: 2, label: 'متوسط الأهمية', short: 'متوسط', c: 'var(--a4)' },
+  { n: 3, label: 'قليل الأهمية', short: 'قليل', c: 'var(--ink-3)' }
+];
+function impLabel(lv) { for (var i = 0; i < IMP_LV.length; i++) if (IMP_LV[i].n === lv) return IMP_LV[i].label; return ''; }
 
 /* ---------- routing ---------- */
 var S = { view: 'home', session: null, openArea: null, sheet: null, search: '' };
@@ -991,7 +1099,7 @@ function homeView() {
   h += '<div class="card hero">' +
     '<div class="hero-main">' +
     '<h2>' + (due > 0 ? 'عندك ' + due + ' سؤال مستحق النهارده' : 'خلصت المستحق النهارده') + '</h2>' +
-    '<p>' + c.done + ' من ' + c.total + ' · ' + c.mastered + ' متقن · ' + c.mem + ' محفوظة · ' + c.star + ' مفضلة</p>' +
+    '<p>' + c.done + ' من ' + c.total + ' · ' + c.mastered + ' متقن · ' + c.mem + ' محفوظة · ' + c.star + ' مهمة</p>' +
     '<div class="hero-actions">' +
     '<button class="btn btn-primary" data-act="pick" data-mode="recite">' + ICON.play + (due > 0 ? 'ابدأ المراجعة' : 'ابدأ اختبار الحفظ') + '</button>' +
     '<button class="btn btn-ghost" data-act="pick" data-mode="quiz">' + ICON.check + 'اختياري سريع</button>' +
@@ -1025,6 +1133,12 @@ function homeView() {
       '<span class="c" dir="ltr">' + st.done + '/' + st.total + '</span></span></button>' +
       '<button class="area-exp ' + (open ? 'up' : '') + '" data-act="toggle-area" data-a="' + a.n + '" aria-label="محاضرات الأريا">' + ICON.back + '</button></div>' + body + '</div>';
   }).join('');
+  h += '<button class="random-entry imp-entry" data-act="imp">' +
+    '<span class="re-ic">' + ICON.starFill + '</span>' +
+    '<span class="re-txt"><b>الأسئلة المهمة</b><span class="sub">' +
+    (c.star ? c.l1 + ' مهم قوي · ' + c.l2 + ' متوسط · ' + c.l3 + ' قليل' : 'لسه مفيش · اضغط مهم قوي / متوسط / قليل في أي سؤال') +
+    '</span></span>' +
+    '<span class="chev" style="color:var(--ink-3)">' + ICON.back + '</span></button>';
   h += '<button class="random-entry" data-act="random">' +
     '<span class="re-ic">' + ICON.shuffle + '</span>' +
     '<span class="re-txt"><b>اختبار عشوائي</b><span class="sub">' + c.total + ' سؤال · ترتيب عشوائي · من غير اختيار أريا</span></span>' +
@@ -1045,7 +1159,7 @@ function scopeIds(scope) {
 function scopeLabel(scope) {
   if (scope === 'due') return 'المستحق النهارده';
   if (scope === 'weak') return 'الأخطاء';
-  if (scope === 'star') return 'المفضلة';
+  if (scope === 'star') return 'الأسئلة المهمة';
   if (scope === 'notdone') return 'اللي لسه ما اتسمّعش';
   if (scope === 'all') return 'كل الأسئلة';
   if (scope === 'random') return 'اختبار عشوائي';
@@ -1205,7 +1319,61 @@ function answerHTML(q, rev, opts) {
   return out;
 }
 
+/* ---------- importance control ---------- */
+function impCtl(q) {
+  var cur = impLevel(q.n);
+  var h = '<div class="imp-ctl" role="group" aria-label="درجة أهمية السؤال">';
+  for (var i = 0; i < IMP_LV.length; i++) {
+    var L = IMP_LV[i], on = cur === L.n;
+    h += '<button class="imp-opt' + (on ? ' on' : '') + '" data-act="imp-set" data-n="' + q.n + '" data-lv="' + L.n + '"' +
+      ' style="--lc:' + L.c + '" aria-pressed="' + (on ? 'true' : 'false') + '">' +
+      (L.n === 1 ? '<span class="io-ic">' + (on ? ICON.starFill : ICON.star) + '</span>' : '') +
+      '<span class="io-tx">' + L.label + '</span></button>';
+  }
+  return h + '</div>';
+}
+
 /* ---------- recite ---------- */
+function impView() {
+  var tot = 0, lc = { 1: 0, 2: 0, 3: 0 };
+  Q.forEach(function (q) { var lv = impLevel(q.n); if (lv) { tot++; lc[lv]++; } });
+  var h = '<div class="wrap">' + pageTop('الأسئلة المهمة');
+  if (!tot) {
+    return h + '<div class="card" style="margin-top:10px;padding:22px 18px;text-align:center">' +
+      '<div class="muted" style="font-size:13.5px;line-height:1.9">لسه مفيش أسئلة مصنّفة.<br>' +
+      'في أي سؤال اضغط <b style="color:var(--ink-2)">مهم قوي</b> أو <b style="color:var(--ink-2)">متوسط الأهمية</b> أو <b style="color:var(--ink-2)">قليل الأهمية</b><br>' +
+      'وهيتجمع هنا مرتب بالمستوى والمحاضرة.</div></div></div>';
+  }
+  h += '<div class="card" style="margin-top:8px;padding:12px 14px"><div class="minirow" style="margin:0">' +
+    '<span><b>' + tot + '</b> سؤال مصنّف</span><span>' + lc[1] + ' مهم قوي · ' + lc[2] + ' متوسط · ' + lc[3] + ' قليل</span></div></div>';
+  IMP_LV.forEach(function (L) {
+    if (!lc[L.n]) return;
+    var body = '';
+    AREAS.forEach(function (a) {
+      var lects = a.lects.map(function (l) {
+        var qs = Q.filter(function (q) { return q.a === a.n && q.l === l.t && impLevel(q.n) === L.n; });
+        if (!qs.length) return '';
+        return '<div class="imp-group">' +
+          '<div class="imp-head"><span class="area-dot" style="background:var(--a' + a.n + ')"></span>' +
+          '<b><bdi>' + esc(l.t) + '</bdi></b><span class="c" dir="ltr">' + qs.length + '</span></div>' +
+          qs.map(function (q) {
+            return '<button class="imp-row" data-act="imp-open" data-n="' + q.n + '" data-a="' + a.n + '" data-l="' + esc(l.t) + '" data-lv="' + L.n + '">' +
+              '<span class="qnum" style="background:var(--a' + a.n + ')">' + q.n + '</span>' +
+              '<span class="qt">' + esc(q.q) + '</span>' +
+              '<span class="chev" style="color:var(--ink-3)">' + ICON.back + '</span></button>';
+          }).join('') + '</div>';
+      }).join('');
+      if (!lects) return;
+      body += '<div class="sec-title">' + AREA_EN[a.n] + '<span class="line"></span></div>' + lects;
+    });
+    h += '<div class="imp-lvl" style="--lc:' + L.c + '">' +
+      '<span class="bd">' + (L.n === 1 ? '<span class="io-ic">' + ICON.starFill + '</span>' : '') + L.label + '</span>' +
+      '<span class="line"></span><span class="c" dir="ltr">' + lc[L.n] + '</span></div>' + body;
+  });
+  h += '</div>';
+  return h;
+}
+
 function reciteView() {
   var s = S.session;
   if (s.finished) return summaryView();
@@ -1229,8 +1397,8 @@ function reciteView() {
     h += '<button class="btn btn-ok" data-act="grade-ok">' + ICON.check + 'أتقنتها</button>';
     h += '<button class="btn btn-warn" data-act="grade-bad">' + ICON.refresh + 'محتاجة مراجعة</button>';
   }
-  h += '<button class="star ' + (isStar(q.n) ? 'on' : '') + '" data-act="star" data-n="' + q.n + '" aria-label="مفضلة">' + (isStar(q.n) ? ICON.starFill : ICON.star) + '</button>';
   h += '</div>';
+  h += impCtl(q);
   h += navRow();
   h += allBtn();
   h += '<div class="muted" style="font-size:11.5px;margin-top:10px;text-align:center">اسحب يمين = أتقنتها · اسحب شمال = راجعها</div>';
@@ -1249,9 +1417,8 @@ function memView() {
     '<div class="answer">' + answerHTML(q, q.b.length) + '</div>' +
     '<div class="mem-actions">' +
     '<button class="btn-mem' + (done ? ' on' : '') + '" data-act="mem-done" data-n="' + q.n + '">' +
-    ICON.check + (done ? 'محفوظة' : 'حفظتها') + '</button>' +
-    '<button class="star ' + (isStar(q.n) ? 'on' : '') + '" data-act="star" data-n="' + q.n + '" aria-label="مفضلة">' + (isStar(q.n) ? ICON.starFill : ICON.star) + '</button>' +
-    '</div>';
+    (done ? ICON.check : '') + (done ? 'محفوظة' : 'حفظتها') + '</button>' +
+    '</div>' + impCtl(q);
   h += navRow();
   h += allBtn();
   h += '<div class="muted" style="font-size:11.5px;margin-top:10px;text-align:center">اقرا الإجابة كلها · لما تحفظها اضغط حفظتها</div>';
@@ -1272,8 +1439,7 @@ function writeView() {
     h += '<div class="hint" style="margin-bottom:8px">' + ICON.pen + ' اكتب النقط اللي فاكرها (إنجليزي أو عربي) وبعدين صحّح</div>' +
       '<textarea id="wtext" placeholder="Type the points you remember...">' + esc(s.text) + '</textarea>' +
       '<div class="actions"><button class="btn btn-primary" data-act="check-write">صحّح إجابتي</button>' +
-      '<button class="btn btn-ghost" data-act="skip-write">أشوف الإجابة</button>' +
-      '<button class="star ' + (isStar(q.n) ? 'on' : '') + '" data-act="star" data-n="' + q.n + '">' + (isStar(q.n) ? ICON.starFill : ICON.star) + '</button></div>';
+      '<button class="btn btn-ghost" data-act="skip-write">أشوف الإجابة</button></div>' + impCtl(q);
   } else {
     h += '<div class="scorebar"><b style="font-size:15px">جبت ' + res.pct + '% من النقط</b>' +
       '<span class="pill" style="background:' + (res.pct >= 75 ? 'var(--ok-soft);color:var(--ok)' : 'var(--warn-soft);color:var(--warn)') + ';border-color:transparent">' +
@@ -1289,7 +1455,7 @@ function writeView() {
         '<span style="flex:0 0 auto;color:' + (hit ? 'var(--ok)' : 'var(--bad)') + '">' + (hit ? ICON.check : ICON.x) + '</span></div>';
     }).join('') + '</div>';
     h += '<div class="actions"><button class="btn btn-primary" data-act="next">التالي</button>' +
-      '<button class="btn btn-ghost" data-act="retry-write">أعيد المحاولة</button></div>';
+      '<button class="btn btn-ghost" data-act="retry-write">أعيد المحاولة</button></div>' + impCtl(q);
   }
   h += '</div>';
   h += navRow();
@@ -1568,6 +1734,7 @@ function render() {
   else if (view === 'quiz') body = quizView();
   else if (view === 'order') body = orderView();
   else if (view === 'stats') body = statsView();
+  else if (view === 'imp') body = impView();
   else body = homeView();
   app.innerHTML = header() + body;
   document.documentElement.setAttribute('data-theme', ST.theme);
@@ -1609,21 +1776,40 @@ function act(a, el) {
       S.sheet = null; S.pickArea = null;
       startSession(el.dataset.mode || 'recite', l, ids); break;
     }
+    case 'imp': S.view = 'imp'; S.session = null; S.sheet = null; render(); break;
+    case 'imp-open': {
+      var iq = +el.dataset.n, ia = +el.dataset.a, il = el.dataset.l;
+      var ilv = +el.dataset.lv;
+      var gids = Q.filter(function (q) { return q.a === ia && q.l === il && impLevel(q.n) === ilv; }).map(function (q) { return q.n; });
+      var idx = gids.indexOf(iq);
+      startSession('mem', il, gids);
+      if (S.session && idx > 0) { S.session.i = idx; render(); }
+      break;
+    }
     case 'mem-done': {
       var mn = +el.dataset.n, was = isMem(mn);
       if (was) { delete ST.mem[mn]; save(); render(); toast('شيلنا العلامة'); break; }
       if (!ST.mem) ST.mem = {};
-      ST.mem[mn] = Date.now(); save();
-      var lastOne = s && s.mode === 'mem' && s.i >= s.ids.length - 1;
-      if (s && s.mode === 'mem' && !lastOne) { nextItem(); toast('تمام، اتسجلت محفوظة'); }
-      else { render(); toast('تمام، اتسجلت محفوظة'); }
+      ST.mem[mn] = Date.now(); save(); render();
+      var nb = document.querySelector('.btn-mem[data-n="' + mn + '"]');
+      if (nb) { nb.classList.add('pop'); setTimeout(function () { if (nb) nb.classList.remove('pop'); }, 700); }
+      toast('تمام، اتسجلت محفوظة');
       break;
     }
     case 'reveal': if (s) { s.rev = Math.min(s.rev + 1, BYN[s.ids[s.i]].b.length); render(); } break;
     case 'reveal-all': if (s) { s.rev = BYN[s.ids[s.i]].b.length; render(); } break;
     case 'grade-ok': if (s) { grade(s.ids[s.i], true); s.res[s.i] = { ok: true }; nextItem(); } break;
     case 'grade-bad': if (s) { grade(s.ids[s.i], false); s.res[s.i] = { ok: false }; nextItem(); } break;
-    case 'star': { var n = +el.dataset.n; if (ST.stars[n]) delete ST.stars[n]; else ST.stars[n] = 1; save(); render(); break; }
+    case 'imp-set': {
+      var n = +el.dataset.n, lv = +el.dataset.lv, cur = impLevel(n);
+      if (!ST.imp) ST.imp = {};
+      if (cur === lv) { delete ST.imp[n]; save(); render(); toast('شيلنا الوسم'); break; }
+      ST.imp[n] = lv; save(); render();
+      var ob = document.querySelector('.imp-opt[data-n="' + n + '"][data-lv="' + lv + '"]');
+      if (ob) { ob.classList.add('pop'); setTimeout(function () { if (ob) ob.classList.remove('pop'); }, 700); }
+      toast('اتوسم: ' + impLabel(lv));
+      break;
+    }
     case 'ar': case 'ar-all': TR.all = !TR.all; TR.set = {}; render(); break;
     case 'ar-q': arFlip(+el.dataset.n, -1); break;
     case 'ar-p': arFlip(+el.dataset.n, +el.dataset.i); break;
@@ -1698,7 +1884,16 @@ function act(a, el) {
         var f = inp2.files[0]; if (!f) return;
         var rd = new FileReader();
         rd.onload = function () {
-          try { var d = JSON.parse(rd.result); if (d && d.srs) { ST.srs = d.srs; ST.stars = d.stars || {}; ST.streak = d.streak || ST.streak; save(); toast('تم الاسترجاع'); render(); } }
+          try {
+            var d = JSON.parse(rd.result);
+            if (d && d.srs) {
+              ST.srs = d.srs; ST.streak = d.streak || ST.streak;
+              ST.imp = {};
+              var srcImp = d.imp || d.stars || {};
+              for (var ik in srcImp) { var iv = +srcImp[ik]; if (srcImp[ik]) ST.imp[ik] = (iv >= 1 && iv <= 3) ? iv : 1; }
+              save(); toast('تم الاسترجاع'); render();
+            }
+          }
           catch (e) { toast('الملف غير صالح'); }
         };
         rd.readAsText(f);
@@ -1706,7 +1901,7 @@ function act(a, el) {
       inp2.click(); break;
     }
     case 'reset': {
-      if (confirm('هيتشال كل تقدمك. متأكد؟')) { ST.srs = {}; ST.stars = {}; ST.mem = {}; ST.stats = JSON.parse(JSON.stringify(DEFAULT.stats)); ST.streak = { n: 0, day: '' }; save(); render(); toast('اتصفّر'); }
+      if (confirm('هيتشال كل تقدمك. متأكد؟')) { ST.srs = {}; ST.stars = {}; ST.imp = {}; ST.mem = {}; ST.stats = JSON.parse(JSON.stringify(DEFAULT.stats)); ST.streak = { n: 0, day: '' }; save(); render(); toast('اتصفّر'); }
       break;
     }
   }
