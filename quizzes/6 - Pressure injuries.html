@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quiz</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&family=Noto+Sans:wght@400;600;700&display=swap');
+        body { font-family: 'Noto Sans', 'Cairo', sans-serif; background-color: #ddd6fe; }
+        .card { transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); }
+        .card:hover { transform: translateY(-4px); box-shadow: 0 12px 20px -5px rgba(109, 40, 217, 0.15); }
+        .correct-answer { background-color: #dcfce7 !important; border-color: #22c55e !important; color: #15803d !important; }
+        .wrong-answer { background-color: #fee2e2 !important; border-color: #ef4444 !important; color: #b91c1c !important; }
+        .hidden-content { display: none; }
+        .option-btn { transition: all 0.2s; }
+        .option-btn:disabled { cursor: default; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+        .animate-fade-in { animation: fadeIn 0.3s ease-out forwards; }
+    </style>
+</head>
+<body class="pb-12 bg-violet-200">
+    <div class="max-w-3xl mx-auto px-4 py-8">
+        <div class="bg-purple-100 rounded-2xl shadow-md p-8 mb-8 text-center border-t-4 border-purple-700 relative overflow-hidden">
+            <div class="absolute top-0 right-0 p-4 opacity-10"><i class="fas fa-user-md text-8xl text-purple-800"></i></div>
+
+            <h1 class="text-3xl font-bold text-purple-950 mb-2 font-cairo text-center" dir="auto">Pressure injuries</h1>
+
+            <div class="flex items-center justify-center gap-2 text-purple-900 font-semibold bg-purple-300/60 w-fit mx-auto px-4 py-1 rounded-full text-sm">
+                <i class="fas fa-check-circle"></i> "تم صنع هذا الامتحان بواسطة عبدالحليم رزق"
+            </div>
+        </div>
+        <div id="quiz-container"></div>
+        <div id="result-summary" class="hidden-content bg-purple-100 rounded-2xl shadow-lg p-8 text-center mt-8 border border-purple-300">
+            <h2 class="text-2xl font-bold text-purple-950">Exam Completed</h2>
+            <div class="mt-4 text-4xl font-bold text-purple-700 mb-2">
+                <span id="score-display">0</span> <span class="text-xl text-purple-500" id="total-display"></span>
+            </div>
+            <p id="score-message" class="text-purple-800 mb-6"></p>
+            <button onclick="location.reload()" class="bg-purple-700 text-white px-8 py-3 rounded-xl hover:bg-purple-800 transition shadow-lg hover:shadow-purple-300">
+                <i class="fas fa-redo mr-2"></i> Restart Exam
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // --- 1. QUESTIONS ARRAY (23 QUESTIONS: 18 MULTIPLE CHOICE + 5 TRUE/FALSE) ---
+        const rawQuizData = [
+    {
+        "id": 1,
+        "question": "Which cells are the main cells of the epidermis, formed by cell division at its base?",
+        "options": [
+            "Keratinocytes, which move up and flatten as they age",
+            "Melanocytes, which produce the pigment of the skin",
+            "Corneocytes, which form the outer horny layer",
+            "Fibroblasts, which make the collagen of the dermis"
+        ],
+        "correct": 0,
+        "rationale": "Keratinocytes are the main cells of the epidermis, formed by cell division at its base, and new cells continually move towards the surface, gradually dying and becoming flattened."
+    },
+    {
+        "id": 2,
+        "question": "What makes up the stratum corneum or horny layer of the epidermis?",
+        "options": [
+            "Flattened dead keratinocytes called corneocytes",
+            "Living keratinocytes dividing at the epidermal base",
+            "Melanin-producing cells scattered in the epidermis",
+            "Connective tissue and fat cells of the dermis"
+        ],
+        "correct": 0,
+        "rationale": "Corneocytes are the flattened dead keratinocytes that together make up the very outer layer of the epidermis, the stratum corneum, which is continually worn away or shed."
+    },
+    {
+        "id": 3,
+        "question": "Which function of the skin does melanin serve?",
+        "options": [
+            "Reducing the harmful effects of ultraviolet radiation",
+            "Preventing the loss of moisture from the skin",
+            "Detecting changes in the external temperature",
+            "Producing vitamin D from sunlight exposure"
+        ],
+        "correct": 0,
+        "rationale": "Melanocytes produce the pigment melanin, which protects against ultraviolet radiation and gives skin its colour, matching the skin function of reducing harmful ultraviolet effects."
+    },
+    {
+        "id": 4,
+        "question": "A pressure injury is localized damage to the skin or underlying soft tissue that usually occurs over a bony prominence.",
+        "options": [
+            "True",
+            "False"
+        ],
+        "correct": 0,
+        "rationale": "The definition describes localized damage to the skin or underlying soft tissue that usually occurs over a bony prominence or is related to medical or other devices."
+    },
+    {
+        "id": 5,
+        "question": "The skin over the sacrum, coccyx, heels and hips are the most common sites of pressure injury.",
+        "options": [
+            "True",
+            "False"
+        ],
+        "correct": 0,
+        "rationale": "The most common sites are the skin overlying the sacrum, coccyx, heels or hips, although the elbows, knees, ankles and the back of the cranium can also be affected."
+    },
+    {
+        "id": 6,
+        "question": "According to the definition, a pressure injury results from intense or prolonged pressure or pressure in combination with which force?",
+        "options": [
+            "Shear",
+            "Friction",
+            "Tension",
+            "Traction"
+        ],
+        "correct": 0,
+        "rationale": "The definition states that the injury occurs as a result of intense or prolonged pressure or pressure in combination with shear."
+    },
+    {
+        "id": 7,
+        "question": "What is characteristic of medical device-related pressure injuries?",
+        "options": [
+            "Their shapes generally conform to the shape of the device",
+            "They always develop over a bony prominence of the body",
+            "They are limited to the mucous membranes of the nares",
+            "They heal without treatment once the device is removed"
+        ],
+        "correct": 0,
+        "rationale": "Medical device-related pressure injury results from the pressure of a device such as an oxygen mask, splint or prosthesis, and the shapes of these injuries generally conform to the shape of the device."
+    },
+    {
+        "id": 8,
+        "question": "Why cannot a mucosal membrane pressure injury be staged?",
+        "options": [
+            "Because of the anatomy of the tissue involved",
+            "Because the injury is always very superficial",
+            "Because the injury never involves a device",
+            "Because the injury heals without any treatment"
+        ],
+        "correct": 0,
+        "rationale": "Medical device-related pressure injury is classified using the staging system, but pressure injury of mucous membranes cannot be staged because of the anatomy of the tissue involved."
+    },
+    {
+        "id": 9,
+        "question": "Pressure injuries of mucous membranes can be staged with the same system used for skin injuries.",
+        "options": [
+            "True",
+            "False"
+        ],
+        "correct": 1,
+        "rationale": "A mucosal membrane pressure injury cannot be staged because of the anatomy of the tissue involved, although medical device-related pressure injury of skin is staged."
+    },
+    {
+        "id": 10,
+        "question": "Above what interface pressure does compression of tissue between the bed and the bony skeleton produce localized ischemia?",
+        "options": [
+            "Greater than 32 mmHg",
+            "Greater than 12 mmHg",
+            "Greater than 60 mmHg",
+            "Greater than 100 mmHg"
+        ],
+        "correct": 0,
+        "rationale": "When tissue is compressed between two surfaces, usually the bed and the bony skeleton, with greater than 32 mmHg, localized ischemia results, and reperfusion then adds reperfusion injury."
+    },
+    {
+        "id": 11,
+        "question": "What is reactive hyperemia?",
+        "options": [
+            "A bright red flush caused by vasodilation after pressure relief",
+            "A pale area caused by reduced blood flow during compression",
+            "A purple discoloration that does not blanch on pressure",
+            "A serum-filled blister over a bony prominence"
+        ],
+        "correct": 0,
+        "rationale": "When pressure is relieved, the skin takes on a bright red flush called reactive hyperemia, caused by vasodilation as the body's normal compensatory response to the absence of blood flow."
+    },
+    {
+        "id": 12,
+        "question": "If an area of redness blanches with fingertip pressure or disappears within an hour, what does this mean?",
+        "options": [
+            "No tissue damage is anticipated",
+            "A Stage 1 injury is already present",
+            "A deep tissue injury has developed",
+            "The area will progress to an open ulcer"
+        ],
+        "correct": 0,
+        "rationale": "If the area blanches with fingertip pressure or the redness disappears within an hour, no tissue damage is anticipated. Persisting redness with no blanching means tissue damage is present."
+    },
+    {
+        "id": 13,
+        "question": "If pressure is not relieved, after how long may the shortage of blood supply lead to tissue damage and cell death?",
+        "options": [
+            "2 hours",
+            "1 hour",
+            "4 hours",
+            "6 hours"
+        ],
+        "correct": 0,
+        "rationale": "If pressure is not relieved within 2 hours, the shortage of blood supply may lead to tissue damage and cell death."
+    },
+    {
+        "id": 14,
+        "question": "Which force is exerted when the skin adheres to the bed and the skin layers slide in the direction of body movement?",
+        "options": [
+            "Shear",
+            "Friction",
+            "Interface pressure",
+            "Maceration"
+        ],
+        "correct": 0,
+        "rationale": "Shear is the pressure exerted on the skin when it adheres to the bed and the skin layers slide in the direction of body movement, as when a person slides down or is pulled up out of bed."
+    },
+    {
+        "id": 15,
+        "question": "By how much does cutaneous metabolic demand rise for every 1 °C rise in cutaneous temperature?",
+        "options": [
+            "13%",
+            "5%",
+            "25%",
+            "33%"
+        ],
+        "correct": 0,
+        "rationale": "Cutaneous metabolic demand rises by 13% for every 1 °C rise in cutaneous temperature, and ischemia occurs when supply cannot meet that demand."
+    },
+    {
+        "id": 16,
+        "question": "Blanchable erythema and changes in sensation, temperature or firmness may precede the visible changes of a Stage 1 pressure injury.",
+        "options": [
+            "True",
+            "False"
+        ],
+        "correct": 0,
+        "rationale": "A Stage 1 pressure injury is intact skin with non-blanchable redness over a bony prominence, and blanchable erythema or changes in sensation, temperature or firmness may precede the visual changes."
+    },
+    {
+        "id": 17,
+        "question": "Which description fits a Stage 2 pressure injury?",
+        "options": [
+            "Partial-thickness skin loss with an exposed dermis",
+            "Full-thickness skin loss with visible adipose tissue",
+            "Intact skin with non-blanchable redness of the area",
+            "Full-thickness loss with exposed muscle and bone"
+        ],
+        "correct": 0,
+        "rationale": "Stage 2 is partial-thickness loss of skin with exposed dermis, a viable pink or red moist wound bed, sometimes an intact or ruptured serum-filled blister, with no visible adipose or deeper tissue."
+    },
+    {
+        "id": 18,
+        "question": "Which finding identifies a Stage 3 pressure injury?",
+        "options": [
+            "Deep adipose tissue is visible within the injury",
+            "The wound bed is viable, pink and moist throughout",
+            "Exposed bone or tendon is visible in the wound",
+            "The wound is covered by a stable, dry eschar"
+        ],
+        "correct": 0,
+        "rationale": "Stage 3 is full-thickness tissue loss in which deep adipose is visible, with granulation tissue and epibole often present, and slough or eschar may be seen."
+    },
+    {
+        "id": 19,
+        "question": "Donut-shaped cushions and small-cell alternating-pressure air mattresses are recommended for patients at high risk.",
+        "options": [
+            "True",
+            "False"
+        ],
+        "correct": 1,
+        "rationale": "The lecture advises not to use small-cell alternating-pressure air mattresses nor donut-shaped cushions. Higher-specification foam and active support surfaces are used instead."
+    },
+    {
+        "id": 20,
+        "question": "Deep tissue injury results from intense or prolonged pressure and shear at which interface?",
+        "options": [
+            "The bone-muscle interface",
+            "The skin and mattress interface",
+            "The dermal-epidermal junction",
+            "The subcutaneous and fascia interface"
+        ],
+        "correct": 0,
+        "rationale": "Deep tissue injury results from intense or prolonged pressure and shear forces at the bone-muscle interface, showing persistent non-blanchable deep red, maroon or purple discoloration."
+    },
+    {
+        "id": 21,
+        "question": "What does a Braden scale score of 13 indicate?",
+        "options": [
+            "Moderate risk of pressure injury development",
+            "Mild risk of pressure injury development",
+            "Severe risk of pressure injury development",
+            "No risk of pressure injury development"
+        ],
+        "correct": 0,
+        "rationale": "A score of 15 to 18 means mild risk, 12 to 14 means moderate risk, and 11 or less means severe risk of developing a pressure injury."
+    },
+    {
+        "id": 22,
+        "question": "What minimum daily energy intake is recommended for patients at nutritional risk and pressure injury risk?",
+        "options": [
+            "30 to 35 kcal/kg body weight",
+            "15 to 20 kcal/kg body weight",
+            "45 to 50 kcal/kg body weight",
+            "20 to 25 kcal/kg body weight"
+        ],
+        "correct": 0,
+        "rationale": "These patients should receive a minimum of 30 to 35 kcal/kg body weight per day, with 1.25 to 1.5 g/kg per day of protein."
+    },
+    {
+        "id": 23,
+        "question": "To reduce shear in a patient confined to bed, the head of the bed should be elevated to no more than how many degrees?",
+        "options": [
+            "30 degrees",
+            "45 degrees",
+            "60 degrees",
+            "90 degrees"
+        ],
+        "correct": 0,
+        "rationale": "For patients confined to bed, shear force can be reduced by elevating the head of the bed to no more than 30 degrees, if this position is not contraindicated by the patient's condition."
+    }
+];
+
+        const quizData = rawQuizData.map(q => {
+            const opts = q.options.map((text, i) => ({ text, isCorrect: i === q.correct }));
+            for (let i = opts.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [opts[i], opts[j]] = [opts[j], opts[i]];
+            }
+            return { ...q, options: opts.map(o => o.text), correct: opts.findIndex(o => o.isCorrect) };
+        });
+
+        const container = document.getElementById('quiz-container');
+        let score = 0;
+        let answeredCount = 0;
+
+        function renderQuiz() {
+            document.getElementById('total-display').innerText = `/ ${quizData.length}`;
+            container.innerHTML = quizData.map((q, index) => {
+                return `
+                <div class="card bg-purple-100 rounded-xl p-6 mb-6 border border-purple-300 shadow-sm">
+                    <div class="flex justify-between items-center mb-4 border-b border-purple-200 pb-3">
+                        <span class="bg-purple-700 text-white text-xs font-bold px-3 py-1 rounded-full">Question ${index + 1}</span>
+                        ${q.options.length === 2 ? '<span class="bg-fuchsia-700 text-white text-xs font-bold px-2 py-1 rounded-md">True/False</span>' : ''}
+                    </div>
+                    <h3 class="text-purple-950 font-bold mb-6 text-lg leading-relaxed font-cairo" style="direction: ltr; text-align: left;">${q.question}</h3>
+                    <div class="grid gap-3 ${q.options.length === 2 ? 'grid-cols-2' : ''}">
+                        ${q.options.map((opt, i) => `<button onclick="checkAnswer(${index}, ${i})" class="option-btn option-btn-${index} w-full text-left px-5 py-4 rounded-xl border border-purple-300 hover:bg-purple-200 hover:border-purple-500 focus:outline-none flex items-center justify-between group bg-purple-50"><span class="font-medium text-purple-900 group-hover:text-purple-950 font-sans">${opt}</span></button>`).join('')}
+                    </div>
+                    <div id="feedback-${index}" class="hidden-content mt-6 rounded-xl p-5 border animate-fade-in text-left">
+                        <p class="text-sm leading-relaxed"><strong>Rationale:</strong> ${q.rationale}</p>
+                    </div>
+                </div>`;
+            }).join('');
+        }
+
+        window.checkAnswer = function(qIndex, optIndex) {
+            const q = quizData[qIndex];
+            const feedback = document.getElementById(`feedback-${qIndex}`);
+            const btns = document.querySelectorAll(`.option-btn-${qIndex}`);
+            if (!feedback.classList.contains('hidden-content')) return;
+            feedback.classList.remove('hidden-content');
+            btns.forEach((btn, i) => {
+                btn.disabled = true;
+                if (i === q.correct) {
+                    btn.classList.add('correct-answer');
+                    btn.innerHTML += '<i class="fas fa-check float-right"></i>';
+                } else if (i === optIndex) {
+                    btn.classList.add('wrong-answer');
+                    btn.innerHTML += '<i class="fas fa-times float-right"></i>';
+                } else {
+                    btn.classList.add('opacity-50');
+                }
+            });
+            if (optIndex === q.correct) {
+                score++;
+                feedback.classList.add('correct-answer');
+            } else {
+                feedback.classList.add('wrong-answer');
+            }
+            answeredCount++;
+            if (answeredCount === quizData.length) {
+                document.getElementById('result-summary').classList.remove('hidden-content');
+                document.getElementById('score-display').innerText = score;
+                document.getElementById('score-message').innerText = (score / quizData.length * 100) >= 50 ? "Good Job!" : "Keep Studying";
+                setTimeout(() => window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' }), 500);
+            }
+        };
+
+        renderQuiz();
+    </script>
+</body>
+</html>
