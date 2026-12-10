@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quiz</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&family=Noto+Sans:wght@400;600;700&display=swap');
+        body { font-family: 'Noto Sans', 'Cairo', sans-serif; background-color: #ddd6fe; }
+        .card { transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); }
+        .card:hover { transform: translateY(-4px); box-shadow: 0 12px 20px -5px rgba(109, 40, 217, 0.15); }
+        .correct-answer { background-color: #dcfce7 !important; border-color: #22c55e !important; color: #15803d !important; }
+        .wrong-answer { background-color: #fee2e2 !important; border-color: #ef4444 !important; color: #b91c1c !important; }
+        .hidden-content { display: none; }
+        .option-btn { transition: all 0.2s; }
+        .option-btn:disabled { cursor: default; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+        .animate-fade-in { animation: fadeIn 0.3s ease-out forwards; }
+    </style>
+</head>
+<body class="pb-12 bg-violet-200">
+    <div class="max-w-3xl mx-auto px-4 py-8">
+        <div class="bg-purple-100 rounded-2xl shadow-md p-8 mb-8 text-center border-t-4 border-purple-700 relative overflow-hidden">
+            <div class="absolute top-0 right-0 p-4 opacity-10"><i class="fas fa-user-md text-8xl text-purple-800"></i></div>
+
+            <h1 class="text-3xl font-bold text-purple-950 mb-2 font-cairo text-center" dir="auto">Seizure disorders</h1>
+
+            <div class="flex items-center justify-center gap-2 text-purple-900 font-semibold bg-purple-300/60 w-fit mx-auto px-4 py-1 rounded-full text-sm">
+                <i class="fas fa-check-circle"></i> "تم صنع هذا الامتحان بواسطة عبدالحليم رزق"
+            </div>
+        </div>
+        <div id="quiz-container"></div>
+        <div id="result-summary" class="hidden-content bg-purple-100 rounded-2xl shadow-lg p-8 text-center mt-8 border border-purple-300">
+            <h2 class="text-2xl font-bold text-purple-950">Exam Completed</h2>
+            <div class="mt-4 text-4xl font-bold text-purple-700 mb-2">
+                <span id="score-display">0</span> <span class="text-xl text-purple-500" id="total-display"></span>
+            </div>
+            <p id="score-message" class="text-purple-800 mb-6"></p>
+            <button onclick="location.reload()" class="bg-purple-700 text-white px-8 py-3 rounded-xl hover:bg-purple-800 transition shadow-lg hover:shadow-purple-300">
+                <i class="fas fa-redo mr-2"></i> Restart Exam
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // --- 1. QUESTIONS ARRAY (GENERATE EXACTLY 25 QUESTIONS HERE) ---
+        const rawQuizData = [
+    {
+        "id": 1,
+        "question": "What defines a seizure?",
+        "options": [
+            "A transient sudden excessive discharge from cerebral neurons",
+            "A permanent loss of function of the cerebral neurons",
+            "A gradual rise of pressure inside the cranial cavity",
+            "A recurrent failure of the metabolic activity of the brain"
+        ],
+        "correct": 0,
+        "rationale": "Seizures are episodes of abnormal motor, sensory, autonomic or psychic activity that result from transient, sudden excessive discharge from cerebral neurons."
+    },
+    {
+        "id": 2,
+        "question": "How many unprovoked seizures occurring more than 24 hours apart are required to define epilepsy?",
+        "options": [
+            "At least 2",
+            "At least 1",
+            "At least 3",
+            "At least 4"
+        ],
+        "correct": 0,
+        "rationale": "Epilepsy is characterized by recurrent seizures with no underlying or correctable cause, defined as at least 2 unprovoked seizures occurring more than 24 hours apart."
+    },
+    {
+        "id": 3,
+        "question": "Which term describes body muscles contracting and relaxing rapidly and repeatedly with uncontrolled shaking?",
+        "options": [
+            "A convulsion",
+            "An aura",
+            "A dysrhythmia",
+            "A postictal state"
+        ],
+        "correct": 0,
+        "rationale": "A convulsion is a condition in which body muscles contract and relax rapidly and repeatedly, producing uncontrolled shaking of the body."
+    },
+    {
+        "id": 4,
+        "question": "After which age do stroke and metastatic brain tumors become the main causes of seizures?",
+        "options": [
+            "50 years",
+            "20 years",
+            "30 years",
+            "70 years"
+        ],
+        "correct": 0,
+        "rationale": "After 50 years of age the main causes are stroke and metastatic brain tumors."
+    },
+    {
+        "id": 5,
+        "question": "In young adults between 20 and 30 years of age, which group of causes most often produces a seizure disorder?",
+        "options": [
+            "Structural lesions such as trauma and brain tumors",
+            "Metabolic disorders such as renal failure",
+            "Withdrawal of alcohol and recreational drugs",
+            "Allergic reactions to common foods"
+        ],
+        "correct": 0,
+        "rationale": "In young adults 20 to 30 years of age the seizure disorder usually occurs from structural lesions such as trauma, brain tumors or vascular disease."
+    },
+    {
+        "id": 6,
+        "question": "Which type of seizure rapidly engages bilaterally distributed networks from the beginning of the event?",
+        "options": [
+            "A generalized seizure",
+            "A focal seizure",
+            "An unknown seizure",
+            "An unclassified seizure"
+        ],
+        "correct": 0,
+        "rationale": "Generalized seizures occur in and rapidly engage bilaterally distributed networks from the beginning of the event."
+    },
+    {
+        "id": 7,
+        "question": "Where do focal seizures originate?",
+        "options": [
+            "Within one hemisphere of the brain",
+            "Within both hemispheres at the same moment",
+            "Within the cerebellum only",
+            "Within the brainstem only"
+        ],
+        "correct": 0,
+        "rationale": "Focal seizures are thought to originate within one hemisphere in the brain."
+    },
+    {
+        "id": 8,
+        "question": "Which change in astrocytes is one of the crucial factors that makes nearby neurons generate an epileptic discharge?",
+        "options": [
+            "Activation of astrocytes by hyperactive neurons",
+            "Loss of the astrocyte cell membrane",
+            "Increased production of cerebrospinal fluid by astrocytes",
+            "Migration of astrocytes into the ventricles"
+        ],
+        "correct": 0,
+        "rationale": "Activation of astrocytes by hyperactive neurons is one of the crucial factors that causes nearby neurons to generate an epileptic discharge."
+    },
+    {
+        "id": 9,
+        "question": "How long does the tonic phase of a generalized tonic-clonic seizure last?",
+        "options": [
+            "10 to 20 seconds",
+            "30 to 40 seconds",
+            "1 to 2 minutes",
+            "5 to 10 minutes"
+        ],
+        "correct": 0,
+        "rationale": "The tonic phase of intense rigidity of the entire body lasts 10 to 20 seconds and is followed by the clonic phase of another 30 to 40 seconds."
+    },
+    {
+        "id": 10,
+        "question": "Which sound may be produced by simultaneous contraction of the diaphragm and chest muscles during a generalized seizure?",
+        "options": [
+            "A characteristic epileptic cry",
+            "A high pitched wheeze",
+            "A gurgling sound",
+            "A whistling sound"
+        ],
+        "correct": 0,
+        "rationale": "The simultaneous contractions of the diaphragm and chest muscles may produce a characteristic epileptic cry."
+    },
+    {
+        "id": 11,
+        "question": "Which study is useful for identifying the epileptogenic zone for surgical removal?",
+        "options": [
+            "Single photon emission computed tomography",
+            "Continuous video electroencephalogram telemetry",
+            "Brain magnetic resonance imaging",
+            "Serologic antibody studies"
+        ],
+        "correct": 0,
+        "rationale": "Single photon emission computed tomography is useful for identifying the epileptogenic zone for surgical removal."
+    },
+    {
+        "id": 12,
+        "question": "How long must acute prolonged seizure activity last before it is called status epilepticus?",
+        "options": [
+            "Longer than 5 minutes",
+            "Longer than 30 seconds",
+            "Longer than 30 minutes",
+            "Longer than 2 hours"
+        ],
+        "correct": 0,
+        "rationale": "Status epilepticus is acute prolonged seizure activity lasting longer than 5 minutes, a series of generalized seizures without full recovery of consciousness between attacks."
+    },
+    {
+        "id": 13,
+        "question": "Which period free of seizures may indicate that reduction or elimination of antiseizure medication is possible?",
+        "options": [
+            "4 years",
+            "1 year",
+            "2 years",
+            "10 years"
+        ],
+        "correct": 0,
+        "rationale": "A seizure free period of 4 years may indicate that the reduction or elimination of medications is possible."
+    },
+    {
+        "id": 14,
+        "question": "Where is the generator of a vagus nerve stimulator implanted?",
+        "options": [
+            "Under the clavicle",
+            "Under the scalp",
+            "In the abdominal wall",
+            "In the axilla"
+        ],
+        "correct": 0,
+        "rationale": "The vagus nerve stimulator is an implanted generator under the clavicle, connected to the vagus nerve in the cervical area."
+    },
+    {
+        "id": 15,
+        "question": "Which position protects the airway of a patient during a seizure?",
+        "options": [
+            "On one side with the head flexed forward",
+            "On the back with the head extended",
+            "Sitting upright with the head tilted back",
+            "Prone with the face turned to one side"
+        ],
+        "correct": 0,
+        "rationale": "If possible the patient is placed on one side with the head flexed forward, and after the seizure the patient is kept on one side to prevent aspiration."
+    },
+    {
+        "id": 16,
+        "question": "Which action is correct while a patient is having a seizure in hospital?",
+        "options": [
+            "Easing the patient to the floor and lying on one side",
+            "Opening the clenched jaws to insert an airway",
+            "Restraining the limbs to prevent injury",
+            "Giving sips of water when the movements slow"
+        ],
+        "correct": 0,
+        "rationale": "The nurse eases the patient to the floor and turns the patient on one side, and makes no attempt to open clenched jaws or to restrain the patient."
+    },
+    {
+        "id": 17,
+        "question": "Which electrolyte abnormality is listed among the metabolic causes of seizures?",
+        "options": [
+            "Hypocalcemia",
+            "Hyperkalemia",
+            "Hypernatremia",
+            "Hypochloremia"
+        ],
+        "correct": 0,
+        "rationale": "Metabolic and toxic conditions listed as causes include renal failure, hyponatremia, hypocalcemia and hypoglycemia."
+    },
+    {
+        "id": 18,
+        "question": "Which drug is named as an epileptogenic drug that can precipitate a seizure?",
+        "options": [
+            "Isoniazid",
+            "Carbamazepine",
+            "Valproic acid",
+            "Phenobarbital"
+        ],
+        "correct": 0,
+        "rationale": "Epileptogenic drugs such as isoniazid and certain antihistamines are listed among the precipitating factors, whereas carbamazepine, valproic acid and phenobarbital are antiseizure medications."
+    },
+    {
+        "id": 19,
+        "question": "Which term describes epilepsy that occurs in relation to menstruation?",
+        "options": [
+            "Catamenial epilepsy",
+            "Nocturnal epilepsy",
+            "Reflex epilepsy",
+            "Absence epilepsy"
+        ],
+        "correct": 0,
+        "rationale": "Menstruation is a precipitating factor and the lecture names it as catamenial epilepsy, along with the hormonal changes of puberty, pregnancy and menopause."
+    },
+    {
+        "id": 20,
+        "question": "Why should a patient with epilepsy avoid overeating?",
+        "options": [
+            "Gastric fullness is known to trigger seizures in some patients",
+            "It prevents absorption of the antiseizure medication",
+            "It raises the blood level of the antiseizure medication",
+            "It causes dehydration with loss of electrolytes"
+        ],
+        "correct": 0,
+        "rationale": "Patients are taught to avoid missed meals and overeating, leading to gastric fullness, which is known to trigger seizures in some patients."
+    },
+    {
+        "id": 21,
+        "question": "Not all convulsions are caused by epileptic seizures.",
+        "options": [
+            "True",
+            "False"
+        ],
+        "correct": 0,
+        "rationale": "The lecture states that not all epileptic seizures lead to convulsions, and not all convulsions are caused by epileptic seizures."
+    },
+    {
+        "id": 22,
+        "question": "In the postictal state the patient is usually alert and fully oriented.",
+        "options": [
+            "True",
+            "False"
+        ],
+        "correct": 1,
+        "rationale": "In the postictal state the patient is often confused, hard to arouse and may sleep for hours."
+    },
+    {
+        "id": 23,
+        "question": "Status epilepticus is considered a medical emergency.",
+        "options": [
+            "True",
+            "False"
+        ],
+        "correct": 0,
+        "rationale": "Status epilepticus is considered a medical emergency."
+    },
+    {
+        "id": 24,
+        "question": "The patient should be restrained during a tonic-clonic seizure to prevent injury.",
+        "options": [
+            "True",
+            "False"
+        ],
+        "correct": 1,
+        "rationale": "No attempt should be made to restrain the patient during the seizure, and the person should not be moved unless in danger."
+    },
+    {
+        "id": 25,
+        "question": "Continuous clinical or electrical seizures lasting at least 30 minutes count as status epilepticus even without impairment of consciousness.",
+        "options": [
+            "True",
+            "False"
+        ],
+        "correct": 0,
+        "rationale": "The definition has been broadened to include continuous clinical or electrical seizures on the electroencephalogram lasting at least 30 minutes, even without impairment of consciousness."
+    }
+];
+
+        const quizData = rawQuizData.map(q => {
+            const opts = q.options.map((text, i) => ({ text, isCorrect: i === q.correct }));
+            for (let i = opts.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [opts[i], opts[j]] = [opts[j], opts[i]];
+            }
+            return { ...q, options: opts.map(o => o.text), correct: opts.findIndex(o => o.isCorrect) };
+        });
+
+        const container = document.getElementById('quiz-container');
+        let score = 0;
+        let answeredCount = 0;
+
+        function renderQuiz() {
+            document.getElementById('total-display').innerText = `/ ${quizData.length}`;
+            container.innerHTML = quizData.map((q, index) => {
+                return `
+                <div class="card bg-purple-100 rounded-xl p-6 mb-6 border border-purple-300 shadow-sm">
+                    <div class="flex justify-between items-center mb-4 border-b border-purple-200 pb-3">
+                        <span class="bg-purple-700 text-white text-xs font-bold px-3 py-1 rounded-full">Question ${index + 1}</span>
+                        ${q.options.length === 2 ? '<span class="bg-fuchsia-700 text-white text-xs font-bold px-2 py-1 rounded-md">True/False</span>' : ''}
+                    </div>
+                    <h3 class="text-purple-950 font-bold mb-6 text-lg leading-relaxed font-cairo" style="direction: ltr; text-align: left;">${q.question}</h3>
+                    <div class="grid gap-3 ${q.options.length === 2 ? 'grid-cols-2' : ''}">
+                        ${q.options.map((opt, i) => `<button onclick="checkAnswer(${index}, ${i})" class="option-btn option-btn-${index} w-full text-left px-5 py-4 rounded-xl border border-purple-300 hover:bg-purple-200 hover:border-purple-500 focus:outline-none flex items-center justify-between group bg-purple-50"><span class="font-medium text-purple-900 group-hover:text-purple-950 font-sans">${opt}</span></button>`).join('')}
+                    </div>
+                    <div id="feedback-${index}" class="hidden-content mt-6 rounded-xl p-5 border animate-fade-in text-left">
+                        <p class="text-sm leading-relaxed"><strong>Rationale:</strong> ${q.rationale}</p>
+                    </div>
+                </div>`;
+            }).join('');
+        }
+
+        window.checkAnswer = function(qIndex, optIndex) {
+            const q = quizData[qIndex];
+            const feedback = document.getElementById(`feedback-${qIndex}`);
+            const btns = document.querySelectorAll(`.option-btn-${qIndex}`);
+            if (!feedback.classList.contains('hidden-content')) return;
+            feedback.classList.remove('hidden-content');
+            btns.forEach((btn, i) => {
+                btn.disabled = true;
+                if (i === q.correct) {
+                    btn.classList.add('correct-answer');
+                    btn.innerHTML += '<i class="fas fa-check float-right"></i>';
+                } else if (i === optIndex) {
+                    btn.classList.add('wrong-answer');
+                    btn.innerHTML += '<i class="fas fa-times float-right"></i>';
+                } else {
+                    btn.classList.add('opacity-50');
+                }
+            });
+            if (optIndex === q.correct) {
+                score++;
+                feedback.classList.add('correct-answer');
+            } else {
+                feedback.classList.add('wrong-answer');
+            }
+            answeredCount++;
+            if (answeredCount === quizData.length) {
+                document.getElementById('result-summary').classList.remove('hidden-content');
+                document.getElementById('score-display').innerText = score;
+                document.getElementById('score-message').innerText = (score / quizData.length * 100) >= 50 ? "Good Job!" : "Keep Studying";
+                setTimeout(() => window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' }), 500);
+            }
+        };
+
+        renderQuiz();
+    </script>
+</body>
+</html>
