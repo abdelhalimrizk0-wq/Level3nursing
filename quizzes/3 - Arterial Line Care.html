@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quiz</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&family=Noto+Sans:wght@400;600;700&display=swap');
+        body { font-family: 'Noto Sans', 'Cairo', sans-serif; background-color: #ddd6fe; }
+        .card { transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); }
+        .card:hover { transform: translateY(-4px); box-shadow: 0 12px 20px -5px rgba(109, 40, 217, 0.15); }
+        .correct-answer { background-color: #dcfce7 !important; border-color: #22c55e !important; color: #15803d !important; }
+        .wrong-answer { background-color: #fee2e2 !important; border-color: #ef4444 !important; color: #b91c1c !important; }
+        .hidden-content { display: none; }
+        .option-btn { transition: all 0.2s; }
+        .option-btn:disabled { cursor: default; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+        .animate-fade-in { animation: fadeIn 0.3s ease-out forwards; }
+    </style>
+</head>
+<body class="pb-12 bg-violet-200">
+    <div class="max-w-3xl mx-auto px-4 py-8">
+        <div class="bg-purple-100 rounded-2xl shadow-md p-8 mb-8 text-center border-t-4 border-purple-700 relative overflow-hidden">
+            <div class="absolute top-0 right-0 p-4 opacity-10"><i class="fas fa-user-md text-8xl text-purple-800"></i></div>
+
+            <h1 class="text-3xl font-bold text-purple-950 mb-2 font-cairo text-center" dir="auto">Arterial Line Care</h1>
+
+            <div class="flex items-center justify-center gap-2 text-purple-900 font-semibold bg-purple-300/60 w-fit mx-auto px-4 py-1 rounded-full text-sm">
+                <i class="fas fa-check-circle"></i> "تم صنع هذا الامتحان بواسطة عبدالحليم رزق"
+            </div>
+        </div>
+        <div id="quiz-container"></div>
+        <div id="result-summary" class="hidden-content bg-purple-100 rounded-2xl shadow-lg p-8 text-center mt-8 border border-purple-300">
+            <h2 class="text-2xl font-bold text-purple-950">Exam Completed</h2>
+            <div class="mt-4 text-4xl font-bold text-purple-700 mb-2">
+                <span id="score-display">0</span> <span class="text-xl text-purple-500" id="total-display"></span>
+            </div>
+            <p id="score-message" class="text-purple-800 mb-6"></p>
+            <button onclick="location.reload()" class="bg-purple-700 text-white px-8 py-3 rounded-xl hover:bg-purple-800 transition shadow-lg hover:shadow-purple-300">
+                <i class="fas fa-redo mr-2"></i> Restart Exam
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // --- 1. QUESTIONS ARRAY (GENERATE EXACTLY 18 QUESTIONS HERE) ---
+        // 18 questions: 14 multiple choice with 4 options and 4 true/false with 2 options
+        const rawQuizData =             [
+            {
+                "id": 1,
+                "question": "Which component of the arterial line system converts the pressure signal into an electrical signal?",
+                "options": [
+                    "The transducer",
+                    "The oscilloscope",
+                    "The pressure bag",
+                    "The fast-flush device"
+                ],
+                "correct": 0,
+                "rationale": "The lecture states that the pressure waveform is transmitted through a fluid-filled high pressure tube to a transducer that converts the pressure signal into an electrical signal seen on the oscilloscope."
+            },
+            {
+                "id": 2,
+                "question": "Which arterial site is used for catheter placement in neonates?",
+                "options": [
+                    "Umbilical artery",
+                    "Radial artery",
+                    "Brachial artery",
+                    "Dorsalis pedis artery"
+                ],
+                "correct": 0,
+                "rationale": "The lecture lists the umbilical artery among the possible arterial line sites and identifies it as the neonatal site."
+            },
+            {
+                "id": 3,
+                "question": "A patient has a dialysis shunt in the left arm. What does this mean for arterial catheter placement?",
+                "options": [
+                    "An arterial catheter is contraindicated in that extremity",
+                    "An arterial catheter may be placed distal to the shunt",
+                    "An arterial catheter may be placed proximal to the shunt",
+                    "The shunt must be clamped during catheter insertion"
+                ],
+                "correct": 0,
+                "rationale": "The lecture states that the presence of a dialysis shunt is a contraindication for placing an arterial catheter in the same extremity."
+            },
+            {
+                "id": 4,
+                "question": "Why is the mean arterial pressure not calculated as the average of the systolic and diastolic pressures?",
+                "options": [
+                    "The pressure stays closer to diastole for a longer period of the cycle",
+                    "The pressure stays closer to systole for a longer period of the cycle",
+                    "The systolic pressure is read in the aorta and the diastolic in the artery",
+                    "The pulse pressure changes during every cardiac cycle"
+                ],
+                "correct": 0,
+                "rationale": "The lecture explains that during the cardiac cycle the pressure remains closer to diastole for a long period than to systole, so the mean arterial pressure is not the simple average of the two pressures."
+            },
+            {
+                "id": 5,
+                "question": "What is the normal value of the pulse pressure?",
+                "options": [
+                    "40 mmHg",
+                    "20 mmHg",
+                    "60 mmHg",
+                    "80 mmHg"
+                ],
+                "correct": 0,
+                "rationale": "The lecture defines the pulse pressure as the difference between the systolic and diastolic pressure and gives a normal value of 40 mmHg."
+            },
+            {
+                "id": 6,
+                "question": "Which condition causes an over-damped arterial waveform?",
+                "options": [
+                    "Arterial spasm",
+                    "Tachycardia",
+                    "Hyperthermia",
+                    "Hypertension"
+                ],
+                "correct": 0,
+                "rationale": "Arterial spasm is listed among the causes of over-damping, while tachycardia, hyperthermia and hypertension are listed as causes of under-damping."
+            },
+            {
+                "id": 7,
+                "question": "How does over-damping affect the arterial pressure readings?",
+                "options": [
+                    "It underestimates the systolic and overestimates the diastolic pressure",
+                    "It overestimates the systolic and underestimates the diastolic pressure",
+                    "It overestimates both the systolic and the diastolic pressure",
+                    "It underestimates both the systolic and the diastolic pressure"
+                ],
+                "correct": 0,
+                "rationale": "Over-damping underestimates the systolic pressure or overestimates the diastolic pressure, which narrows the pulse pressure."
+            },
+            {
+                "id": 8,
+                "question": "How often should the arterial line dressing generally be changed?",
+                "options": [
+                    "Every 24 hours",
+                    "Every 12 hours",
+                    "Every 48 hours",
+                    "Every 72 hours"
+                ],
+                "correct": 0,
+                "rationale": "The lecture states that the frequency of dressing change is determined by the type of dressing and unit policy, and generally it is every 24 hours."
+            },
+            {
+                "id": 9,
+                "question": "To what pressure must the pressure bag be inflated during the 12-hour check of the flush system?",
+                "options": [
+                    "300 mmHg",
+                    "100 mmHg",
+                    "200 mmHg",
+                    "400 mmHg"
+                ],
+                "correct": 0,
+                "rationale": "The 12-hour check requires the nurse to ensure that the pressure bag is inflated to 300 mmHg so that the pressure waveform stays accurate and the system functions properly."
+            },
+            {
+                "id": 10,
+                "question": "At what rate should the flush system deliver fluid to keep the catheter patent?",
+                "options": [
+                    "1 to 3 ml per hour",
+                    "3 to 6 ml per hour",
+                    "6 to 9 ml per hour",
+                    "10 to 12 ml per hour"
+                ],
+                "correct": 0,
+                "rationale": "The lecture states that the flush system must deliver 1 to 3 ml per hour, which maintains catheter patency and prevents fluid overload."
+            },
+            {
+                "id": 11,
+                "question": "Which test is performed before insertion of a radial arterial catheter?",
+                "options": [
+                    "Allen's test",
+                    "Adson's test",
+                    "Trendelenburg test",
+                    "Valsalva maneuver"
+                ],
+                "correct": 0,
+                "rationale": "The assessment section of the lecture states that Allen's test is performed prior to insertion of a radial catheter."
+            },
+            {
+                "id": 12,
+                "question": "Which catheter gauge range is used for an adult arterial line?",
+                "options": [
+                    "14 to 18 gauge",
+                    "20 to 22 gauge",
+                    "22 to 24 gauge",
+                    "24 to 26 gauge"
+                ],
+                "correct": 0,
+                "rationale": "The equipment list gives 14 to 18 gauge for adults, 22 gauge for a child and 24 gauge for a newborn."
+            },
+            {
+                "id": 13,
+                "question": "During aspiration of a dampened catheter, resistance is felt. What is the nurse's next action?",
+                "options": [
+                    "Stop the attempt and notify the physician",
+                    "Flush the catheter firmly to clear the clot",
+                    "Withdraw the catheter slightly and reaspirate",
+                    "Increase the pressure bag to 400 mmHg"
+                ],
+                "correct": 0,
+                "rationale": "The lecture instructs the nurse to aspirate gently and, if resistance is felt, to stop and notify the physician."
+            },
+            {
+                "id": 14,
+                "question": "How often should the nurse monitor the extremity distal to the arterial insertion site?",
+                "options": [
+                    "Every 2 hours",
+                    "Every 4 hours",
+                    "Every 6 hours",
+                    "Every 8 hours"
+                ],
+                "correct": 0,
+                "rationale": "Under post care the lecture states that the extremity distal to the insertion site is monitored every 2 hours."
+            },
+            {
+                "id": 15,
+                "question": "After aspirating a dampened arterial catheter, 3 cc of blood is removed and discarded.",
+                "options": [
+                    "True",
+                    "False"
+                ],
+                "correct": 0,
+                "rationale": "The lecture states that if blood is withdrawn, 3 cc of blood is removed, the stopcock is turned off to the syringe and the 3 cc sample is discarded."
+            },
+            {
+                "id": 16,
+                "question": "The arterial line flush system is checked every 4 hours.",
+                "options": [
+                    "True",
+                    "False"
+                ],
+                "correct": 1,
+                "rationale": "The lecture directs the nurse to check the arterial line flush system every 12 hours, not every 4 hours."
+            },
+            {
+                "id": 17,
+                "question": "A transparent dressing allows the nurse to see bleeding, drainage or erythema at the insertion site.",
+                "options": [
+                    "True",
+                    "False"
+                ],
+                "correct": 0,
+                "rationale": "The lecture gives this as the reason for applying a transparent dressing, because a clear dressing enables the nurse to view the insertion site."
+            },
+            {
+                "id": 18,
+                "question": "A sudden drop in the patient's blood pressure can make the arterial waveform look dampened.",
+                "options": [
+                    "True",
+                    "False"
+                ],
+                "correct": 0,
+                "rationale": "When the waveform is dampened the nurse first checks the patient, because a sudden hypotensive episode can look like a dampened waveform."
+            }
+        ];
+
+        const quizData = rawQuizData.map(q => {
+            const opts = q.options.map((text, i) => ({ text, isCorrect: i === q.correct }));
+            for (let i = opts.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [opts[i], opts[j]] = [opts[j], opts[i]];
+            }
+            return { ...q, options: opts.map(o => o.text), correct: opts.findIndex(o => o.isCorrect) };
+        });
+
+        const container = document.getElementById('quiz-container');
+        let score = 0;
+        let answeredCount = 0;
+
+        function renderQuiz() {
+            document.getElementById('total-display').innerText = `/ ${quizData.length}`;
+            container.innerHTML = quizData.map((q, index) => {
+                return `
+                <div class="card bg-purple-100 rounded-xl p-6 mb-6 border border-purple-300 shadow-sm">
+                    <div class="flex justify-between items-center mb-4 border-b border-purple-200 pb-3">
+                        <span class="bg-purple-700 text-white text-xs font-bold px-3 py-1 rounded-full">Question ${index + 1}</span>
+                        ${q.options.length === 2 ? '<span class="bg-fuchsia-700 text-white text-xs font-bold px-2 py-1 rounded-md">True/False</span>' : ''}
+                    </div>
+                    <h3 class="text-purple-950 font-bold mb-6 text-lg leading-relaxed font-cairo" style="direction: ltr; text-align: left;">${q.question}</h3>
+                    <div class="grid gap-3 ${q.options.length === 2 ? 'grid-cols-2' : ''}">
+                        ${q.options.map((opt, i) => `<button onclick="checkAnswer(${index}, ${i})" class="option-btn option-btn-${index} w-full text-left px-5 py-4 rounded-xl border border-purple-300 hover:bg-purple-200 hover:border-purple-500 focus:outline-none flex items-center justify-between group bg-purple-50"><span class="font-medium text-purple-900 group-hover:text-purple-950 font-sans">${opt}</span></button>`).join('')}
+                    </div>
+                    <div id="feedback-${index}" class="hidden-content mt-6 rounded-xl p-5 border animate-fade-in text-left">
+                        <p class="text-sm leading-relaxed"><strong>Rationale:</strong> ${q.rationale}</p>
+                    </div>
+                </div>`;
+            }).join('');
+        }
+
+        window.checkAnswer = function(qIndex, optIndex) {
+            const q = quizData[qIndex];
+            const feedback = document.getElementById(`feedback-${qIndex}`);
+            const btns = document.querySelectorAll(`.option-btn-${qIndex}`);
+            if (!feedback.classList.contains('hidden-content')) return;
+            feedback.classList.remove('hidden-content');
+            btns.forEach((btn, i) => {
+                btn.disabled = true;
+                if (i === q.correct) {
+                    btn.classList.add('correct-answer');
+                    btn.innerHTML += '<i class="fas fa-check float-right"></i>';
+                } else if (i === optIndex) {
+                    btn.classList.add('wrong-answer');
+                    btn.innerHTML += '<i class="fas fa-times float-right"></i>';
+                } else {
+                    btn.classList.add('opacity-50');
+                }
+            });
+            if (optIndex === q.correct) {
+                score++;
+                feedback.classList.add('correct-answer');
+            } else {
+                feedback.classList.add('wrong-answer');
+            }
+            answeredCount++;
+            if (answeredCount === quizData.length) {
+                document.getElementById('result-summary').classList.remove('hidden-content');
+                document.getElementById('score-display').innerText = score;
+                document.getElementById('score-message').innerText = (score / quizData.length * 100) >= 50 ? "Good Job!" : "Keep Studying";
+                setTimeout(() => window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' }), 500);
+            }
+        };
+
+        renderQuiz();
+    </script>
+</body>
+</html>
