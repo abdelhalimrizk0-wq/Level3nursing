@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quiz</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&family=Noto+Sans:wght@400;600;700&display=swap');
+        body { font-family: 'Noto Sans', 'Cairo', sans-serif; background-color: #ddd6fe; }
+        .card { transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); }
+        .card:hover { transform: translateY(-4px); box-shadow: 0 12px 20px -5px rgba(109, 40, 217, 0.15); }
+        .correct-answer { background-color: #dcfce7 !important; border-color: #22c55e !important; color: #15803d !important; }
+        .wrong-answer { background-color: #fee2e2 !important; border-color: #ef4444 !important; color: #b91c1c !important; }
+        .hidden-content { display: none; }
+        .option-btn { transition: all 0.2s; }
+        .option-btn:disabled { cursor: default; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+        .animate-fade-in { animation: fadeIn 0.3s ease-out forwards; }
+    </style>
+</head>
+<body class="pb-12 bg-violet-200">
+    <div class="max-w-3xl mx-auto px-4 py-8">
+        <div class="bg-purple-100 rounded-2xl shadow-md p-8 mb-8 text-center border-t-4 border-purple-700 relative overflow-hidden">
+            <div class="absolute top-0 right-0 p-4 opacity-10"><i class="fas fa-user-md text-8xl text-purple-800"></i></div>
+
+            <h1 class="text-3xl font-bold text-purple-950 mb-2 font-cairo text-center" dir="auto">Total Parenteral Nutrition</h1>
+
+            <div class="flex items-center justify-center gap-2 text-purple-900 font-semibold bg-purple-300/60 w-fit mx-auto px-4 py-1 rounded-full text-sm">
+                <i class="fas fa-check-circle"></i> "تم صنع هذا الامتحان بواسطة عبدالحليم رزق"
+            </div>
+        </div>
+        <div id="quiz-container"></div>
+        <div id="result-summary" class="hidden-content bg-purple-100 rounded-2xl shadow-lg p-8 text-center mt-8 border border-purple-300">
+            <h2 class="text-2xl font-bold text-purple-950">Exam Completed</h2>
+            <div class="mt-4 text-4xl font-bold text-purple-700 mb-2">
+                <span id="score-display">0</span> <span class="text-xl text-purple-500" id="total-display"></span>
+            </div>
+            <p id="score-message" class="text-purple-800 mb-6"></p>
+            <button onclick="location.reload()" class="bg-purple-700 text-white px-8 py-3 rounded-xl hover:bg-purple-800 transition shadow-lg hover:shadow-purple-300">
+                <i class="fas fa-redo mr-2"></i> Restart Exam
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // --- 1. QUESTIONS ARRAY (GENERATE EXACTLY 18 QUESTIONS HERE) ---
+        // 18 questions: 14 multiple choice with 4 options and 4 true/false with 2 options
+        const rawQuizData =     [
+        {
+            "id": 1,
+            "question": "What is the target blood glucose range for an ICU patient receiving total parenteral nutrition?",
+            "options": [
+                "150 to 180 mg/dL",
+                "80 to 110 mg/dL",
+                "200 to 250 mg/dL",
+                "250 to 300 mg/dL"
+            ],
+            "correct": 0,
+            "rationale": "The lecture gives a target blood glucose range of 140 or 150 to 180 mg/dL for ICU patients."
+        },
+        {
+            "id": 2,
+            "question": "Which trace elements are not typically added to the total parenteral nutrition solution?",
+            "options": [
+                "Iron and iodine",
+                "Zinc and copper",
+                "Chromium and manganese",
+                "Copper and chromium"
+            ],
+            "correct": 0,
+            "rationale": "The trace elements component includes chromium, copper, manganese and zinc, and the lecture notes that iron and iodine are not typically added."
+        },
+        {
+            "id": 3,
+            "question": "Heparin is used to flush the central venous catheter after the catheter has been flushed with saline.",
+            "options": [
+                "True",
+                "False"
+            ],
+            "correct": 0,
+            "rationale": "At the end of the infusion the catheter is flushed with saline and then with heparin, and the lumens are heparinized every 24 hours to prevent blood clot formation."
+        },
+        {
+            "id": 4,
+            "question": "How much fluid does the water component of total parenteral nutrition provide each day?",
+            "options": [
+                "30 to 40 mL per kg",
+                "10 to 20 mL per kg",
+                "50 to 60 mL per kg",
+                "70 to 80 mL per kg"
+            ],
+            "correct": 0,
+            "rationale": "The components table lists water as about 30 to 40 mL per kg of fluid daily."
+        },
+        {
+            "id": 5,
+            "question": "Why is the infusion rate halved 1 to 2 hours before the end of cycled total parenteral nutrition?",
+            "options": [
+                "To prevent hypoglycemia",
+                "To prevent hypercapnia",
+                "To prevent fluid overload",
+                "To prevent refeeding syndrome"
+            ],
+            "correct": 0,
+            "rationale": "The rate is decreased to half 1 to 2 hours before the end of the infusion to prevent hypoglycemia due to the sudden stop of parenteral nutrition."
+        },
+        {
+            "id": 6,
+            "question": "What is done if total parenteral nutrition must be stopped unexpectedly?",
+            "options": [
+                "Give 10% dextrose in water at the same rate",
+                "Give 5% dextrose in water at half the rate",
+                "Give normal saline at the same rate",
+                "Give 10% dextrose in water at half the rate"
+            ],
+            "correct": 0,
+            "rationale": "The lecture states that if parenteral nutrition must be stopped unexpectedly, 10% dextrose in water is given as ordered at the same rate as the nutrition solution to prevent hypoglycemia."
+        },
+        {
+            "id": 7,
+            "question": "Sepsis is listed as an absolute contraindication to total parenteral nutrition.",
+            "options": [
+                "True",
+                "False"
+            ],
+            "correct": 1,
+            "rationale": "Sepsis appears under relative contraindications, while the absolute contraindications include hyperosmolality, severe hyperglycemia, severe electrolyte abnormalities, volume overload, inadequate IV access and inadequate attempts to feed enterally."
+        },
+        {
+            "id": 8,
+            "question": "Why is 5 mL of blood aspirated and discarded before the catheter is flushed?",
+            "options": [
+                "To prevent old solution crusts from entering the bloodstream",
+                "To confirm that the catheter tip lies in the vein",
+                "To reduce the risk of air embolus formation",
+                "To measure the central venous pressure reading"
+            ],
+            "correct": 0,
+            "rationale": "The rationale given is to prevent any crusts from old solution entering the blood stream and causing clot formation and infection."
+        },
+        {
+            "id": 9,
+            "question": "Which central venous device is used when total parenteral nutrition is expected to last longer than 4 weeks?",
+            "options": [
+                "A tunneled central venous catheter",
+                "A peripherally inserted central catheter",
+                "A subclavian central venous catheter",
+                "An internal jugular central venous catheter"
+            ],
+            "correct": 0,
+            "rationale": "Long term therapy beyond 4 weeks, or repeated infection, calls for tunneled catheters or an implanted infusion port, while short term therapy under 4 weeks uses a peripherally inserted, subclavian or internal jugular catheter."
+        },
+        {
+            "id": 10,
+            "question": "What concentration range of crystalline amino acids is used in total parenteral nutrition?",
+            "options": [
+                "5.5% to 15%",
+                "1% to 5%",
+                "20% to 30%",
+                "40% to 50%"
+            ],
+            "correct": 0,
+            "rationale": "The protein component is crystalline amino acids, essential and nonessential, at concentrations of 5.5% to 15%."
+        },
+        {
+            "id": 11,
+            "question": "How long before infusion is the bag of total parenteral nutrition removed from the refrigerator?",
+            "options": [
+                "1 to 2 hours",
+                "10 to 15 minutes",
+                "6 to 8 hours",
+                "24 hours"
+            ],
+            "correct": 0,
+            "rationale": "The prescribed bag is removed from the refrigerator 1 to 2 hours prior to infusion so that it reaches approximate room temperature."
+        },
+        {
+            "id": 12,
+            "question": "Multivitamins and trace elements may be added to the bag at any time during the 24 hours of infusion.",
+            "options": [
+                "True",
+                "False"
+            ],
+            "correct": 1,
+            "rationale": "The lecture states that some additives are not stable in the solution for more than 24 hours and must be added to the bag just before administering."
+        },
+        {
+            "id": 13,
+            "question": "Which of the following is an absolute contraindication to total parenteral nutrition?",
+            "options": [
+                "Volume overload",
+                "Sepsis",
+                "Minor vomiting",
+                "Short-term mechanical ventilation"
+            ],
+            "correct": 0,
+            "rationale": "Volume overload is one of the absolute contraindications, while sepsis, minor vomiting, gastrointestinal bleeding and short-term mechanical ventilation are relative contraindications."
+        },
+        {
+            "id": 14,
+            "question": "Which electrolyte disturbance of refeeding syndrome is described as possibly lethal?",
+            "options": [
+                "Hypophosphatemia",
+                "Hyperkalemia",
+                "Hypernatremia",
+                "Hypercalcemia"
+            ],
+            "correct": 0,
+            "rationale": "The lecture lists fluid shifts or overload due to hypophosphatemia, which may be lethal, together with hypokalemia and hypomagnesemia."
+        },
+        {
+            "id": 15,
+            "question": "Hypercapnia during total parenteral nutrition results from which process?",
+            "options": [
+                "Oxidation of glucose to carbon dioxide",
+                "Retention of carbon dioxide in the lungs",
+                "Breakdown of excess protein in the liver",
+                "Rapid infusion of lipid emulsion"
+            ],
+            "correct": 0,
+            "rationale": "The lecture states that hypercapnia results from oxidation of glucose to carbon dioxide."
+        },
+        {
+            "id": 16,
+            "question": "How long is the exit port of the bag left to dry after it is cleaned with chlorhexidine?",
+            "options": [
+                "30 seconds",
+                "5 seconds",
+                "2 minutes",
+                "5 minutes"
+            ],
+            "correct": 0,
+            "rationale": "The exit port is cleaned with chlorhexidine 2% in isopropyl wipes and left to dry for 30 seconds to prevent bloodstream infection."
+        },
+        {
+            "id": 17,
+            "question": "Total parenteral nutrition solution must be homogeneous before it is administered.",
+            "options": [
+                "True",
+                "False"
+            ],
+            "correct": 0,
+            "rationale": "The lecture advises monitoring the solution for a faint cream layer and separation of oil and water, because the solution must be homogeneous and destabilization may lead to emboli."
+        },
+        {
+            "id": 18,
+            "question": "How is refeeding syndrome managed when total parenteral nutrition is started?",
+            "options": [
+                "Start at 25% of estimated daily needs with thiamine",
+                "Start at 25% of estimated daily needs with insulin",
+                "Start at full estimated daily needs with thiamine",
+                "Start at full estimated daily needs with insulin"
+            ],
+            "correct": 0,
+            "rationale": "Management is to start parenteral nutrition at 25% of estimated daily needs and slowly increase to goal, with supplemental thiamine for the first 3 days."
+        }
+    ];
+
+        const quizData = rawQuizData.map(q => {
+            const opts = q.options.map((text, i) => ({ text, isCorrect: i === q.correct }));
+            for (let i = opts.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [opts[i], opts[j]] = [opts[j], opts[i]];
+            }
+            return { ...q, options: opts.map(o => o.text), correct: opts.findIndex(o => o.isCorrect) };
+        });
+
+        const container = document.getElementById('quiz-container');
+        let score = 0;
+        let answeredCount = 0;
+
+        function renderQuiz() {
+            document.getElementById('total-display').innerText = `/ ${quizData.length}`;
+            container.innerHTML = quizData.map((q, index) => {
+                return `
+                <div class="card bg-purple-100 rounded-xl p-6 mb-6 border border-purple-300 shadow-sm">
+                    <div class="flex justify-between items-center mb-4 border-b border-purple-200 pb-3">
+                        <span class="bg-purple-700 text-white text-xs font-bold px-3 py-1 rounded-full">Question ${index + 1}</span>
+                        ${q.options.length === 2 ? '<span class="bg-fuchsia-700 text-white text-xs font-bold px-2 py-1 rounded-md">True/False</span>' : ''}
+                    </div>
+                    <h3 class="text-purple-950 font-bold mb-6 text-lg leading-relaxed font-cairo" style="direction: ltr; text-align: left;">${q.question}</h3>
+                    <div class="grid gap-3 ${q.options.length === 2 ? 'grid-cols-2' : ''}">
+                        ${q.options.map((opt, i) => `<button onclick="checkAnswer(${index}, ${i})" class="option-btn option-btn-${index} w-full text-left px-5 py-4 rounded-xl border border-purple-300 hover:bg-purple-200 hover:border-purple-500 focus:outline-none flex items-center justify-between group bg-purple-50"><span class="font-medium text-purple-900 group-hover:text-purple-950 font-sans">${opt}</span></button>`).join('')}
+                    </div>
+                    <div id="feedback-${index}" class="hidden-content mt-6 rounded-xl p-5 border animate-fade-in text-left">
+                        <p class="text-sm leading-relaxed"><strong>Rationale:</strong> ${q.rationale}</p>
+                    </div>
+                </div>`;
+            }).join('');
+        }
+
+        window.checkAnswer = function(qIndex, optIndex) {
+            const q = quizData[qIndex];
+            const feedback = document.getElementById(`feedback-${qIndex}`);
+            const btns = document.querySelectorAll(`.option-btn-${qIndex}`);
+            if (!feedback.classList.contains('hidden-content')) return;
+            feedback.classList.remove('hidden-content');
+            btns.forEach((btn, i) => {
+                btn.disabled = true;
+                if (i === q.correct) {
+                    btn.classList.add('correct-answer');
+                    btn.innerHTML += '<i class="fas fa-check float-right"></i>';
+                } else if (i === optIndex) {
+                    btn.classList.add('wrong-answer');
+                    btn.innerHTML += '<i class="fas fa-times float-right"></i>';
+                } else {
+                    btn.classList.add('opacity-50');
+                }
+            });
+            if (optIndex === q.correct) {
+                score++;
+                feedback.classList.add('correct-answer');
+            } else {
+                feedback.classList.add('wrong-answer');
+            }
+            answeredCount++;
+            if (answeredCount === quizData.length) {
+                document.getElementById('result-summary').classList.remove('hidden-content');
+                document.getElementById('score-display').innerText = score;
+                document.getElementById('score-message').innerText = (score / quizData.length * 100) >= 50 ? "Good Job!" : "Keep Studying";
+                setTimeout(() => window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' }), 500);
+            }
+        };
+
+        renderQuiz();
+    </script>
+</body>
+</html>
