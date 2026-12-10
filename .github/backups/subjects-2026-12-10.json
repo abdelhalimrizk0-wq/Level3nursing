@@ -167,7 +167,8 @@
  "file": "quizzes/11 - Reproductive Health and Sustainable Development Goals.html",
  "questions": 0
  }
- ]
+ ] ,
+ "book": {"file": "books/reproductive-health-mwzq1a3rh3.pdf", "size": 2116790}
  },
  {
  "id": "obgyn-medicine",
@@ -242,7 +243,8 @@
  "file": "quizzes/13 - Sterility and Infertility.html",
  "questions": 0
  }
- ]
+ ] ,
+ "book": {"file": "books/obgyn-medicine-mwzq1a1ob1.pdf", "size": 5704492}
  },
  {
  "id": "critical-care-2-theory",
@@ -312,7 +314,8 @@
  "file": "quizzes/موقع حفظ مقالي عنايه.html",
  "questions": 0
  }
- ]
+ ] ,
+ "book": {"file": "books/critical-care-2-theory-mwzq1a4cc4.pdf", "size": 5895673}
  },
  {
  "id": "obgyn-practical",
@@ -436,7 +439,8 @@
  "file": "quizzes/8 - Health Promotion During Menopause.html",
  "questions": 0
  }
- ]
+ ] ,
+ "book": {"file": "books/health-promotion-obgyn-mwzq1a2hp2.pdf", "size": 1193994}
  },
  {
  "id": "pediatric-theory",
