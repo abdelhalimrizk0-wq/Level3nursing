@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quiz</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&family=Noto+Sans:wght@400;600;700&display=swap');
+        body { font-family: 'Noto Sans', 'Cairo', sans-serif; background-color: #ddd6fe; }
+        .card { transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); }
+        .card:hover { transform: translateY(-4px); box-shadow: 0 12px 20px -5px rgba(109, 40, 217, 0.15); }
+        .correct-answer { background-color: #dcfce7 !important; border-color: #22c55e !important; color: #15803d !important; }
+        .wrong-answer { background-color: #fee2e2 !important; border-color: #ef4444 !important; color: #b91c1c !important; }
+        .hidden-content { display: none; }
+        .option-btn { transition: all 0.2s; }
+        .option-btn:disabled { cursor: default; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+        .animate-fade-in { animation: fadeIn 0.3s ease-out forwards; }
+    </style>
+</head>
+<body class="pb-12 bg-violet-200">
+    <div class="max-w-3xl mx-auto px-4 py-8">
+        <div class="bg-purple-100 rounded-2xl shadow-md p-8 mb-8 text-center border-t-4 border-purple-700 relative overflow-hidden">
+            <div class="absolute top-0 right-0 p-4 opacity-10"><i class="fas fa-user-md text-8xl text-purple-800"></i></div>
+
+            <h1 class="text-3xl font-bold text-purple-950 mb-2 font-cairo text-center" dir="auto">Pain</h1>
+
+            <div class="flex items-center justify-center gap-2 text-purple-900 font-semibold bg-purple-300/60 w-fit mx-auto px-4 py-1 rounded-full text-sm">
+                <i class="fas fa-check-circle"></i> "تم صنع هذا الامتحان بواسطة عبدالحليم رزق"
+            </div>
+        </div>
+        <div id="quiz-container"></div>
+        <div id="result-summary" class="hidden-content bg-purple-100 rounded-2xl shadow-lg p-8 text-center mt-8 border border-purple-300">
+            <h2 class="text-2xl font-bold text-purple-950">Exam Completed</h2>
+            <div class="mt-4 text-4xl font-bold text-purple-700 mb-2">
+                <span id="score-display">0</span> <span class="text-xl text-purple-500" id="total-display"></span>
+            </div>
+            <p id="score-message" class="text-purple-800 mb-6"></p>
+            <button onclick="location.reload()" class="bg-purple-700 text-white px-8 py-3 rounded-xl hover:bg-purple-800 transition shadow-lg hover:shadow-purple-300">
+                <i class="fas fa-redo mr-2"></i> Restart Exam
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // --- 1. QUESTIONS ARRAY (GENERATE EXACTLY 25 QUESTIONS HERE) ---
+        // 25 questions: 20 multiple choice with 4 options and 5 true/false with 2 options
+        const rawQuizData =     [
+        {
+            "id": 1,
+            "question": "Pain is commonly referred to as which of the following?",
+            "options": [
+                "The fifth vital sign",
+                "The fourth vital sign",
+                "The sixth vital sign",
+                "The third vital sign"
+            ],
+            "correct": 0,
+            "rationale": "The lecture states that pain is commonly referred to as the fifth vital sign."
+        },
+        {
+            "id": 2,
+            "question": "Which statement defines pain tolerance?",
+            "options": [
+                "The maximum level of pain that a person can tolerate",
+                "The amount of stimulus at which pain begins to be felt",
+                "The level of pain at which a person first seeks help",
+                "The duration of pain that a person can endure without relief"
+            ],
+            "correct": 0,
+            "rationale": "Pain tolerance is the maximum level of pain that a person can tolerate, while the pain threshold is the amount of stimulus at which pain begins to be felt."
+        },
+        {
+            "id": 3,
+            "question": "Which source is the most reliable indicator of a patient's pain?",
+            "options": [
+                "The patient's own report of the pain",
+                "The patient's facial expression and posture",
+                "The patient's pulse rate and blood pressure",
+                "The nurse's observation of guarding behavior"
+            ],
+            "correct": 0,
+            "rationale": "Pain is whatever the experiencing person says it is and exists whenever he says it does, so the patient's report is the most reliable indicator."
+        },
+        {
+            "id": 4,
+            "question": "Nociceptors are present in all body tissues including the central nervous system.",
+            "options": [
+                "True",
+                "False"
+            ],
+            "correct": 1,
+            "rationale": "Nociceptors are found in all tissues except the central nervous system."
+        },
+        {
+            "id": 5,
+            "question": "Which type of pain is pathologic and results from abnormal processing of sensory input by the nervous system?",
+            "options": [
+                "Neuropathic pain",
+                "Visceral nociceptive pain",
+                "Somatic nociceptive pain",
+                "Referred nociceptive pain"
+            ],
+            "correct": 0,
+            "rationale": "Neuropathic pain is pathologic and results from abnormal processing of sensory input after damage to the peripheral or central nervous system."
+        },
+        {
+            "id": 6,
+            "question": "A patient describes the pain as burning, numb and like pins and needles. Which type of pain does this suggest?",
+            "options": [
+                "Neuropathic pain",
+                "Somatic nociceptive pain",
+                "Visceral nociceptive pain",
+                "Referred nociceptive pain"
+            ],
+            "correct": 0,
+            "rationale": "Neuropathic pain is commonly described as burning, numbness or pins and needles, while nociceptive pain is throbbing, aching or localized."
+        },
+        {
+            "id": 7,
+            "question": "In which order do the four physiologic processes of nociception occur?",
+            "options": [
+                "Transduction, transmission, perception, modulation",
+                "Transmission, transduction, modulation, perception",
+                "Perception, modulation, transduction, transmission",
+                "Modulation, perception, transmission, transduction"
+            ],
+            "correct": 0,
+            "rationale": "The lecture lists the four processes of nociception as transduction, transmission, perception and modulation, in that order."
+        },
+        {
+            "id": 8,
+            "question": "How long must pain last to be classified as chronic during the assessment of pain?",
+            "options": [
+                "More than 3 months",
+                "More than 6 months",
+                "More than 3 weeks",
+                "More than 1 year"
+            ],
+            "correct": 0,
+            "rationale": "The lecture defines chronic pain as pain that lasts for more than 3 months, while acute pain starts directly after injury."
+        },
+        {
+            "id": 9,
+            "question": "In gate control theory, non-painful input can close the gate to the central nervous system and suppress the pain sensation.",
+            "options": [
+                "True",
+                "False"
+            ],
+            "correct": 0,
+            "rationale": "The lecture explains that non-noxious input can close the gate to the central nervous system, preventing painful input from reaching the brain."
+        },
+        {
+            "id": 10,
+            "question": "Which chemical mediators are released from damaged cells to activate nociceptors during transduction?",
+            "options": [
+                "Prostaglandins, bradykinin, serotonin, substance P and histamine",
+                "Endorphins, enkephalins, serotonin, dynorphin and opioids",
+                "Adrenaline, cortisol, glucose, insulin and glucagon",
+                "Acetylcholine, dopamine, glutamate, aspartate and glycine"
+            ],
+            "correct": 0,
+            "rationale": "During transduction, damaged cells release prostaglandins, bradykinin, serotonin, substance P and histamine, which activate the nociceptors."
+        },
+        {
+            "id": 11,
+            "question": "Which of the following is a mechanical stimulus that excites nociceptors?",
+            "options": [
+                "Distension of the lumen of a blocked duct",
+                "Extreme cold applied to the skin surface",
+                "Accumulation of lactic acid in ischemic tissue",
+                "Release of bradykinin from damaged cells"
+            ],
+            "correct": 0,
+            "rationale": "Blockage of a body duct distends the lumen of the duct and stimulates the pain receptors, which the lecture classifies as a mechanical stimulus."
+        },
+        {
+            "id": 12,
+            "question": "Through which structure do pain impulses ascend from the dorsal horn to the thalamus and midbrain?",
+            "options": [
+                "The spinothalamic tract",
+                "The corticospinal tract",
+                "The spinocerebellar tract",
+                "The posterior column tract"
+            ],
+            "correct": 0,
+            "rationale": "Pain impulses pass via the cleft to the dorsal horn of the spinal cord, then ascend the spinothalamic tract to the thalamus and midbrain."
+        },
+        {
+            "id": 13,
+            "question": "Which set of responses is typical of sympathetic stimulation during mild or moderate pain?",
+            "options": [
+                "Increased heart rate, dilated pupils and increased blood glucose",
+                "Decreased heart rate, constricted pupils and decreased blood glucose",
+                "Increased heart rate, constricted pupils and decreased blood glucose",
+                "Decreased heart rate, dilated pupils and increased blood glucose"
+            ],
+            "correct": 0,
+            "rationale": "Sympathetic stimulation raises the heart rate and the blood glucose level, dilates the pupils and bronchial tubes, and causes peripheral vasoconstriction."
+        },
+        {
+            "id": 14,
+            "question": "A behavioral observation tool can be used to assess pain in very young children and in adults who cannot communicate.",
+            "options": [
+                "True",
+                "False"
+            ],
+            "correct": 0,
+            "rationale": "The behavioral observation tool is used for people who may not be able to score their pain, such as very young children and adults who are unable to communicate."
+        },
+        {
+            "id": 15,
+            "question": "Nausea and vomiting during severe pain result from vagal impulses reaching which structure?",
+            "options": [
+                "The chemoreceptor trigger zone in the brain",
+                "The vomiting center in the spinal cord",
+                "The chemoreceptors of the carotid body",
+                "The thermoregulatory center of the hypothalamus"
+            ],
+            "correct": 0,
+            "rationale": "During parasympathetic stimulation the vagus nerve sends impulses to the chemoreceptor trigger zone in the brain, which causes nausea and vomiting."
+        },
+        {
+            "id": 16,
+            "question": "Which substances are released from the midbrain during modulation to inhibit pain transmission?",
+            "options": [
+                "Endorphins, enkephalins, serotonin and dynorphin",
+                "Prostaglandins, bradykinin, histamine and substance P",
+                "Adrenaline, noradrenaline, cortisol and aldosterone",
+                "Acetylcholine, dopamine, glutamate and aspartate"
+            ],
+            "correct": 0,
+            "rationale": "Activation of the midbrain releases endorphins, enkephalins, serotonin and dynorphin, which stimulate the release of endogenous opioids that inhibit transmission at the dorsal horn."
+        },
+        {
+            "id": 17,
+            "question": "Which areas does the thalamus send nociceptive messages to during perception?",
+            "options": [
+                "The somatosensory cortex, frontal and parietal lobes and limbic system",
+                "The cerebellum, medulla oblongata and pons",
+                "The hypothalamus, pituitary gland and basal ganglia",
+                "The hippocampus, brainstem and spinal cord"
+            ],
+            "correct": 0,
+            "rationale": "Fibers from the thalamus send the message to the somatosensory cortex, the frontal and parietal lobes and the limbic system, where pain is perceived and interpreted."
+        },
+        {
+            "id": 18,
+            "question": "Which analgesic group is used at step 2 of the WHO analgesic ladder?",
+            "options": [
+                "Weak opioids such as codeine and tramadol",
+                "Strong opioids such as morphine and fentanyl",
+                "Non-opioid drugs such as paracetamol and anti-inflammatory drugs",
+                "Adjuvant drugs such as anti-epileptic and antidepressant drugs"
+            ],
+            "correct": 0,
+            "rationale": "Step 2 of the WHO analgesic ladder is the weak opioid step, using drugs such as codeine and tramadol that work on opioid receptors."
+        },
+        {
+            "id": 19,
+            "question": "Regional anesthetic strategies such as epidural steroid injections and nerve blocks are used when other treatment modalities fail to relieve pain.",
+            "options": [
+                "True",
+                "False"
+            ],
+            "correct": 0,
+            "rationale": "The lecture states that regional anesthetic strategies including epidural steroid injections, nerve blocks and neurectomy are used when the other treatment modalities fail to relieve pain."
+        },
+        {
+            "id": 20,
+            "question": "Why does gastrointestinal motility decrease during sympathetic stimulation in pain?",
+            "options": [
+                "It frees energy for more immediate activity",
+                "It prevents vomiting during severe pain",
+                "It increases the absorption of nutrients",
+                "It reduces the acidity of gastric secretions"
+            ],
+            "correct": 0,
+            "rationale": "Decreased gastrointestinal motility frees energy for more immediate activity, according to the table of physiological responses to pain."
+        },
+        {
+            "id": 21,
+            "question": "Why is paracetamol combined with morphine after surgery?",
+            "options": [
+                "To improve the analgesic effect of the opioid",
+                "To reduce the risk of opioid-induced constipation",
+                "To shorten the duration of the surgical pain",
+                "To prevent infection at the surgical incision"
+            ],
+            "correct": 0,
+            "rationale": "Paracetamol can be combined with strong opioids such as morphine to improve the analgesic effect, especially after surgery."
+        },
+        {
+            "id": 22,
+            "question": "Which adjuvant drugs are useful in neuropathic pain because they inhibit the release of neurotransmitters?",
+            "options": [
+                "Anti-epileptic and antidepressant drugs",
+                "Antibiotic and corticosteroid drugs",
+                "Diuretic and antihypertensive drugs",
+                "Antiemetic and antacid drugs"
+            ],
+            "correct": 0,
+            "rationale": "Anti-epileptic and antidepressant drugs can be useful in neuropathic pain because they inhibit the release of neurotransmitters."
+        },
+        {
+            "id": 23,
+            "question": "Which method uses electrodes placed around peripheral nerves to block pain pathways?",
+            "options": [
+                "Transcutaneous electrical nerve stimulation",
+                "Thermotherapy using heated pads",
+                "Acupressure using finger pressure",
+                "Hydrotherapy using supervised exercise"
+            ],
+            "correct": 0,
+            "rationale": "Transcutaneous electrical nerve stimulation uses electrodes placed around peripheral nerves to transmit electrical impulses and block pain pathways."
+        },
+        {
+            "id": 24,
+            "question": "Analgesia given as needed is more effective when administered before pain becomes too intense.",
+            "options": [
+                "True",
+                "False"
+            ],
+            "correct": 0,
+            "rationale": "The lecture advises administering as-needed medications soon on seeking, before pain becomes too intense, because they are then more effective than when given at the high end of a pain scale."
+        },
+        {
+            "id": 25,
+            "question": "Which measures does the lecture recommend to prevent constipation in a patient receiving an opioid?",
+            "options": [
+                "Dietary fiber, 2 to 3 L of fluid daily, out-of-bed activity and a stool softener",
+                "Dietary fiber, 1 L of fluid daily, bed rest and a daily laxative",
+                "Low residue diet, 4 L of fluid daily, ambulation and a weekly enema",
+                "Dietary fiber, 2 to 3 L of fluid daily, bed rest and a daily enema"
+            ],
+            "correct": 0,
+            "rationale": "The lecture recommends adequate dietary fiber, a daily intake of 2 to 3 L of fluid, out-of-bed activities and a stool softener for patients receiving opioids."
+        }
+    ];
+
+        const quizData = rawQuizData.map(q => {
+            const opts = q.options.map((text, i) => ({ text, isCorrect: i === q.correct }));
+            for (let i = opts.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [opts[i], opts[j]] = [opts[j], opts[i]];
+            }
+            return { ...q, options: opts.map(o => o.text), correct: opts.findIndex(o => o.isCorrect) };
+        });
+
+        const container = document.getElementById('quiz-container');
+        let score = 0;
+        let answeredCount = 0;
+
+        function renderQuiz() {
+            document.getElementById('total-display').innerText = `/ ${quizData.length}`;
+            container.innerHTML = quizData.map((q, index) => {
+                return `
+                <div class="card bg-purple-100 rounded-xl p-6 mb-6 border border-purple-300 shadow-sm">
+                    <div class="flex justify-between items-center mb-4 border-b border-purple-200 pb-3">
+                        <span class="bg-purple-700 text-white text-xs font-bold px-3 py-1 rounded-full">Question ${index + 1}</span>
+                        ${q.options.length === 2 ? '<span class="bg-fuchsia-700 text-white text-xs font-bold px-2 py-1 rounded-md">True/False</span>' : ''}
+                    </div>
+                    <h3 class="text-purple-950 font-bold mb-6 text-lg leading-relaxed font-cairo" style="direction: ltr; text-align: left;">${q.question}</h3>
+                    <div class="grid gap-3 ${q.options.length === 2 ? 'grid-cols-2' : ''}">
+                        ${q.options.map((opt, i) => `<button onclick="checkAnswer(${index}, ${i})" class="option-btn option-btn-${index} w-full text-left px-5 py-4 rounded-xl border border-purple-300 hover:bg-purple-200 hover:border-purple-500 focus:outline-none flex items-center justify-between group bg-purple-50"><span class="font-medium text-purple-900 group-hover:text-purple-950 font-sans">${opt}</span></button>`).join('')}
+                    </div>
+                    <div id="feedback-${index}" class="hidden-content mt-6 rounded-xl p-5 border animate-fade-in text-left">
+                        <p class="text-sm leading-relaxed"><strong>Rationale:</strong> ${q.rationale}</p>
+                    </div>
+                </div>`;
+            }).join('');
+        }
+
+        window.checkAnswer = function(qIndex, optIndex) {
+            const q = quizData[qIndex];
+            const feedback = document.getElementById(`feedback-${qIndex}`);
+            const btns = document.querySelectorAll(`.option-btn-${qIndex}`);
+            if (!feedback.classList.contains('hidden-content')) return;
+            feedback.classList.remove('hidden-content');
+            btns.forEach((btn, i) => {
+                btn.disabled = true;
+                if (i === q.correct) {
+                    btn.classList.add('correct-answer');
+                    btn.innerHTML += '<i class="fas fa-check float-right"></i>';
+                } else if (i === optIndex) {
+                    btn.classList.add('wrong-answer');
+                    btn.innerHTML += '<i class="fas fa-times float-right"></i>';
+                } else {
+                    btn.classList.add('opacity-50');
+                }
+            });
+            if (optIndex === q.correct) {
+                score++;
+                feedback.classList.add('correct-answer');
+            } else {
+                feedback.classList.add('wrong-answer');
+            }
+            answeredCount++;
+            if (answeredCount === quizData.length) {
+                document.getElementById('result-summary').classList.remove('hidden-content');
+                document.getElementById('score-display').innerText = score;
+                document.getElementById('score-message').innerText = (score / quizData.length * 100) >= 50 ? "Good Job!" : "Keep Studying";
+                setTimeout(() => window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' }), 500);
+            }
+        };
+
+        renderQuiz();
+    </script>
+</body>
+</html>
