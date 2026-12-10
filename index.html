@@ -322,7 +322,7 @@ function viewSubj(id){
   var ex=(s.books||[]).filter(function(b){return b&&b.file}).map(function(b){
 var sz=b.size?' · '+(b.size/1048576).toFixed(1)+' MB':'';
 return '<a class="bookcard" href="'+esc(encodeURI(b.file))+'" target="_blank" rel="noopener"><span class="bi">📗</span><div class="bm"><b>'+esc(b.title||'نسخة إضافية (PDF)')+'</b><small>اضغط للفتح أو التحميل'+sz+'</small></div><span class="bo">فتح ←</span></a>'}).join('');
-$('bookc').innerHTML=bk?'<a class="bookcard" href="'+esc(encodeURI(bk))+'" target="_blank" rel="noopener"><span class="bi">📕</span><div class="bm"><b>كتاب المادة (PDF)</b><small>اضغط للفتح أو التحميل'+bsz+'</small></div><div class="adm"><button title="حذف الكتاب" onclick="delBook(event)">🗑️</button></div><span class="bo">فتح ←</span></a>':'<div class="bookcard soon"><span class="bi">📕</span><div class="bm"><b>كتاب المادة (PDF)</b><small>قريباً</small></div></div>'+ex;
+$('bookc').innerHTML=(bk?'<a class="bookcard" href="'+esc(encodeURI(bk))+'" target="_blank" rel="noopener"><span class="bi">📕</span><div class="bm"><b>كتاب المادة (PDF)</b><small>اضغط للفتح أو التحميل'+bsz+'</small></div><div class="adm"><button title="حذف الكتاب" onclick="delBook(event)">🗑️</button></div><span class="bo">فتح ←</span></a>':'<div class="bookcard soon"><span class="bi">📕</span><div class="bm"><b>كتاب المادة (PDF)</b><small>قريباً</small></div></div>')+ex;
   $('lects').innerHTML=L.length?L.map(function(q,i){
     var t=q.questions>0?'📝 '+q.questions+' سؤال':'⚡ اختبار إلكتروني';
     var href=q.data?'#/q/'+encodeURIComponent(id)+'/'+i:encodeURI(q.file||'#');
