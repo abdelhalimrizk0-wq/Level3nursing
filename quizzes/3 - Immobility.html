@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quiz</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&family=Noto+Sans:wght@400;600;700&display=swap');
+        body { font-family: 'Noto Sans', 'Cairo', sans-serif; background-color: #ddd6fe; }
+        .card { transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); }
+        .card:hover { transform: translateY(-4px); box-shadow: 0 12px 20px -5px rgba(109, 40, 217, 0.15); }
+        .correct-answer { background-color: #dcfce7 !important; border-color: #22c55e !important; color: #15803d !important; }
+        .wrong-answer { background-color: #fee2e2 !important; border-color: #ef4444 !important; color: #b91c1c !important; }
+        .hidden-content { display: none; }
+        .option-btn { transition: all 0.2s; }
+        .option-btn:disabled { cursor: default; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+        .animate-fade-in { animation: fadeIn 0.3s ease-out forwards; }
+    </style>
+</head>
+<body class="pb-12 bg-violet-200">
+    <div class="max-w-3xl mx-auto px-4 py-8">
+        <div class="bg-purple-100 rounded-2xl shadow-md p-8 mb-8 text-center border-t-4 border-purple-700 relative overflow-hidden">
+            <div class="absolute top-0 right-0 p-4 opacity-10"><i class="fas fa-user-md text-8xl text-purple-800"></i></div>
+
+            <h1 class="text-3xl font-bold text-purple-950 mb-2 font-cairo text-center" dir="auto">Immobility</h1>
+
+            <div class="flex items-center justify-center gap-2 text-purple-900 font-semibold bg-purple-300/60 w-fit mx-auto px-4 py-1 rounded-full text-sm">
+                <i class="fas fa-check-circle"></i> "تم صنع هذا الامتحان بواسطة عبدالحليم رزق"
+            </div>
+        </div>
+        <div id="quiz-container"></div>
+        <div id="result-summary" class="hidden-content bg-purple-100 rounded-2xl shadow-lg p-8 text-center mt-8 border border-purple-300">
+            <h2 class="text-2xl font-bold text-purple-950">Exam Completed</h2>
+            <div class="mt-4 text-4xl font-bold text-purple-700 mb-2">
+                <span id="score-display">0</span> <span class="text-xl text-purple-500" id="total-display"></span>
+            </div>
+            <p id="score-message" class="text-purple-800 mb-6"></p>
+            <button onclick="location.reload()" class="bg-purple-700 text-white px-8 py-3 rounded-xl hover:bg-purple-800 transition shadow-lg hover:shadow-purple-300">
+                <i class="fas fa-redo mr-2"></i> Restart Exam
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // --- 1. QUESTIONS ARRAY (GENERATE EXACTLY 30 QUESTIONS HERE) ---
+        const rawQuizData = [
+    {
+        "id": 1,
+        "question": "Which statement best describes immobility?",
+        "options": [
+            "A state in which the individual experiences limitation of purposeful physical movement",
+            "A state in which the individual experiences reduced oxygen supply to a tissue",
+            "A state in which the individual experiences increased muscle tone from nerve damage",
+            "A state in which the individual experiences excess fluid in the tissue spaces"
+        ],
+        "correct": 0,
+        "rationale": "Immobility is defined as a state in which the individual experiences or is at risk of experiencing limitation of independent, purposeful physical movement or of one of the lower extremities."
+    },
+    {
+        "id": 2,
+        "question": "The most obvious signs of prolonged immobility are usually manifested in the respiratory system first.",
+        "options": [
+            "True",
+            "False"
+        ],
+        "correct": 1,
+        "rationale": "The lecture states that the most obvious signs of prolonged immobility are often manifested in the musculoskeletal system first, sometimes within days."
+    },
+    {
+        "id": 3,
+        "question": "Which of the following is classified as an environmental cause of immobility?",
+        "options": [
+            "Inadequate aids for mobility",
+            "Cerebellar dysfunction",
+            "Frequent claudication",
+            "Severe chronic obstructive lung disease"
+        ],
+        "correct": 0,
+        "rationale": "Environmental causes of immobility listed in the lecture are forced immobility in hospital through a bed rest order and inadequate aids for mobility."
+    },
+    {
+        "id": 4,
+        "question": "What is a contracture?",
+        "options": [
+            "A permanent shortening of the muscle that limits joint mobility",
+            "A temporary stiffness of the joint that follows a period of rest",
+            "An excess deposit of calcium within the space of the joint",
+            "A loss of bone mass around a joint that has been immobilized"
+        ],
+        "correct": 0,
+        "rationale": "Contracture is defined as permanent shortening of the muscle that limits joint mobility, and it eventually involves the tendons, ligaments, and joint capsules."
+    },
+    {
+        "id": 5,
+        "question": "How often should the nurse reposition an immobile patient to relieve pressure over bony prominences?",
+        "options": [
+            "Every 1 to 2 hours",
+            "Every 4 to 6 hours",
+            "Every 8 hours",
+            "Every 12 hours"
+        ],
+        "correct": 0,
+        "rationale": "The nursing care for the integumentary system is to reposition the patient every 1 to 2 hours to relieve pressure over bony prominences."
+    },
+    {
+        "id": 6,
+        "question": "Which organism most commonly causes urinary tract infection in the immobile patient?",
+        "options": [
+            "Escherichia coli",
+            "Staphylococcus aureus",
+            "Pseudomonas aeruginosa",
+            "Candida albicans"
+        ],
+        "correct": 0,
+        "rationale": "The lecture states that the organism most commonly causing urinary tract infections is Escherichia coli."
+    },
+    {
+        "id": 7,
+        "question": "Which action by a patient best describes the Valsalva maneuver?",
+        "options": [
+            "Holding the breath and straining against a closed glottis",
+            "Breathing rapidly and deeply through an open mouth",
+            "Coughing forcefully after taking a deep inhalation",
+            "Exhaling slowly and steadily against pursed lips"
+        ],
+        "correct": 0,
+        "rationale": "The Valsalva maneuver means holding the breath and straining against a closed glottis, usually when attempting to move up in bed or sit on a bedpan."
+    },
+    {
+        "id": 8,
+        "question": "Which change in bone results from disuse osteoporosis in the immobile patient?",
+        "options": [
+            "Bone demineralization of calcium from the lack of weight bearing activity",
+            "Excess deposition of calcium in the joint capsules from weight bearing",
+            "Thickening of the periosteum from repeated contraction of the muscle",
+            "Increased bone density from overactivity of the sympathetic nervous system"
+        ],
+        "correct": 0,
+        "rationale": "Disuse osteoporosis means the bones become spongy and may deform and fracture easily due to bone demineralization of calcium from the lack of weight bearing activity."
+    },
+    {
+        "id": 9,
+        "question": "Which description matches immobility associated deconditioning?",
+        "options": [
+            "A complex process of physiological change after a period of inactivity or bed rest",
+            "A permanent shortening of the muscle that limits the mobility of a joint",
+            "An increase in muscle mass that follows a period of enforced bed rest",
+            "A localized collection of dead tissue and neutrophils within a body cavity"
+        ],
+        "correct": 0,
+        "rationale": "Deconditioning is described as a complex process of physiological change after a period of inactivity, bed rest, or a sedentary lifestyle, followed by loss of muscle mass and atrophy."
+    },
+    {
+        "id": 10,
+        "question": "Where does dependent edema most often develop in an immobile patient?",
+        "options": [
+            "The sacrum, heels, feet, and lower legs",
+            "The face, neck, shoulders, and upper arms",
+            "The hands, wrists, elbows, and forearms",
+            "The chest, abdomen, flanks, and groin"
+        ],
+        "correct": 0,
+        "rationale": "Dependent edema is common in parts of the body positioned below heart level and maintained in that position, such as the sacrum, heels, feet, and lower legs."
+    },
+    {
+        "id": 11,
+        "question": "The Valsalva maneuver can stimulate the vagus nerve and lead to bradycardia.",
+        "options": [
+            "True",
+            "False"
+        ],
+        "correct": 0,
+        "rationale": "The lecture states that the Valsalva maneuver can also stimulate the vagus nerve, leading to bradycardia."
+    },
+    {
+        "id": 12,
+        "question": "What does a negative nitrogen balance represent in the immobile patient?",
+        "options": [
+            "A depletion of protein stores needed for muscle building and wound healing",
+            "An excess of protein stores caused by the reduced energy requirement",
+            "A loss of phosphate from bone that is unrelated to protein metabolism",
+            "An increase in anabolic processes that exceeds the catabolic processes"
+        ],
+        "correct": 0,
+        "rationale": "The negative nitrogen balance represents a depletion of protein stores that are essential for building muscle tissue and for wound healing."
+    },
+    {
+        "id": 13,
+        "question": "Which statement explains why bed rest promotes atelectasis?",
+        "options": [
+            "Bed rest decreases surfactant production and mucus blocks a bronchiole",
+            "Bed rest increases surfactant production and overexpands the alveoli",
+            "Bed rest raises carbon dioxide levels and dilates the bronchioles",
+            "Bed rest increases the respiratory rate and dries the bronchial mucosa"
+        ],
+        "correct": 0,
+        "rationale": "Bed rest decreases the amount of surfactant produced, and pooled secretions block a bronchiole, so the combination causes atelectasis distal to the mucus blockage."
+    },
+    {
+        "id": 14,
+        "question": "Why do renal calculi form during immobility?",
+        "options": [
+            "Excess calcium in the urine makes it alkaline and calcium salts precipitate as crystals",
+            "Excess phosphate in the urine makes it acidic and uric acid precipitates as crystals",
+            "Stasis of urine raises the specific gravity and protein precipitates as crystals",
+            "Infection of the renal pelvis causes bacteria to clump together and form stones"
+        ],
+        "correct": 0,
+        "rationale": "With immobility and the resulting excessive amounts of calcium and phosphate in the urine, the urine becomes more alkaline and calcium salts precipitate out as crystals to form renal calculi."
+    },
+    {
+        "id": 15,
+        "question": "Why does repeated postponement of defecation lead to constipation in the immobile patient?",
+        "options": [
+            "It suppresses the urge to defecate and weakens the defecation reflex",
+            "It increases peristalsis and reduces the absorption of water from the stool",
+            "It strengthens the abdominal and perineal muscles used in defecation",
+            "It decreases the alkalinity of the stool and makes the stool harder"
+        ],
+        "correct": 0,
+        "rationale": "Repeated postponement of the urge for elimination eventually suppresses the urge and weakens the defecation reflex, contributing to constipation."
+    },
+    {
+        "id": 16,
+        "question": "Encouraging an intake of 2 to 3 L of fluid daily helps prevent dehydration and hypercoagulability in the immobile patient.",
+        "options": [
+            "True",
+            "False"
+        ],
+        "correct": 0,
+        "rationale": "The cardiovascular nursing care is to encourage intake of 2 to 3 L of fluid daily to prevent dehydration and hypercoagulability."
+    },
+    {
+        "id": 17,
+        "question": "Why does an immobile patient feel dizzy and faint when attempting to sit or stand?",
+        "options": [
+            "The vasoconstriction reflex becomes dormant and blood pools in the lower extremities",
+            "The heart rate falls suddenly and reduces the output of the left ventricle",
+            "The vagus nerve is stimulated and slows the return of blood to the heart",
+            "The blood volume falls because fluid shifts into the interstitial spaces"
+        ],
+        "correct": 0,
+        "rationale": "During prolonged immobility the sympathetic vasoconstriction reflex becomes dormant, so blood pools in the lower extremities, central blood pressure drops, and cerebral perfusion is compromised."
+    },
+    {
+        "id": 18,
+        "question": "A patient with urinary retention passes small amounts of urine involuntarily. What explains this finding?",
+        "options": [
+            "The bladder is distended and stretched, so dribbling occurs while stagnant urine remains",
+            "The bladder is empty and the detrusor muscle contracts without any warning",
+            "The urethra is obstructed and urine escapes around the obstruction under pressure",
+            "The renal pelvis fills with urine and overflows directly into the urinary bladder"
+        ],
+        "correct": 0,
+        "rationale": "In retention with overflow the bladder stretches excessively and some involuntary dribbling occurs, but it does not relieve the distension because most of the stagnant urine remains in the bladder."
+    },
+    {
+        "id": 19,
+        "question": "Which assessment finding does measuring calf circumferences help to detect?",
+        "options": [
+            "Peripheral edema and thrombophlebitis in the leg",
+            "Decreased muscle mass of the upper arm",
+            "Orthostatic hypotension after sitting up",
+            "Diminished breath sounds at the lung bases"
+        ],
+        "correct": 0,
+        "rationale": "Table 1 lists measuring calf muscle circumferences, and observing the calves for redness, tenderness, and swelling, to detect edema and thrombophlebitis."
+    },
+    {
+        "id": 20,
+        "question": "Why is the semi-Fowler position maintained for an immobile patient with impaired respiratory function?",
+        "options": [
+            "It allows the abdominal organs to drop by gravity and the diaphragm to contract",
+            "It allows the abdominal organs to rise and compress the base of the lungs",
+            "It reduces venous return and lowers the workload on the right ventricle",
+            "It prevents the patient from sliding down and causing a shearing injury"
+        ],
+        "correct": 0,
+        "rationale": "Semi-Fowler or high-Fowler position, if permitted, allows the abdominal organs to drop by gravity and promotes contraction of the diaphragm."
+    },
+    {
+        "id": 21,
+        "question": "In which situation does the physician usually order specific body positions for a client?",
+        "options": [
+            "After surgery, anesthesia, or trauma involving the nervous and musculoskeletal systems",
+            "After a routine bed bath or a change of bed linen on the nursing unit",
+            "After a normal vaginal delivery that was completed without complications",
+            "After the client asks the nurse for a more comfortable position in bed"
+        ],
+        "correct": 0,
+        "rationale": "The physician usually orders specific body positions only after surgery, anesthesia, or trauma involving the nervous and musculoskeletal systems, on admission for care, and after invasive diagnostic procedures."
+    },
+    {
+        "id": 22,
+        "question": "All immobile clients carry the same risk of developing the complications of immobility.",
+        "options": [
+            "True",
+            "False"
+        ],
+        "correct": 1,
+        "rationale": "The lecture names the clients at risk of the complications of immobility: those who are poorly nourished, have decreased sensitivity to pain, temperature, or pressure, have existing cardiovascular, pulmonary, or neuromuscular problems, or have an altered level of consciousness."
+    },
+    {
+        "id": 23,
+        "question": "Which set of factors makes up Virchow's triad?",
+        "options": [
+            "Impaired venous return, hypercoagulability of the blood, and injury to the endothelial wall",
+            "Increased venous return, hypocoagulability of the blood, and injury to the endothelial wall",
+            "Impaired arterial flow, hypercoagulability of the blood, and destruction of the platelets",
+            "Venous vasodilatation, dilution of the blood, and injury to the smooth muscle layer"
+        ],
+        "correct": 0,
+        "rationale": "Virchow's triad consists of impaired venous return to the heart, hypercoagulability of the blood, and injury to the endothelial wall of a vessel."
+    },
+    {
+        "id": 24,
+        "question": "Why should the nurse avoid massaging the legs of a patient at risk for thrombophlebitis?",
+        "options": [
+            "Massage can dislodge a thrombus and cause it to become a pulmonary embolus",
+            "Massage can rupture the varicose veins and cause severe external bleeding",
+            "Massage can increase venous return and overload the right side of the heart",
+            "Massage can damage the venous valves and produce permanent incompetence"
+        ],
+        "correct": 0,
+        "rationale": "The nurse should avoid massaging the legs because doing so can cause a thrombus to become a pulmonary embolus."
+    },
+    {
+        "id": 25,
+        "question": "Anorexia during immobility results from the decreased metabolic rate and the increased catabolism.",
+        "options": [
+            "True",
+            "False"
+        ],
+        "correct": 0,
+        "rationale": "Anorexia occurs as a result of the decreased metabolic rate, the reduced energy requirements of the inactive person, and the increased catabolism that accompany immobility."
+    },
+    {
+        "id": 26,
+        "question": "Why does the immobilized patient develop tachycardia with even minimal exertion?",
+        "options": [
+            "Sympathetic activity raises the heart rate and the shortened diastole reduces coronary blood flow",
+            "Parasympathetic activity raises the heart rate and increases the coronary blood flow",
+            "The stroke volume rises to compensate for a fall in the systemic vascular resistance",
+            "The heart rate rises to compensate for an increase in the circulating blood volume"
+        ],
+        "correct": 0,
+        "rationale": "Decreased mobility creates an imbalance in the autonomic nervous system resulting in sympathetic activity that increases heart rate, and a rapid heart rate reduces diastolic pressure, coronary blood flow, and cardiac reserve."
+    },
+    {
+        "id": 27,
+        "question": "What is the direct cause of calcium loss from bone during immobility?",
+        "options": [
+            "The absence of weight bearing and stress on the musculoskeletal structures",
+            "The increase in parathyroid hormone secretion caused by a low serum calcium",
+            "The decrease in dietary calcium intake during the period of enforced bed rest",
+            "The increase in renal excretion of calcium caused by a high protein intake"
+        ],
+        "correct": 0,
+        "rationale": "The absence of weight bearing and of stress on the musculoskeletal structures is the direct cause of calcium loss from bones, and weight bearing and stress are also required for calcium to be replaced in bone."
+    },
+    {
+        "id": 28,
+        "question": "What causes stiffness and pain in the joints of an immobile patient?",
+        "options": [
+            "The collagen tissue at the joint becomes ankylosed and excess calcium deposits in the joint",
+            "The synovial fluid thickens and the articular cartilage is replaced by fibrous tissue",
+            "The tendons shorten and pull the joint into a position of full extension",
+            "The bone marrow expands and compresses the joint capsule from within the bone"
+        ],
+        "correct": 0,
+        "rationale": "Without movement the collagen connective tissues at the joint become ankylosed, and as the bones demineralize excess calcium may deposit in the joints, contributing to stiffness and pain."
+    },
+    {
+        "id": 29,
+        "question": "Lowered self-esteem in the immobile patient is caused by an increase in the production of endorphins.",
+        "options": [
+            "True",
+            "False"
+        ],
+        "correct": 1,
+        "rationale": "Lowered self-esteem results from a decline, not an increase, in the production of mood elevating substances such as endorphins due to lack of physical activity, together with the inability to carry out the usual roles."
+    },
+    {
+        "id": 30,
+        "question": "Which action helps to avoid shearing when moving an immobile patient?",
+        "options": [
+            "Using a pull sheet or transfer board and placing the patient in low-Fowler position",
+            "Using a draw sheet alone and placing the patient in high-Fowler position",
+            "Lifting the patient by the shoulders and raising the head of the bed fully",
+            "Applying a moisture barrier and turning the patient every 4 hours only"
+        ],
+        "correct": 0,
+        "rationale": "To avoid shearing the nurse uses a pull sheet or transfer board and places the patient in the low-Fowler position."
+    }
+];
+
+        const quizData = rawQuizData.map(q => {
+            const opts = q.options.map((text, i) => ({ text, isCorrect: i === q.correct }));
+            for (let i = opts.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [opts[i], opts[j]] = [opts[j], opts[i]];
+            }
+            return { ...q, options: opts.map(o => o.text), correct: opts.findIndex(o => o.isCorrect) };
+        });
+
+        const container = document.getElementById('quiz-container');
+        let score = 0;
+        let answeredCount = 0;
+
+        function renderQuiz() {
+            document.getElementById('total-display').innerText = `/ ${quizData.length}`;
+            container.innerHTML = quizData.map((q, index) => {
+                return `
+                <div class="card bg-purple-100 rounded-xl p-6 mb-6 border border-purple-300 shadow-sm">
+                    <div class="flex justify-between items-center mb-4 border-b border-purple-200 pb-3">
+                        <span class="bg-purple-700 text-white text-xs font-bold px-3 py-1 rounded-full">Question ${index + 1}</span>
+                        ${q.options.length === 2 ? '<span class="bg-fuchsia-700 text-white text-xs font-bold px-2 py-1 rounded-md">True/False</span>' : ''}
+                    </div>
+                    <h3 class="text-purple-950 font-bold mb-6 text-lg leading-relaxed font-cairo" style="direction: ltr; text-align: left;">${q.question}</h3>
+                    <div class="grid gap-3 ${q.options.length === 2 ? 'grid-cols-2' : ''}">
+                        ${q.options.map((opt, i) => `<button onclick="checkAnswer(${index}, ${i})" class="option-btn option-btn-${index} w-full text-left px-5 py-4 rounded-xl border border-purple-300 hover:bg-purple-200 hover:border-purple-500 focus:outline-none flex items-center justify-between group bg-purple-50"><span class="font-medium text-purple-900 group-hover:text-purple-950 font-sans">${opt}</span></button>`).join('')}
+                    </div>
+                    <div id="feedback-${index}" class="hidden-content mt-6 rounded-xl p-5 border animate-fade-in text-left">
+                        <p class="text-sm leading-relaxed"><strong>Rationale:</strong> ${q.rationale}</p>
+                    </div>
+                </div>`;
+            }).join('');
+        }
+
+        window.checkAnswer = function(qIndex, optIndex) {
+            const q = quizData[qIndex];
+            const feedback = document.getElementById(`feedback-${qIndex}`);
+            const btns = document.querySelectorAll(`.option-btn-${qIndex}`);
+            if (!feedback.classList.contains('hidden-content')) return;
+            feedback.classList.remove('hidden-content');
+            btns.forEach((btn, i) => {
+                btn.disabled = true;
+                if (i === q.correct) {
+                    btn.classList.add('correct-answer');
+                    btn.innerHTML += '<i class="fas fa-check float-right"></i>';
+                } else if (i === optIndex) {
+                    btn.classList.add('wrong-answer');
+                    btn.innerHTML += '<i class="fas fa-times float-right"></i>';
+                } else {
+                    btn.classList.add('opacity-50');
+                }
+            });
+            if (optIndex === q.correct) {
+                score++;
+                feedback.classList.add('correct-answer');
+            } else {
+                feedback.classList.add('wrong-answer');
+            }
+            answeredCount++;
+            if (answeredCount === quizData.length) {
+                document.getElementById('result-summary').classList.remove('hidden-content');
+                document.getElementById('score-display').innerText = score;
+                document.getElementById('score-message').innerText = (score / quizData.length * 100) >= 50 ? "Good Job!" : "Keep Studying";
+                setTimeout(() => window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' }), 500);
+            }
+        };
+
+        renderQuiz();
+    </script>
+</body>
+</html>
