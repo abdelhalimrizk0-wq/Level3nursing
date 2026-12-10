@@ -86,6 +86,21 @@
  "name": "Bleeding In Pregnancy",
  "file": "quizzes/Bleeding In Pregnancy.html",
  "questions": 0
+ },
+ {
+ "name": "Puerperal Sepsis",
+ "file": "quizzes/14-Puerperal Sepsis.html",
+ "questions": 0
+ },
+ {
+ "name": "Female Genital Cutting",
+ "file": "quizzes/17-Female Genital Cutting.html",
+ "questions": 0
+ },
+ {
+ "name": "Pelvic Inflammatory Diseases",
+ "file": "quizzes/19-Pelvic Inflammatory Diseases.html",
+ "questions": 0
  }
  ]
  },
@@ -238,28 +253,58 @@
  "department": "obgyn",
  "lectures": [
  {
- "name": "Ventilator-associated events",
- "file": "quizzes/Ventilator-associated events.html",
+ "name": "1 - Cardiac Surgery",
+ "file": "quizzes/1 - Cardiac Surgery.html",
  "questions": 0
  },
  {
- "name": "Cardiac Surgery",
- "file": "quizzes/Cardiac Surgery.html",
+ "name": "2 - Rehabilitation of ICU Patients",
+ "file": "quizzes/2 - Rehabilitation of ICU Patients.html",
  "questions": 0
  },
  {
- "name": "Acid-base disorders",
- "file": "quizzes/Acid-base disorders.html",
+ "name": "3 - Stress Ulcer in ICU Patients",
+ "file": "quizzes/3 - Stress Ulcer in ICU Patients.html",
  "questions": 0
  },
  {
- "name": "Stress Ulcer in ICU Patients",
- "file": "quizzes/Stress Ulcer in ICU Patients.html",
+ "name": "4 - Disseminated Intravascular Coagulation",
+ "file": "quizzes/4 - Disseminated Intravascular Coagulation.html",
  "questions": 0
  },
  {
- "name": "Glycemic Control in Critically Ill Patients",
- "file": "quizzes/Glycemic Control in Critically Ill Patients.html",
+ "name": "5 - Ventilator-Associated Events",
+ "file": "quizzes/5 - Ventilator-Associated Events.html",
+ "questions": 0
+ },
+ {
+ "name": "6 - Fulminant Hepatic Failure",
+ "file": "quizzes/6 - Fulminant Hepatic Failure.html",
+ "questions": 0
+ },
+ {
+ "name": "7 - Acid-Base Disorders",
+ "file": "quizzes/7 - Acid-Base Disorders.html",
+ "questions": 0
+ },
+ {
+ "name": "8 - Nutritional Support for Critically Ill Patients",
+ "file": "quizzes/8 - Nutritional Support for Critically Ill Patients.html",
+ "questions": 0
+ },
+ {
+ "name": "9 - Guillain-Barre Syndrome and Myasthenia Gravis",
+ "file": "quizzes/9 - Guillain-Barre Syndrome and Myasthenia Gravis.html",
+ "questions": 0
+ },
+ {
+ "name": "10 - Glycemic Control in Critically Ill Patients",
+ "file": "quizzes/10 - Glycemic Control in Critically Ill Patients.html",
+ "questions": 0
+ },
+ {
+ "name": "11 - Multiple-Organ Dysfunction Syndrome",
+ "file": "quizzes/11 - Multiple-Organ Dysfunction Syndrome.html",
  "questions": 0
  },
  {
@@ -301,6 +346,36 @@
  "name": "Gynecological Quizs",
  "file": "quizzes/Gynecological Quizs.html",
  "questions": 0
+ },
+ {
+ "name": "شامل - Antenatal Care (100 سؤال)",
+ "file": "quizzes/Antenatal-Care-Comprehensive-Quiz.html",
+ "questions": 100
+ },
+ {
+ "name": "شامل - Labor (80 سؤال)",
+ "file": "quizzes/Labor-Comprehensive-Quiz.html",
+ "questions": 80
+ },
+ {
+ "name": "شامل - Postpartum (80 سؤال)",
+ "file": "quizzes/Postpartum-Comprehensive-Quiz.html",
+ "questions": 80
+ },
+ {
+ "name": "شامل - Family Planning (80 سؤال)",
+ "file": "quizzes/Family-Planning-Comprehensive-Quiz.html",
+ "questions": 80
+ },
+ {
+ "name": "شامل - Gynecology (80 سؤال)",
+ "file": "quizzes/Gynecology-Comprehensive-Quiz.html",
+ "questions": 80
+ },
+ {
+ "name": "حفظ مقالي نساء عملي",
+ "file": "quizzes/Essay-Memorization-Obgyn-Practical.html",
+ "questions": 316
  }
  ]
  },
@@ -370,7 +445,58 @@
  "emoji": "👶",
  "color": "#3b82f6",
  "department": "pediatrics",
- "lectures": []
+ "lectures": [
+ {
+ "name": "1- Growth and Development of Children",
+ "file": "quizzes/1- Growth and Development of Children.html",
+ "questions": 0
+ },
+ {
+ "name": "2- Feeding of Infants and Children",
+ "file": "quizzes/2- Feeding of Infants and Children.html",
+ "questions": 0
+ },
+ {
+ "name": "3- Nursing Management of Normal Newborn",
+ "file": "quizzes/3- Nursing Management of Normal Newborn.html",
+ "questions": 0
+ },
+ {
+ "name": "4- Nursing Management of High-Risk Neonate",
+ "file": "quizzes/4- Nursing Management of High-Risk Neonate.html",
+ "questions": 0
+ },
+ {
+ "name": "5- Nursing Management of Children with Gastrointestinal Disorders",
+ "file": "quizzes/5- Nursing Management of Children with Gastrointestinal Disorders.html",
+ "questions": 0
+ },
+ {
+ "name": "6- Nursing Management of Children with Malnutrition",
+ "file": "quizzes/6- Nursing Management of Children with Malnutrition.html",
+ "questions": 0
+ },
+ {
+ "name": "7- Nursing Management of Children with Urinary Diseases",
+ "file": "quizzes/7- Nursing Management of Children with Urinary Diseases.html",
+ "questions": 0
+ },
+ {
+ "name": "8- Nursing Management of Children with Blood Disorders",
+ "file": "quizzes/8- Nursing Management of Children with Blood Disorders.html",
+ "questions": 0
+ },
+ {
+ "name": "9- Nursing Management of Children with Respiratory Diseases",
+ "file": "quizzes/9- Nursing Management of Children with Respiratory Diseases.html",
+ "questions": 0
+ },
+ {
+ "name": "10- Nursing Management of Cardiovascular Disorders",
+ "file": "quizzes/10- Nursing Management of Cardiovascular Disorders.html",
+ "questions": 0
+ }
+ ]
  },
  {
  "id": "pediatric-surgery",
@@ -379,7 +505,53 @@
  "emoji": "🪛",
  "color": "#0ea5e9",
  "department": "pediatrics",
- "lectures": []
+ "lectures": [
+ {
+ "name": "1- Face and Neck Anomalies",
+ "file": "quizzes/1- Face and Neck Anomalies.html",
+ "questions": 0
+ },
+ {
+ "name": "2- Congenital Heart Disease (CHD)",
+ "file": "quizzes/2- Congenital Heart Disease (CHD).html",
+ "questions": 0
+ },
+ {
+ "name": "3- Neonatal Respiratory Distress",
+ "file": "quizzes/3- Neonatal Respiratory Distress.html",
+ "questions": 0
+ },
+ {
+ "name": "4- Neonatal Intestinal Obstruction",
+ "file": "quizzes/4- Neonatal Intestinal Obstruction.html",
+ "questions": 0
+ },
+ {
+ "name": "5- Anorectal Malformation (ARM)",
+ "file": "quizzes/5- Anorectal Malformation (ARM).html",
+ "questions": 0
+ },
+ {
+ "name": "6- Abdominal Wall Defects",
+ "file": "quizzes/6- Abdominal Wall Defects.html",
+ "questions": 0
+ },
+ {
+ "name": "7- Inguinal Hernia and Hydrocele",
+ "file": "quizzes/7- Inguinal Hernia and Hydrocele.html",
+ "questions": 0
+ },
+ {
+ "name": "8- Hypospadias",
+ "file": "quizzes/8- Hypospadias.html",
+ "questions": 0
+ },
+ {
+ "name": "9- Undescended Testis (Cryptorchidism)",
+ "file": "quizzes/9- Undescended Testis (Cryptorchidism).html",
+ "questions": 0
+ }
+ ]
  },
  {
  "id": "pediatric-medicine",
@@ -397,7 +569,58 @@
  "emoji": "🛡️",
  "color": "#2563eb",
  "department": "pediatrics",
- "lectures": []
+ "lectures": [
+ {
+ "name": "1- Comprehensive Nursing Care",
+ "file": "quizzes/1- Comprehensive Nursing Care.html",
+ "questions": 0
+ },
+ {
+ "name": "2- Comprehensive health care",
+ "file": "quizzes/2- Comprehensive health care.html",
+ "questions": 0
+ },
+ {
+ "name": "3- Health Literacy",
+ "file": "quizzes/3- Health Literacy.html",
+ "questions": 0
+ },
+ {
+ "name": "4- Health systems in Egypt",
+ "file": "quizzes/4- Health systems in Egypt.html",
+ "questions": 0
+ },
+ {
+ "name": "5- Nutrition and wellness",
+ "file": "quizzes/5- Nutrition and wellness.html",
+ "questions": 0
+ },
+ {
+ "name": "6- Social Health and Wellness",
+ "file": "quizzes/6- Social Health and Wellness.html",
+ "questions": 0
+ },
+ {
+ "name": "7- Emotional and Mental Well-Being",
+ "file": "quizzes/7- Emotional and Mental Well-Being.html",
+ "questions": 0
+ },
+ {
+ "name": "8- Whole-Life Health Approach",
+ "file": "quizzes/8- Whole-Life Health Approach.html",
+ "questions": 0
+ },
+ {
+ "name": "9- Patient-Centered Care",
+ "file": "quizzes/9- Patient-Centered Care.html",
+ "questions": 0
+ },
+ {
+ "name": "10- Patient Safety",
+ "file": "quizzes/10- Patient Safety.html",
+ "questions": 0
+ }
+ ]
  },
  {
  "id": "pediatric-practical",
@@ -415,7 +638,48 @@
  "emoji": "🧠",
  "color": "#8b5cf6",
  "department": "pediatrics",
- "lectures": []
+ "lectures": [
+ {
+ "name": "1- Sigmund Freud's Psychoanalytic Theory of Personality",
+ "file": "quizzes/1- Sigmund Freud's Psychoanalytic Theory of Personality.html",
+ "questions": 0
+ },
+ {
+ "name": "2- Erikson's Psychosocial Theory",
+ "file": "quizzes/2- Erikson's Psychosocial Theory.html",
+ "questions": 0
+ },
+ {
+ "name": "3- Cognitive Development",
+ "file": "quizzes/3- Cognitive Development.html",
+ "questions": 0
+ },
+ {
+ "name": "4- Attachment Theory",
+ "file": "quizzes/4- Attachment Theory.html",
+ "questions": 0
+ },
+ {
+ "name": "5- Kohlberg's Theory of Moral Development",
+ "file": "quizzes/5- Kohlberg's Theory of Moral Development.html",
+ "questions": 0
+ },
+ {
+ "name": "6- Fowler's Theory of Spiritual Development",
+ "file": "quizzes/6- Fowler's Theory of Spiritual Development.html",
+ "questions": 0
+ },
+ {
+ "name": "7- Behaviorism and B. F. Skinner's Theory of Operant Conditioning",
+ "file": "quizzes/7- Behaviorism and B. F. Skinner's Theory of Operant Conditioning.html",
+ "questions": 0
+ },
+ {
+ "name": "8- Emotional Development",
+ "file": "quizzes/8- Emotional Development.html",
+ "questions": 0
+ }
+ ]
  },
  {
  "id": "health-promotion-peds",
@@ -424,7 +688,48 @@
  "emoji": "🌱",
  "color": "#14b8a6",
  "department": "pediatrics",
- "lectures": []
+ "lectures": [
+ {
+ "name": "1- Health Promotion for Children",
+ "file": "quizzes/1- Health Promotion for Children.html",
+ "questions": 0
+ },
+ {
+ "name": "2- Health Promotion of the Newborn",
+ "file": "quizzes/2- Health Promotion of the Newborn.html",
+ "questions": 0
+ },
+ {
+ "name": "3- Health Promotion of the Infant",
+ "file": "quizzes/3- Health Promotion of the Infant.html",
+ "questions": 0
+ },
+ {
+ "name": "4- Health Promotion of Toddler Stage",
+ "file": "quizzes/4- Health Promotion of Toddler Stage.html",
+ "questions": 0
+ },
+ {
+ "name": "5- Health Promotion of Preschool Stage",
+ "file": "quizzes/5- Health Promotion of Preschool Stage.html",
+ "questions": 0
+ },
+ {
+ "name": "6- Health Promotion in School-Age Children",
+ "file": "quizzes/6- Health Promotion in School-Age Children.html",
+ "questions": 0
+ },
+ {
+ "name": "7- Health Promotion in Adolescents",
+ "file": "quizzes/7- Health Promotion in Adolescents.html",
+ "questions": 0
+ },
+ {
+ "name": "8- Pediatric Nutritional Assessment",
+ "file": "quizzes/8- Pediatric Nutritional Assessment.html",
+ "questions": 0
+ }
+ ]
  },
  {
  "id": "forensic-toxicology",
