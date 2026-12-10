@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quiz</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&family=Noto+Sans:wght@400;600;700&display=swap');
+        body { font-family: 'Noto Sans', 'Cairo', sans-serif; background-color: #ddd6fe; }
+        .card { transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); }
+        .card:hover { transform: translateY(-4px); box-shadow: 0 12px 20px -5px rgba(109, 40, 217, 0.15); }
+        .correct-answer { background-color: #dcfce7 !important; border-color: #22c55e !important; color: #15803d !important; }
+        .wrong-answer { background-color: #fee2e2 !important; border-color: #ef4444 !important; color: #b91c1c !important; }
+        .hidden-content { display: none; }
+        .option-btn { transition: all 0.2s; }
+        .option-btn:disabled { cursor: default; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+        .animate-fade-in { animation: fadeIn 0.3s ease-out forwards; }
+    </style>
+</head>
+<body class="pb-12 bg-violet-200">
+    <div class="max-w-3xl mx-auto px-4 py-8">
+        <div class="bg-purple-100 rounded-2xl shadow-md p-8 mb-8 text-center border-t-4 border-purple-700 relative overflow-hidden">
+            <div class="absolute top-0 right-0 p-4 opacity-10"><i class="fas fa-user-md text-8xl text-purple-800"></i></div>
+
+            <h1 class="text-3xl font-bold text-purple-950 mb-2 font-cairo text-center" dir="auto">Intra-abdominal Pressure Monitoring</h1>
+
+            <div class="flex items-center justify-center gap-2 text-purple-900 font-semibold bg-purple-300/60 w-fit mx-auto px-4 py-1 rounded-full text-sm">
+                <i class="fas fa-check-circle"></i> "تم صنع هذا الامتحان بواسطة عبدالحليم رزق"
+            </div>
+        </div>
+        <div id="quiz-container"></div>
+        <div id="result-summary" class="hidden-content bg-purple-100 rounded-2xl shadow-lg p-8 text-center mt-8 border border-purple-300">
+            <h2 class="text-2xl font-bold text-purple-950">Exam Completed</h2>
+            <div class="mt-4 text-4xl font-bold text-purple-700 mb-2">
+                <span id="score-display">0</span> <span class="text-xl text-purple-500" id="total-display"></span>
+            </div>
+            <p id="score-message" class="text-purple-800 mb-6"></p>
+            <button onclick="location.reload()" class="bg-purple-700 text-white px-8 py-3 rounded-xl hover:bg-purple-800 transition shadow-lg hover:shadow-purple-300">
+                <i class="fas fa-redo mr-2"></i> Restart Exam
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // --- 1. QUESTIONS ARRAY (GENERATE EXACTLY 18 QUESTIONS HERE) ---
+        // 18 questions: 14 multiple choice with 4 options and 4 true/false with 2 options
+        const rawQuizData =     [
+        {
+            "id": 1,
+            "question": "Abdominal compartment syndrome is defined as sustained intra-abdominal pressure above which value together with organ dysfunction or failure?",
+            "options": [
+                "20 mmHg",
+                "12 mmHg",
+                "15 mmHg",
+                "25 mmHg"
+            ],
+            "correct": 0,
+            "rationale": "The lecture defines abdominal compartment syndrome as sustained intra-abdominal pressure above 20 mmHg with associated organ dysfunction or failure."
+        },
+        {
+            "id": 2,
+            "question": "How much sterile normal saline is injected into the bladder during bladder pressure measurement?",
+            "options": [
+                "20 to 25 mL",
+                "5 to 10 mL",
+                "50 to 100 mL",
+                "100 to 150 mL"
+            ],
+            "correct": 0,
+            "rationale": "Step 5 of the procedure is to inject 20 to 25 mL of sterile normal saline into the bladder."
+        },
+        {
+            "id": 3,
+            "question": "Only 0.9% sodium chloride should be used to fill the patient's bladder when measuring intra-abdominal pressure.",
+            "options": [
+                "True",
+                "False"
+            ],
+            "correct": 0,
+            "rationale": "Under special considerations the lecture states that 0.9% sodium chloride should only be used to fill the patient's bladder during an intra-abdominal pressure measurement."
+        },
+        {
+            "id": 4,
+            "question": "Intra-abdominal pressure is best described as which of the following?",
+            "options": [
+                "The steady-state pressure concealed within the abdominal cavity",
+                "The peak pressure reached inside the abdominal cavity",
+                "The pressure produced by the diaphragm during inspiration",
+                "The pressure recorded inside the gastric lumen at rest"
+            ],
+            "correct": 0,
+            "rationale": "The lecture defines intra-abdominal pressure as the steady-state pressure concealed within the abdominal cavity and resulting from the interaction between the abdominal wall and viscera."
+        },
+        {
+            "id": 5,
+            "question": "Which factor can produce a falsely high intra-abdominal pressure reading?",
+            "options": [
+                "Application of positive end-expiratory pressure",
+                "A leak within the pressure monitoring system",
+                "Injection of 25 mL of normal saline",
+                "Placement of the patient in a supine position"
+            ],
+            "correct": 0,
+            "rationale": "The lecture notes that positive end-expiratory pressure causes falsely high pressures, and that a blocked or kinked Foley catheter does the same."
+        },
+        {
+            "id": 6,
+            "question": "In critically ill patients, intra-abdominal pressure values are expected to fall within which range?",
+            "options": [
+                "5 to 7 mmHg",
+                "0 to 5 mmHg",
+                "10 to 15 mmHg",
+                "12 to 20 mmHg"
+            ],
+            "correct": 0,
+            "rationale": "The lecture states that in critically ill patients intra-abdominal pressure values are expected to be between 5 and 7 mmHg."
+        },
+        {
+            "id": 7,
+            "question": "Intra-abdominal pressure should be measured at the end of inspiration.",
+            "options": [
+                "True",
+                "False"
+            ],
+            "correct": 1,
+            "rationale": "The lecture states that intra-abdominal pressure should be measured at the end of expiration."
+        },
+        {
+            "id": 8,
+            "question": "At which level is the 0 mmHg mark of the manometer tube placed before the reading is taken?",
+            "options": [
+                "The iliac crest in the mid-axillary line",
+                "The symphysis pubis in the midline",
+                "The umbilicus in the mid-clavicular line",
+                "The xiphoid process in the midline"
+            ],
+            "correct": 0,
+            "rationale": "Step 8 of the procedure places the 0 mmHg mark of the manometer tube at the iliac crest in the midaxillary line, elevated above the patient at the level of the bladder."
+        },
+        {
+            "id": 9,
+            "question": "Which finding is listed as a factor that can cause a sudden increase in intra-abdominal pressure?",
+            "options": [
+                "Fluid resuscitation above 40 mL per kg in 24 hours",
+                "Fluid resuscitation above 20 mL per kg in 24 hours",
+                "A core temperature of 35 degrees Celsius",
+                "A blood pH of 7.35"
+            ],
+            "correct": 0,
+            "rationale": "The lecture lists fluid resuscitation above 40 mL per kg in 24 hours as a capillary leak factor that raises intra-abdominal pressure, together with hypothermia below 33 degrees Celsius and acidosis below pH 7.2."
+        },
+        {
+            "id": 10,
+            "question": "Intra-abdominal hypertension is defined by which finding?",
+            "options": [
+                "Elevation above 12 mmHg in 3 consecutive measurements",
+                "Elevation above 12 mmHg in 1 single measurement",
+                "Elevation above 20 mmHg in 2 consecutive measurements",
+                "Elevation above 25 mmHg in 3 consecutive measurements"
+            ],
+            "correct": 0,
+            "rationale": "Intra-abdominal hypertension is defined by intra-abdominal pressure elevation above 12 mmHg in 3 consecutive measurements at 4 to 6 hour intervals."
+        },
+        {
+            "id": 11,
+            "question": "Which method measures intra-abdominal pressure directly?",
+            "options": [
+                "An intra-peritoneal catheter attached to a water manometer",
+                "A bladder catheter connected to a pressure transducer",
+                "A nasogastric tube connected to a pressure monitor",
+                "An esophageal catheter connected to a pressure monitor"
+            ],
+            "correct": 0,
+            "rationale": "Direct monitoring uses an intra-peritoneal catheter attached to a water manometer or pressure transducer, or a measurement taken during laparoscopy."
+        },
+        {
+            "id": 12,
+            "question": "A blocked or kinked Foley catheter produces a falsely high pressure reading.",
+            "options": [
+                "True",
+                "False"
+            ],
+            "correct": 0,
+            "rationale": "The lecture notes that a blocked or kinked Foley catheter will give falsely high pressures."
+        },
+        {
+            "id": 13,
+            "question": "Intra-abdominal pressure is expressed in mmHg. One mmHg is equivalent to which value?",
+            "options": [
+                "1.36 cm H2O",
+                "0.74 cm H2O",
+                "2.72 cm H2O",
+                "10.2 cm H2O"
+            ],
+            "correct": 0,
+            "rationale": "The lecture states that intra-abdominal pressure should be expressed in mmHg, where 1 mmHg equals 1.36 cm H2O."
+        },
+        {
+            "id": 14,
+            "question": "How does intra-abdominal pressure change during the respiratory cycle?",
+            "options": [
+                "It increases with inspiration and decreases with expiration",
+                "It decreases with inspiration and increases with expiration",
+                "It rises equally during inspiration and expiration",
+                "It stays constant throughout the respiratory cycle"
+            ],
+            "correct": 0,
+            "rationale": "The lecture states that intra-abdominal pressure oscillates according to respiratory phase, increasing with inspiration and decreasing with expiration."
+        },
+        {
+            "id": 15,
+            "question": "Bladder pressure measurement may be contraindicated in which condition?",
+            "options": [
+                "Neurogenic bladder",
+                "Acute pancreatitis",
+                "Paralytic ileus",
+                "Retroperitoneal bleeding"
+            ],
+            "correct": 0,
+            "rationale": "Bladder pressure measurement may be contraindicated in bladder trauma, bladder surgery and neurogenic bladder, while the other listed conditions are indications for monitoring intra-abdominal pressure."
+        },
+        {
+            "id": 16,
+            "question": "How often should intra-abdominal pressure be monitored?",
+            "options": [
+                "Every 2 to 4 hours",
+                "Every 8 to 12 hours",
+                "Every 15 to 30 minutes",
+                "Every 24 to 48 hours"
+            ],
+            "correct": 0,
+            "rationale": "The lecture advises monitoring intra-abdominal pressure every 2 to 4 hours depending on the patient's condition."
+        },
+        {
+            "id": 17,
+            "question": "Transducer sets used for intra-abdominal pressure monitoring should be changed every 24 hours.",
+            "options": [
+                "True",
+                "False"
+            ],
+            "correct": 1,
+            "rationale": "The lecture states that transducer sets should be changed every 72 hours, not every 24 hours."
+        },
+        {
+            "id": 18,
+            "question": "A falsely low intra-abdominal pressure reading is most likely caused by which problem?",
+            "options": [
+                "A leak in the monitoring system",
+                "A kinked Foley catheter",
+                "Chronic cystitis of the bladder",
+                "A pelvic hematoma near the bladder"
+            ],
+            "correct": 0,
+            "rationale": "The troubleshooting section states that falsely low readings occur if there is a leak in the system, while chronic or radiation cystitis and pelvic hematoma give falsely high readings."
+        }
+    ];
+
+        const quizData = rawQuizData.map(q => {
+            const opts = q.options.map((text, i) => ({ text, isCorrect: i === q.correct }));
+            for (let i = opts.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [opts[i], opts[j]] = [opts[j], opts[i]];
+            }
+            return { ...q, options: opts.map(o => o.text), correct: opts.findIndex(o => o.isCorrect) };
+        });
+
+        const container = document.getElementById('quiz-container');
+        let score = 0;
+        let answeredCount = 0;
+
+        function renderQuiz() {
+            document.getElementById('total-display').innerText = `/ ${quizData.length}`;
+            container.innerHTML = quizData.map((q, index) => {
+                return `
+                <div class="card bg-purple-100 rounded-xl p-6 mb-6 border border-purple-300 shadow-sm">
+                    <div class="flex justify-between items-center mb-4 border-b border-purple-200 pb-3">
+                        <span class="bg-purple-700 text-white text-xs font-bold px-3 py-1 rounded-full">Question ${index + 1}</span>
+                        ${q.options.length === 2 ? '<span class="bg-fuchsia-700 text-white text-xs font-bold px-2 py-1 rounded-md">True/False</span>' : ''}
+                    </div>
+                    <h3 class="text-purple-950 font-bold mb-6 text-lg leading-relaxed font-cairo" style="direction: ltr; text-align: left;">${q.question}</h3>
+                    <div class="grid gap-3 ${q.options.length === 2 ? 'grid-cols-2' : ''}">
+                        ${q.options.map((opt, i) => `<button onclick="checkAnswer(${index}, ${i})" class="option-btn option-btn-${index} w-full text-left px-5 py-4 rounded-xl border border-purple-300 hover:bg-purple-200 hover:border-purple-500 focus:outline-none flex items-center justify-between group bg-purple-50"><span class="font-medium text-purple-900 group-hover:text-purple-950 font-sans">${opt}</span></button>`).join('')}
+                    </div>
+                    <div id="feedback-${index}" class="hidden-content mt-6 rounded-xl p-5 border animate-fade-in text-left">
+                        <p class="text-sm leading-relaxed"><strong>Rationale:</strong> ${q.rationale}</p>
+                    </div>
+                </div>`;
+            }).join('');
+        }
+
+        window.checkAnswer = function(qIndex, optIndex) {
+            const q = quizData[qIndex];
+            const feedback = document.getElementById(`feedback-${qIndex}`);
+            const btns = document.querySelectorAll(`.option-btn-${qIndex}`);
+            if (!feedback.classList.contains('hidden-content')) return;
+            feedback.classList.remove('hidden-content');
+            btns.forEach((btn, i) => {
+                btn.disabled = true;
+                if (i === q.correct) {
+                    btn.classList.add('correct-answer');
+                    btn.innerHTML += '<i class="fas fa-check float-right"></i>';
+                } else if (i === optIndex) {
+                    btn.classList.add('wrong-answer');
+                    btn.innerHTML += '<i class="fas fa-times float-right"></i>';
+                } else {
+                    btn.classList.add('opacity-50');
+                }
+            });
+            if (optIndex === q.correct) {
+                score++;
+                feedback.classList.add('correct-answer');
+            } else {
+                feedback.classList.add('wrong-answer');
+            }
+            answeredCount++;
+            if (answeredCount === quizData.length) {
+                document.getElementById('result-summary').classList.remove('hidden-content');
+                document.getElementById('score-display').innerText = score;
+                document.getElementById('score-message').innerText = (score / quizData.length * 100) >= 50 ? "Good Job!" : "Keep Studying";
+                setTimeout(() => window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' }), 500);
+            }
+        };
+
+        renderQuiz();
+    </script>
+</body>
+</html>
