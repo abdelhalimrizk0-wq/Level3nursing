@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Prone Position Quiz</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&family=Noto+Sans:wght@400;600;700&display=swap');
+        body { font-family: 'Noto Sans', 'Cairo', sans-serif; background-color: #ddd6fe; }
+        .card { transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); }
+        .card:hover { transform: translateY(-4px); box-shadow: 0 12px 20px -5px rgba(109, 40, 217, 0.15); }
+        .correct-answer { background-color: #dcfce7 !important; border-color: #22c55e !important; color: #15803d !important; }
+        .wrong-answer { background-color: #fee2e2 !important; border-color: #ef4444 !important; color: #b91c1c !important; }
+        .hidden-content { display: none; }
+        .option-btn { transition: all 0.2s; }
+        .option-btn:disabled { cursor: default; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+        .animate-fade-in { animation: fadeIn 0.3s ease-out forwards; }
+    </style>
+</head>
+<body class="pb-12 bg-violet-200">
+    <div class="max-w-3xl mx-auto px-4 py-8">
+        <div class="bg-purple-100 rounded-2xl shadow-md p-8 mb-8 text-center border-t-4 border-purple-700 relative overflow-hidden">
+            <div class="absolute top-0 right-0 p-4 opacity-10"><i class="fas fa-user-md text-8xl text-purple-800"></i></div>
+
+            <h1 class="text-3xl font-bold text-purple-950 mb-2 font-cairo text-center" dir="auto">Prone Position</h1>
+
+            <div class="flex items-center justify-center gap-2 text-purple-900 font-semibold bg-purple-300/60 w-fit mx-auto px-4 py-1 rounded-full text-sm">
+                <i class="fas fa-check-circle"></i> "تم صنع هذا الامتحان بواسطة عبدالحليم رزق"
+            </div>
+        </div>
+        <div id="quiz-container"></div>
+        <div id="result-summary" class="hidden-content bg-purple-100 rounded-2xl shadow-lg p-8 text-center mt-8 border border-purple-300">
+            <h2 class="text-2xl font-bold text-purple-950">Exam Completed</h2>
+            <div class="mt-4 text-4xl font-bold text-purple-700 mb-2">
+                <span id="score-display">0</span> <span class="text-xl text-purple-500" id="total-display"></span>
+            </div>
+            <p id="score-message" class="text-purple-800 mb-6"></p>
+            <button onclick="location.reload()" class="bg-purple-700 text-white px-8 py-3 rounded-xl hover:bg-purple-800 transition shadow-lg hover:shadow-purple-300">
+                <i class="fas fa-redo mr-2"></i> Restart Exam
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // --- 1. QUESTIONS ARRAY (GENERATE EXACTLY 18 QUESTIONS HERE) ---
+        // 18 questions: 14 multiple choice with 4 options and 4 true/false with 2 options
+        const rawQuizData = [
+    {
+        "id": 1,
+        "question": "Recent research shows a mortality benefit when prone position is used for how many hours each day in severe ARDS?",
+        "options": [
+            "8 to 10 hours",
+            "12 to 16 hours",
+            "16 to 20 hours",
+            "20 to 24 hours"
+        ],
+        "correct": 1,
+        "rationale": "The introduction states that recent research has shown a mortality benefit from prone position when used for 12 to 16 hours each day, especially in severe ARDS cases."
+    },
+    {
+        "id": 2,
+        "question": "For the mortality benefit to be gained, prone position should be applied early within how many hours after intubation?",
+        "options": [
+            "12 hours",
+            "24 hours",
+            "36 hours",
+            "48 hours"
+        ],
+        "correct": 2,
+        "rationale": "The lecture states the benefit is seen when prone position is applied early within 36 hours after intubation."
+    },
+    {
+        "id": 3,
+        "question": "Which set of findings must a critically ill patient with new onset severe ARDS meet to be included for prone position?",
+        "options": [
+            "PaO2/FiO2 less than 150 mmHg, FiO2 more than 60 percent and PEEP more than 5 cm H2O",
+            "PaO2/FiO2 less than 300 mmHg, FiO2 more than 40 percent and PEEP more than 10 cm H2O",
+            "PaO2/FiO2 less than 200 mmHg, FiO2 more than 50 percent and PEEP more than 8 cm H2O",
+            "PaO2/FiO2 less than 100 mmHg, FiO2 more than 80 percent and PEEP more than 12 cm H2O"
+        ],
+        "correct": 0,
+        "rationale": "The inclusion criteria are a hypoxic index PaO2/FiO2 ratio less than 150 mmHg, FiO2 more than 60 percent and PEEP more than 5 cm H2O."
+    },
+    {
+        "id": 4,
+        "question": "A patient diagnosed with acute respiratory distress syndrome is considered for prone position when the acute lung injury score is at least which value?",
+        "options": [
+            "1.5",
+            "2",
+            "2.5",
+            "3"
+        ],
+        "correct": 2,
+        "rationale": "Prone position is indicated for patients with acute respiratory distress syndrome whose acute lung injury score is 2.5 or more, while a score of 2 or more applies to acute lung injury."
+    },
+    {
+        "id": 5,
+        "question": "Which finding is an absolute contraindication to prone position?",
+        "options": [
+            "Raised intracranial pressure more than 30 mmHg",
+            "Tracheostomy within the first 24 hours",
+            "Severe obesity",
+            "Anterior chest drains"
+        ],
+        "correct": 0,
+        "rationale": "Raised intracranial pressure above 30 mmHg, or a cerebral perfusion pressure below 60 mmHg, is listed among the absolute contraindications; the other options are relative contraindications."
+    },
+    {
+        "id": 6,
+        "question": "Which condition is listed as a relative rather than an absolute contraindication to prone position?",
+        "options": [
+            "Recent cardiac surgery",
+            "Pregnancy",
+            "Tracheostomy within the first 24 hours",
+            "Spine instability"
+        ],
+        "correct": 2,
+        "rationale": "A tracheostomy is a relative contraindication only within the first 24 hours, whereas recent cardiac surgery, pregnancy and spine instability are absolute contraindications."
+    },
+    {
+        "id": 7,
+        "question": "What is the composition of the multidisciplinary pronation team described in the lecture?",
+        "options": [
+            "1 team leader and 4 nurses",
+            "2 team leaders and 3 nurses",
+            "1 team leader and 6 nurses",
+            "2 team leaders and 4 nurses"
+        ],
+        "correct": 0,
+        "rationale": "The team consists of 5 health care providers, one clinically appropriate team leader and 4 bedside nurses, 2 on each side of the patient."
+    },
+    {
+        "id": 8,
+        "question": "When positioning the patient in the swimmer's position, which arm is placed upward?",
+        "options": [
+            "The arm on the same side as the endotracheal tube",
+            "The arm opposite the endotracheal tube location",
+            "The arm on the side of the arterial line",
+            "The arm with the intravenous cannula"
+        ],
+        "correct": 1,
+        "rationale": "In the swimmer's position the arm opposite the endotracheal tube location is placed upward while the other arm remains downward."
+    },
+    {
+        "id": 9,
+        "question": "How often should the swimmer's position be modified after the patient is prone?",
+        "options": [
+            "Every 1 hour",
+            "Every 2 hours",
+            "Every 4 hours",
+            "Every 8 hours"
+        ],
+        "correct": 2,
+        "rationale": "The swimmer's position is modified every 4 hours, with the team leader managing the head turn."
+    },
+    {
+        "id": 10,
+        "question": "How long before prone positioning should tube feeding be withheld?",
+        "options": [
+            "15 minutes",
+            "30 minutes",
+            "60 minutes",
+            "120 minutes"
+        ],
+        "correct": 1,
+        "rationale": "Tube feeding is withheld 30 minutes before prone positioning to decompress the abdomen and decrease the risk of aspiration."
+    },
+    {
+        "id": 11,
+        "question": "The patient may be considered for stopping prone position when PaO2/FiO2 reaches which value with FiO2 below 60 percent and PEEP of 10 cm or less?",
+        "options": [
+            "100 mmHg",
+            "150 mmHg",
+            "200 mmHg",
+            "250 mmHg"
+        ],
+        "correct": 1,
+        "rationale": "One stop criterion is improvement to a PaO2/FiO2 of 150 mmHg or more with an FiO2 below 60 percent and 10 cm of PEEP or less, measured in the supine position at least 4 hours after the last prone session."
+    },
+    {
+        "id": 12,
+        "question": "The pronation team must immediately return the patient to the supine position if which change occurs?",
+        "options": [
+            "Arterial oxygen saturation below 90 percent or a blood pressure drop of 25 mmHg",
+            "Heart rate below 100 beats per minute or a temperature rise of 1 degree",
+            "Urine output above 30 mL per hour or a rise in central venous pressure",
+            "Respiratory rate above 20 breaths per minute or mild restlessness"
+        ],
+        "correct": 0,
+        "rationale": "The team stays at the bedside until the patient is stable, and acute desaturation below 90 percent, a blood pressure drop of 25 mmHg or an arrhythmia calls for immediate return to the supine position."
+    },
+    {
+        "id": 13,
+        "question": "Which effect explains the improvement in gas exchange produced by prone position?",
+        "options": [
+            "It decreases lung compression by the heart and abdominal organs",
+            "It increases alveolar hyperinflation",
+            "It decreases venous return to the heart",
+            "It increases pulmonary vasoconstriction"
+        ],
+        "correct": 0,
+        "rationale": "Prone position decreases lung compression by the heart and abdominal organs, which improves gas exchange in collapsed lung areas and improves lung function."
+    },
+    {
+        "id": 14,
+        "question": "When should arterial blood gases be checked after the patient has been positioned prone?",
+        "options": [
+            "15 minutes after positioning",
+            "30 minutes after positioning",
+            "1 hour after positioning",
+            "4 hours after positioning"
+        ],
+        "correct": 1,
+        "rationale": "Post care includes checking arterial blood gases 30 minutes after the position is completed."
+    },
+    {
+        "id": 15,
+        "question": "Prone position is contraindicated in a patient whose mean arterial pressure remains below 65 mmHg.",
+        "options": [
+            "True",
+            "False"
+        ],
+        "correct": 0,
+        "rationale": "Persistent shock with a mean arterial pressure below 65 mmHg or a systolic blood pressure below 90 mmHg is an absolute contraindication to prone position."
+    },
+    {
+        "id": 16,
+        "question": "The head of the bed is kept elevated during the turn into the prone position.",
+        "options": [
+            "True",
+            "False"
+        ],
+        "correct": 1,
+        "rationale": "The bed is placed flat, the level is raised to an accessible height for the team, and the head of the bed is removed by the team leader to ease access to the head, neck and endotracheal tube."
+    },
+    {
+        "id": 17,
+        "question": "A tracheostomy is an absolute contraindication to prone position regardless of when it was performed.",
+        "options": [
+            "True",
+            "False"
+        ],
+        "correct": 1,
+        "rationale": "A tracheostomy is a relative contraindication only within the first 24 hours, not an absolute one at all times."
+    },
+    {
+        "id": 18,
+        "question": "Prone position improves the drainage of secretions from the nose and mouth by gravity.",
+        "options": [
+            "True",
+            "False"
+        ],
+        "correct": 0,
+        "rationale": "Among the advantages of prone position is improved drainage of secretions from the nose and mouth by gravity."
+    }
+];
+
+        const quizData = rawQuizData.map(q => {
+            const opts = q.options.map((text, i) => ({ text, isCorrect: i === q.correct }));
+            for (let i = opts.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [opts[i], opts[j]] = [opts[j], opts[i]];
+            }
+            return { ...q, options: opts.map(o => o.text), correct: opts.findIndex(o => o.isCorrect) };
+        });
+
+        const container = document.getElementById('quiz-container');
+        let score = 0;
+        let answeredCount = 0;
+
+        function renderQuiz() {
+            document.getElementById('total-display').innerText = `/ ${quizData.length}`;
+            container.innerHTML = quizData.map((q, index) => {
+                return `
+                <div class="card bg-purple-100 rounded-xl p-6 mb-6 border border-purple-300 shadow-sm">
+                    <div class="flex justify-between items-center mb-4 border-b border-purple-200 pb-3">
+                        <span class="bg-purple-700 text-white text-xs font-bold px-3 py-1 rounded-full">Question ${index + 1}</span>
+                        ${q.options.length === 2 ? '<span class="bg-fuchsia-700 text-white text-xs font-bold px-2 py-1 rounded-md">True/False</span>' : ''}
+                    </div>
+                    <h3 class="text-purple-950 font-bold mb-6 text-lg leading-relaxed font-cairo" style="direction: ltr; text-align: left;">${q.question}</h3>
+                    <div class="grid gap-3 ${q.options.length === 2 ? 'grid-cols-2' : ''}">
+                        ${q.options.map((opt, i) => `<button onclick="checkAnswer(${index}, ${i})" class="option-btn option-btn-${index} w-full text-left px-5 py-4 rounded-xl border border-purple-300 hover:bg-purple-200 hover:border-purple-500 focus:outline-none flex items-center justify-between group bg-purple-50"><span class="font-medium text-purple-900 group-hover:text-purple-950 font-sans">${opt}</span></button>`).join('')}
+                    </div>
+                    <div id="feedback-${index}" class="hidden-content mt-6 rounded-xl p-5 border animate-fade-in text-left">
+                        <p class="text-sm leading-relaxed"><strong>Rationale:</strong> ${q.rationale}</p>
+                    </div>
+                </div>`;
+            }).join('');
+        }
+
+        window.checkAnswer = function(qIndex, optIndex) {
+            const q = quizData[qIndex];
+            const feedback = document.getElementById(`feedback-${qIndex}`);
+            const btns = document.querySelectorAll(`.option-btn-${qIndex}`);
+            if (!feedback.classList.contains('hidden-content')) return;
+            feedback.classList.remove('hidden-content');
+            btns.forEach((btn, i) => {
+                btn.disabled = true;
+                if (i === q.correct) {
+                    btn.classList.add('correct-answer');
+                    btn.innerHTML += '<i class="fas fa-check float-right"></i>';
+                } else if (i === optIndex) {
+                    btn.classList.add('wrong-answer');
+                    btn.innerHTML += '<i class="fas fa-times float-right"></i>';
+                } else {
+                    btn.classList.add('opacity-50');
+                }
+            });
+            if (optIndex === q.correct) {
+                score++;
+                feedback.classList.add('correct-answer');
+            } else {
+                feedback.classList.add('wrong-answer');
+            }
+            answeredCount++;
+            if (answeredCount === quizData.length) {
+                document.getElementById('result-summary').classList.remove('hidden-content');
+                document.getElementById('score-display').innerText = score;
+                document.getElementById('score-message').innerText = (score / quizData.length * 100) >= 50 ? "Good Job!" : "Keep Studying";
+                setTimeout(() => window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' }), 500);
+            }
+        };
+
+        renderQuiz();
+    </script>
+</body>
+</html>
