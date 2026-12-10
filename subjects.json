@@ -692,7 +692,15 @@
  "questions": 0
  }
  ]
- },
+ ,
+ "book": {"file": "books/كتاب مفاهيم - مترجم.pdf", "size": 4267415},
+ "books": [
+ {
+ "title": "النسخة الإنجليزية (English)",
+ "file": "books/كتاب مفاهيم.pdf",
+ "size": 3257136
+ }
+ ]},
  {
  "id": "nursing-research",
  "name": "Scientific Research in Nursing",
