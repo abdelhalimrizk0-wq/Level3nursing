@@ -1,0 +1,503 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quiz</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&family=Noto+Sans:wght@400;600;700&display=swap');
+        body { font-family: 'Noto Sans', 'Cairo', sans-serif; background-color: #ddd6fe; }
+        .card { transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); }
+        .card:hover { transform: translateY(-4px); box-shadow: 0 12px 20px -5px rgba(109, 40, 217, 0.15); }
+        .correct-answer { background-color: #dcfce7 !important; border-color: #22c55e !important; color: #15803d !important; }
+        .wrong-answer { background-color: #fee2e2 !important; border-color: #ef4444 !important; color: #b91c1c !important; }
+        .hidden-content { display: none; }
+        .option-btn { transition: all 0.2s; }
+        .option-btn:disabled { cursor: default; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+        .animate-fade-in { animation: fadeIn 0.3s ease-out forwards; }
+    </style>
+</head>
+<body class="pb-12 bg-violet-200">
+    <div class="max-w-3xl mx-auto px-4 py-8">
+        <div class="bg-purple-100 rounded-2xl shadow-md p-8 mb-8 text-center border-t-4 border-purple-700 relative overflow-hidden">
+            <div class="absolute top-0 right-0 p-4 opacity-10"><i class="fas fa-user-md text-8xl text-purple-800"></i></div>
+
+            <h1 class="text-3xl font-bold text-purple-950 mb-2 font-cairo text-center" dir="auto">Inflammation</h1>
+
+            <div class="flex items-center justify-center gap-2 text-purple-900 font-semibold bg-purple-300/60 w-fit mx-auto px-4 py-1 rounded-full text-sm">
+                <i class="fas fa-check-circle"></i> "تم صنع هذا الامتحان بواسطة عبدالحليم رزق"
+            </div>
+        </div>
+        <div id="quiz-container"></div>
+        <div id="result-summary" class="hidden-content bg-purple-100 rounded-2xl shadow-lg p-8 text-center mt-8 border border-purple-300">
+            <h2 class="text-2xl font-bold text-purple-950">Exam Completed</h2>
+            <div class="mt-4 text-4xl font-bold text-purple-700 mb-2">
+                <span id="score-display">0</span> <span class="text-xl text-purple-500" id="total-display"></span>
+            </div>
+            <p id="score-message" class="text-purple-800 mb-6"></p>
+            <button onclick="location.reload()" class="bg-purple-700 text-white px-8 py-3 rounded-xl hover:bg-purple-800 transition shadow-lg hover:shadow-purple-300">
+                <i class="fas fa-redo mr-2"></i> Restart Exam
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // --- 1. QUESTIONS ARRAY (GENERATE EXACTLY 33 QUESTIONS HERE) ---
+        const rawQuizData = [
+    {
+        "id": 1,
+        "question": "What is the main purpose of the inflammatory response?",
+        "options": [
+            "To recruit cells and mediators that eliminate the cause of damage and remove necrotic tissue",
+            "To reduce the blood supply to the injured area and limit the loss of body fluid",
+            "To replace the damaged tissue immediately with fibrous scar tissue and collagen",
+            "To suppress the immune system and prevent it from attacking the body own cells"
+        ],
+        "correct": 0,
+        "rationale": "Inflammation is a protective host response to infection and tissue injury aimed at recruiting cells and molecular mediators to the affected site to eliminate the cause of damage and remove injured or necrotic tissues."
+    },
+    {
+        "id": 2,
+        "question": "Which cause of inflammation is the most common and medically significant?",
+        "options": [
+            "Infections",
+            "Tissue necrosis",
+            "Foreign bodies",
+            "Immune reactions"
+        ],
+        "correct": 0,
+        "rationale": "Infections, bacterial, viral, fungal, and parasitic, and microbial toxins are among the most common and medically significant causes of inflammation."
+    },
+    {
+        "id": 3,
+        "question": "Inflammation of the meninges is correctly termed which of the following?",
+        "options": [
+            "Meningitis",
+            "Meningosis",
+            "Meningoma",
+            "Meningocele"
+        ],
+        "correct": 0,
+        "rationale": "Clinically inflammation is often indicated by adding the suffix itis to the name of the affected organ, so inflammation of the meninges is known as meningitis."
+    },
+    {
+        "id": 4,
+        "question": "How is the inflammatory response actively regulated and terminated?",
+        "options": [
+            "By degradation of inflammatory mediators, apoptosis of leukocytes, and release of anti-inflammatory cytokines",
+            "By continued recruitment of neutrophils and increased vascular permeability",
+            "By conversion of the endothelial surface to a prothrombotic state",
+            "By persistent activation of sentinel cells and ongoing release of histamine"
+        ],
+        "correct": 0,
+        "rationale": "Once the harmful stimulus has been eliminated, the inflammatory response is actively regulated to prevent excessive tissue damage through the degradation of inflammatory mediators, the apoptosis of leukocytes, and the release of anti-inflammatory cytokines, leading to resolution of inflammation."
+    },
+    {
+        "id": 5,
+        "question": "An ulcer is a localized defect in the surface of a tissue that usually results from necrosis and loss of the epithelium.",
+        "options": [
+            "True",
+            "False"
+        ],
+        "correct": 0,
+        "rationale": "An ulcer is defined as a localized defect in the surface of a tissue, usually as a result of necrosis and loss of the epithelium."
+    },
+    {
+        "id": 6,
+        "question": "Which cells are the major sentinel cells of inflammation?",
+        "options": [
+            "Macrophages, dendritic cells, and mast cells",
+            "Neutrophils, eosinophils, and basophils",
+            "B lymphocytes, plasma cells, and T lymphocytes",
+            "Erythrocytes, platelets, and endothelial cells"
+        ],
+        "correct": 0,
+        "rationale": "The major sentinel cells are macrophages, dendritic cells, and mast cells, which recognize and respond to invading microbes."
+    },
+    {
+        "id": 7,
+        "question": "Applying a cold compress to an inflamed area relieves swelling and pain.",
+        "options": [
+            "True",
+            "False"
+        ],
+        "correct": 0,
+        "rationale": "The nursing management of inflammation includes cold compress application, which relieves swelling and pain, and elevation of the affected limb to decrease edema and pain."
+    },
+    {
+        "id": 8,
+        "question": "Which sequence lists the five steps of the inflammatory response in the correct order?",
+        "options": [
+            "Recognition, recruitment, removal, regulation, and repair",
+            "Recruitment, recognition, repair, removal, and regulation",
+            "Recognition, removal, recruitment, repair, and regulation",
+            "Regulation, recognition, recruitment, removal, and repair"
+        ],
+        "correct": 0,
+        "rationale": "The events of inflammation are summarized in five steps known as the 5 Rs: recognition, recruitment, removal, regulation, and repair."
+    },
+    {
+        "id": 9,
+        "question": "Which group of drugs used in the management of inflammation is a non-steroidal anti-inflammatory drug?",
+        "options": [
+            "Aspirin, ibuprofen, and naproxen",
+            "Prednisone and other corticosteroids",
+            "Loratadine and chlorphenamine",
+            "Antibiotics such as penicillin"
+        ],
+        "correct": 0,
+        "rationale": "The medical management includes non-steroidal anti-inflammatory drugs such as aspirin, ibuprofen, or naproxen, corticosteroids such as prednisone, and antihistamines such as loratadine and chlorphenamine."
+    },
+    {
+        "id": 10,
+        "question": "What do pattern recognition receptors on sentinel cells recognize?",
+        "options": [
+            "Pathogen associated and damage associated molecular patterns",
+            "Antibodies that are attached to the surface of the microbe",
+            "Complement proteins that have been activated in the plasma",
+            "Collagen fragments that are released from the basement membrane"
+        ],
+        "correct": 0,
+        "rationale": "Sentinel cells express pattern recognition receptors that recognize pathogen associated molecular patterns from microbes and damage associated molecular patterns released by injured cells."
+    },
+    {
+        "id": 11,
+        "question": "Which sequence gives the three essential stages of phagocytosis?",
+        "options": [
+            "Recognition and attachment, engulfment to form a phagosome, and intracellular destruction",
+            "Engulfment to form a phagosome, recognition and attachment, and extracellular destruction",
+            "Opsonization, neutralization, and excretion of the digested material",
+            "Adhesion, transmigration, and chemotaxis toward the offending agent"
+        ],
+        "correct": 0,
+        "rationale": "Phagocytosis comprises three essential stages: recognition and attachment of the target, engulfment to form a phagosome, and intracellular destruction by lysosomal enzymes and reactive oxygen species."
+    },
+    {
+        "id": 12,
+        "question": "Eosinophils are often seen in allergic reactions and in infection with parasites.",
+        "options": [
+            "True",
+            "False"
+        ],
+        "correct": 0,
+        "rationale": "The lecture states that eosinophils are often seen in allergic reactions and infection with parasites."
+    },
+    {
+        "id": 13,
+        "question": "Which leukocyte predominates during the first 6 to 24 hours of acute inflammation?",
+        "options": [
+            "The neutrophil",
+            "The lymphocyte",
+            "The eosinophil",
+            "The plasma cell"
+        ],
+        "correct": 0,
+        "rationale": "In acute inflammation neutrophils predominate during the first 6 to 24 hours, then undergo apoptosis at 24 to 48 hours and are replaced by monocytes."
+    },
+    {
+        "id": 14,
+        "question": "How does histamine increase vascular permeability?",
+        "options": [
+            "It causes retraction of endothelial cells and opens the inter-endothelial spaces",
+            "It contracts the smooth muscle of the venules and narrows the vessel lumen",
+            "It increases the number of red cells circulating in the small vessels",
+            "It activates the complement cascade on the surface of the endothelium"
+        ],
+        "correct": 0,
+        "rationale": "Histamine increases the permeability of capillaries and venules by causing retraction of endothelial cells, and it dilates arterioles by acting on smooth muscle cells."
+    },
+    {
+        "id": 15,
+        "question": "Which enzyme converts arachidonic acid into prostaglandins?",
+        "options": [
+            "Cyclooxygenase",
+            "Lipoxygenase",
+            "Phospholipase A2",
+            "Collagenase"
+        ],
+        "correct": 0,
+        "rationale": "Arachidonic acid is converted by the enzyme cyclooxygenase into prostaglandins and by lipoxygenase into leukotrienes, after phospholipase A2 liberates arachidonic acid from membrane phospholipids."
+    },
+    {
+        "id": 16,
+        "question": "Kinins are plasma protein mediators that contribute to vascular dilation and pain at the site of inflammation.",
+        "options": [
+            "True",
+            "False"
+        ],
+        "correct": 0,
+        "rationale": "Kinins are produced from circulating precursor proteins and contribute to vascular dilation and pain at the site of inflammation."
+    },
+    {
+        "id": 17,
+        "question": "Which functions are performed by the complement system during inflammation?",
+        "options": [
+            "Facilitating phagocytosis of microbes, recruiting leukocytes, and lysing thin walled microbes",
+            "Producing antibodies against microbes and storing them in the plasma for later use",
+            "Breaking down collagen in the injured tissue and forming a permanent scar",
+            "Reducing the temperature set point and producing a systemic fever response"
+        ],
+        "correct": 0,
+        "rationale": "Complement activation facilitates phagocytosis of microbes, recruits leukocytes, and lyses thin walled microbes, through sequential enzymatic modification of proteins."
+    },
+    {
+        "id": 18,
+        "question": "What is the role of pentraxins such as C-reactive protein in inflammation?",
+        "options": [
+            "They recognize phospholipids on bacterial membranes and promote phagocytosis or complement activation",
+            "They neutralize histamine released from mast cell granules at the site of injury",
+            "They convert arachidonic acid into leukotrienes within the recruited neutrophils",
+            "They terminate inflammation by inducing apoptosis of the recruited leukocytes"
+        ],
+        "correct": 0,
+        "rationale": "Pentraxins, which include C reactive protein and serum amyloid protein, recognize phospholipids expressed on bacterial membranes and promote phagocytosis or activate the complement system."
+    },
+    {
+        "id": 19,
+        "question": "Which description matches serous inflammation?",
+        "options": [
+            "Accumulation of cell poor exuded fluid in body cavities or under epithelia",
+            "Deposition of fibrin on the surface of the lung or the heart",
+            "A localized collection of dead tissue and neutrophils with central necrosis",
+            "A localized defect in the surface of a tissue caused by necrosis of the epithelium"
+        ],
+        "correct": 0,
+        "rationale": "Serous inflammation is the accumulation of cell poor exuded fluid in body cavities such as the pleura or pericardium, forming an effusion, or under epithelia such as the skin, forming blisters."
+    },
+    {
+        "id": 20,
+        "question": "Mast cells are located adjacent to blood vessels and store histamine within their granules.",
+        "options": [
+            "True",
+            "False"
+        ],
+        "correct": 0,
+        "rationale": "Mast cells are located adjacent to blood vessels, and histamine is stored in mast cell granules and rapidly released upon mast cell activation."
+    },
+    {
+        "id": 21,
+        "question": "Which statement distinguishes an abscess from purulent inflammation in general?",
+        "options": [
+            "An abscess is a localized collection of purulent inflammation with central necrosis",
+            "An abscess is a diffuse spread of pus through the tissue planes without a wall",
+            "An abscess is a collection of cell poor fluid that is resorbed when inflammation subsides",
+            "An abscess is a surface epithelial defect produced by loss of the epithelial layer"
+        ],
+        "correct": 0,
+        "rationale": "An abscess is a localized collection of purulent inflammation with central necrosis and acute inflammation, often surrounded by inflammatory cells and scar tissue."
+    },
+    {
+        "id": 22,
+        "question": "Which of the following is one of the three possible outcomes of acute inflammation?",
+        "options": [
+            "Resolution with retention of the normal tissue structure",
+            "Immediate conversion into a granuloma with giant cells",
+            "Progression to a permanent state of immune tolerance",
+            "Replacement of the tissue by a benign neoplasm"
+        ],
+        "correct": 0,
+        "rationale": "Most acute inflammatory responses have one of three outcomes: resolution with minimal tissue destruction so the normal structure is retained, organization with fibrosis, or progression to chronic inflammation."
+    },
+    {
+        "id": 23,
+        "question": "In which tissues is regeneration most often seen after inflammation?",
+        "options": [
+            "The epithelia of the skin, intestines, and liver",
+            "The cardiac muscle, skeletal muscle, and neurons",
+            "The articular cartilage, tendons, and ligaments",
+            "The glomeruli of the kidney and the pancreatic islets"
+        ],
+        "correct": 0,
+        "rationale": "Regeneration is most often seen in epithelia of the skin, intestines, and liver, which have a high proliferative capacity and contain abundant tissue stem cells."
+    },
+    {
+        "id": 24,
+        "question": "How do lipoxins differ from prostaglandins and leukotrienes?",
+        "options": [
+            "They suppress inflammation by inhibiting leukocyte recruitment and chemotaxis",
+            "They amplify inflammation by increasing the adhesion of leukocytes to the endothelium",
+            "They are produced from membrane phospholipids without the action of any enzyme",
+            "They act only on the smooth muscle of arterioles and have no effect on leukocytes"
+        ],
+        "correct": 0,
+        "rationale": "Lipoxins are generated from arachidonic acid via the lipoxygenase pathway but, unlike prostaglandins and leukotrienes, they suppress inflammation by inhibiting leukocyte recruitment, neutrophil chemotaxis, and adhesion to the endothelium."
+    },
+    {
+        "id": 25,
+        "question": "Which is the most common mechanism of vascular leakage in acute inflammation?",
+        "options": [
+            "Contraction of endothelial cells with opening of the inter-endothelial spaces",
+            "Direct endothelial injury from severe necrotizing burns and microbial toxins",
+            "Increased hydrostatic pressure inside the venules from venous obstruction",
+            "Transport of protein rich fluid across the endothelium in vesicles"
+        ],
+        "correct": 0,
+        "rationale": "Contraction of endothelial cells with the opening of inter endothelial spaces is the most common mechanism of vascular leakage, elicited by histamine, bradykinin, and leukotrienes, within 15 to 30 minutes."
+    },
+    {
+        "id": 26,
+        "question": "Repair by scar replaces dead tissue cells with viable cells of the same type as the original cells.",
+        "options": [
+            "True",
+            "False"
+        ],
+        "correct": 1,
+        "rationale": "Repair by scar occurs when dead tissue cells are replaced by viable cells that are of a different type than the original cells, and the new cells form granulation tissue that matures to fibrous scar tissue."
+    },
+    {
+        "id": 27,
+        "question": "Which type of injury causes vascular leakage through direct endothelial injury?",
+        "options": [
+            "Severe necrotizing injury such as burns and exposure to microbial toxins",
+            "Mild physical trauma such as a light blow to the skin surface",
+            "Early allergic reaction with release of histamine from mast cells",
+            "Venous stasis produced by prolonged standing in one position"
+        ],
+        "correct": 0,
+        "rationale": "Direct endothelial injury is the mechanism by which cells and proteins escape the vessels in cases of severe necrotizing injury such as burns and exposure to some microbial toxins."
+    },
+    {
+        "id": 28,
+        "question": "What happens during leukocyte margination?",
+        "options": [
+            "Leukocytes slow down and accumulate near the vessel wall as the blood flow slows",
+            "Leukocytes bind tightly to the endothelium through activated integrins",
+            "Leukocytes migrate between the endothelial cells into the tissue space",
+            "Leukocytes release lysosomal enzymes that destroy the endothelial lining"
+        ],
+        "correct": 0,
+        "rationale": "During margination, as the blood flow slows, leukocytes being larger than red cells slow down the most and accumulate near the vessel wall, allowing them to bind to the endothelium."
+    },
+    {
+        "id": 29,
+        "question": "What happens when fibrin is deposited in fibrinous inflammation and is not removed?",
+        "options": [
+            "It may be replaced by scar tissue that causes significant functional impairment",
+            "It is always resorbed completely with full restoration of the organ function",
+            "It is converted into a cell poor fluid that forms an effusion in the cavity",
+            "It becomes a localized collection of pus surrounded by a fibrous capsule"
+        ],
+        "correct": 0,
+        "rationale": "In fibrinous inflammation fibrin may either be removed by enzymatic lysis, called resolution, or if extensive be replaced by scar tissue that can cause significant functional impairment."
+    },
+    {
+        "id": 30,
+        "question": "Which cells are the central cells of chronic inflammation?",
+        "options": [
+            "Macrophages",
+            "Neutrophils",
+            "Eosinophils",
+            "Platelets"
+        ],
+        "correct": 0,
+        "rationale": "Macrophages are the central cells of chronic inflammation, and they are activated by cytokines produced by T cells."
+    },
+    {
+        "id": 31,
+        "question": "The systemic reactions of chronic inflammation are typically more severe than those of acute inflammation.",
+        "options": [
+            "True",
+            "False"
+        ],
+        "correct": 1,
+        "rationale": "The lecture states that the systemic reactions of chronic inflammation are similar to but typically less severe than those of acute inflammation."
+    },
+    {
+        "id": 32,
+        "question": "What is the consequence of endothelial activation by cytokines in acute inflammation?",
+        "options": [
+            "The endothelial surface changes from an antithrombotic to a prothrombotic state",
+            "The endothelial surface becomes more antithrombotic and prevents local clotting",
+            "The endothelial cells lose their nuclei and are replaced by fibroblasts",
+            "The endothelial cells increase their permeability by contracting permanently"
+        ],
+        "correct": 0,
+        "rationale": "Cytokines convert the endothelial surface from its normal antithrombotic state to a prothrombotic state, and local thrombosis may prevent the dissemination of microbes and toxins."
+    },
+    {
+        "id": 33,
+        "question": "Which factor produced by activated macrophages drives angiogenesis and fibrosis in chronic inflammation?",
+        "options": [
+            "Vascular endothelial growth factor",
+            "C-reactive protein",
+            "Serum amyloid protein",
+            "Arachidonic acid"
+        ],
+        "correct": 0,
+        "rationale": "The proliferation of blood vessels and fibrosis is induced by growth factors and cytokines, notably vascular endothelial growth factor, which is produced by activated macrophages."
+    }
+];
+
+        const quizData = rawQuizData.map(q => {
+            const opts = q.options.map((text, i) => ({ text, isCorrect: i === q.correct }));
+            for (let i = opts.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [opts[i], opts[j]] = [opts[j], opts[i]];
+            }
+            return { ...q, options: opts.map(o => o.text), correct: opts.findIndex(o => o.isCorrect) };
+        });
+
+        const container = document.getElementById('quiz-container');
+        let score = 0;
+        let answeredCount = 0;
+
+        function renderQuiz() {
+            document.getElementById('total-display').innerText = `/ ${quizData.length}`;
+            container.innerHTML = quizData.map((q, index) => {
+                return `
+                <div class="card bg-purple-100 rounded-xl p-6 mb-6 border border-purple-300 shadow-sm">
+                    <div class="flex justify-between items-center mb-4 border-b border-purple-200 pb-3">
+                        <span class="bg-purple-700 text-white text-xs font-bold px-3 py-1 rounded-full">Question ${index + 1}</span>
+                        ${q.options.length === 2 ? '<span class="bg-fuchsia-700 text-white text-xs font-bold px-2 py-1 rounded-md">True/False</span>' : ''}
+                    </div>
+                    <h3 class="text-purple-950 font-bold mb-6 text-lg leading-relaxed font-cairo" style="direction: ltr; text-align: left;">${q.question}</h3>
+                    <div class="grid gap-3 ${q.options.length === 2 ? 'grid-cols-2' : ''}">
+                        ${q.options.map((opt, i) => `<button onclick="checkAnswer(${index}, ${i})" class="option-btn option-btn-${index} w-full text-left px-5 py-4 rounded-xl border border-purple-300 hover:bg-purple-200 hover:border-purple-500 focus:outline-none flex items-center justify-between group bg-purple-50"><span class="font-medium text-purple-900 group-hover:text-purple-950 font-sans">${opt}</span></button>`).join('')}
+                    </div>
+                    <div id="feedback-${index}" class="hidden-content mt-6 rounded-xl p-5 border animate-fade-in text-left">
+                        <p class="text-sm leading-relaxed"><strong>Rationale:</strong> ${q.rationale}</p>
+                    </div>
+                </div>`;
+            }).join('');
+        }
+
+        window.checkAnswer = function(qIndex, optIndex) {
+            const q = quizData[qIndex];
+            const feedback = document.getElementById(`feedback-${qIndex}`);
+            const btns = document.querySelectorAll(`.option-btn-${qIndex}`);
+            if (!feedback.classList.contains('hidden-content')) return;
+            feedback.classList.remove('hidden-content');
+            btns.forEach((btn, i) => {
+                btn.disabled = true;
+                if (i === q.correct) {
+                    btn.classList.add('correct-answer');
+                    btn.innerHTML += '<i class="fas fa-check float-right"></i>';
+                } else if (i === optIndex) {
+                    btn.classList.add('wrong-answer');
+                    btn.innerHTML += '<i class="fas fa-times float-right"></i>';
+                } else {
+                    btn.classList.add('opacity-50');
+                }
+            });
+            if (optIndex === q.correct) {
+                score++;
+                feedback.classList.add('correct-answer');
+            } else {
+                feedback.classList.add('wrong-answer');
+            }
+            answeredCount++;
+            if (answeredCount === quizData.length) {
+                document.getElementById('result-summary').classList.remove('hidden-content');
+                document.getElementById('score-display').innerText = score;
+                document.getElementById('score-message').innerText = (score / quizData.length * 100) >= 50 ? "Good Job!" : "Keep Studying";
+                setTimeout(() => window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' }), 500);
+            }
+        };
+
+        renderQuiz();
+    </script>
+</body>
+</html>
