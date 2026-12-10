@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quiz</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&family=Noto+Sans:wght@400;600;700&display=swap');
+        body { font-family: 'Noto Sans', 'Cairo', sans-serif; background-color: #ddd6fe; }
+        .card { transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); }
+        .card:hover { transform: translateY(-4px); box-shadow: 0 12px 20px -5px rgba(109, 40, 217, 0.15); }
+        .correct-answer { background-color: #dcfce7 !important; border-color: #22c55e !important; color: #15803d !important; }
+        .wrong-answer { background-color: #fee2e2 !important; border-color: #ef4444 !important; color: #b91c1c !important; }
+        .hidden-content { display: none; }
+        .option-btn { transition: all 0.2s; }
+        .option-btn:disabled { cursor: default; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+        .animate-fade-in { animation: fadeIn 0.3s ease-out forwards; }
+    </style>
+</head>
+<body class="pb-12 bg-violet-200">
+    <div class="max-w-3xl mx-auto px-4 py-8">
+        <div class="bg-purple-100 rounded-2xl shadow-md p-8 mb-8 text-center border-t-4 border-purple-700 relative overflow-hidden">
+            <div class="absolute top-0 right-0 p-4 opacity-10"><i class="fas fa-user-md text-8xl text-purple-800"></i></div>
+
+            <h1 class="text-3xl font-bold text-purple-950 mb-2 font-cairo text-center" dir="auto">Increased intracranial pressure</h1>
+
+            <div class="flex items-center justify-center gap-2 text-purple-900 font-semibold bg-purple-300/60 w-fit mx-auto px-4 py-1 rounded-full text-sm">
+                <i class="fas fa-check-circle"></i> "تم صنع هذا الامتحان بواسطة عبدالحليم رزق"
+            </div>
+        </div>
+        <div id="quiz-container"></div>
+        <div id="result-summary" class="hidden-content bg-purple-100 rounded-2xl shadow-lg p-8 text-center mt-8 border border-purple-300">
+            <h2 class="text-2xl font-bold text-purple-950">Exam Completed</h2>
+            <div class="mt-4 text-4xl font-bold text-purple-700 mb-2">
+                <span id="score-display">0</span> <span class="text-xl text-purple-500" id="total-display"></span>
+            </div>
+            <p id="score-message" class="text-purple-800 mb-6"></p>
+            <button onclick="location.reload()" class="bg-purple-700 text-white px-8 py-3 rounded-xl hover:bg-purple-800 transition shadow-lg hover:shadow-purple-300">
+                <i class="fas fa-redo mr-2"></i> Restart Exam
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // --- 1. QUESTIONS ARRAY (GENERATE EXACTLY 25 QUESTIONS HERE) ---
+        const rawQuizData = [
+    {
+        "id": 1,
+        "question": "According to the Monro-Kellie hypothesis, what is the normal range of intracranial pressure?",
+        "options": [
+            "4 to 15 mm Hg",
+            "1 to 4 mm Hg",
+            "15 to 25 mm Hg",
+            "25 to 40 mm Hg"
+        ],
+        "correct": 0,
+        "rationale": "The lecture gives the normal intracranial pressure as 60 to 200 mm H2O, which is 4 to 15 mm Hg."
+    },
+    {
+        "id": 2,
+        "question": "Which statement expresses the Monro-Kellie hypothesis?",
+        "options": [
+            "The cranial cavity cannot be compressed and the volume inside it is fixed",
+            "The cranial cavity enlarges as the volume of brain tissue increases",
+            "Cerebral blood flow stays constant when systemic pressure changes",
+            "Cerebrospinal fluid production rises when intracranial pressure falls"
+        ],
+        "correct": 0,
+        "rationale": "The Monro-Kellie hypothesis states that the cranial cavity cannot be compressed and the volume inside the cavity is fixed."
+    },
+    {
+        "id": 3,
+        "question": "How much volume increase can the compensatory mechanisms absorb before intracranial pressure begins to rise?",
+        "options": [
+            "100 to 120 mL",
+            "10 to 20 mL",
+            "300 to 350 mL",
+            "500 to 600 mL"
+        ],
+        "correct": 0,
+        "rationale": "The compensatory mechanisms maintain a normal intracranial pressure for volume increases up to about 100 to 120 mL."
+    },
+    {
+        "id": 4,
+        "question": "Which description fits cerebral edema?",
+        "options": [
+            "Abnormal accumulation of water or fluid in the brain spaces with an increase in brain tissue volume",
+            "Shifting of the brain tissue from an area of high pressure to an area of lower pressure",
+            "Narrowing of the cerebral blood vessels in response to a rise in the systemic pressure",
+            "Failure of the brain to change the diameter of its blood vessels automatically"
+        ],
+        "correct": 0,
+        "rationale": "Cerebral edema is abnormal accumulation of water or fluid in the intracellular space, the extracellular space, or both, with an increase in the volume of brain tissue."
+    },
+    {
+        "id": 5,
+        "question": "How is cerebral perfusion pressure calculated?",
+        "options": [
+            "Mean arterial pressure minus intracranial pressure",
+            "Intracranial pressure minus mean arterial pressure",
+            "Systolic pressure minus intracranial pressure",
+            "Mean arterial pressure plus intracranial pressure"
+        ],
+        "correct": 0,
+        "rationale": "Cerebral perfusion pressure is calculated by subtracting the intracranial pressure from the mean arterial pressure."
+    },
+    {
+        "id": 6,
+        "question": "Which cerebral perfusion pressure must be maintained to ensure adequate blood flow to the brain?",
+        "options": [
+            "70 to 80 mm Hg",
+            "20 to 30 mm Hg",
+            "50 to 60 mm Hg",
+            "100 to 120 mm Hg"
+        ],
+        "correct": 0,
+        "rationale": "The normal cerebral perfusion pressure is 70 to 100 mm Hg, and it must be maintained at 70 to 80 mm Hg for adequate blood flow to the brain."
+    },
+    {
+        "id": 7,
+        "question": "Which set of changes describes Cushing's response?",
+        "options": [
+            "Rising blood pressure with a widening pulse pressure and a slowing heart rate",
+            "Falling blood pressure with a narrowing pulse pressure and a rising heart rate",
+            "Rising blood pressure with a narrowing pulse pressure and a rising heart rate",
+            "Falling blood pressure with a widening pulse pressure and a slowing heart rate"
+        ],
+        "correct": 0,
+        "rationale": "Cushing's response is an increase in blood pressure, especially the systolic pressure, with widening of the pulse pressure and slowing of the heart rate."
+    },
+    {
+        "id": 8,
+        "question": "Which three signs make up Cushing's triad?",
+        "options": [
+            "Hypertension, bradycardia and irregular respirations",
+            "Hypotension, tachycardia and shallow respirations",
+            "Hypertension, tachycardia and regular respirations",
+            "Hypotension, bradycardia and deep respirations"
+        ],
+        "correct": 0,
+        "rationale": "Cushing's triad is the three clinical signs resulting from the response: hypertension, bradycardia and irregular respirations."
+    },
+    {
+        "id": 9,
+        "question": "What is the earliest neurologic indicator of increasing intracranial pressure?",
+        "options": [
+            "A change in the level of consciousness",
+            "A dilated pupil on the side of the lesion",
+            "Swelling of the optic disc",
+            "Weakness of the opposite side of the body"
+        ],
+        "correct": 0,
+        "rationale": "The earliest neurologic indicator is a change in the level of consciousness, with agitation, slowing of speech and delayed response to verbal suggestions."
+    },
+    {
+        "id": 10,
+        "question": "Why does the headache of increased intracranial pressure appear in the morning?",
+        "options": [
+            "Mild hypoventilation during sleep lowers oxygen supply and lying flat worsens the edema",
+            "The production of cerebrospinal fluid stops completely during the sleeping hours",
+            "The optic disc swells while the patient lies asleep in a dark room at night",
+            "The systemic blood pressure falls sharply in the early hours before waking"
+        ],
+        "correct": 0,
+        "rationale": "The morning headache occurs because the brain is poorly supplied with oxygen from mild hypoventilation during sleep, and cerebral edema may worsen at night because of the lying position."
+    },
+    {
+        "id": 11,
+        "question": "Which characteristic belongs to the vomiting of increased intracranial pressure?",
+        "options": [
+            "It occurs without nausea and is unrelated to food intake",
+            "It is preceded by intense nausea and follows meals closely",
+            "It occurs only after coughing or sneezing",
+            "It stops when the patient changes position"
+        ],
+        "correct": 0,
+        "rationale": "The vomiting occurs without nausea, is unrelated to food intake and is usually due to irritation of the vagal centers in the medulla."
+    },
+    {
+        "id": 12,
+        "question": "Compression of which cranial nerve explains the pupillary signs of increased intracranial pressure?",
+        "options": [
+            "The oculomotor nerve",
+            "The optic nerve",
+            "The trigeminal nerve",
+            "The facial nerve"
+        ],
+        "correct": 0,
+        "rationale": "Compression of the oculomotor nerve results in dilation of the pupil on the same side as the mass lesion, a sluggish or absent light response, inability to move the eye upward and ptosis."
+    },
+    {
+        "id": 13,
+        "question": "A patient with increased intracranial pressure has a fixed pupil that does not react to light. What does this finding usually indicate?",
+        "options": [
+            "Increased intracranial pressure",
+            "Early pressure on the third cranial nerve",
+            "An intact corneal reflex",
+            "Normal brainstem function"
+        ],
+        "correct": 0,
+        "rationale": "A sluggish reaction can indicate early pressure on the third cranial nerve, while a fixed pupil unresponsive to light usually indicates increased intracranial pressure."
+    },
+    {
+        "id": 14,
+        "question": "A cerebral perfusion pressure below which value produces irreversible neurologic damage?",
+        "options": [
+            "50 mm Hg",
+            "70 mm Hg",
+            "80 mm Hg",
+            "100 mm Hg"
+        ],
+        "correct": 0,
+        "rationale": "Patients with a cerebral perfusion pressure below 50 mm Hg experience irreversible neurologic damage."
+    },
+    {
+        "id": 15,
+        "question": "Which two manifestations of increased intracranial pressure are unique to infants?",
+        "options": [
+            "Separated sutures and a bulging fontanelle",
+            "Swelling of the optic disc and a dilated pupil",
+            "Morning headache and vomiting without nausea",
+            "Decerebrate posturing and seizures"
+        ],
+        "correct": 0,
+        "rationale": "Separated sutures and a bulging fontanelle are the two manifestations unique to infants."
+    },
+    {
+        "id": 16,
+        "question": "Which drug is given to reduce the edema surrounding a brain tumor?",
+        "options": [
+            "Dexamethasone",
+            "Mannitol",
+            "Phenytoin",
+            "Pantoprazole"
+        ],
+        "correct": 0,
+        "rationale": "Corticosteroids such as dexamethasone are used for brain tumors to help reduce the edema surrounding the tumor."
+    },
+    {
+        "id": 17,
+        "question": "Why is the head of the bed raised no higher than 30 degrees in a patient with increased intracranial pressure?",
+        "options": [
+            "Higher elevation may decrease cerebral perfusion pressure",
+            "Higher elevation increases the production of cerebrospinal fluid",
+            "Higher elevation worsens drainage from the head",
+            "Higher elevation provokes decerebrate posturing"
+        ],
+        "correct": 0,
+        "rationale": "Elevating the head of the bed to 30 degrees promotes drainage from the head and decreases vascular congestion, but raising it above that may decrease cerebral perfusion pressure."
+    },
+    {
+        "id": 18,
+        "question": "For how long should suctioning be limited in a patient with increased intracranial pressure?",
+        "options": [
+            "Less than 10 seconds",
+            "Less than 30 seconds",
+            "Less than 60 seconds",
+            "Less than 2 minutes"
+        ],
+        "correct": 0,
+        "rationale": "Suctioning should be kept to less than 10 seconds, with 100 percent oxygen given before and after and no more than 2 passes per procedure."
+    },
+    {
+        "id": 19,
+        "question": "Which finding points to diabetes insipidus rather than to inappropriate secretion of antidiuretic hormone?",
+        "options": [
+            "Increased urine output with hypernatremia",
+            "Decreased urine output with dilutional hyponatremia",
+            "Increased urine output with dilutional hyponatremia",
+            "Decreased urine output with hypernatremia"
+        ],
+        "correct": 0,
+        "rationale": "Diabetes insipidus is caused by a decrease in antidiuretic hormone and results in increased urine output and hypernatremia, whereas the inappropriate secretion of antidiuretic hormone causes decreased urine output and dilutional hyponatremia."
+    },
+    {
+        "id": 20,
+        "question": "Which device is used at the bedside to detect intracranial hemorrhage?",
+        "options": [
+            "The infrascanner",
+            "The transcranial Doppler",
+            "The electroencephalogram",
+            "The evoked potential monitor"
+        ],
+        "correct": 0,
+        "rationale": "The infrascanner is a device used to detect intracranial hemorrhages, while the transcranial Doppler provides information about cerebral blood flow."
+    },
+    {
+        "id": 21,
+        "question": "Decortication means that the patient is reacting only to loud or painful stimuli.",
+        "options": [
+            "True",
+            "False"
+        ],
+        "correct": 1,
+        "rationale": "A patient who reacts only to loud or painful stimuli is stuporous, while decortication is one of the abnormal motor responses seen as the intracranial pressure continues to rise."
+    },
+    {
+        "id": 22,
+        "question": "When the intracranial pressure equals the mean arterial pressure, cerebral circulation ceases.",
+        "options": [
+            "True",
+            "False"
+        ],
+        "correct": 0,
+        "rationale": "The lecture states that if the intracranial pressure is equal to the mean arterial pressure, cerebral circulation ceases."
+    },
+    {
+        "id": 23,
+        "question": "Sedatives, paralytics and analgesics can mask true neurologic changes in a patient with increased intracranial pressure.",
+        "options": [
+            "True",
+            "False"
+        ],
+        "correct": 0,
+        "rationale": "These drugs relieve pain, anxiety and fear but mask true neurologic changes, so the nurse must watch for their side effects, especially hypotension, which can lower the cerebral perfusion pressure."
+    },
+    {
+        "id": 24,
+        "question": "Extreme hip flexion lowers intra-abdominal pressure and reduces intracranial pressure.",
+        "options": [
+            "True",
+            "False"
+        ],
+        "correct": 1,
+        "rationale": "Extreme hip flexion should be avoided because it raises the intra-abdominal pressure, which increases the intracranial pressure."
+    },
+    {
+        "id": 25,
+        "question": "A change in the level of consciousness results from impaired cerebral blood flow that deprives the cerebral cortex and the reticular activating system of oxygen.",
+        "options": [
+            "True",
+            "False"
+        ],
+        "correct": 0,
+        "rationale": "The change in the level of consciousness is due to impaired cerebral blood flow, which causes oxygen deprivation to the cerebral cortex and the reticular activating system."
+    }
+];
+
+        const quizData = rawQuizData.map(q => {
+            const opts = q.options.map((text, i) => ({ text, isCorrect: i === q.correct }));
+            for (let i = opts.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [opts[i], opts[j]] = [opts[j], opts[i]];
+            }
+            return { ...q, options: opts.map(o => o.text), correct: opts.findIndex(o => o.isCorrect) };
+        });
+
+        const container = document.getElementById('quiz-container');
+        let score = 0;
+        let answeredCount = 0;
+
+        function renderQuiz() {
+            document.getElementById('total-display').innerText = `/ ${quizData.length}`;
+            container.innerHTML = quizData.map((q, index) => {
+                return `
+                <div class="card bg-purple-100 rounded-xl p-6 mb-6 border border-purple-300 shadow-sm">
+                    <div class="flex justify-between items-center mb-4 border-b border-purple-200 pb-3">
+                        <span class="bg-purple-700 text-white text-xs font-bold px-3 py-1 rounded-full">Question ${index + 1}</span>
+                        ${q.options.length === 2 ? '<span class="bg-fuchsia-700 text-white text-xs font-bold px-2 py-1 rounded-md">True/False</span>' : ''}
+                    </div>
+                    <h3 class="text-purple-950 font-bold mb-6 text-lg leading-relaxed font-cairo" style="direction: ltr; text-align: left;">${q.question}</h3>
+                    <div class="grid gap-3 ${q.options.length === 2 ? 'grid-cols-2' : ''}">
+                        ${q.options.map((opt, i) => `<button onclick="checkAnswer(${index}, ${i})" class="option-btn option-btn-${index} w-full text-left px-5 py-4 rounded-xl border border-purple-300 hover:bg-purple-200 hover:border-purple-500 focus:outline-none flex items-center justify-between group bg-purple-50"><span class="font-medium text-purple-900 group-hover:text-purple-950 font-sans">${opt}</span></button>`).join('')}
+                    </div>
+                    <div id="feedback-${index}" class="hidden-content mt-6 rounded-xl p-5 border animate-fade-in text-left">
+                        <p class="text-sm leading-relaxed"><strong>Rationale:</strong> ${q.rationale}</p>
+                    </div>
+                </div>`;
+            }).join('');
+        }
+
+        window.checkAnswer = function(qIndex, optIndex) {
+            const q = quizData[qIndex];
+            const feedback = document.getElementById(`feedback-${qIndex}`);
+            const btns = document.querySelectorAll(`.option-btn-${qIndex}`);
+            if (!feedback.classList.contains('hidden-content')) return;
+            feedback.classList.remove('hidden-content');
+            btns.forEach((btn, i) => {
+                btn.disabled = true;
+                if (i === q.correct) {
+                    btn.classList.add('correct-answer');
+                    btn.innerHTML += '<i class="fas fa-check float-right"></i>';
+                } else if (i === optIndex) {
+                    btn.classList.add('wrong-answer');
+                    btn.innerHTML += '<i class="fas fa-times float-right"></i>';
+                } else {
+                    btn.classList.add('opacity-50');
+                }
+            });
+            if (optIndex === q.correct) {
+                score++;
+                feedback.classList.add('correct-answer');
+            } else {
+                feedback.classList.add('wrong-answer');
+            }
+            answeredCount++;
+            if (answeredCount === quizData.length) {
+                document.getElementById('result-summary').classList.remove('hidden-content');
+                document.getElementById('score-display').innerText = score;
+                document.getElementById('score-message').innerText = (score / quizData.length * 100) >= 50 ? "Good Job!" : "Keep Studying";
+                setTimeout(() => window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' }), 500);
+            }
+        };
+
+        renderQuiz();
+    </script>
+</body>
+</html>
