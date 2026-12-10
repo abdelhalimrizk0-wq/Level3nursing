@@ -1,0 +1,794 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quiz</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&family=Noto+Sans:wght@400;600;700&display=swap');
+        body { font-family: 'Noto Sans', 'Cairo', sans-serif; background-color: #ddd6fe; }
+        .card { transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); }
+        .card:hover { transform: translateY(-4px); box-shadow: 0 12px 20px -5px rgba(109, 40, 217, 0.15); }
+        .correct-answer { background-color: #dcfce7 !important; border-color: #22c55e !important; color: #15803d !important; }
+        .wrong-answer { background-color: #fee2e2 !important; border-color: #ef4444 !important; color: #b91c1c !important; }
+        .hidden-content { display: none; }
+        .option-btn { transition: all 0.2s; }
+        .option-btn:disabled { cursor: default; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+        .animate-fade-in { animation: fadeIn 0.3s ease-out forwards; }
+    </style>
+</head>
+<body class="pb-12 bg-violet-200">
+    <div class="max-w-3xl mx-auto px-4 py-8">
+        <div class="bg-purple-100 rounded-2xl shadow-md p-8 mb-8 text-center border-t-4 border-purple-700 relative overflow-hidden">
+            <div class="absolute top-0 right-0 p-4 opacity-10"><i class="fas fa-user-md text-8xl text-purple-800"></i></div>
+
+            <h1 class="text-3xl font-bold text-purple-950 mb-2 font-cairo text-center" dir="auto">Fluid and Electrolyte</h1>
+
+            <div class="flex items-center justify-center gap-2 text-purple-900 font-semibold bg-purple-300/60 w-fit mx-auto px-4 py-1 rounded-full text-sm">
+                <i class="fas fa-check-circle"></i> "تم صنع هذا الامتحان بواسطة عبدالحليم رزق"
+            </div>
+        </div>
+        <div id="quiz-container"></div>
+        <div id="result-summary" class="hidden-content bg-purple-100 rounded-2xl shadow-lg p-8 text-center mt-8 border border-purple-300">
+            <h2 class="text-2xl font-bold text-purple-950">Exam Completed</h2>
+            <div class="mt-4 text-4xl font-bold text-purple-700 mb-2">
+                <span id="score-display">0</span> <span class="text-xl text-purple-500" id="total-display"></span>
+            </div>
+            <p id="score-message" class="text-purple-800 mb-6"></p>
+            <button onclick="location.reload()" class="bg-purple-700 text-white px-8 py-3 rounded-xl hover:bg-purple-800 transition shadow-lg hover:shadow-purple-300">
+                <i class="fas fa-redo mr-2"></i> Restart Exam
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // --- 1. QUESTIONS ARRAY (GENERATE EXACTLY 58 QUESTIONS HERE) ---
+        const rawQuizData = [
+    {
+        "id": 1,
+        "question": "Which fluid compartment holds about two thirds of the body fluid?",
+        "options": [
+            "The intracellular fluid",
+            "The intravascular fluid",
+            "The interstitial fluid",
+            "The transcellular fluid"
+        ],
+        "correct": 0,
+        "rationale": "The intracellular fluid compartment represents two thirds of body fluid and lies mainly in the skeletal muscle mass, while the extracellular fluid represents one third."
+    },
+    {
+        "id": 2,
+        "question": "What is the normal serum sodium level?",
+        "options": [
+            "3.5 to 5 mEq/L",
+            "9 to 11 mg/dL",
+            "136 to 145 mEq/L",
+            "4.5 to 5.5 mEq/L"
+        ],
+        "correct": 2,
+        "rationale": "Sodium is the main extracellular cation and its normal level is 136 to 145 mEq/L."
+    },
+    {
+        "id": 3,
+        "question": "Why does no net fluid shift occur when an isotonic solution is given?",
+        "options": [
+            "The solution is equally concentrated with the body fluids",
+            "The solution holds more solutes than the cells do",
+            "The solution holds fewer solutes than the cells do",
+            "The solution is retained by the kidneys unchanged"
+        ],
+        "correct": 0,
+        "rationale": "Isotonic solutions are equally concentrated with body fluids, so no net fluid shifts occur between compartments; normal saline solution is the example given in the lecture."
+    },
+    {
+        "id": 4,
+        "question": "Which electrolyte is the main cation of the extracellular fluid?",
+        "options": [
+            "Potassium",
+            "Sodium",
+            "Calcium",
+            "Magnesium"
+        ],
+        "correct": 1,
+        "rationale": "The major cation in the extracellular fluid is sodium, and the major anion is chloride."
+    },
+    {
+        "id": 5,
+        "question": "Water makes up a larger percentage of body weight in older people than in infants.",
+        "options": [
+            "True",
+            "False"
+        ],
+        "correct": 1,
+        "rationale": "Younger people have a higher percentage of body fluid than older people, and infants are 70 to 80% water."
+    },
+    {
+        "id": 6,
+        "question": "What happens when a hypotonic solution is given to a patient?",
+        "options": [
+            "Water leaves the cells and enters the bloodstream",
+            "Water leaves the blood and enters the cells",
+            "No net fluid shift occurs between compartments",
+            "Solutes leave the cells and enter the blood"
+        ],
+        "correct": 1,
+        "rationale": "A hypotonic solution holds fewer dissolved solutes than normal cells and blood, so water leaves the blood and other extracellular areas and enters the cells."
+    },
+    {
+        "id": 7,
+        "question": "Hypokalemia occurs when the serum potassium level falls below which value?",
+        "options": [
+            "2.5 mEq/L",
+            "3.0 mEq/L",
+            "3.5 mEq/L",
+            "5.0 mEq/L"
+        ],
+        "correct": 2,
+        "rationale": "Potassium is the most common electrolyte in the intracellular fluid and only 3.5 to 5 mEq/L is found in the bloodstream; hypokalemia is a level below 3.5 mEq/L."
+    },
+    {
+        "id": 8,
+        "question": "What is edema?",
+        "options": [
+            "Fluid accumulation within the serous body cavities",
+            "Fluid accumulation in the interstitial space around cells",
+            "Fluid accumulation within the peritoneal cavity",
+            "Fluid accumulation inside the cells themselves"
+        ],
+        "correct": 1,
+        "rationale": "Edema is fluid accumulation in the interstitial space around cells, while fluid in body cavities is effusion and fluid in the peritoneal cavity is ascites."
+    },
+    {
+        "id": 9,
+        "question": "Dehydration is a deficiency of both water and electrolytes.",
+        "options": [
+            "True",
+            "False"
+        ],
+        "correct": 1,
+        "rationale": "Dehydration is a deficiency of water only, while hypovolemia is a deficiency of both water and electrolytes."
+    },
+    {
+        "id": 10,
+        "question": "Ascites becomes clinically detectable when at least how much fluid has accumulated?",
+        "options": [
+            "100 mL",
+            "250 mL",
+            "500 mL",
+            "1000 mL"
+        ],
+        "correct": 2,
+        "rationale": "Ascites is the accumulation of fluid within the peritoneal cavity and becomes clinically detectable when at least 500 mL has accumulated."
+    },
+    {
+        "id": 11,
+        "question": "Which gland releases antidiuretic hormone into the bloodstream?",
+        "options": [
+            "The adrenal gland",
+            "The pituitary gland",
+            "The thyroid gland",
+            "The parathyroid gland"
+        ],
+        "correct": 1,
+        "rationale": "The pituitary gland secretes antidiuretic hormone after the hypothalamus senses low blood volume and increased serum osmolality."
+    },
+    {
+        "id": 12,
+        "question": "Which sign appears early in fluid volume deficit?",
+        "options": [
+            "Thirst",
+            "Coma",
+            "Oliguria",
+            "Weight gain"
+        ],
+        "correct": 0,
+        "rationale": "Thirst is an early sign of fluid volume deficit, while mental disorientation and then coma are the last signs and the patient loses rather than gains weight."
+    },
+    {
+        "id": 13,
+        "question": "Which electrolyte is the main anion of the extracellular fluid?",
+        "options": [
+            "Chloride",
+            "Bicarbonate",
+            "Phosphate",
+            "Protein"
+        ],
+        "correct": 0,
+        "rationale": "The major anion in the extracellular fluid is chloride, which also combines with hydrogen ions to produce hydrochloric acid."
+    },
+    {
+        "id": 14,
+        "question": "Hypercalcemia occurs when the serum calcium level rises above which value?",
+        "options": [
+            "9 mg/dL",
+            "10 mg/dL",
+            "11 mg/dL",
+            "13 mg/dL"
+        ],
+        "correct": 2,
+        "rationale": "The normal serum calcium is 9 to 11 mg/dL, so hypercalcemia is a level above 11 mg/dL."
+    },
+    {
+        "id": 15,
+        "question": "Obese people have proportionately more body fluid than thin people.",
+        "options": [
+            "True",
+            "False"
+        ],
+        "correct": 1,
+        "rationale": "Obese people have less fluid than thin people because fat cells contain little water."
+    },
+    {
+        "id": 16,
+        "question": "If hydrostatic pressure is greater than osmotic pressure at a capillary membrane, how does fluid move?",
+        "options": [
+            "From the extracellular fluid toward the intracellular fluid",
+            "From the intracellular fluid toward the extracellular fluid",
+            "Equally in both directions across the membrane",
+            "From the interstitial space into the blood plasma"
+        ],
+        "correct": 0,
+        "rationale": "The lecture states that when hydrostatic pressure is greater than osmotic pressure, the movement of fluid is from the extracellular fluid toward the intracellular fluid."
+    },
+    {
+        "id": 17,
+        "question": "Which statement describes the action of the sodium-potassium pump?",
+        "options": [
+            "It uses ATP to move sodium out of the cell and potassium into the cell",
+            "It uses ATP to move sodium into the cell and potassium out of the cell",
+            "It moves water across the membrane without expending energy",
+            "It moves protein out of the cell along a concentration gradient"
+        ],
+        "correct": 0,
+        "rationale": "The pump is the commonest example of active transport; it sits in the cell membrane and uses ATP to move sodium out of the cell and potassium into the cell."
+    },
+    {
+        "id": 18,
+        "question": "Oncotic pressure is the osmotic pressure exerted by protein such as albumin to keep fluid inside the blood vessels.",
+        "options": [
+            "True",
+            "False"
+        ],
+        "correct": 0,
+        "rationale": "Oncotic or colloidal pressure is the osmotic pressure exerted by protein, for example albumin, to keep fluid inside the blood vessels."
+    },
+    {
+        "id": 19,
+        "question": "Which function is attributed to phosphorus?",
+        "options": [
+            "It promotes energy storage and acts as a hydrogen buffer",
+            "It initiates coagulation and helps cells adhere to one another",
+            "It governs extracellular osmolality and water distribution",
+            "It regulates cell excitability and maintains cardiac rhythm"
+        ],
+        "correct": 0,
+        "rationale": "Phosphorus promotes energy storage and carbohydrate, protein and fat metabolism, and acts as a hydrogen buffer."
+    },
+    {
+        "id": 20,
+        "question": "Which effect is produced by atrial natriuretic peptide?",
+        "options": [
+            "It increases glomerular filtration and urinary sodium loss",
+            "It increases aldosterone release from the adrenal cortex",
+            "It increases renin secretion into the bloodstream",
+            "It increases antidiuretic hormone release from the pituitary"
+        ],
+        "correct": 0,
+        "rationale": "Atrial natriuretic peptide increases glomerular filtration, which increases urine excretion of sodium and water, while it suppresses renin and decreases aldosterone and antidiuretic hormone release."
+    },
+    {
+        "id": 21,
+        "question": "Where is angiotensin I converted into angiotensin II?",
+        "options": [
+            "In the lungs",
+            "In the liver",
+            "In the kidneys",
+            "In the adrenal glands"
+        ],
+        "correct": 0,
+        "rationale": "Angiotensin I travels to the lungs, where it is converted into angiotensin II; angiotensin II then acts on the adrenal glands."
+    },
+    {
+        "id": 22,
+        "question": "Which cells release renin?",
+        "options": [
+            "The juxtaglomerular cells near the glomerulus",
+            "The atrial muscle cells of the heart",
+            "The cortical cells of the adrenal gland",
+            "The acidophil cells of the pituitary gland"
+        ],
+        "correct": 0,
+        "rationale": "Renin is an enzyme released by special cells, the juxtaglomerular cells, near each glomerulus in response to decreased renal perfusion."
+    },
+    {
+        "id": 23,
+        "question": "In diffusion, substances move from an area of lower concentration to an area of higher concentration.",
+        "options": [
+            "True",
+            "False"
+        ],
+        "correct": 1,
+        "rationale": "Diffusion is the movement of substances from an area of higher concentration to an area of lower concentration."
+    },
+    {
+        "id": 24,
+        "question": "Which vital sign pattern is expected in fluid volume excess?",
+        "options": [
+            "Elevated blood pressure, bounding pulse, and shallow respirations",
+            "Low blood pressure, weak pulse, and deep respirations",
+            "Elevated blood pressure, weak pulse, and decreased respirations",
+            "Low blood pressure, bounding pulse, and increased respirations"
+        ],
+        "correct": 0,
+        "rationale": "In fluid excess the blood pressure is elevated, the pulse is bounding, and respirations are increased and shallow, the opposite of the changes seen in dehydration."
+    },
+    {
+        "id": 25,
+        "question": "How does the hematocrit change in fluid volume deficit?",
+        "options": [
+            "It increases because of hemoconcentration",
+            "It decreases because of hemodilution",
+            "It stays unchanged while the plasma volume falls",
+            "It falls before the plasma volume changes"
+        ],
+        "correct": 0,
+        "rationale": "In fluid volume deficit the hematocrit level tends to increase from hemoconcentration, and the plasma content of the blood is proportionately decreased."
+    },
+    {
+        "id": 26,
+        "question": "Which fluid is used to treat the hypotensive patient with fluid volume deficit?",
+        "options": [
+            "An isotonic solution such as lactated Ringer's solution",
+            "A hypotonic solution such as 0.45% sodium chloride",
+            "A hypertonic solution such as 3% sodium chloride",
+            "Dextrose 5% in water given on its own"
+        ],
+        "correct": 0,
+        "rationale": "Isotonic solutions such as lactated Ringer's solution and 0.9% sodium chloride are frequently used to treat the hypotensive patient, and a hypotonic solution is used once the patient is normotensive."
+    },
+    {
+        "id": 27,
+        "question": "How soon should diuresis begin after intravenous furosemide is given?",
+        "options": [
+            "Within 30 minutes",
+            "Within 4 hours",
+            "Within 12 hours",
+            "Within 24 hours"
+        ],
+        "correct": 0,
+        "rationale": "The patient should begin diuresis within 30 minutes after receiving intravenous furosemide."
+    },
+    {
+        "id": 28,
+        "question": "Which urinary output should the nurse report to the physician?",
+        "options": [
+            "Below 30 mL/hr",
+            "Below 60 mL/hr",
+            "Below 100 mL/hr",
+            "Below 150 mL/hr"
+        ],
+        "correct": 0,
+        "rationale": "The nursing interventions for fluid volume excess state that urinary output below 30 mL/hr should be reported to the physician."
+    },
+    {
+        "id": 29,
+        "question": "Placing a patient with fluid volume excess in a semi-Fowler's position allows greater lung expansion.",
+        "options": [
+            "True",
+            "False"
+        ],
+        "correct": 0,
+        "rationale": "Semi-Fowler's and high Fowler's positions allow greater lung expansion and thus aid respiratory effort."
+    },
+    {
+        "id": 30,
+        "question": "Which sodium restriction is usually prescribed for severe fluid excess?",
+        "options": [
+            "1 to 2 g of sodium daily",
+            "4 to 6 g of sodium daily",
+            "8 to 10 g of sodium daily",
+            "No sodium restriction is needed"
+        ],
+        "correct": 0,
+        "rationale": "Diet therapy for fluid excess includes a sodium-restricted diet, usually a 1 to 2 g sodium restriction for severe excess."
+    },
+    {
+        "id": 31,
+        "question": "Which fluid is an example of transcellular fluid?",
+        "options": [
+            "Cerebrospinal fluid",
+            "Blood plasma fluid",
+            "Intracellular fluid",
+            "Lymphatic fluid"
+        ],
+        "correct": 0,
+        "rationale": "Transcellular fluid is the smallest division of the extracellular compartment, about 1 L, and includes cerebrospinal, pericardial, synovial, intraocular, pleural fluids and digestive secretions."
+    },
+    {
+        "id": 32,
+        "question": "How much interstitial fluid does an adult normally hold?",
+        "options": [
+            "About 11 to 12 L",
+            "About 1 L",
+            "About 3 L",
+            "About 25 L"
+        ],
+        "correct": 0,
+        "rationale": "Interstitial fluid lies in the spaces between cells and totals about 11 to 12 L in an adult, with lymph given as an example."
+    },
+    {
+        "id": 33,
+        "question": "What percentage of the total blood volume is blood plasma?",
+        "options": [
+            "About 55%",
+            "About 25%",
+            "About 75%",
+            "About 90%"
+        ],
+        "correct": 0,
+        "rationale": "The blood plasma of an average human being is about 55% of the total blood volume of the body."
+    },
+    {
+        "id": 34,
+        "question": "Which pressure is the ordinary osmotic pressure of the body?",
+        "options": [
+            "The pressure exerted by sodium in the interstitial space",
+            "The pressure exerted by protein in the blood vessels",
+            "The pressure exerted by fluid on the vessel walls",
+            "The pressure exerted by the heart during systole"
+        ],
+        "correct": 0,
+        "rationale": "Ordinary osmotic pressure is the pressure exerted by sodium within the interstitial compartment, while oncotic pressure is the osmotic pressure exerted by protein."
+    },
+    {
+        "id": 35,
+        "question": "How does chloride help maintain acid-base balance?",
+        "options": [
+            "It combines with hydrogen ions to produce hydrochloric acid",
+            "It exchanges with potassium ions across the cell membrane",
+            "It buffers hydrogen ions inside the red blood cells",
+            "It binds calcium ions and lowers their serum level"
+        ],
+        "correct": 0,
+        "rationale": "Chloride affects body pH and plays a vital role in acid-base balance by combining with hydrogen ions to produce hydrochloric acid."
+    },
+    {
+        "id": 36,
+        "question": "Calcium is found in fairly equal concentrations in the intracellular and extracellular fluids.",
+        "options": [
+            "True",
+            "False"
+        ],
+        "correct": 0,
+        "rationale": "Calcium is a major cation in teeth and bone and is found in fairly equal concentrations in the intracellular and extracellular fluids, with a normal level of 9 to 11 mg/dL."
+    },
+    {
+        "id": 37,
+        "question": "Which action belongs to magnesium?",
+        "options": [
+            "It supports protein synthesis and nerve impulse transmission",
+            "It acts as the main buffer of hydrogen ions in the plasma",
+            "It governs the osmolality of the extracellular fluid",
+            "It initiates the coagulation cascade after tissue injury"
+        ],
+        "correct": 0,
+        "rationale": "Magnesium contributes to enzymatic and metabolic processes, particularly protein synthesis, and modifies nerve impulse transmission and skeletal muscle response."
+    },
+    {
+        "id": 38,
+        "question": "Which condition causes fluid volume deficit by shifting fluid into the interstitial space?",
+        "options": [
+            "Extensive burns with third spacing",
+            "Long-term nothing by mouth status",
+            "Profuse diaphoresis",
+            "Diuretic therapy"
+        ],
+        "correct": 0,
+        "rationale": "In burns, liver cirrhosis and extensive trauma, fluid moves from the intravascular space into the interstitial fluid space, which is called third spacing; the other options are listed as separate causes of deficit."
+    },
+    {
+        "id": 39,
+        "question": "How does body temperature behave in dehydration compared with hypovolemia?",
+        "options": [
+            "It increases in dehydration and decreases in hypovolemia",
+            "It decreases in dehydration and increases in hypovolemia",
+            "It increases in both dehydration and hypovolemia",
+            "It decreases in both dehydration and hypovolemia"
+        ],
+        "correct": 0,
+        "rationale": "Temperature increases in dehydration and decreases in hypovolemia, one of the points that separates the two forms of fluid volume deficit."
+    },
+    {
+        "id": 40,
+        "question": "Peripheral edema does not become visible until the body has retained 4 L of fluid.",
+        "options": [
+            "True",
+            "False"
+        ],
+        "correct": 0,
+        "rationale": "Peripheral edema does not appear or become visible until the body has retained 4 L of fluid, which equals 4 kg of body weight."
+    },
+    {
+        "id": 41,
+        "question": "Which mechanism produces edema in burns and inflammation?",
+        "options": [
+            "Increased capillary permeability from endothelial damage",
+            "Decreased capillary hydrostatic pressure in the veins",
+            "Obstruction of the lymphatic vessels and nodes",
+            "Reduced sodium retention by the renal tubules"
+        ],
+        "correct": 0,
+        "rationale": "Damage to the integrity of the endothelium increases capillary membrane permeability, as in trauma, burns and inflammation, causing accumulation of fluids and proteins in the tissues."
+    },
+    {
+        "id": 42,
+        "question": "Which condition causes edema through decreased plasma oncotic pressure?",
+        "options": [
+            "Nephrotic syndrome with heavy protein loss",
+            "Congestive heart failure with venous congestion",
+            "Constrictive pericarditis with impaired filling",
+            "Venous thrombosis of the lower limb"
+        ],
+        "correct": 0,
+        "rationale": "Plasma protein depletion, primarily albumin, moves fluid into the interstitial space; the lecture lists protein-losing glomerulopathies as nephrotic syndrome among its causes, while the other options raise capillary hydrostatic pressure."
+    },
+    {
+        "id": 43,
+        "question": "What is anasarca?",
+        "options": [
+            "Severe generalized edema",
+            "Fluid in the peritoneal cavity",
+            "Fluid in the pleural cavity",
+            "Localized edema of one limb"
+        ],
+        "correct": 0,
+        "rationale": "Systemic or generalized edema is associated with systemic cells of the body, as in cardiac failure and kidney injury, and severe generalized edema is called anasarca."
+    },
+    {
+        "id": 44,
+        "question": "Which daily sodium limit is advised in the treatment of ascites?",
+        "options": [
+            "Less than 2000 mg/day",
+            "Less than 500 mg/day",
+            "Less than 4000 mg/day",
+            "Less than 6000 mg/day"
+        ],
+        "correct": 0,
+        "rationale": "Treatment of ascites includes diuretics, potassium-sparing diuretics and sodium restriction to less than 2000 mg/day."
+    },
+    {
+        "id": 45,
+        "question": "A patient who has more than 5 L of ascites drained should receive intravenous 25% albumin.",
+        "options": [
+            "True",
+            "False"
+        ],
+        "correct": 0,
+        "rationale": "Patients from whom more than 5 L of ascites fluid is drained should receive intravenous 25% albumin at an amount equivalent to 8 g/L of fluid removed."
+    },
+    {
+        "id": 46,
+        "question": "Which theory explains ascites by primary renal sodium retention that raises intravascular volume?",
+        "options": [
+            "The overflow theory",
+            "The underfill theory",
+            "The lymphatic obstruction theory",
+            "The portal backflow theory"
+        ],
+        "correct": 0,
+        "rationale": "In the overflow theory, primary renal sodium retention in patients with cirrhosis causes intravascular hypervolemia, and the increased hydrostatic pressure forces fluid to overflow into the peritoneal cavity."
+    },
+    {
+        "id": 47,
+        "question": "Which effect does nitric oxide have in the development of ascites?",
+        "options": [
+            "It dilates the splanchnic arteries",
+            "It constricts the portal vein",
+            "It increases albumin synthesis by the liver",
+            "It raises lymphatic drainage from the peritoneum"
+        ],
+        "correct": 0,
+        "rationale": "Splanchnic arterial vasodilation is attributed to increased nitric oxide produced by the diseased liver, and it is a key initiating element of ascites alongside portal hypertension."
+    },
+    {
+        "id": 48,
+        "question": "Portal hypertension together with nitric oxide induced splanchnic vasodilatation is central to the mechanism of ascites.",
+        "options": [
+            "True",
+            "False"
+        ],
+        "correct": 0,
+        "rationale": "The peripheral arterial vasodilatation theory combines the underfill and overflow theories, and its key initiating elements in both are portal hypertension and nitric oxide induced splanchnic vasodilatation."
+    },
+    {
+        "id": 49,
+        "question": "Why does hyponatremia produce disorientation and personality changes?",
+        "options": [
+            "Cerebral edema from fluid around the brain",
+            "Cerebral ischemia from a falling blood pressure",
+            "Raised intracranial pressure from sodium excess",
+            "Direct toxicity of urea on the brain cells"
+        ],
+        "correct": 0,
+        "rationale": "The mental status changes of hyponatremia, including disorientation, confusion and personality changes, are caused by cerebral edema, which is fluid around the brain."
+    },
+    {
+        "id": 50,
+        "question": "Which drug is ordered to excrete water rather than sodium in hyponatremia with fluid excess?",
+        "options": [
+            "Mannitol as an osmotic diuretic",
+            "Furosemide as a loop diuretic",
+            "Spironolactone as a potassium-sparing diuretic",
+            "Sodium polystyrene sulfonate as a resin"
+        ],
+        "correct": 0,
+        "rationale": "An osmotic diuretic such as mannitol is used to excrete the water rather than the sodium, while fluid restriction is ordered for patients who have fluid excess."
+    },
+    {
+        "id": 51,
+        "question": "Which situation raises serum sodium by a relative increase?",
+        "options": [
+            "Diabetes insipidus with a fall in intravascular fluid",
+            "Renal failure with inability to excrete sodium",
+            "Excessive sodium given during resuscitation",
+            "Excess salt intake in a person with healthy kidneys"
+        ],
+        "correct": 0,
+        "rationale": "In a relative increase the amount of sodium does not change but the intravascular fluid falls, as in fever, diarrhea, excessive sweating, burns and diabetes insipidus; the other options are actual increases in sodium."
+    },
+    {
+        "id": 52,
+        "question": "Hypokalemia can enhance the action of digitalis and cause digitalis toxicity.",
+        "options": [
+            "True",
+            "False"
+        ],
+        "correct": 0,
+        "rationale": "Patients receiving digitalis must be closely monitored because hypokalemia can enhance the action of digitalis and cause digitalis toxicity."
+    },
+    {
+        "id": 53,
+        "question": "How does sodium polystyrene sulfonate lower serum potassium?",
+        "options": [
+            "It releases sodium and absorbs potassium for fecal excretion",
+            "It drives potassium into the cells together with insulin",
+            "It binds potassium in the blood and inactivates it",
+            "It increases potassium excretion by the healthy kidneys"
+        ],
+        "correct": 0,
+        "rationale": "The cation exchange resin sodium polystyrene sulfonate is given orally or rectally; it releases sodium and absorbs potassium so that potassium is excreted through the feces."
+    },
+    {
+        "id": 54,
+        "question": "Why are glucose and insulin given when cellular potassium has moved into the blood?",
+        "options": [
+            "They move potassium back into the cells",
+            "They increase potassium excretion by the kidneys",
+            "They bind potassium in the gastrointestinal tract",
+            "They replace the potassium that has been lost"
+        ],
+        "correct": 0,
+        "rationale": "When cellular potassium has moved into the bloodstream, administration of glucose and insulin can facilitate the movement of potassium back into the cells."
+    },
+    {
+        "id": 55,
+        "question": "Metabolic acidosis shifts potassium from the cells into the blood.",
+        "options": [
+            "True",
+            "False"
+        ],
+        "correct": 0,
+        "rationale": "Metabolic acidosis causes potassium to move from the cells into the blood and other extracellular fluid as hydrogen ions enter the cells to buffer the pH of the extracellular fluid."
+    },
+    {
+        "id": 56,
+        "question": "What is the Chvostek sign?",
+        "options": [
+            "Contraction of facial muscles after a light tap over the facial nerve",
+            "Carpal spasm after the blood pressure cuff is inflated above systole",
+            "Flexion of the wrist and ankles with convulsions after a loud noise",
+            "Tingling of the fingertips that spreads upward to the whole arm"
+        ],
+        "correct": 0,
+        "rationale": "The Chvostek sign is contraction of facial muscles in response to a light tap over the facial nerve in front of the ear, a sign of hypocalcemia."
+    },
+    {
+        "id": 57,
+        "question": "How is the Trousseau sign elicited?",
+        "options": [
+            "By inflating a blood pressure cuff above the systolic pressure",
+            "By tapping the facial nerve in front of the ear",
+            "By tapping the tendon below the knee with a reflex hammer",
+            "By pressing firmly over the sternum for several seconds"
+        ],
+        "correct": 0,
+        "rationale": "The Trousseau sign is carpal spasm induced by inflating a blood pressure cuff above the systolic pressure for a few minutes."
+    },
+    {
+        "id": 58,
+        "question": "How does hyperparathyroidism raise the serum calcium level?",
+        "options": [
+            "It releases calcium from bone and increases its absorption",
+            "It reduces phosphate excretion and lowers serum protein",
+            "It increases the deposition of calcium in bone and teeth",
+            "It blocks the action of vitamin D on the intestine"
+        ],
+        "correct": 0,
+        "rationale": "Excessive parathyroid hormone secretion causes increased release of calcium from the bones and increased intestinal and renal absorption of calcium."
+    }
+
+];
+
+        const quizData = rawQuizData.map(q => {
+            const opts = q.options.map((text, i) => ({ text, isCorrect: i === q.correct }));
+            for (let i = opts.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [opts[i], opts[j]] = [opts[j], opts[i]];
+            }
+            return { ...q, options: opts.map(o => o.text), correct: opts.findIndex(o => o.isCorrect) };
+        });
+
+        const container = document.getElementById('quiz-container');
+        let score = 0;
+        let answeredCount = 0;
+
+        function renderQuiz() {
+            document.getElementById('total-display').innerText = `/ ${quizData.length}`;
+            container.innerHTML = quizData.map((q, index) => {
+                return `
+                <div class="card bg-purple-100 rounded-xl p-6 mb-6 border border-purple-300 shadow-sm">
+                    <div class="flex justify-between items-center mb-4 border-b border-purple-200 pb-3">
+                        <span class="bg-purple-700 text-white text-xs font-bold px-3 py-1 rounded-full">Question ${index + 1}</span>
+                        ${q.options.length === 2 ? '<span class="bg-fuchsia-700 text-white text-xs font-bold px-2 py-1 rounded-md">True/False</span>' : ''}
+                    </div>
+                    <h3 class="text-purple-950 font-bold mb-6 text-lg leading-relaxed font-cairo" style="direction: ltr; text-align: left;">${q.question}</h3>
+                    <div class="grid gap-3 ${q.options.length === 2 ? 'grid-cols-2' : ''}">
+                        ${q.options.map((opt, i) => `<button onclick="checkAnswer(${index}, ${i})" class="option-btn option-btn-${index} w-full text-left px-5 py-4 rounded-xl border border-purple-300 hover:bg-purple-200 hover:border-purple-500 focus:outline-none flex items-center justify-between group bg-purple-50"><span class="font-medium text-purple-900 group-hover:text-purple-950 font-sans">${opt}</span></button>`).join('')}
+                    </div>
+                    <div id="feedback-${index}" class="hidden-content mt-6 rounded-xl p-5 border animate-fade-in text-left">
+                        <p class="text-sm leading-relaxed"><strong>Rationale:</strong> ${q.rationale}</p>
+                    </div>
+                </div>`;
+            }).join('');
+        }
+
+        window.checkAnswer = function(qIndex, optIndex) {
+            const q = quizData[qIndex];
+            const feedback = document.getElementById(`feedback-${qIndex}`);
+            const btns = document.querySelectorAll(`.option-btn-${qIndex}`);
+            if (!feedback.classList.contains('hidden-content')) return;
+            feedback.classList.remove('hidden-content');
+            btns.forEach((btn, i) => {
+                btn.disabled = true;
+                if (i === q.correct) {
+                    btn.classList.add('correct-answer');
+                    btn.innerHTML += '<i class="fas fa-check float-right"></i>';
+                } else if (i === optIndex) {
+                    btn.classList.add('wrong-answer');
+                    btn.innerHTML += '<i class="fas fa-times float-right"></i>';
+                } else {
+                    btn.classList.add('opacity-50');
+                }
+            });
+            if (optIndex === q.correct) {
+                score++;
+                feedback.classList.add('correct-answer');
+            } else {
+                feedback.classList.add('wrong-answer');
+            }
+            answeredCount++;
+            if (answeredCount === quizData.length) {
+                document.getElementById('result-summary').classList.remove('hidden-content');
+                document.getElementById('score-display').innerText = score;
+                document.getElementById('score-message').innerText = (score / quizData.length * 100) >= 50 ? "Good Job!" : "Keep Studying";
+                setTimeout(() => window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' }), 500);
+            }
+        };
+
+        renderQuiz();
+    </script>
+</body>
+</html>
