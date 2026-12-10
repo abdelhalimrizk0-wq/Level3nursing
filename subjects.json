@@ -389,7 +389,48 @@
  "emoji": "💉",
  "color": "#dc2626",
  "department": "obgyn",
- "lectures": []
+ "lectures": [
+ {
+ "name": "1 - ABG Interpretation",
+ "file": "quizzes/1 - ABG Interpretation.html",
+ "questions": 0
+ },
+ {
+ "name": "2 - Prone Position",
+ "file": "quizzes/2 - Prone Position.html",
+ "questions": 0
+ },
+ {
+ "name": "3 - Arterial Line Care",
+ "file": "quizzes/3 - Arterial Line Care.html",
+ "questions": 0
+ },
+ {
+ "name": "4 - Capnography",
+ "file": "quizzes/4 - Capnography.html",
+ "questions": 0
+ },
+ {
+ "name": "5 - Intra-abdominal Pressure Monitoring",
+ "file": "quizzes/5 - Intra-abdominal Pressure Monitoring.html",
+ "questions": 0
+ },
+ {
+ "name": "6 - IV Therapy",
+ "file": "quizzes/6 - IV Therapy.html",
+ "questions": 0
+ },
+ {
+ "name": "7 - Total Parenteral Nutrition (TPN)",
+ "file": "quizzes/7 - Total Parenteral Nutrition (TPN).html",
+ "questions": 0
+ },
+ {
+ "name": "8 - Artificial Airways",
+ "file": "quizzes/8 - Artificial Airways.html",
+ "questions": 0
+ }
+ ]
  },
  {
  "id": "health-promotion-obgyn",
