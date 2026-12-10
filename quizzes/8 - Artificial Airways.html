@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Artificial Airways Quiz</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&family=Noto+Sans:wght@400;600;700&display=swap');
+        body { font-family: 'Noto Sans', 'Cairo', sans-serif; background-color: #ddd6fe; }
+        .card { transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); }
+        .card:hover { transform: translateY(-4px); box-shadow: 0 12px 20px -5px rgba(109, 40, 217, 0.15); }
+        .correct-answer { background-color: #dcfce7 !important; border-color: #22c55e !important; color: #15803d !important; }
+        .wrong-answer { background-color: #fee2e2 !important; border-color: #ef4444 !important; color: #b91c1c !important; }
+        .hidden-content { display: none; }
+        .option-btn { transition: all 0.2s; }
+        .option-btn:disabled { cursor: default; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+        .animate-fade-in { animation: fadeIn 0.3s ease-out forwards; }
+    </style>
+</head>
+<body class="pb-12 bg-violet-200">
+    <div class="max-w-3xl mx-auto px-4 py-8">
+        <div class="bg-purple-100 rounded-2xl shadow-md p-8 mb-8 text-center border-t-4 border-purple-700 relative overflow-hidden">
+            <div class="absolute top-0 right-0 p-4 opacity-10"><i class="fas fa-user-md text-8xl text-purple-800"></i></div>
+
+            <h1 class="text-3xl font-bold text-purple-950 mb-2 font-cairo text-center" dir="auto">Artificial Airways</h1>
+
+            <div class="flex items-center justify-center gap-2 text-purple-900 font-semibold bg-purple-300/60 w-fit mx-auto px-4 py-1 rounded-full text-sm">
+                <i class="fas fa-check-circle"></i> "تم صنع هذا الامتحان بواسطة عبدالحليم رزق"
+            </div>
+        </div>
+        <div id="quiz-container"></div>
+        <div id="result-summary" class="hidden-content bg-purple-100 rounded-2xl shadow-lg p-8 text-center mt-8 border border-purple-300">
+            <h2 class="text-2xl font-bold text-purple-950">Exam Completed</h2>
+            <div class="mt-4 text-4xl font-bold text-purple-700 mb-2">
+                <span id="score-display">0</span> <span class="text-xl text-purple-500" id="total-display"></span>
+            </div>
+            <p id="score-message" class="text-purple-800 mb-6"></p>
+            <button onclick="location.reload()" class="bg-purple-700 text-white px-8 py-3 rounded-xl hover:bg-purple-800 transition shadow-lg hover:shadow-purple-300">
+                <i class="fas fa-redo mr-2"></i> Restart Exam
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // --- 1. QUESTIONS ARRAY (GENERATE EXACTLY 18 QUESTIONS HERE) ---
+        // 18 questions: 14 multiple choice with 4 options and 4 true/false with 2 options
+        const rawQuizData = [
+    {
+        "id": 1,
+        "question": "How is the correct length of a nasopharyngeal airway estimated?",
+        "options": [
+            "From the tip of the nose to the tragus of the ear plus 1 inch",
+            "From the tip of the nose to the angle of the mandible plus 1 inch",
+            "From the tip of the nose to the cricoid cartilage plus 1 inch",
+            "From the tip of the nose to the earlobe plus 1 inch"
+        ],
+        "correct": 0,
+        "rationale": "The lecture states that the length of the nasopharyngeal airway is estimated by measuring the distance from the tip of the nose to the tragus of the ear plus 1 inch."
+    },
+    {
+        "id": 2,
+        "question": "Which problem is not a complication of the nasopharyngeal airway described in the lecture?",
+        "options": [
+            "Bleeding",
+            "Sinusitis",
+            "Otitis media",
+            "Vocal cord paralysis"
+        ],
+        "correct": 3,
+        "rationale": "The listed complications of the nasopharyngeal airway are bleeding, sinusitis, otitis media and nasal necrosis; vocal cord paralysis is not among them."
+    },
+    {
+        "id": 3,
+        "question": "Which airway is a hard curved plastic tube that conforms to the curvature of the soft palate and the tongue?",
+        "options": [
+            "The oropharyngeal airway",
+            "The nasopharyngeal airway",
+            "The laryngeal mask airway",
+            "The esophageal tracheal airway"
+        ],
+        "correct": 0,
+        "rationale": "The oropharyngeal airway is a hard curved plastic tube inserted into the mouth to the posterior pharynx to move the tongue forward from the posterior pharyngeal wall."
+    },
+    {
+        "id": 4,
+        "question": "A tracheostomy is an incision made below the cricoid cartilage through which tracheal rings?",
+        "options": [
+            "The first to second rings",
+            "The second to fourth rings",
+            "The third to fifth rings",
+            "The fourth to sixth rings"
+        ],
+        "correct": 1,
+        "rationale": "Tracheostomy is the surgical incision made below the cricoid cartilage through the second to fourth tracheal rings to insert a tracheotomy tube."
+    },
+    {
+        "id": 5,
+        "question": "The laryngeal mask airway is best described as which type of device?",
+        "options": [
+            "A supraglottic device placed over the larynx to give a clear airway without intubation",
+            "An infraglottic device passed through the vocal cords into the trachea",
+            "A double-lumen device positioned outside the glottis with two cuffs",
+            "A nasal tube advanced to the posterior pharynx to hold the tongue forward"
+        ],
+        "correct": 0,
+        "rationale": "The laryngeal mask airway is a supraglottic airway device placed over the larynx to provide a clear airway without needing to intubate."
+    },
+    {
+        "id": 6,
+        "question": "What is the optimal head position for insertion of the laryngeal mask airway?",
+        "options": [
+            "The sniffing position",
+            "The neutral position with the head extended",
+            "The flexed position with a pillow under the head",
+            "The lateral position with the head turned to one side"
+        ],
+        "correct": 0,
+        "rationale": "The lecture states that the optimal head position for insertion of the laryngeal mask airway is the sniffing position."
+    },
+    {
+        "id": 7,
+        "question": "What effect does cricoid pressure have during insertion of the laryngeal mask airway?",
+        "options": [
+            "It decreases the rate of successful insertion",
+            "It increases the rate of successful insertion",
+            "It has no effect on the rate of successful insertion",
+            "It removes the need to deflate the cuff before insertion"
+        ],
+        "correct": 0,
+        "rationale": "Decreased rates of successful insertion have been seen with the application of cricoid pressure, so it may need to be released to position the mask properly."
+    },
+    {
+        "id": 8,
+        "question": "After correct insertion of the laryngeal mask airway, approximately how much of the tube protrudes from the patient's mouth?",
+        "options": [
+            "2 cm",
+            "4 cm",
+            "8 cm",
+            "12 cm"
+        ],
+        "correct": 2,
+        "rationale": "Once the cuff is inflated and the mask is in place, approximately 8 cm of the tube protrudes from the patient's mouth."
+    },
+    {
+        "id": 9,
+        "question": "Which finding confirms correct placement of the laryngeal mask airway?",
+        "options": [
+            "Ability to generate up to 20 cm of water pressure without a leak",
+            "Ability to generate up to 40 cm of water pressure without a leak",
+            "Absence of breath sounds over both lung fields",
+            "Presence of breath sounds over the epigastrium"
+        ],
+        "correct": 0,
+        "rationale": "Placement is confirmed by bilateral breath sounds with no epigastric sounds, chest rise, a color change on the carbon dioxide detector, the black line at midline and the ability to generate up to 20 cm of water pressure without a leak."
+    },
+    {
+        "id": 10,
+        "question": "The esophageal tracheal airway is supplied with two syringes primed to what cuff inflation volumes?",
+        "options": [
+            "12 ml and 85 ml",
+            "20 ml and 60 ml",
+            "12 ml and 50 ml",
+            "25 ml and 85 ml"
+        ],
+        "correct": 0,
+        "rationale": "The esophageal tracheal airway or Combitube is a double-lumen tube with two cuffs, supplied with two primed syringes for the correct inflation volumes of 12 ml and 85 ml."
+    },
+    {
+        "id": 11,
+        "question": "Which statement about insertion of the esophageal tracheal airway is correct?",
+        "options": [
+            "It is inserted blindly without laryngoscopy",
+            "It requires direct laryngoscopy for placement",
+            "It requires a fiberoptic scope for placement",
+            "It is inserted only under fluoroscopic guidance"
+        ],
+        "correct": 0,
+        "rationale": "The esophageal tracheal airway is a blind insertion airway device, which is why it is popular in emergency medicine and pre-hospital settings where laryngoscopy skills are not available."
+    },
+    {
+        "id": 12,
+        "question": "According to the manufacturer, which size of the esophageal tracheal airway is used for a patient under 5 feet in height?",
+        "options": [
+            "The 33 French device",
+            "The 37 French device",
+            "The 41 French device",
+            "The 45 French device"
+        ],
+        "correct": 1,
+        "rationale": "The smaller 37 Fr device is recommended for patients under 5 feet or 152 cm, and the larger 41 Fr size for patients taller than that."
+    },
+    {
+        "id": 13,
+        "question": "How much air is used to inflate the cuff of a size 10 cuffed oropharyngeal airway?",
+        "options": [
+            "25 cc",
+            "30 cc",
+            "35 cc",
+            "40 cc"
+        ],
+        "correct": 2,
+        "rationale": "Cuff volumes for the cuffed oropharyngeal airway are 25 cc for size 8, 30 cc for size 9, 35 cc for size 10 and 40 cc for size 11."
+    },
+    {
+        "id": 14,
+        "question": "What is the design of the pharyngeal-tracheal lumen airway?",
+        "options": [
+            "A double-lumen device with one lumen for ventilation and another for suction",
+            "A single-lumen device with one cuff for ventilation",
+            "A double-lumen device with two cuffs for positive pressure ventilation",
+            "A single-lumen device with a side channel for oxygen insufflation"
+        ],
+        "correct": 0,
+        "rationale": "The pharyngeal-tracheal lumen airway is a double-lumen device with one lumen for ventilation and another for suction, maintaining an open path from the pharynx to the trachea."
+    },
+    {
+        "id": 15,
+        "question": "The esophageal tracheal airway is suitable for use in pediatric patients.",
+        "options": [
+            "True",
+            "False"
+        ],
+        "correct": 1,
+        "rationale": "The lecture states that the esophageal tracheal airway is not suited for use in pediatric patients."
+    },
+    {
+        "id": 16,
+        "question": "The cuffed oropharyngeal airway is usually one size larger than the oral airway that would be used in the same patient.",
+        "options": [
+            "True",
+            "False"
+        ],
+        "correct": 0,
+        "rationale": "As a guide to sizing, the cuffed oropharyngeal airway is usually one size larger than the corresponding oral airway for that patient."
+    },
+    {
+        "id": 17,
+        "question": "The laryngeal mask airway was initially designed for use in the operating room as a method of elective ventilation.",
+        "options": [
+            "True",
+            "False"
+        ],
+        "correct": 0,
+        "rationale": "The lecture states it was initially designed for use in the operating room as a method of elective ventilation and is a good alternative to bag-valve-mask ventilation."
+    },
+    {
+        "id": 18,
+        "question": "The esophageal tracheal airway is a double-lumen tube that carries two cuffs.",
+        "options": [
+            "True",
+            "False"
+        ],
+        "correct": 0,
+        "rationale": "The esophageal tracheal airway or Combitube is described as a double-lumen tube with two cuffs, each inflated through its own primed syringe."
+    }
+];
+
+        const quizData = rawQuizData.map(q => {
+            const opts = q.options.map((text, i) => ({ text, isCorrect: i === q.correct }));
+            for (let i = opts.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [opts[i], opts[j]] = [opts[j], opts[i]];
+            }
+            return { ...q, options: opts.map(o => o.text), correct: opts.findIndex(o => o.isCorrect) };
+        });
+
+        const container = document.getElementById('quiz-container');
+        let score = 0;
+        let answeredCount = 0;
+
+        function renderQuiz() {
+            document.getElementById('total-display').innerText = `/ ${quizData.length}`;
+            container.innerHTML = quizData.map((q, index) => {
+                return `
+                <div class="card bg-purple-100 rounded-xl p-6 mb-6 border border-purple-300 shadow-sm">
+                    <div class="flex justify-between items-center mb-4 border-b border-purple-200 pb-3">
+                        <span class="bg-purple-700 text-white text-xs font-bold px-3 py-1 rounded-full">Question ${index + 1}</span>
+                        ${q.options.length === 2 ? '<span class="bg-fuchsia-700 text-white text-xs font-bold px-2 py-1 rounded-md">True/False</span>' : ''}
+                    </div>
+                    <h3 class="text-purple-950 font-bold mb-6 text-lg leading-relaxed font-cairo" style="direction: ltr; text-align: left;">${q.question}</h3>
+                    <div class="grid gap-3 ${q.options.length === 2 ? 'grid-cols-2' : ''}">
+                        ${q.options.map((opt, i) => `<button onclick="checkAnswer(${index}, ${i})" class="option-btn option-btn-${index} w-full text-left px-5 py-4 rounded-xl border border-purple-300 hover:bg-purple-200 hover:border-purple-500 focus:outline-none flex items-center justify-between group bg-purple-50"><span class="font-medium text-purple-900 group-hover:text-purple-950 font-sans">${opt}</span></button>`).join('')}
+                    </div>
+                    <div id="feedback-${index}" class="hidden-content mt-6 rounded-xl p-5 border animate-fade-in text-left">
+                        <p class="text-sm leading-relaxed"><strong>Rationale:</strong> ${q.rationale}</p>
+                    </div>
+                </div>`;
+            }).join('');
+        }
+
+        window.checkAnswer = function(qIndex, optIndex) {
+            const q = quizData[qIndex];
+            const feedback = document.getElementById(`feedback-${qIndex}`);
+            const btns = document.querySelectorAll(`.option-btn-${qIndex}`);
+            if (!feedback.classList.contains('hidden-content')) return;
+            feedback.classList.remove('hidden-content');
+            btns.forEach((btn, i) => {
+                btn.disabled = true;
+                if (i === q.correct) {
+                    btn.classList.add('correct-answer');
+                    btn.innerHTML += '<i class="fas fa-check float-right"></i>';
+                } else if (i === optIndex) {
+                    btn.classList.add('wrong-answer');
+                    btn.innerHTML += '<i class="fas fa-times float-right"></i>';
+                } else {
+                    btn.classList.add('opacity-50');
+                }
+            });
+            if (optIndex === q.correct) {
+                score++;
+                feedback.classList.add('correct-answer');
+            } else {
+                feedback.classList.add('wrong-answer');
+            }
+            answeredCount++;
+            if (answeredCount === quizData.length) {
+                document.getElementById('result-summary').classList.remove('hidden-content');
+                document.getElementById('score-display').innerText = score;
+                document.getElementById('score-message').innerText = (score / quizData.length * 100) >= 50 ? "Good Job!" : "Keep Studying";
+                setTimeout(() => window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' }), 500);
+            }
+        };
+
+        renderQuiz();
+    </script>
+</body>
+</html>
