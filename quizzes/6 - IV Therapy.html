@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quiz</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&family=Noto+Sans:wght@400;600;700&display=swap');
+        body { font-family: 'Noto Sans', 'Cairo', sans-serif; background-color: #ddd6fe; }
+        .card { transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); }
+        .card:hover { transform: translateY(-4px); box-shadow: 0 12px 20px -5px rgba(109, 40, 217, 0.15); }
+        .correct-answer { background-color: #dcfce7 !important; border-color: #22c55e !important; color: #15803d !important; }
+        .wrong-answer { background-color: #fee2e2 !important; border-color: #ef4444 !important; color: #b91c1c !important; }
+        .hidden-content { display: none; }
+        .option-btn { transition: all 0.2s; }
+        .option-btn:disabled { cursor: default; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+        .animate-fade-in { animation: fadeIn 0.3s ease-out forwards; }
+    </style>
+</head>
+<body class="pb-12 bg-violet-200">
+    <div class="max-w-3xl mx-auto px-4 py-8">
+        <div class="bg-purple-100 rounded-2xl shadow-md p-8 mb-8 text-center border-t-4 border-purple-700 relative overflow-hidden">
+            <div class="absolute top-0 right-0 p-4 opacity-10"><i class="fas fa-user-md text-8xl text-purple-800"></i></div>
+
+            <h1 class="text-3xl font-bold text-purple-950 mb-2 font-cairo text-center" dir="auto">IV Therapy</h1>
+
+            <div class="flex items-center justify-center gap-2 text-purple-900 font-semibold bg-purple-300/60 w-fit mx-auto px-4 py-1 rounded-full text-sm">
+                <i class="fas fa-check-circle"></i> "تم صنع هذا الامتحان بواسطة عبدالحليم رزق"
+            </div>
+        </div>
+        <div id="quiz-container"></div>
+        <div id="result-summary" class="hidden-content bg-purple-100 rounded-2xl shadow-lg p-8 text-center mt-8 border border-purple-300">
+            <h2 class="text-2xl font-bold text-purple-950">Exam Completed</h2>
+            <div class="mt-4 text-4xl font-bold text-purple-700 mb-2">
+                <span id="score-display">0</span> <span class="text-xl text-purple-500" id="total-display"></span>
+            </div>
+            <p id="score-message" class="text-purple-800 mb-6"></p>
+            <button onclick="location.reload()" class="bg-purple-700 text-white px-8 py-3 rounded-xl hover:bg-purple-800 transition shadow-lg hover:shadow-purple-300">
+                <i class="fas fa-redo mr-2"></i> Restart Exam
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // --- 1. QUESTIONS ARRAY (GENERATE EXACTLY 22 QUESTIONS HERE) ---
+        // 22 questions: 18 multiple choice with 4 options and 4 true/false with 2 options
+        const rawQuizData =             [
+            {
+                "id": 1,
+                "question": "Approximately what proportion of an average adult's body weight is water?",
+                "options": [
+                    "60%, about 40 L",
+                    "40%, about 25 L",
+                    "20%, about 15 L",
+                    "80%, about 50 L"
+                ],
+                "correct": 0,
+                "rationale": "The lecture states that the average adult is approximately 60% water by weight, which is about 40 L divided between the intracellular and extracellular compartments."
+            },
+            {
+                "id": 2,
+                "question": "Approximately how much of the body's fluid is intracellular in adults?",
+                "options": [
+                    "40% of body weight, about 25 L",
+                    "20% of body weight, about 15 L",
+                    "60% of body weight, about 40 L",
+                    "10% of body weight, about 12 L"
+                ],
+                "correct": 0,
+                "rationale": "In adults approximately two thirds of the body's fluid is intracellular, which is about 40% of body weight or 25 L."
+            },
+            {
+                "id": 3,
+                "question": "Extracellular fluid accounts for approximately which volume in an adult?",
+                "options": [
+                    "15 L",
+                    "5 L",
+                    "25 L",
+                    "40 L"
+                ],
+                "correct": 0,
+                "rationale": "The lecture states that extracellular fluid equals approximately 20% of body weight, which is about 15 L."
+            },
+            {
+                "id": 4,
+                "question": "Osmosis is the movement of water through a selectively permeable membrane in which direction?",
+                "options": [
+                    "From low concentration to high concentration",
+                    "From high concentration to low concentration",
+                    "From high hydrostatic pressure to low hydrostatic pressure",
+                    "Against the concentration gradient through the sodium potassium pump"
+                ],
+                "correct": 0,
+                "rationale": "The lecture defines osmosis as the movement of water through a selectively permeable membrane from low concentration to high concentration."
+            },
+            {
+                "id": 5,
+                "question": "On the arterial side of the capillary, why do water and dissolved substances move into the interstitial space?",
+                "options": [
+                    "Arterial blood pressure exceeds colloid osmotic pressure",
+                    "Colloid osmotic pressure exceeds arterial blood pressure",
+                    "Hydrostatic pressure in the interstitium exceeds capillary pressure",
+                    "The sodium potassium pump drives fluid out of the capillary"
+                ],
+                "correct": 0,
+                "rationale": "During filtration the arterial blood pressure exceeds the colloid osmotic pressure, so water and dissolved substances move out of the capillary into the interstitial space."
+            },
+            {
+                "id": 6,
+                "question": "Which statement describes the distribution of sodium and potassium in body fluids?",
+                "options": [
+                    "Sodium is higher in extracellular fluid and potassium is higher in intracellular fluid",
+                    "Sodium is higher in intracellular fluid and potassium is higher in extracellular fluid",
+                    "Sodium and potassium are present in equal amounts in both compartments",
+                    "Sodium is higher in intracellular fluid and potassium is equal in both compartments"
+                ],
+                "correct": 0,
+                "rationale": "The lecture states that sodium concentration is higher in extracellular fluid than in intracellular fluid and that potassium concentration is higher in intracellular fluid."
+            },
+            {
+                "id": 7,
+                "question": "The lungs lose about how much water daily through water vapor?",
+                "options": [
+                    "400 ml",
+                    "100 ml",
+                    "200 ml",
+                    "800 ml"
+                ],
+                "correct": 0,
+                "rationale": "The lecture states that the lungs lose about 400 ml of water per day through water vapor, and that this loss is affected by the respiratory rate."
+            },
+            {
+                "id": 8,
+                "question": "Which of the following is an isotonic solution?",
+                "options": [
+                    "0.9% NaCl",
+                    "0.45% NaCl",
+                    "3% NaCl",
+                    "Dextrose 20%"
+                ],
+                "correct": 0,
+                "rationale": "The lecture lists 0.9% NaCl, Ringer Lactate, blood components and dextrose 5% among the isotonic solutions."
+            },
+            {
+                "id": 9,
+                "question": "Which of the following is a hypertonic solution?",
+                "options": [
+                    "3% NaCl",
+                    "0.9% NaCl",
+                    "0.45% NaCl",
+                    "Dextrose 2.5%"
+                ],
+                "correct": 0,
+                "rationale": "The lecture classifies NaCl 3% as hypertonic, while 0.9% NaCl is isotonic and both 0.45% NaCl and dextrose 2.5% are hypotonic."
+            },
+            {
+                "id": 10,
+                "question": "Which characteristic applies to crystalloid fluids?",
+                "options": [
+                    "They provide no proteins",
+                    "They remain in the vascular space",
+                    "They provide large proteins",
+                    "They replace lost blood components"
+                ],
+                "correct": 0,
+                "rationale": "The characteristics of crystalloid fluids include providing no proteins, moving into tissue over a short time and providing volume for the circulatory system."
+            },
+            {
+                "id": 11,
+                "question": "Which characteristic applies to colloid fluids?",
+                "options": [
+                    "They remain in the vascular space",
+                    "They move into tissue over a short time",
+                    "They provide no proteins",
+                    "They correct electrolyte deficits"
+                ],
+                "correct": 0,
+                "rationale": "The lecture states that colloid fluids provide large proteins and remain in the vascular space, and that they are used to increase blood volume after severe blood or plasma loss."
+            },
+            {
+                "id": 12,
+                "question": "At what angle is venipuncture performed during IV site preparation?",
+                "options": [
+                    "10 to 30 degrees",
+                    "30 to 45 degrees",
+                    "45 to 60 degrees",
+                    "60 to 90 degrees"
+                ],
+                "correct": 0,
+                "rationale": "The lecture directs the nurse to make the venipuncture at a 10 to 30 degree angle after cleansing the site with an effective topical antiseptic."
+            },
+            {
+                "id": 13,
+                "question": "An IV site is swollen, cool to the touch and uncomfortable, and the infusion has slowed. Which problem does this suggest?",
+                "options": [
+                    "Interstitial fluid",
+                    "Clot formation",
+                    "Infection",
+                    "Fluid overload"
+                ],
+                "correct": 0,
+                "rationale": "The lecture describes interstitial fluid as solution infiltrating surrounding tissues after the needle is dislodged, with a site that is swollen, cool to the touch and uncomfortable and an infusion that has stopped or slowed."
+            },
+            {
+                "id": 14,
+                "question": "Which signs indicate fluid overload during IV therapy?",
+                "options": [
+                    "IV ahead of schedule, shortness of breath and increased blood pressure",
+                    "Cyanosis, weak pulse and discomfort along the vein",
+                    "Redness, soreness and swelling at the site with fever",
+                    "A hard cord-like vein with a red line above the site"
+                ],
+                "correct": 0,
+                "rationale": "The signs of fluid overload are an IV running ahead of schedule, shortness of breath, increased respiration and increased blood pressure."
+            },
+            {
+                "id": 15,
+                "question": "What is the drop factor of a standard IV administration set?",
+                "options": [
+                    "15 drops per ml",
+                    "10 drops per ml",
+                    "20 drops per ml",
+                    "60 drops per ml"
+                ],
+                "correct": 0,
+                "rationale": "The lecture gives a burette set as 60 drops, a hemo set as 10 drops and an IV set as 15 drops per ml."
+            },
+            {
+                "id": 16,
+                "question": "A patient needs 1000 ml of dextrose 5% over 8 hours. What is the infusion rate?",
+                "options": [
+                    "125 ml/hr",
+                    "100 ml/hr",
+                    "150 ml/hr",
+                    "80 ml/hr"
+                ],
+                "correct": 0,
+                "rationale": "The infusion rate is the amount of fluid divided by the infusion time in hours, so 1000 divided by 8 equals 125 ml/hr."
+            },
+            {
+                "id": 17,
+                "question": "The physician orders 20000 U of heparin in 1000 ml of dextrose 5% to run at 30 ml/hr. What is the heparin dose?",
+                "options": [
+                    "600 U/hr",
+                    "300 U/hr",
+                    "900 U/hr",
+                    "1200 U/hr"
+                ],
+                "correct": 0,
+                "rationale": "The strength of the solution is 20000 units in 1000 ml, which is 20 U per ml, and 20 multiplied by 30 ml/hr gives 600 U/hr."
+            },
+            {
+                "id": 18,
+                "question": "A patient weighing 70 kg receives dopamine 800 mg in 250 ml of dextrose 5% at 12 ml/hr. What dose is the patient receiving?",
+                "options": [
+                    "9.14 mcg/kg/min",
+                    "4.57 mcg/kg/min",
+                    "12.5 mcg/kg/min",
+                    "18.3 mcg/kg/min"
+                ],
+                "correct": 0,
+                "rationale": "Using the formula ml/hr multiplied by the dose in mcg, divided by the amount of fluid, the weight and 60, the calculation is 12 multiplied by 800000, divided by 250 multiplied by 70 multiplied by 60, which equals 9.14 mcg/kg/min."
+            },
+            {
+                "id": 19,
+                "question": "One unit of packed red blood cells carries the same amount of oxygen-carrying red cells as one unit of whole blood.",
+                "options": [
+                    "True",
+                    "False"
+                ],
+                "correct": 0,
+                "rationale": "The lecture states that one unit of packed red blood cells contains the same amount of oxygen carrying red blood cells as a unit of whole blood."
+            },
+            {
+                "id": 20,
+                "question": "Dextran 40 acts as an isotonic solution.",
+                "options": [
+                    "True",
+                    "False"
+                ],
+                "correct": 1,
+                "rationale": "The lecture states that Dextran 40 acts as a hypertonic solution while Dextran 70 acts as an isotonic solution."
+            },
+            {
+                "id": 21,
+                "question": "The IV solution container should be at least 1 m above the IV site.",
+                "options": [
+                    "True",
+                    "False"
+                ],
+                "correct": 0,
+                "rationale": "A solution that is lower than 1 m above the IV site is listed among the factors that influence and slow the infusion, so the container must be kept at least 1 m above the site."
+            },
+            {
+                "id": 22,
+                "question": "Excessive hair at the selected IV site should be shaved with a razor before cleansing.",
+                "options": [
+                    "True",
+                    "False"
+                ],
+                "correct": 1,
+                "rationale": "The lecture states that excessive hair at the selected site should be clipped with clippers, not shaved with a razor, before the site is cleansed with an effective topical antiseptic."
+            }
+        ];
+
+        const quizData = rawQuizData.map(q => {
+            const opts = q.options.map((text, i) => ({ text, isCorrect: i === q.correct }));
+            for (let i = opts.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [opts[i], opts[j]] = [opts[j], opts[i]];
+            }
+            return { ...q, options: opts.map(o => o.text), correct: opts.findIndex(o => o.isCorrect) };
+        });
+
+        const container = document.getElementById('quiz-container');
+        let score = 0;
+        let answeredCount = 0;
+
+        function renderQuiz() {
+            document.getElementById('total-display').innerText = `/ ${quizData.length}`;
+            container.innerHTML = quizData.map((q, index) => {
+                return `
+                <div class="card bg-purple-100 rounded-xl p-6 mb-6 border border-purple-300 shadow-sm">
+                    <div class="flex justify-between items-center mb-4 border-b border-purple-200 pb-3">
+                        <span class="bg-purple-700 text-white text-xs font-bold px-3 py-1 rounded-full">Question ${index + 1}</span>
+                        ${q.options.length === 2 ? '<span class="bg-fuchsia-700 text-white text-xs font-bold px-2 py-1 rounded-md">True/False</span>' : ''}
+                    </div>
+                    <h3 class="text-purple-950 font-bold mb-6 text-lg leading-relaxed font-cairo" style="direction: ltr; text-align: left;">${q.question}</h3>
+                    <div class="grid gap-3 ${q.options.length === 2 ? 'grid-cols-2' : ''}">
+                        ${q.options.map((opt, i) => `<button onclick="checkAnswer(${index}, ${i})" class="option-btn option-btn-${index} w-full text-left px-5 py-4 rounded-xl border border-purple-300 hover:bg-purple-200 hover:border-purple-500 focus:outline-none flex items-center justify-between group bg-purple-50"><span class="font-medium text-purple-900 group-hover:text-purple-950 font-sans">${opt}</span></button>`).join('')}
+                    </div>
+                    <div id="feedback-${index}" class="hidden-content mt-6 rounded-xl p-5 border animate-fade-in text-left">
+                        <p class="text-sm leading-relaxed"><strong>Rationale:</strong> ${q.rationale}</p>
+                    </div>
+                </div>`;
+            }).join('');
+        }
+
+        window.checkAnswer = function(qIndex, optIndex) {
+            const q = quizData[qIndex];
+            const feedback = document.getElementById(`feedback-${qIndex}`);
+            const btns = document.querySelectorAll(`.option-btn-${qIndex}`);
+            if (!feedback.classList.contains('hidden-content')) return;
+            feedback.classList.remove('hidden-content');
+            btns.forEach((btn, i) => {
+                btn.disabled = true;
+                if (i === q.correct) {
+                    btn.classList.add('correct-answer');
+                    btn.innerHTML += '<i class="fas fa-check float-right"></i>';
+                } else if (i === optIndex) {
+                    btn.classList.add('wrong-answer');
+                    btn.innerHTML += '<i class="fas fa-times float-right"></i>';
+                } else {
+                    btn.classList.add('opacity-50');
+                }
+            });
+            if (optIndex === q.correct) {
+                score++;
+                feedback.classList.add('correct-answer');
+            } else {
+                feedback.classList.add('wrong-answer');
+            }
+            answeredCount++;
+            if (answeredCount === quizData.length) {
+                document.getElementById('result-summary').classList.remove('hidden-content');
+                document.getElementById('score-display').innerText = score;
+                document.getElementById('score-message').innerText = (score / quizData.length * 100) >= 50 ? "Good Job!" : "Keep Studying";
+                setTimeout(() => window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' }), 500);
+            }
+        };
+
+        renderQuiz();
+    </script>
+</body>
+</html>
