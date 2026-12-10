@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quiz</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&family=Noto+Sans:wght@400;600;700&display=swap');
+        body { font-family: 'Noto Sans', 'Cairo', sans-serif; background-color: #ddd6fe; }
+        .card { transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); }
+        .card:hover { transform: translateY(-4px); box-shadow: 0 12px 20px -5px rgba(109, 40, 217, 0.15); }
+        .correct-answer { background-color: #dcfce7 !important; border-color: #22c55e !important; color: #15803d !important; }
+        .wrong-answer { background-color: #fee2e2 !important; border-color: #ef4444 !important; color: #b91c1c !important; }
+        .hidden-content { display: none; }
+        .option-btn { transition: all 0.2s; }
+        .option-btn:disabled { cursor: default; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+        .animate-fade-in { animation: fadeIn 0.3s ease-out forwards; }
+    </style>
+</head>
+<body class="pb-12 bg-violet-200">
+    <div class="max-w-3xl mx-auto px-4 py-8">
+        <div class="bg-purple-100 rounded-2xl shadow-md p-8 mb-8 text-center border-t-4 border-purple-700 relative overflow-hidden">
+            <div class="absolute top-0 right-0 p-4 opacity-10"><i class="fas fa-user-md text-8xl text-purple-800"></i></div>
+
+            <h1 class="text-3xl font-bold text-purple-950 mb-2 font-cairo text-center" dir="auto">Ischemia</h1>
+
+            <div class="flex items-center justify-center gap-2 text-purple-900 font-semibold bg-purple-300/60 w-fit mx-auto px-4 py-1 rounded-full text-sm">
+                <i class="fas fa-check-circle"></i> "تم صنع هذا الامتحان بواسطة عبدالحليم رزق"
+            </div>
+        </div>
+        <div id="quiz-container"></div>
+        <div id="result-summary" class="hidden-content bg-purple-100 rounded-2xl shadow-lg p-8 text-center mt-8 border border-purple-300">
+            <h2 class="text-2xl font-bold text-purple-950">Exam Completed</h2>
+            <div class="mt-4 text-4xl font-bold text-purple-700 mb-2">
+                <span id="score-display">0</span> <span class="text-xl text-purple-500" id="total-display"></span>
+            </div>
+            <p id="score-message" class="text-purple-800 mb-6"></p>
+            <button onclick="location.reload()" class="bg-purple-700 text-white px-8 py-3 rounded-xl hover:bg-purple-800 transition shadow-lg hover:shadow-purple-300">
+                <i class="fas fa-redo mr-2"></i> Restart Exam
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // --- 1. QUESTIONS ARRAY (28 QUESTIONS: 22 MULTIPLE CHOICE + 6 TRUE/FALSE) ---
+        const rawQuizData = [
+    {
+        "id": 1,
+        "question": "What is ischemia?",
+        "options": [
+            "Inadequate blood flow that reduces oxygen and nutrient delivery",
+            "Excessive blood flow that overperfuses the capillary bed",
+            "Failure of lymphatic drainage that causes tissue swelling",
+            "Loss of venous tone that raises the arterial pressure"
+        ],
+        "correct": 0,
+        "rationale": "Ischemia is an inadequate flow of blood to a part of the body caused by constriction or blockage of the local blood vessels, giving a reduced delivery of oxygen and nutrients to the tissue."
+    },
+    {
+        "id": 2,
+        "question": "Pain is always present in ischemic tissue.",
+        "options": [
+            "True",
+            "False"
+        ],
+        "correct": 1,
+        "rationale": "Pain is a common symptom associated with ischemia, but the lecture states that it does not always occur."
+    },
+    {
+        "id": 3,
+        "question": "Which is the primary systemic cause of arterial narrowing?",
+        "options": [
+            "Atherosclerotic plaque building up within the arterial wall",
+            "Sudden spasm of the smooth muscle of the artery",
+            "A clot that travels from a proximal vessel to lodge distally",
+            "Mechanical pressure from a tight plaster cast on the limb"
+        ],
+        "correct": 0,
+        "rationale": "Atherosclerosis is the primary systemic cause of arterial narrowing, in which plaque made of cholesterol, fat and other materials builds up in the arterial walls and makes them narrow and stiff."
+    },
+    {
+        "id": 4,
+        "question": "Which two conditions are named as major, potentially life-threatening results of ischemia?",
+        "options": [
+            "Myocardial infarction and ischemic stroke",
+            "Pulmonary fibrosis and chronic bronchitis",
+            "Peptic ulceration and chronic gastritis",
+            "Osteoarthritis and rheumatoid arthritis"
+        ],
+        "correct": 0,
+        "rationale": "Myocardial infarctions and ischemic strokes are both major, potentially life-threatening results of ischemia, although ischemia can also affect the intestines and the limbs."
+    },
+    {
+        "id": 5,
+        "question": "What happens to tissue in reversible ischemia?",
+        "options": [
+            "The tissue recovers if blood flow returns before irreversible damage",
+            "The tissue dies and is replaced by non-functioning scar tissue",
+            "The tissue swells because waste products are retained within it",
+            "The tissue adapts by increasing its own metabolic demand"
+        ],
+        "correct": 0,
+        "rationale": "In reversible ischemia the affected tissue recovers if blood flow is restored before irreversible cellular damage occurs, whereas prolonged or severe deficits cause permanent necrosis."
+    },
+    {
+        "id": 6,
+        "question": "Ischemia can affect the intestines and the limbs as well as the heart and the brain.",
+        "options": [
+            "True",
+            "False"
+        ],
+        "correct": 0,
+        "rationale": "Ischemia can occur in any vascular bed. Intestinal ischemia causes abdominal pain, bloody stool and even rupture or gangrene, and peripheral ischemia can lead to loss of fingers or toes."
+    },
+    {
+        "id": 7,
+        "question": "Which statement describes chronic ischemia?",
+        "options": [
+            "A slow, progressive decrease in blood flow over time",
+            "A sudden, drastic reduction in blood flow to the tissue",
+            "A temporary shortage that resolves without any treatment",
+            "A reversible rise in blood flow after strenuous exercise"
+        ],
+        "correct": 0,
+        "rationale": "Chronic ischemia is characterised by a slow, progressive decrease in blood flow over time, while acute ischemia follows a sudden, drastic reduction in flow."
+    },
+    {
+        "id": 8,
+        "question": "What distinguishes an embolus from a thrombus?",
+        "options": [
+            "It travels from a distant site and lodges in a smaller vessel",
+            "It forms on the wall of the vessel that it finally blocks",
+            "It narrows the vessel by thickening its muscular coat",
+            "It compresses the vessel from the surrounding tissue"
+        ],
+        "correct": 0,
+        "rationale": "An embolus is a clot, plaque fragment or other foreign material that originates elsewhere, travels through the systemic circulation and lodges in a smaller downstream vessel, causing sudden occlusion."
+    },
+    {
+        "id": 9,
+        "question": "In severe pump failure, which tissues are protected by the redistribution of blood flow?",
+        "options": [
+            "The brain and the heart",
+            "The skin and the kidneys",
+            "The liver and the intestines",
+            "The lungs and the skeletal muscle"
+        ],
+        "correct": 0,
+        "rationale": "With inadequate cardiac output, blood flow is selectively redistributed to protect the most vital organs, the brain and the heart, at the expense of non-vital beds such as the skin, kidneys and splanchnic circulation."
+    },
+    {
+        "id": 10,
+        "question": "Which mechanism is described as the most critical factor driving ischemic tissue damage?",
+        "options": [
+            "Tissue hypoxia from oxygen deprivation",
+            "Nutrient deprivation from reduced glucose delivery",
+            "Accumulation of metabolic waste products",
+            "Loss of lymphatic drainage from the tissue"
+        ],
+        "correct": 0,
+        "rationale": "Tissue hypoxia is the most critical factor driving ischemic tissue damage, because active cells, especially muscle and neurons, rely on oxygen for aerobic respiration."
+    },
+    {
+        "id": 11,
+        "question": "What does obstruction of blood flow prevent that leads to cell membrane damage?",
+        "options": [
+            "Removal of metabolic waste products",
+            "Delivery of circulating leukocytes",
+            "Reabsorption of interstitial fluid",
+            "Release of erythropoietin from the kidney"
+        ],
+        "correct": 0,
+        "rationale": "Failure of waste clearance lets acidic metabolites build up, damages mitochondria and prevents the cell from maintaining membrane integrity, causing derangement of cell structure and function."
+    },
+    {
+        "id": 12,
+        "question": "In which situation does functional disturbance of ischemic tissue usually appear?",
+        "options": [
+            "When the tissue needs more energy, such as during physical activity",
+            "When the tissue is completely deprived of its blood supply",
+            "When scar tissue has replaced the damaged cells",
+            "When bacteria have infected the necrotic tissue"
+        ],
+        "correct": 0,
+        "rationale": "Functional disturbance occurs mainly when the body needs more energy or during physical activity, as in angina pectoris of myocardial ischemia and intermittent claudication of limb ischemia."
+    },
+    {
+        "id": 13,
+        "question": "What is infarction?",
+        "options": [
+            "Localized tissue necrosis from sudden complete loss of blood supply",
+            "Shrinkage of cells from a long-term slow fall in blood flow",
+            "Macro-scale tissue death with bacterial superinfection",
+            "Reversible injury that resolves when blood flow is restored"
+        ],
+        "correct": 0,
+        "rationale": "Infarction is the sudden, complete deprivation of blood supply that leads to localized tissue necrosis, that is ischemic cell death."
+    },
+    {
+        "id": 14,
+        "question": "Gangrene often becomes complicated by bacterial superinfection.",
+        "options": [
+            "True",
+            "False"
+        ],
+        "correct": 0,
+        "rationale": "Gangrene is macro-scale tissue death in a limb or organ after complete deprivation of blood flow, and it is often complicated by bacterial superinfection."
+    },
+    {
+        "id": 15,
+        "question": "A slow long-term decrease in blood flow causes cells to shrink and be replaced by non-functioning scar tissue.",
+        "options": [
+            "True",
+            "False"
+        ],
+        "correct": 0,
+        "rationale": "Degenerative atrophy and replacement fibrosis is the long-term change in which cells shrink and are replaced by scar tissue that does not work."
+    },
+    {
+        "id": 16,
+        "question": "Which effect of reperfusion can trigger fatal cardiac arrhythmias in myocardial tissue?",
+        "options": [
+            "A surge of calcium ions into the cells",
+            "A fall in reactive oxygen species production",
+            "A reduction in leukocyte delivery to the tissue",
+            "A rise in mitochondrial energy production"
+        ],
+        "correct": 0,
+        "rationale": "Intracellular calcium overload from the reperfusion surge disrupts mitochondrial function, accelerates cell self-destruction and can trigger potentially fatal cardiac arrhythmias."
+    },
+    {
+        "id": 17,
+        "question": "Why is a sudden embolic obstruction more dangerous than a gradual narrowing?",
+        "options": [
+            "The tissue has no time to develop collateral circulation",
+            "The embolus is always larger than an atherosclerotic plaque",
+            "The embolus dissolves more slowly than a plaque deposit",
+            "The tissue loses its sensory nerve supply immediately"
+        ],
+        "correct": 0,
+        "rationale": "Speed of onset is a key determinant of severity because sudden obstruction gives the tissue no time to develop protective collateral circulation, whereas partial occlusion can be tolerated for long periods."
+    },
+    {
+        "id": 18,
+        "question": "Why does tissue supplied by an end artery suffer severe damage when that vessel is blocked?",
+        "options": [
+            "The vessel is the sole supply to the area, with no anastomoses",
+            "The vessel carries blood at a much higher pressure than usual",
+            "The vessel has the thinnest wall of any artery in the body",
+            "The vessel constricts reflexly after it has been occluded"
+        ],
+        "correct": 0,
+        "rationale": "End arteries are the sole blood supply to an area with no anastomoses, as in the kidneys and specific brain regions, so their blockage causes severe damage, while tissues with rich collateral networks resist."
+    },
+    {
+        "id": 19,
+        "question": "Severe anemia and massive hemorrhage cause generalized ischemia through which mechanism?",
+        "options": [
+            "A reduction in the oxygen-carrying capacity of the blood",
+            "A failure of the heart to act as an effective pump",
+            "A failure of the lungs to oxygenate the circulating blood",
+            "A generalized constriction of the peripheral arteries"
+        ],
+        "correct": 0,
+        "rationale": "Generalized ischemia has three causes: pump failure, blood quality or quantity deficits such as severe anemia or massive hemorrhage, and oxygenation failure from severe pulmonary disease."
+    },
+    {
+        "id": 20,
+        "question": "Prolonged sitting and tight casts produce localized ischemia by which mechanism?",
+        "options": [
+            "Compression of the vessel from outside its wall",
+            "Thrombosis inside a diseased vessel wall",
+            "Local spasm of the arterial smooth muscle",
+            "Plaque formation within the arterial lumen"
+        ],
+        "correct": 0,
+        "rationale": "Extrinsic causes of localized ischemia are pathologies outside the vessel that compress it, such as prolonged sitting, tight casts, restrictive bandages and severe localized edema."
+    },
+    {
+        "id": 21,
+        "question": "How may silent myocardial ischemia first present?",
+        "options": [
+            "As sudden cardiac arrest or an unexpected myocardial infarction",
+            "As exertional chest pain that is relieved by rest",
+            "As postprandial abdominal pain with bloating",
+            "As intermittent claudication of the calf muscles"
+        ],
+        "correct": 0,
+        "rationale": "Silent ischemia is asymptomatic and may first present as sudden cardiac arrest or an unexpected myocardial infarction."
+    },
+    {
+        "id": 22,
+        "question": "Abdominal pain occurring 15 to 60 minutes after eating is the hallmark of which condition?",
+        "options": [
+            "Chronic mesenteric ischemia",
+            "Acute myocardial ischemia",
+            "Critical limb ischemia",
+            "Hepatic ischemia from shock"
+        ],
+        "correct": 0,
+        "rationale": "Postprandial angina is severe abdominal pain occurring 15 to 60 minutes after eating and is the hallmark of chronic mesenteric ischemia."
+    },
+    {
+        "id": 23,
+        "question": "Which urine output defines oliguria in acute kidney injury caused by renal ischemia?",
+        "options": [
+            "Less than 20 milliliters per hour or 400 milliliters per 24 hours",
+            "Less than 50 milliliters per hour or 800 milliliters per 24 hours",
+            "Less than 10 milliliters per hour or 200 milliliters per 24 hours",
+            "Less than 30 milliliters per hour or 600 milliliters per 24 hours"
+        ],
+        "correct": 0,
+        "rationale": "In acute kidney injury from renal ischemia, oliguria is a urine output under 20 milliliters per hour or under 400 milliliters per 24 hours, with concentrated urine of high specific gravity."
+    },
+    {
+        "id": 24,
+        "question": "What does elevation of an ischemic limb produce during Buerger's test?",
+        "options": [
+            "Severe pallor that is followed by dependent rubor",
+            "A bright red flush that fades within an hour",
+            "Immediate return of normal color on dependency",
+            "Rapid venous filling with an early return of pink color"
+        ],
+        "correct": 0,
+        "rationale": "Elevating the limb produces severe elevation pallor, and returning it to dependency causes a severe delay in the return of normal color, followed by dependent rubor and slow venous filling."
+    },
+    {
+        "id": 25,
+        "question": "Why should direct heat be avoided on an ischemic limb?",
+        "options": [
+            "Ischemic tissue has impaired sensation and burns easily",
+            "Heat reflexly constricts the peripheral arteries",
+            "Heat increases the viscosity of the circulating blood",
+            "Heat accelerates the breakdown of the arterial plaque"
+        ],
+        "correct": 0,
+        "rationale": "Ischemic tissue has impaired sensation and is highly vulnerable to thermal burns, and cold must also be avoided because it triggers reflex vasoconstriction that further reduces perfusion."
+    },
+    {
+        "id": 26,
+        "question": "Which nursing action aims at reducing tissue oxygen demand?",
+        "options": [
+            "Enforcing absolute bed rest and treating fever and pain",
+            "Applying a thrombolytic agent through secure access",
+            "Monitoring peripheral pulses and capillary refill",
+            "Teaching the patient to stop smoking before discharge"
+        ],
+        "correct": 0,
+        "rationale": "Nursing strategies to decrease oxygen demand are absolute bed rest with rest of the ischemic part, and control of factors that raise the metabolic rate such as infection, fever and pain."
+    },
+    {
+        "id": 27,
+        "question": "In cerebral ischemia, sudden unilateral blindness and abnormal or non-reactive pupils are recognized visual manifestations.",
+        "options": [
+            "True",
+            "False"
+        ],
+        "correct": 0,
+        "rationale": "Cerebral ischemia visual manifestations include diplopia, blurred vision, loss of visual fields, sudden unilateral blindness and abnormal or non-reactive pupils."
+    },
+    {
+        "id": 28,
+        "question": "Antiplatelets and anticoagulants are given to dissolve an established occlusive clot.",
+        "options": [
+            "True",
+            "False"
+        ],
+        "correct": 1,
+        "rationale": "Antiplatelets and anticoagulants prevent the progression, expansion or propagation of an existing clot and future arterial thrombosis. Dissolving an established clot is the role of thrombolytic therapy such as tPA."
+    }
+];
+
+        const quizData = rawQuizData.map(q => {
+            const opts = q.options.map((text, i) => ({ text, isCorrect: i === q.correct }));
+            for (let i = opts.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [opts[i], opts[j]] = [opts[j], opts[i]];
+            }
+            return { ...q, options: opts.map(o => o.text), correct: opts.findIndex(o => o.isCorrect) };
+        });
+
+        const container = document.getElementById('quiz-container');
+        let score = 0;
+        let answeredCount = 0;
+
+        function renderQuiz() {
+            document.getElementById('total-display').innerText = `/ ${quizData.length}`;
+            container.innerHTML = quizData.map((q, index) => {
+                return `
+                <div class="card bg-purple-100 rounded-xl p-6 mb-6 border border-purple-300 shadow-sm">
+                    <div class="flex justify-between items-center mb-4 border-b border-purple-200 pb-3">
+                        <span class="bg-purple-700 text-white text-xs font-bold px-3 py-1 rounded-full">Question ${index + 1}</span>
+                        ${q.options.length === 2 ? '<span class="bg-fuchsia-700 text-white text-xs font-bold px-2 py-1 rounded-md">True/False</span>' : ''}
+                    </div>
+                    <h3 class="text-purple-950 font-bold mb-6 text-lg leading-relaxed font-cairo" style="direction: ltr; text-align: left;">${q.question}</h3>
+                    <div class="grid gap-3 ${q.options.length === 2 ? 'grid-cols-2' : ''}">
+                        ${q.options.map((opt, i) => `<button onclick="checkAnswer(${index}, ${i})" class="option-btn option-btn-${index} w-full text-left px-5 py-4 rounded-xl border border-purple-300 hover:bg-purple-200 hover:border-purple-500 focus:outline-none flex items-center justify-between group bg-purple-50"><span class="font-medium text-purple-900 group-hover:text-purple-950 font-sans">${opt}</span></button>`).join('')}
+                    </div>
+                    <div id="feedback-${index}" class="hidden-content mt-6 rounded-xl p-5 border animate-fade-in text-left">
+                        <p class="text-sm leading-relaxed"><strong>Rationale:</strong> ${q.rationale}</p>
+                    </div>
+                </div>`;
+            }).join('');
+        }
+
+        window.checkAnswer = function(qIndex, optIndex) {
+            const q = quizData[qIndex];
+            const feedback = document.getElementById(`feedback-${qIndex}`);
+            const btns = document.querySelectorAll(`.option-btn-${qIndex}`);
+            if (!feedback.classList.contains('hidden-content')) return;
+            feedback.classList.remove('hidden-content');
+            btns.forEach((btn, i) => {
+                btn.disabled = true;
+                if (i === q.correct) {
+                    btn.classList.add('correct-answer');
+                    btn.innerHTML += '<i class="fas fa-check float-right"></i>';
+                } else if (i === optIndex) {
+                    btn.classList.add('wrong-answer');
+                    btn.innerHTML += '<i class="fas fa-times float-right"></i>';
+                } else {
+                    btn.classList.add('opacity-50');
+                }
+            });
+            if (optIndex === q.correct) {
+                score++;
+                feedback.classList.add('correct-answer');
+            } else {
+                feedback.classList.add('wrong-answer');
+            }
+            answeredCount++;
+            if (answeredCount === quizData.length) {
+                document.getElementById('result-summary').classList.remove('hidden-content');
+                document.getElementById('score-display').innerText = score;
+                document.getElementById('score-message').innerText = (score / quizData.length * 100) >= 50 ? "Good Job!" : "Keep Studying";
+                setTimeout(() => window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' }), 500);
+            }
+        };
+
+        renderQuiz();
+    </script>
+</body>
+</html>
