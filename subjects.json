@@ -491,6 +491,7 @@
  "emoji": "👶",
  "color": "#3b82f6",
  "department": "pediatrics",
+ "book": {"file": "books/pediatric-theory-mwz2320p1.pdf", "size": 7884123},
  "lectures": [
  {
  "name": "1- Growth and Development of Children",
