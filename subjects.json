@@ -617,6 +617,7 @@
  "emoji": "🛡️",
  "color": "#2563eb",
  "department": "pediatrics",
+ "book": {"file": "books/comprehensive-nursing-mwz2320p4.pdf", "size": 1359528},
  "lectures": [
  {
  "name": "1- Comprehensive Nursing Care",
