@@ -6,6 +6,7 @@
  "emoji": "🤰",
  "color": "#ec4899",
  "department": "obgyn",
+ "book": {"file": "books/obgyn-theory-mwz2320wnqe.pdf", "size": 13636532},
  "lectures": [
  {
  "name": "Anatomy and Physiology of Female Reproductive System",
