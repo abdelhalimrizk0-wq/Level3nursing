@@ -686,6 +686,7 @@
  "emoji": "🧠",
  "color": "#8b5cf6",
  "department": "pediatrics",
+ "book": {"file": "books/developmental-psychology-mwz2320p3.pdf", "size": 2578738},
  "lectures": [
  {
  "name": "1- Sigmund Freud's Psychoanalytic Theory of Personality",
