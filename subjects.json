@@ -552,6 +552,7 @@
  "emoji": "🪛",
  "color": "#0ea5e9",
  "department": "pediatrics",
+ "book": {"file": "books/pediatric-surgery-mwz2320p2.pdf", "size": 4983815},
  "lectures": [
  {
  "name": "1- Face and Neck Anomalies",
