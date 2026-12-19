@@ -547,6 +547,11 @@
  "name": "10- Nursing Management of Cardiovascular Disorders",
  "file": "quizzes/10- Nursing Management of Cardiovascular Disorders.html",
  "questions": 0
+ },
+ {
+ "name": "فاينل اطفال نظري 2026",
+ "file": "quizzes/final-pediatric-theory-2026.html",
+ "questions": 31
  }
  ]
  },
@@ -1090,3 +1095,4 @@
  "lectures": []
  }
 ]
+
