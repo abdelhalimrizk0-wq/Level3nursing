@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Final 2026 — Pediatric Nursing</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&family=Noto+Sans:wght@400;600;700&display=swap');
+        body { font-family: 'Noto Sans', 'Cairo', sans-serif; background-color: #ddd6fe; }
+        .card { transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); }
+        .card:hover { transform: translateY(-4px); box-shadow: 0 12px 20px -5px rgba(109, 40, 217, 0.15); }
+        .correct-answer { background-color: #dcfce7 !important; border-color: #22c55e !important; color: #15803d !important; }
+        .wrong-answer { background-color: #fee2e2 !important; border-color: #ef4444 !important; color: #b91c1c !important; }
+        .hidden-content { display: none; }
+        .option-btn { transition: all 0.2s; }
+        .option-btn:disabled { cursor: default; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+        .animate-fade-in { animation: fadeIn 0.3s ease-out forwards; }
+    </style>
+</head>
+<body class="pb-12 bg-violet-200">
+    <div class="max-w-3xl mx-auto px-4 py-8">
+        <div class="bg-purple-100 rounded-2xl shadow-md p-8 mb-8 text-center border-t-4 border-purple-700 relative overflow-hidden">
+            <div class="absolute top-0 right-0 p-4 opacity-10"><i class="fas fa-user-md text-8xl text-purple-800"></i></div>
+
+            <h1 class="text-3xl font-bold text-purple-950 mb-2 font-cairo text-center" dir="auto">Final 2026 — Pediatric Nursing</h1>
+
+            <div class="flex items-center justify-center gap-2 text-purple-900 font-semibold bg-purple-300/60 w-fit mx-auto px-4 py-1 rounded-full text-sm">
+                <i class="fas fa-check-circle"></i> "تم صنع هذا الامتحان بواسطة عبدالحليم رزق"
+            </div>
+        </div>
+        <div id="quiz-container"></div>
+        <div id="result-summary" class="hidden-content bg-purple-100 rounded-2xl shadow-lg p-8 text-center mt-8 border border-purple-300">
+            <h2 class="text-2xl font-bold text-purple-950">Exam Completed</h2>
+            <div class="mt-4 text-4xl font-bold text-purple-700 mb-2">
+                <span id="score-display">0</span> <span class="text-xl text-purple-500" id="total-display"></span>
+            </div>
+            <p id="score-message" class="text-purple-800 mb-6"></p>
+            <button onclick="location.reload()" class="bg-purple-700 text-white px-8 py-3 rounded-xl hover:bg-purple-800 transition shadow-lg hover:shadow-purple-300">
+                <i class="fas fa-redo mr-2"></i> Restart Exam
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // --- 1. QUESTIONS ARRAY (31 QUESTIONS) ---
+        const rawQuizData = [{"id": 1, "question": "During the management of iron deficiency anemia, excessive ingestion of iron is dangerous because iron is:", "options": ["Ineffective", "Water-soluble", "Easily excreted", "Toxic"], "correct": 3, "rationale": "The book states iron taken in excessive quantities is toxic, so parents should keep only a one-month supply at home."}, {"id": 2, "question": "In Nephrosigiris more than Boys are affected (2:1).", "options": ["True", "False"], "correct": 0, "rationale": "Nephrotic syndrome is commonest in the preschool years and affects boys more than girls, in a 2:1 ratio."}, {"id": 3, "question": "Which of the following is a sign of meningeal irritation?", "options": ["Fever.", "Seizure.", "Irritability.", "Opisthotonus."], "correct": 3, "rationale": "Opisthotonus, the backward arching of head and trunk, is the classic sign of meningeal irritation in meningitis."}, {"id": 4, "question": "Rupture of tympanic membrane in children with otitis media makes them feel better.", "options": ["True", "False"], "correct": 0, "rationale": "The book says many children actually feel better after tympanic membrane rupture because the middle ear pressure is released."}, {"id": 5, "question": "Apnea can be the first sign of bronchiolitis in an infant.", "options": ["True", "False"], "correct": 0, "rationale": "The book states apnea can be the first sign of bronchiolitis, especially in premature infants and those younger than 2 months."}, {"id": 6, "question": "In marasmus, total plasma protein is :", "options": ["less than 6 gm/dl.", "less than 7 gm/dl.", "less than 8 gm/dl.", "less than 4 gm/dl."], "correct": 1, "rationale": "Marasmus reduces total protein only slightly, unlike the marked fall of kwashiorkor, so it stays under 7 gm/dl."}, {"id": 7, "question": "Which of the following is not assessment criteria of bronchial asthma :", "options": ["Chest may display, intercostal, suprasternal, and sternal retractions.", "Hypoinflation of the chest.", "Dyspnea, shortness of breath, prolonged expiratory phase.", "Cough which is unproductive early in the attack, then becomes rattling and productive."], "correct": 1, "rationale": "The book lists hyperinflation of the chest as an asthma criterion, so hypoinflation contradicts the air trapping of asthma."}, {"id": 8, "question": "A breastfeeding infant develops white patches in the mouth and the mother has painful nipple, the most likely cause is:", "options": ["Candida albicans infection", "Improper latching", "Milk allergy", "Bacterial mastitis"], "correct": 0, "rationale": "White curd-like patches that resist removal with nipple pain indicate Candida, which the book lists as a cause of sore nipple."}, {"id": 9, "question": "Dysuria. Difficulty or pain in micturition", "options": ["True", "False"], "correct": 0, "rationale": "The book defines dysuria as difficulty or pain on micturition, so the statement matches its definition exactly."}, {"id": 10, "question": "Levothyroxine is given for children with cretinism permanently.", "options": ["True", "False"], "correct": 0, "rationale": "Cretinism is congenital hypothyroidism, and thyroid hormone replacement with levothyroxine must continue for life."}, {"id": 11, "question": "After teaching the parents of an infant diagnosed with Hirschsprung's disease, the nurse determines that they understand the diagnosis when they states which of the following?", "options": ["\"The nerves at the end of the large colon are missing\".", "\"The muscle below the stomach is too tight\".", "\"There is a tube between the trachea and esophagus\".", "\"There is no rectal opening for stool to pass\"."], "correct": 0, "rationale": "Hirschsprung disease is aganglionic megacolon: autonomic parasympathetic ganglion cells are absent in segments of the colon."}, {"id": 12, "question": "Solid foods should be introduced to infants by mixing in the bottle and feed them with a large hole nipple.", "options": ["True", "False"], "correct": 1, "rationale": "The book's weaning principles state food should not be mixed in the bottle or fed through a large-hole nipple."}, {"id": 13, "question": "The main reason for knee-chest position in tetralogy of fallot that it helps to:", "options": ["Reduces venous return.", "Increases systemic vascular / aortic resistance.", "Increases pulmonary compliance.", "Slows heart rate."], "correct": 1, "rationale": "Knee-chest position raises systemic vascular resistance, which reduces the right-to-left shunt and improves pulmonary blood flow."}, {"id": 14, "question": "Mohammed admitted to neonatal intensive care unit with jaundice, his birth weight was 2.7 kg, the pediatric nurse can estimate volume of formula for each feed to equal.....................", "options": ["75 ml", "60 ml", "55 ml", "50 ml"], "correct": 0, "rationale": "Using the book's weight formula, 2700 grams divided by 36 gives 75 ml per feed."}, {"id": 15, "question": "According to Silverman Anderson score, grunting in respiratory distress grade 2 is audible by naked ear.", "options": ["True", "False"], "correct": 0, "rationale": "In the Silverman-Anderson score, grunting audible with the naked ear scores 2, while grade 1 is heard by stethoscope."}, {"id": 16, "question": "By what age can most infants sit alone steadily without support?", "options": ["10 months", "6 months", "8 months", "5 months"], "correct": 2, "rationale": "The book's gross motor table places sitting alone steadily at 8 months, after sitting alone at 7 months."}, {"id": 17, "question": "For premature infants with very low birth weight, the optimal level of fluid is.......", "options": ["60 ml/kg", "80 to 100 ml/kg", "50 ml/kg", "40 ml/kg"], "correct": 1, "rationale": "Book states premature infants with very low birth weight need 80 to 100 ml/kg, rising to 120 ml/kg on day one."}, {"id": 18, "question": "Inability to setup normally (sitting supported on lower limb, buttocks and upper limb) is known as:", "options": ["Opisthotonos.", "Tripod signs.", "Positive Brudzinski's sign", "Positive kernigs sign."], "correct": 1, "rationale": "Tripod sign is the supported-sitting posture of meningeal irritation; neither book describes it, so this rests on standard nursing knowledge."}, {"id": 19, "question": "Assessment criteria of Esophageal Atresia include the following EXCEPT", "options": ["Vomiting", "Cyanosis", "Excessive salivation and drooling", "Chocking."], "correct": 0, "rationale": "Clinical features listed are drooling, choking, coughing and cyanosis on first feed; vomiting is not among them."}, {"id": 20, "question": "Koplik's Spots are early intraoral manifestation of:", "options": ["Measles", "Mumps", "Varicella", "German measles"], "correct": 0, "rationale": "Koplik spots are white oral lesions of measles; the book does not describe them, so this is standard pediatric knowledge."}, {"id": 21, "question": "Which of the following is NOT an example of gross motor behavior?", "options": ["Walking", "Standing", "Grasping", "Sitting"], "correct": 2, "rationale": "Gross motor behaviours are posture, head balance, sitting, creeping, standing and walking; grasping is listed as fine motor."}, {"id": 22, "question": "In fetal circulation, the ductusarteriosus connects the pulmonary artery to the aorta.", "options": ["True", "False"], "correct": 0, "rationale": "Fetal ductus arteriosus is an opening allowing blood to flow from the pulmonary artery into the aorta."}, {"id": 23, "question": "Palpable sausage-shaped mass in upper right quadrant present in child with pyloric stenosis.", "options": ["True", "False"], "correct": 1, "rationale": "Pyloric stenosis gives a palpable olive-like mass in the right upper quadrant; the sausage-shaped mass describes intussusception."}, {"id": 24, "question": "Smoky brown urine is a predominant sign in child with:", "options": ["Nephrosis", "Renal failure", "Minimal change nephritic syndrome", "Nephritis"], "correct": 3, "rationale": "Nephritis shows gross hematuria, while nephrotic syndrome has no gross hematuria, so dark smoky urine points to nephritis."}, {"id": 25, "question": "Acute Nephritic Syndrome occurs as an immune reaction to a group A, Beta-hemolytic streptococcal infection of the throat or skin.", "options": ["True", "False"], "correct": 0, "rationale": "The book states it occurs as an immune reaction to group A beta-hemolytic streptococcal infection of the throat or skin."}, {"id": 26, "question": "Oral iron should be given with milk to enhance absorption.", "options": ["True", "False"], "correct": 1, "rationale": "The book states milk and antacids interfere with iron absorption and should not be taken with iron supplements."}, {"id": 27, "question": "What is a common early clinical symptom of PSAGN?", "options": ["Polyuria", "Asymptomatic", "Frothy urine", "Dark urine (brown, tea, or cola colored)"], "correct": 3, "rationale": "Dark brown, tea or cola coloured urine from hematuria is often the first clinical symptom of PSAGN."}, {"id": 28, "question": "A 10 months old infant can do what of the following?", "options": ["Stands alone steadily", "Walks independently", "Sits without support", "Walks but with help"], "correct": 3, "rationale": "The ten-month milestone table lists walking with help, creeping well and pulling to stand, not independent walking."}, {"id": 29, "question": "A high-risk neonate is defined as:", "options": ["Any neonate born before 34 weeks", "A newborn with birth weight <1500 g.", "Newborn admitted to NICU.", "Any newborn with increased chance of morbidity or mortality in prenatal, perinatal, or postnatal periods."], "correct": 3, "rationale": "Definition is any newborn, regardless of gestational age or birth weight, with greater than average chance of morbidity or mortality."}, {"id": 30, "question": "The physical findings of hypothyroidism are", "options": ["large posterior fontanel", "large stature", "decreased activity &long legs", "decreased activity &hypotonic posture"], "correct": 3, "rationale": "Hypothyroidism causes lethargy and hypotonia; neither book covers it, so decreased activity with hypotonic posture is the standard finding."}, {"id": 31, "question": "In isotonic dehydration there is", "options": ["Na loss more than water loss", "water loss more than Na loss", "balanced loss of water &Na", "water loss less than Na loss"], "correct": 2, "rationale": "Isotonic dehydration is the most common type, with water loss proportionate to sodium loss and normal serum osmolality."}];
+
+        // --- 2. SHUFFLE & RENDER LOGIC (DO NOT EDIT) ---
+        const quizData = rawQuizData.map(q => {
+            const opts = q.options.map((text, i) => ({ text, isCorrect: i === q.correct }));
+            for (let i = opts.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [opts[i], opts[j]] = [opts[j], opts[i]];
+            }
+            return { ...q, options: opts.map(o => o.text), correct: opts.findIndex(o => o.isCorrect) };
+        });
+
+        const container = document.getElementById('quiz-container');
+        let score = 0;
+        let answeredCount = 0;
+function renderQuiz() {
+            document.getElementById('total-display').innerText = `/ ${quizData.length}`;
+            container.innerHTML = quizData.map((q, index) => {
+                return `
+                <div class="card bg-purple-100 rounded-xl p-6 mb-6 border border-purple-300 shadow-sm">
+                    <div class="flex justify-between items-center mb-4 border-b border-purple-200 pb-3">
+                        <span class="bg-purple-700 text-white text-xs font-bold px-3 py-1 rounded-full">Question ${index + 1}</span>
+                        ${q.options.length === 2 ? '<span class="bg-fuchsia-700 text-white text-xs font-bold px-2 py-1 rounded-md">True/False</span>' : ''}
+                    </div>
+                    <h3 class="text-purple-950 font-bold mb-6 text-lg leading-relaxed font-cairo" style="direction: ltr; text-align: left;">${q.question}</h3>
+                    <div class="grid gap-3 ${q.options.length === 2 ? 'grid-cols-2' : ''}">
+                        ${q.options.map((opt, i) => `<button onclick="checkAnswer(${index}, ${i})" class="option-btn option-btn-${index} w-full text-left px-5 py-4 rounded-xl border border-purple-300 hover:bg-purple-200 hover:border-purple-500 focus:outline-none flex items-center justify-between group bg-purple-50"><span class="font-medium text-purple-900 group-hover:text-purple-950 font-sans">${opt}</span></button>`).join('')}
+                    </div>
+                    <div id="feedback-${index}" class="hidden-content mt-6 rounded-xl p-5 border animate-fade-in text-left">
+                        <p class="text-sm leading-relaxed"><strong>Rationale:</strong> ${q.rationale}</p>
+                    </div>
+                </div>`;
+            }).join('');
+        }
+
+        window.checkAnswer = function(qIndex, optIndex) {
+            const q = quizData[qIndex];
+            const feedback = document.getElementById(`feedback-${qIndex}`);
+            const btns = document.querySelectorAll(`.option-btn-${qIndex}`);
+            if (!feedback.classList.contains('hidden-content')) return;
+            feedback.classList.remove('hidden-content');
+            btns.forEach((btn, i) => {
+                btn.disabled = true;
+                if (i === q.correct) {
+                    btn.classList.add('correct-answer');
+                    btn.innerHTML += '<i class="fas fa-check float-right"></i>';
+                } else if (i === optIndex) {
+                    btn.classList.add('wrong-answer');
+                    btn.innerHTML += '<i class="fas fa-times float-right"></i>';
+                } else {
+                    btn.classList.add('opacity-50');
+                }
+            });
+            if (optIndex === q.correct) {
+                score++;
+                feedback.classList.add('correct-answer');
+            } else {
+                feedback.classList.add('wrong-answer');
+            }
+            answeredCount++;
+            if (answeredCount === quizData.length) {
+                document.getElementById('result-summary').classList.remove('hidden-content');
+                document.getElementById('score-display').innerText = score;
+                document.getElementById('score-message').innerText = (score / quizData.length * 100) >= 50 ? "Good Job!" : "Keep Studying";
+                setTimeout(() => window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' }), 500);
+            }
+        };
+
+        renderQuiz();
+    </script>
+</body>
+</html>
