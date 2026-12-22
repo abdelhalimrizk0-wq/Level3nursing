@@ -552,6 +552,11 @@
  "name": "فاينل اطفال نظري 2026",
  "file": "quizzes/final-pediatric-theory-2026.html",
  "questions": 31
+ },
+ {
+ "name": "اسئلة السنوات السابقه اطفال",
+ "file": "quizzes/previous-years-pediatrics-questions.html",
+ "questions": 140
  }
  ]
  },
