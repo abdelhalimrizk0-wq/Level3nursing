@@ -485,6 +485,11 @@
  "name": "8 - Health Promotion During Menopause",
  "file": "quizzes/8 - Health Promotion During Menopause.html",
  "questions": 0
+ },
+ {
+ "name": "شامل تعزيز صحي",
+ "file": "quizzes/comprehensive-health-promotion-2026.html",
+ "questions": 80
  }
  ] ,
  "book": {"file": "books/health-promotion-obgyn-mwzq1a2hp2.pdf", "size": 1193994}
