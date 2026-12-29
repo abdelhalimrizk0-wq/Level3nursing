@@ -1,1038 +1,381 @@
 <!DOCTYPE html>
 <html lang="en" dir="ltr">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Quiz</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
-    <style>
-        @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&family=Noto+Sans:wght@400;600;700&display=swap');
-        body { font-family: 'Noto Sans', 'Cairo', sans-serif; background-color: #ddd6fe; }
-        .card { transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); }
-        .card:hover { transform: translateY(-4px); box-shadow: 0 12px 20px -5px rgba(109, 40, 217, 0.15); }
-        .correct-answer { background-color: #dcfce7 !important; border-color: #22c55e !important; color: #15803d !important; }
-        .wrong-answer { background-color: #fee2e2 !important; border-color: #ef4444 !important; color: #b91c1c !important; }
-        .hidden-content { display: none; }
-        .option-btn { transition: all 0.2s; }
-        .option-btn:disabled { cursor: default; }
-        @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
-        .animate-fade-in { animation: fadeIn 0.3s ease-out forwards; }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lecture 10 - Monitoring Indicators for Woman's Health</title>
+<style>
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:#ddd6fe;color:#3b0764;font-family:'Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,'Noto Sans Arabic','Cairo',Tahoma,sans-serif;line-height:1.5;padding-bottom:3rem}
+.wrap{max-width:768px;margin:0 auto;padding:2rem 1rem}
+.hero{position:relative;overflow:hidden;background:#f3e8ff;border-top:4px solid #6d28d9;border-radius:1rem;box-shadow:0 4px 6px -1px rgba(109,40,217,.18),0 2px 4px -2px rgba(109,40,217,.12);padding:2rem;margin-bottom:2rem;text-align:center}
+.hero .wm{position:absolute;bottom:0;right:0;padding:.35rem;opacity:.09;line-height:0;pointer-events:none}
+.hero h1{font-size:1.75rem;font-weight:700;color:#2e1065;margin:0 0 .75rem;line-height:1.35}
+.credit{display:inline-flex;align-items:center;gap:.5rem;background:rgba(216,180,254,.6);color:#4c1d95;font-weight:600;font-size:.875rem;padding:.25rem 1rem;border-radius:999px}
+.credit svg{flex:0 0 auto}
+.card{background:#f3e8ff;border:1px solid #d8b4fe;border-radius:.75rem;padding:1.5rem;margin-bottom:1.5rem;box-shadow:0 1px 2px rgba(109,40,217,.08);transition:transform .3s cubic-bezier(.4,0,.2,1),box-shadow .3s cubic-bezier(.4,0,.2,1)}
+.card:hover{transform:translateY(-4px);box-shadow:0 12px 20px -5px rgba(109,40,217,.15)}
+.card-head{display:flex;justify-content:space-between;align-items:center;gap:.5rem;border-bottom:1px solid #e9d5ff;padding-bottom:.75rem;margin-bottom:1rem}
+.badge{background:#6d28d9;color:#fff;font-size:.75rem;font-weight:700;padding:.25rem .75rem;border-radius:999px;white-space:nowrap}
+.badge-tf{background:#a21caf}
+.q{font-size:1.0625rem;font-weight:700;color:#2e1065;margin:0 0 1.25rem;line-height:1.6;direction:ltr;text-align:left}
+.opts{display:grid;gap:.75rem}
+.opts.tf{grid-template-columns:1fr 1fr}
+.option-btn{display:flex;align-items:center;justify-content:space-between;gap:.75rem;width:100%;text-align:left;background:#faf5ff;border:1px solid #d8b4fe;border-radius:.75rem;padding:.9rem 1.25rem;font:inherit;font-weight:500;color:#4c1d95;cursor:pointer;transition:background-color .2s,border-color .2s,color .2s}
+.option-btn:hover:not(:disabled){background:#e9d5ff;border-color:#a855f7;color:#2e1065}
+.option-btn:disabled{cursor:default}
+.option-btn .mark{display:none;flex:0 0 auto;line-height:0}
+.option-btn.show-mark .mark{display:inline-flex}
+.correct-answer{background:#dcfce7!important;border-color:#22c55e!important;color:#15803d!important}
+.wrong-answer{background:#fee2e2!important;border-color:#ef4444!important;color:#b91c1c!important}
+.dim{opacity:.5}
+.hidden-content{display:none}
+.feedback{margin-top:1.25rem;border:1px solid;border-radius:.75rem;padding:1.25rem;font-size:.9375rem;text-align:left;animation:fadeIn .3s ease-out forwards}
+.feedback p{margin:0}
+.summary{background:#f3e8ff;border:1px solid #d8b4fe;border-radius:1rem;box-shadow:0 10px 15px -3px rgba(109,40,217,.18);padding:2rem;text-align:center;margin-top:2rem}
+.summary h2{font-size:1.5rem;font-weight:700;color:#2e1065;margin:0}
+.score{font-size:2.25rem;font-weight:700;color:#6d28d9;margin:1rem 0 .5rem}
+.score .of{font-size:1.25rem;color:#a855f7;font-weight:600}
+.msg{color:#4c1d95;margin:0 0 1.5rem}
+.restart{display:inline-flex;align-items:center;gap:.5rem;background:#6d28d9;color:#fff;border:0;padding:.8rem 2rem;border-radius:.75rem;font:inherit;font-weight:600;cursor:pointer;box-shadow:0 10px 15px -3px rgba(109,40,217,.3);transition:background-color .2s,box-shadow .2s}
+.restart:hover{background:#5b21b6;box-shadow:0 12px 18px -4px rgba(109,40,217,.4)}
+@keyframes fadeIn{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+@media(max-width:480px){.opts.tf{grid-template-columns:1fr}.hero h1{font-size:1.4rem}.card{padding:1.15rem}.wrap{padding:1.25rem .75rem}}
+</style>
 </head>
-<body class="pb-12 bg-violet-200">
-    <div class="max-w-3xl mx-auto px-4 py-8">
-        <div class="bg-purple-100 rounded-2xl shadow-md p-8 mb-8 text-center border-t-4 border-purple-700 relative overflow-hidden">
-            <div class="absolute top-0 right-0 p-4 opacity-10"><i class="fas fa-user-md text-8xl text-purple-800"></i></div>
+<body>
+<div class="wrap">
+<div class="hero">
+<div class="wm"><svg width="70" height="70" viewBox="0 0 24 24" fill="#6d28d9"><path d="M13.5 2h-3A1.5 1.5 0 0 0 9 3.5V6H6.5A1.5 1.5 0 0 0 5 7.5v3A1.5 1.5 0 0 0 6.5 12H9v8.5A1.5 1.5 0 0 0 10.5 22h3a1.5 1.5 0 0 0 1.5-1.5V12h2.5a1.5 1.5 0 0 0 1.5-1.5v-3A1.5 1.5 0 0 0 17.5 6H15V3.5A1.5 1.5 0 0 0 13.5 2z"/></svg></div>
+<h1 dir="auto">Lecture 10 - Monitoring Indicators for Woman's Health</h1>
+<div class="credit"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm-1.2 14.6-4-4 1.4-1.4 2.6 2.6 5.6-5.6 1.4 1.4-7 7z"/></svg> "تم صنع هذا الامتحان بواسطة عبدالحليم رزق"</div>
+</div>
+<div id="quiz-container"></div>
+<div id="result-summary" class="hidden-content summary">
+<h2>Exam Completed</h2>
+<div class="score"><span id="score-display">0</span> <span class="of" id="total-display"></span></div>
+<p id="score-message" class="msg"></p>
+<button onclick="location.reload()" class="restart"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg> Restart Exam</button>
+</div>
+</div>
 
-            <h1 class="text-3xl font-bold text-purple-950 mb-2 font-cairo text-center" dir="auto">Monitoring Indicators for Woman's Health</h1>
+<script>
+// --- 1. QUESTIONS ARRAY (GENERATE EXACTLY 30 QUESTIONS HERE) ---
+const rawQuizData = [
+    {
+        id: "q1",
+        question: "Reported prevalence of genital mutilation is measured among women interviewed in a community survey aged:",
+        options: ["15 to 24 years", "20 to 45 years", "15 to 49 years", "10 to 19 years"],
+        correct: 2,
+        difficulty: "hard",
+        rationale: "The indicator is the percentage of women aged 15 to 49 interviewed in a community survey who report having undergone genital mutilation."
+    },
+    {
+        id: "q2",
+        question: "The perinatal period commences at 22 completed weeks of gestation, when birth weight is normally 500 g, and ends at:",
+        options: ["The end of the first month", "28 completed days after birth", "Seven completed days after birth", "42 completed days after birth"],
+        correct: 2,
+        difficulty: "very hard",
+        rationale: "The perinatal period runs from 22 completed weeks of gestation to seven completed days after birth."
+    },
+    {
+        id: "q3",
+        question: "A stillbirth is defined as a baby born with no signs of life after how many weeks of completed gestation?",
+        options: ["32 weeks", "24 weeks", "28 weeks", "20 weeks"],
+        correct: 2,
+        difficulty: "hard",
+        rationale: "A stillbirth is a baby born with no signs of life after 28 weeks of completed gestation, and the stillbirth rate is expressed per 1000 total births."
+    },
+    {
+        id: "q4",
+        question: "What is the first guideline for using indicators?",
+        options: ["Collect data for every available indicator", "Identify a limited number of indicators consistent with program objectives", "Publish all indicators before setting objectives", "Group indicators by the age of the population"],
+        correct: 1,
+        difficulty: "hard",
+        rationale: "The guidelines are to identify a limited number of indicators consistent with program objectives, identify the data and data collection needed, prioritize by importance and ease of obtaining data, and group indicators by data source."
+    },
+    {
+        id: "q5",
+        question: "A specific indicator reflects changes only in the situation concerned.",
+        options: ["True", "False"],
+        correct: 0,
+        difficulty: "intermediate",
+        rationale: "Specificity means indicators should reflect changes only in the situation concerned, while sensitivity means they should be sensitive to changes in that situation."
+    },
+    {
+        id: "q6",
+        question: "Postnatal care coverage counts mothers and babies who received postpartum care within how long after childbirth?",
+        options: ["Twenty-four hours", "Forty-two days", "Seven days", "Two days"],
+        correct: 3,
+        difficulty: "hard",
+        rationale: "Postnatal care coverage is the percentage of mothers and babies who received postpartum care within two days of childbirth, regardless of place of delivery."
+    },
+    {
+        id: "q7",
+        question: "The numerator of the total fertility rate is derived as:",
+        options: ["Number of live births divided by the population", "Sum of the age-specific fertility rates divided by 5", "Number of women aged 15 to 49 divided by 1000", "Sum of the age-specific fertility rates multiplied by 5"],
+        correct: 3,
+        difficulty: "very hard",
+        rationale: "The numerator of the total fertility rate is the sum of the age-specific fertility rates multiplied by 5, and the denominator is 1000."
+    },
+    {
+        id: "q8",
+        question: "Availability of basic essential obstetric care is expressed as the number of facilities with functioning basic care per:",
+        options: ["100,000 population", "1,000,000 population", "500,000 population", "50,000 population"],
+        correct: 2,
+        difficulty: "very hard",
+        rationale: "Both basic and comprehensive essential obstetric care availability are expressed as the number of facilities with functioning care per 500,000 population."
+    },
+    {
+        id: "q9",
+        question: "Prevalence of HIV infection in pregnant women uses blood samples taken from women aged 15 to 24 at:",
+        options: ["Selected antenatal clinics in sentinel surveillance", "Community health centers only", "Private laboratories only", "All public hospitals nationwide"],
+        correct: 0,
+        difficulty: "very hard",
+        rationale: "The indicator uses blood samples from women aged 15 to 24 that test positive during routine sentinel surveillance at selected antenatal clinics."
+    },
+    {
+        id: "q10",
+        question: "The guidelines advise identifying the largest possible number of indicators for a program.",
+        options: ["True", "False"],
+        correct: 1,
+        difficulty: "intermediate",
+        rationale: "The first guideline is to identify a limited number of indicators that are consistent with the program objectives."
+    },
+    {
+        id: "q11",
+        question: "Prevalence of infertility counts women of reproductive age at risk of pregnancy who report trying for a pregnancy for:",
+        options: ["Five years or more", "One year or more", "Two years or more", "Six months or more"],
+        correct: 2,
+        difficulty: "very hard",
+        rationale: "Prevalence of infertility is the percentage of women aged 15 to 49 at risk of becoming pregnant who report trying unsuccessfully for a pregnancy for two years or more."
+    },
+    {
+        id: "q12",
+        question: "Prevalence of positive syphilis serology is measured among pregnant women attending antenatal clinics aged:",
+        options: ["20 to 35 years", "15 to 24 years", "15 to 49 years", "25 to 40 years"],
+        correct: 1,
+        difficulty: "hard",
+        rationale: "The indicator is the percentage of pregnant women aged 15 to 24 years attending antenatal clinics with a positive serology for syphilis."
+    },
+    {
+        id: "q13",
+        question: "Very low birth weight is defined as a weight of less than:",
+        options: ["2500 g", "1000 g", "2000 g", "1500 g"],
+        correct: 3,
+        difficulty: "hard",
+        rationale: "Very low birth weight is less than 1500 g, while extremely low birth weight is less than 1000 g."
+    },
+    {
+        id: "q14",
+        question: "The maternal mortality ratio is the number of maternal deaths per:",
+        options: ["1,000 live births", "100,000 women of reproductive age", "10,000 total births", "100,000 live births"],
+        correct: 3,
+        difficulty: "intermediate",
+        rationale: "The maternal mortality ratio is the number of maternal deaths per 100,000 live births, with all maternal deaths in a period as the numerator and live births in the same period as the denominator."
+    },
+    {
+        id: "q15",
+        question: "The perinatal period ends at 28 completed days after birth.",
+        options: ["True", "False"],
+        correct: 1,
+        difficulty: "hard",
+        rationale: "The perinatal period ends at seven completed days after birth; 28 completed days is the period used for neonatal mortality."
+    },
+    {
+        id: "q16",
+        question: "The neonatal mortality rate counts deaths during the first how many days of life?",
+        options: ["28 completed days", "7 completed days", "14 completed days", "42 completed days"],
+        correct: 0,
+        difficulty: "intermediate",
+        rationale: "The neonatal mortality rate is the number of deaths during the first 28 completed days of life per 1000 live births in a given year or period."
+    },
+    {
+        id: "q17",
+        question: "Normal birth weight is defined as:",
+        options: ["2000 to 3500 g", "1500 to 2500 g", "3000 to 4500 g", "2500 to 4000 g"],
+        correct: 3,
+        difficulty: "hard",
+        rationale: "Normal birth weight is 2500 to 4000 g; low birth weight is less than 2500 g, very low birth weight less than 1500 g, and extremely low birth weight less than 1000 g."
+    },
+    {
+        id: "q18",
+        question: "Antenatal care coverage is the proportion of women attended at least once during pregnancy by:",
+        options: ["Any health worker for any reason", "A community volunteer", "Skilled health personnel for reasons related to pregnancy", "A traditional birth attendant"],
+        correct: 2,
+        difficulty: "hard",
+        rationale: "Antenatal care coverage is the proportion of women attended at least once during their pregnancy by skilled health personnel for reasons relating to pregnancy, with total live births as the denominator."
+    },
+    {
+        id: "q19",
+        question: "An indicator whose results are the same when measured by different people in similar circumstances is described as:",
+        options: ["Specific", "Relevant", "Reliable", "Valid"],
+        correct: 2,
+        difficulty: "intermediate",
+        rationale: "Reliability means the results should be the same when measured by different people in similar circumstances."
+    },
+    {
+        id: "q20",
+        question: "An ethical indicator must comply with basic human rights and use only data consistent with local morals, beliefs or values.",
+        options: ["True", "False"],
+        correct: 0,
+        difficulty: "intermediate",
+        rationale: "The ethical characteristic requires that an indicator comply with basic human rights and require only data consistent with the morals, beliefs or values of the local population."
+    },
+    {
+        id: "q21",
+        question: "The total fertility rate is the number of births a woman would have by the end of her reproductive life if she experienced the currently prevailing age-specific fertility rates from age:",
+        options: ["15 to 49 years", "18 to 50 years", "10 to 45 years", "15 to 44 years"],
+        correct: 0,
+        difficulty: "hard",
+        rationale: "The total fertility rate is the number of births a woman would have by the end of her reproductive life if she experienced the currently prevailing age-specific fertility rates from age 15 to 49 years."
+    },
+    {
+        id: "q22",
+        question: "A women's health indicator is defined as a variable, susceptible to direct measurement, that reflects:",
+        options: ["The level of female employment", "The state of health of women in a community", "The budget of a health program", "The number of doctors in a hospital"],
+        correct: 1,
+        difficulty: "intermediate",
+        rationale: "Indicators are markers of health status, service provision or resource availability designed to monitor service performance or program goals; a women's health indicator is a variable susceptible to direct measurement that reflects the state of health of women in a community."
+    },
+    {
+        id: "q23",
+        question: "Perinatal mortality is the number of deaths of fetuses weighing at least 500 g plus:",
+        options: ["The number of stillbirths after 28 weeks", "The number of late neonatal deaths", "The number of maternal deaths", "The number of early neonatal deaths"],
+        correct: 3,
+        difficulty: "very hard",
+        rationale: "Perinatal mortality is the number of deaths of fetuses weighing at least 500 g, or after 22 completed weeks when weight is unavailable, plus the number of early neonatal deaths, expressed per 1000 births."
+    },
+    {
+        id: "q24",
+        question: "An indicator that must comply with basic human rights and use data consistent with local morals, beliefs or values is described as:",
+        options: ["Sensitive", "Cost-effective", "Ethical", "Feasible"],
+        correct: 2,
+        difficulty: "hard",
+        rationale: "An ethical indicator must be seen to comply with basic human rights and must require only data consistent with the morals, beliefs or values of the local population."
+    },
+    {
+        id: "q25",
+        question: "The stillbirth rate is expressed per 100 live births.",
+        options: ["True", "False"],
+        correct: 1,
+        difficulty: "intermediate",
+        rationale: "The stillbirth rate is the number of babies born with no sign of life at 28 weeks or more of gestation per 1000 total births, not per 100 live births."
+    },
+    {
+        id: "q26",
+        question: "Low birth weight is defined as a weight of less than:",
+        options: ["1500 g", "3000 g", "1000 g", "2500 g"],
+        correct: 3,
+        difficulty: "intermediate",
+        rationale: "Low birth weight is less than 2500 g, and the prevalence of low birth weight is the percentage of live born babies who weigh less than 2500 g."
+    },
+    {
+        id: "q27",
+        question: "An indicator that actually measures what it is supposed to measure is described as:",
+        options: ["Valid", "Feasible", "Reliable", "Sensitive"],
+        correct: 0,
+        difficulty: "intermediate",
+        rationale: "Validity means indicators should actually measure what they are supposed to measure."
+    },
+    {
+        id: "q28",
+        question: "Prevalence of anemia in women uses a hemoglobin cut-off below 110 g/l for pregnant women and below what level for non-pregnant women?",
+        options: ["110 g/l", "130 g/l", "100 g/l", "120 g/l"],
+        correct: 3,
+        difficulty: "very hard",
+        rationale: "Anemia prevalence is the percentage of women screened for hemoglobin who have levels below 110 g/l if pregnant and 120 g/l if not pregnant."
+    },
+    {
+        id: "q29",
+        question: "Contraceptive prevalence is measured among women of reproductive age who are at risk of pregnancy.",
+        options: ["True", "False"],
+        correct: 0,
+        difficulty: "hard",
+        rationale: "Contraceptive prevalence is the proportion of women of reproductive age who are using, or whose partner is using, a contraceptive method at a given point in time, with women at risk of pregnancy in the denominator."
+    },
+    {
+        id: "q30",
+        question: "Early neonatal deaths are those occurring during:",
+        options: ["The first 42 days of life", "The first 7 days of life", "The first 24 hours only", "Days 7 to 28 of life"],
+        correct: 1,
+        difficulty: "hard",
+        rationale: "Neonatal deaths are subdivided into early neonatal deaths, during the first 7 days of life, and late neonatal deaths, after the 7th day but before the 28th completed day."
+    }
+];
 
-            <div class="flex items-center justify-center gap-2 text-purple-900 font-semibold bg-purple-300/60 w-fit mx-auto px-4 py-1 rounded-full text-sm">
-                <i class="fas fa-check-circle"></i> "تم صنع هذا الامتحان بواسطة عبدالحليم رزق"
+// --- 2. SHUFFLE & RENDER LOGIC ---
+const ICON_OK = '<span class="mark"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span>';
+const ICON_NO = '<span class="mark"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></svg></span>';
+
+const quizData = rawQuizData.map(q => {
+    const opts = q.options.map((text, i) => ({ text, isCorrect: i === q.correct }));
+    for (let i = opts.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [opts[i], opts[j]] = [opts[j], opts[i]];
+    }
+    return { ...q, options: opts.map(o => o.text), correct: opts.findIndex(o => o.isCorrect) };
+});
+
+const container = document.getElementById('quiz-container');
+let score = 0;
+let answeredCount = 0;
+
+function renderQuiz() {
+    document.getElementById('total-display').innerText = `/ ${quizData.length}`;
+    container.innerHTML = quizData.map((q, index) => {
+        return `
+        <div class="card">
+            <div class="card-head">
+                <span class="badge">Question ${index + 1}</span>
+                ${q.options.length === 2 ? '<span class="badge badge-tf">True/False</span>' : ''}
             </div>
-        </div>
-        <div id="quiz-container"></div>
-        <div id="result-summary" class="hidden-content bg-purple-100 rounded-2xl shadow-lg p-8 text-center mt-8 border border-purple-300">
-            <h2 class="text-2xl font-bold text-purple-950">Exam Completed</h2>
-            <div class="mt-4 text-4xl font-bold text-purple-700 mb-2">
-                <span id="score-display">0</span> <span class="text-xl text-purple-500" id="total-display"></span>
+            <h3 class="q">${q.question}</h3>
+            <div class="opts ${q.options.length === 2 ? 'tf' : ''}">
+                ${q.options.map((opt, i) => `<button onclick="checkAnswer(${index}, ${i})" class="option-btn option-btn-${index}"><span>${opt}</span></button>`).join('')}
             </div>
-            <p id="score-message" class="text-purple-800 mb-6"></p>
-            <button onclick="location.reload()" class="bg-purple-700 text-white px-8 py-3 rounded-xl hover:bg-purple-800 transition shadow-lg hover:shadow-purple-300">
-                <i class="fas fa-redo mr-2"></i> Restart Exam
-            </button>
-        </div>
-    </div>
+            <div id="feedback-${index}" class="hidden-content feedback">
+                <p><strong>Rationale:</strong> ${q.rationale}</p>
+            </div>
+        </div>`;
+    }).join('');
+}
 
-    <script>
-        // --- 1. QUESTIONS ARRAY (GENERATE EXACTLY 79 QUESTIONS HERE) ---
-        const rawQuizData = [
-            {
-                id: 1,
-                question: "How does the lecture define women's health?",
-                options: [
-                    "A broad term referring to physical, mental, and social health problems that are of exclusive concern for women, and which are more common in women or differ in presentation, severity, or consequences compared with men",
-                    "The absence of disease of the reproductive organs in women of reproductive age",
-                    "The health of women only during pregnancy and childbirth",
-                    "A term limited to gynecological diseases"
-                ],
-                correct: 0,
-                rationale: "The lecture defines women's health as a broad term referring to physical, mental, and social health problems that are of exclusive concern for women, and which are more common in women or which differ in presentation, severity, or consequences in women compared to men."
-            },
-            {
-                id: 2,
-                question: "What is a women's health indicator according to the lecture?",
-                options: [
-                    "A variable, susceptible to direct measurement, that reflects the state of health of women in a community",
-                    "A written report prepared by the ministry of health each year",
-                    "A target that a hospital must reach to receive funding",
-                    "A law that protects women's right to health"
-                ],
-                correct: 0,
-                rationale: "Women's health indicators are markers of health status, service provision, or resource availability designed to enable the monitoring of service performance or program goals, and an indicator is a variable, susceptible to direct measurement, that reflects the state of health of women in a community."
-            },
-            {
-                id: 3,
-                question: "What does it mean for a health indicator to be valid?",
-                options: [
-                    "It should actually measure what it is supposed to measure",
-                    "The results should be the same when measured by different people in similar circumstances",
-                    "It should be sensitive to changes in the situation concerned",
-                    "It should require only data consistent with local morals and beliefs"
-                ],
-                correct: 0,
-                rationale: "A valid indicator should actually measure what it is supposed to measure. Reliability refers to the same results when measured by different people in similar circumstances."
-            },
-            {
-                id: 4,
-                question: "Which guideline for using indicators is given in the lecture?",
-                options: [
-                    "Prioritize the indicators by importance and ease of obtaining data",
-                    "Use as many indicators as possible for each program objective",
-                    "Collect all available data before choosing any indicator",
-                    "Avoid grouping indicators by source of data"
-                ],
-                correct: 0,
-                rationale: "The guidelines are to identify a limited number of indicators consistent with program objectives, identify the types of data and data collection needed for each, prioritize the indicators by importance and ease of obtaining data, and group them by source of data to determine the number of different linkages required."
-            },
-            {
-                id: 5,
-                question: "How is the total fertility rate defined in the lecture?",
-                options: [
-                    "The number of births a woman would have by the end of her reproductive life if she experienced the currently prevailing age-specific fertility rates from age 15 to 49 years",
-                    "The number of live births in a population in one year divided by the population size",
-                    "The number of pregnancies a woman has during her lifetime",
-                    "The number of births per 1000 women of reproductive age in one year"
-                ],
-                correct: 0,
-                rationale: "The total fertility rate is the number of births a woman would have by the end of her reproductive life if she experienced the currently prevailing age-specific fertility rates from age 15 to 49 years."
-            },
-            {
-                id: 6,
-                question: "How is the prevalence of infertility in women defined?",
-                options: [
-                    "The percentage of women of reproductive age at risk of becoming pregnant who report trying for a pregnancy for two years or more",
-                    "The percentage of women who have never been pregnant",
-                    "The percentage of women who have had a miscarriage",
-                    "The percentage of women who use contraception"
-                ],
-                correct: 0,
-                rationale: "The prevalence of infertility in women is the percentage of women of reproductive age, 15 to 49 years, at risk of becoming pregnant, meaning not pregnant, sexually active, not using contraception, and not lactating, who report trying for a pregnancy for two years or more."
-            },
-            {
-                id: 7,
-                question: "Within what time should birth weight preferably be measured for live births?",
-                options: [
-                    "Within the first hour of life before significant postnatal weight loss has occurred",
-                    "Within the first 24 hours of life",
-                    "Within the first week of life",
-                    "At the first postnatal visit"
-                ],
-                correct: 0,
-                rationale: "The lecture states that for live births, birth weight should preferably be measured within the first hour of life before significant postnatal weight loss has occurred."
-            },
-            {
-                id: 8,
-                question: "Which weight defines low birth weight?",
-                options: [
-                    "Less than 2500 g",
-                    "Less than 1500 g",
-                    "Less than 1000 g",
-                    "Less than 3000 g"
-                ],
-                correct: 0,
-                rationale: "Normal birth weight is 2500 to 4000 g, low birth weight is less than 2500 g, very low birth weight is less than 1500 g, and extremely low birth weight is less than 1000 g."
-            },
-            {
-                id: 9,
-                question: "At which hemoglobin level is anemia defined in pregnant women according to the lecture?",
-                options: [
-                    "Below 110 g/l",
-                    "Below 120 g/l",
-                    "Below 100 g/l",
-                    "Below 130 g/l"
-                ],
-                correct: 0,
-                rationale: "The prevalence of anemia in women is the percentage of women of reproductive age screened for hemoglobin levels who have levels below 110 g/l for pregnant women and 120 g/l for non-pregnant women."
-            },
-            {
-                id: 10,
-                question: "How is a stillbirth defined in the lecture?",
-                options: [
-                    "A baby born with no signs of life after 28 weeks of completed gestation",
-                    "A baby born with no signs of life after 22 weeks of gestation",
-                    "A baby who dies within the first 7 days of life",
-                    "A baby who dies within the first 28 days of life"
-                ],
-                correct: 0,
-                rationale: "A stillbirth is a baby born with no signs of life after 28 weeks of completed gestation, and the stillbirth rate is the number of such babies per 1000 total births."
-            },
-            {
-                id: 11,
-                question: "How are early neonatal deaths defined?",
-                options: [
-                    "Deaths occurring during the first 7 days of life",
-                    "Deaths occurring after the 7th day but before the 28th completed day of life",
-                    "Deaths occurring in the first 24 hours of life",
-                    "Deaths occurring during the first 28 completed days of life"
-                ],
-                correct: 0,
-                rationale: "Neonatal deaths, deaths among live births during the first 28 completed days of life, are subdivided into early neonatal deaths occurring during the first 7 days of life and late neonatal deaths occurring after the 7th day but before the 28th completed day of life."
-            },
-            {
-                id: 12,
-                question: "When does the perinatal period commence according to the lecture?",
-                options: [
-                    "At 22 completed weeks of gestation, when birth weight is normally 500 g",
-                    "At 28 completed weeks of gestation",
-                    "At 20 completed weeks of gestation",
-                    "At the onset of labor"
-                ],
-                correct: 0,
-                rationale: "The perinatal period commences at 22 completed weeks of gestation, the time when birth weight is normally 500 g, and ends at seven completed days after birth."
-            },
-            {
-                id: 13,
-                question: "Which age group of pregnant women is used for the prevalence of positive syphilis serology indicator?",
-                options: [
-                    "Women aged 15 to 24 years attending antenatal clinics",
-                    "All pregnant women regardless of age",
-                    "Women aged 25 to 49 years",
-                    "Women aged 15 to 19 years only"
-                ],
-                correct: 0,
-                rationale: "The indicator is the percentage of pregnant women aged 15 to 24 years attending antenatal clinics with a positive serology for syphilis."
-            },
-            {
-                id: 14,
-                question: "How is antenatal care coverage defined in the lecture?",
-                options: [
-                    "The proportion of women attended at least once during their pregnancy by skilled health personnel for reasons relating to pregnancy",
-                    "The proportion of women who attended four or more antenatal visits",
-                    "The number of antenatal clinics per 100000 population",
-                    "The proportion of women who delivered in a health facility"
-                ],
-                correct: 0,
-                rationale: "Antenatal care coverage is the proportion of women attended, at least once during their pregnancy, by skilled health personnel for reasons relating to pregnancy, with the total number of live births during the same period as the denominator."
-            },
-            {
-                id: 15,
-                question: "Within what period must postpartum care be received for the postnatal care coverage indicator?",
-                options: [
-                    "Within two days of childbirth, regardless of place of delivery",
-                    "Within one week of childbirth",
-                    "Within 24 hours of childbirth in a health facility only",
-                    "Within 42 days of childbirth"
-                ],
-                correct: 0,
-                rationale: "Postnatal care coverage is the percent of mothers and babies who received postpartum care within two days of childbirth, regardless of place of delivery."
-            },
-            {
-                id: 16,
-                question: "How is contraceptive prevalence defined?",
-                options: [
-                    "The proportion of women of reproductive age who are using, or whose partner is using, a contraceptive method at a given point in time",
-                    "The number of contraceptive methods available in a country",
-                    "The proportion of women who have ever used a contraceptive method",
-                    "The number of condoms distributed in a year"
-                ],
-                correct: 0,
-                rationale: "Contraceptive prevalence is the proportion of women of reproductive age who are using, or whose partner is using, a contraceptive method at a given point in time, with women of reproductive age at risk of pregnancy as the denominator."
-            },
-            {
-                id: 17,
-                question: "Which services does the introduction list as essential to maternal health and well-being?",
-                options: [
-                    "Comprehensive reproductive health care including voluntary family planning, safe pregnancy and childbirth services, and prevention and treatment of STIs",
-                    "Surgical services only",
-                    "Vaccination only",
-                    "Nutrition counseling only"
-                ],
-                correct: 0,
-                rationale: "The introduction lists comprehensive reproductive health care including voluntary family planning, safe pregnancy and childbirth services, and STI prevention and treatment."
-            },
-            {
-                id: 18,
-                question: "What does the introduction say about reproductive health and women's empowerment?",
-                options: [
-                    "They are intertwined, and both are necessary for the advancement of society",
-                    "They are unrelated",
-                    "Empowerment replaces reproductive health",
-                    "Reproductive health is necessary only for men"
-                ],
-                correct: 0,
-                rationale: "The lecture states reproductive health and women's empowerment are intertwined and both are necessary for societal advancement."
-            },
-            {
-                id: 19,
-                question: "How does the lecture define indicators?",
-                options: [
-                    "Markers of health status, service provision, or resource availability, designed to enable monitoring of service performance or program goals",
-                    "Only laboratory test results",
-                    "Only hospital statistics",
-                    "Only mortality rates"
-                ],
-                correct: 0,
-                rationale: "Indicators are markers of health status, service provision, or resource availability designed to enable monitoring of service performance or program goals."
-            },
-            {
-                id: 20,
-                question: "Which characteristic of a good indicator means the results are the same when measured by different people in similar circumstances?",
-                options: [
-                    "Reliable",
-                    "Valid",
-                    "Sensitive",
-                    "Specific"
-                ],
-                correct: 0,
-                rationale: "Reliable: the results should be the same when measured by different people in similar circumstances."
-            },
-            {
-                id: 21,
-                question: "Which characteristic means an indicator should be sensitive to changes in the situation concerned?",
-                options: [
-                    "Sensitive",
-                    "Specific",
-                    "Valid",
-                    "Feasible"
-                ],
-                correct: 0,
-                rationale: "Sensitive: they should be sensitive to changes in the situation concerned."
-            },
-            {
-                id: 22,
-                question: "Which characteristic means an indicator should reflect changes only in the situation concerned?",
-                options: [
-                    "Specific",
-                    "Sensitive",
-                    "Reliable",
-                    "Relevant"
-                ],
-                correct: 0,
-                rationale: "Specific: they should reflect changes only in the situation concerned."
-            },
-            {
-                id: 23,
-                question: "Which characteristic means that data can be obtained when needed?",
-                options: [
-                    "Feasible",
-                    "Relevant",
-                    "Valid",
-                    "Ethical"
-                ],
-                correct: 0,
-                rationale: "Feasible: they should have the ability to obtain data when needed."
-            },
-            {
-                id: 24,
-                question: "Which characteristic means an indicator contributes to understanding the phenomenon of interest?",
-                options: [
-                    "Relevant",
-                    "Feasible",
-                    "Specific",
-                    "Reliable"
-                ],
-                correct: 0,
-                rationale: "Relevant: they should contribute to the understanding of the phenomenon of interest."
-            },
-            {
-                id: 25,
-                question: "Which characteristic means the results of using an indicator should justify the investments in its implementation?",
-                options: [
-                    "Cost-effective",
-                    "Feasible",
-                    "Ethical",
-                    "Valid"
-                ],
-                correct: 0,
-                rationale: "Cost-effective: results of the use of an indicator should justify the investments in its implementation."
-            },
-            {
-                id: 26,
-                question: "How many characteristics of a good health indicator does the lecture list?",
-                options: [
-                    "Eight",
-                    "Five",
-                    "Six",
-                    "Ten"
-                ],
-                correct: 0,
-                rationale: "The lecture lists valid, reliable, sensitive, specific, feasible, relevant, cost-effective, and ethical, which is eight."
-            },
-            {
-                id: 27,
-                question: "Which guideline for using indicators concerns the number of indicators?",
-                options: [
-                    "Identify a limited number of indicators consistent with program objectives",
-                    "Use as many indicators as possible",
-                    "Use only one indicator",
-                    "Avoid linking indicators to objectives"
-                ],
-                correct: 0,
-                rationale: "The first guideline is to identify a limited number of indicators consistent with program objectives."
-            },
-            {
-                id: 28,
-                question: "Which guideline concerns the sources of data?",
-                options: [
-                    "Group the indicators by source of data to determine the number of different linkages required if all were retained",
-                    "Collect data without planning",
-                    "Ignore the data source",
-                    "Use a single source only"
-                ],
-                correct: 0,
-                rationale: "The fourth guideline is to group the indicators by source of data to determine the number of linkages required."
-            },
-            {
-                id: 29,
-                question: "Which guideline concerns the types of data?",
-                options: [
-                    "Identify the types of data and data collection needed for each indicator",
-                    "Prioritize indicators by cost only",
-                    "Ignore data collection",
-                    "Group by author"
-                ],
-                correct: 0,
-                rationale: "The second guideline is to identify the types of data and data collection needed for each indicator."
-            },
-            {
-                id: 30,
-                question: "How does the lecture define fertility?",
-                options: [
-                    "The natural ability to conceive offspring, central to population health",
-                    "The number of births per woman",
-                    "The rate of births per 1000 population",
-                    "The ability to avoid pregnancy"
-                ],
-                correct: 0,
-                rationale: "Fertility is the natural ability to conceive offspring and is central to population health."
-            },
-            {
-                id: 31,
-                question: "High fertility has profound effects on which of the following, according to the lecture?",
-                options: [
-                    "Health and well-being of women, families, and communities, socioeconomic development, supplies of food and resources, and environmental sustainability",
-                    "Only women's health",
-                    "Only the national economy",
-                    "Only food supply"
-                ],
-                correct: 0,
-                rationale: "High fertility has effects on women's health, families, communities, socioeconomic development, food and other resources, and environmental sustainability."
-            },
-            {
-                id: 32,
-                question: "How is the total fertility rate calculated according to the lecture?",
-                options: [
-                    "Sum of the age-specific fertility rates multiplied by 5, divided by 1000",
-                    "Number of births divided by number of women",
-                    "Sum of age-specific rates divided by 5",
-                    "Number of births per 100,000 women"
-                ],
-                correct: 0,
-                rationale: "The lecture gives the numerator as the sum of ASFRs x 5 and the denominator as 1000."
-            },
-            {
-                id: 33,
-                question: "Which age group do women belong to in the definition of the prevalence of infertility?",
-                options: [
-                    "Women of reproductive age, 15 to 49 years at risk of becoming pregnant",
-                    "Women of 15 to 24 years",
-                    "Women older than 49 years",
-                    "Women of 20 to 35 years"
-                ],
-                correct: 0,
-                rationale: "The prevalence of infertility covers women of reproductive age (15 to 49 years) at risk of becoming pregnant."
-            },
-            {
-                id: 34,
-                question: "Which women are considered at risk of becoming pregnant in the prevalence of infertility?",
-                options: [
-                    "Not pregnant, sexually active, not using contraception, and not lactating",
-                    "Pregnant and lactating",
-                    "Using contraception",
-                    "Not sexually active"
-                ],
-                correct: 0,
-                rationale: "At risk means not pregnant, sexually active, not using contraception, and not lactating."
-            },
-            {
-                id: 35,
-                question: "How is birth weight defined in the lecture?",
-                options: [
-                    "The first weight of the infant obtained after birth",
-                    "The weight at one month",
-                    "The weight at discharge",
-                    "The average weight at 6 months"
-                ],
-                correct: 0,
-                rationale: "Birth weight is the first weight of the infant obtained after birth."
-            },
-            {
-                id: 36,
-                question: "What is the normal birth weight range in the lecture?",
-                options: [
-                    "2500 to 4000 g",
-                    "2000 to 3500 g",
-                    "3000 to 5000 g",
-                    "1500 to 2500 g"
-                ],
-                correct: 0,
-                rationale: "Normal birth weight is 2500 to 4000 g."
-            },
-            {
-                id: 37,
-                question: "What is very low birth weight?",
-                options: [
-                    "Less than 1500 g",
-                    "Less than 2500 g",
-                    "Less than 1000 g",
-                    "Less than 2000 g"
-                ],
-                correct: 0,
-                rationale: "Very low birth weight is less than 1500 g."
-            },
-            {
-                id: 38,
-                question: "What is extremely low birth weight?",
-                options: [
-                    "Less than 1000 g",
-                    "Less than 1500 g",
-                    "Less than 2500 g",
-                    "Less than 500 g"
-                ],
-                correct: 0,
-                rationale: "Extremely low birth weight is less than 1000 g."
-            },
-            {
-                id: 39,
-                question: "What is the numerator of the prevalence of low birth weight?",
-                options: [
-                    "Number of live born babies who weigh less than 2500 g x 100",
-                    "Number of births x 1000",
-                    "Number of deaths in the first week",
-                    "Number of stillbirths"
-                ],
-                correct: 0,
-                rationale: "The numerator is the number of live born babies who weigh less than 2500 g x 100, over total live births."
-            },
-            {
-                id: 40,
-                question: "At which hemoglobin level is anemia defined in non-pregnant women?",
-                options: [
-                    "Below 120 g/l",
-                    "Below 110 g/l",
-                    "Below 100 g/l",
-                    "Below 130 g/l"
-                ],
-                correct: 0,
-                rationale: "Anemia is below 110 g/l in pregnant women and below 120 g/l in non-pregnant women."
-            },
-            {
-                id: 41,
-                question: "How is the stillbirth rate defined?",
-                options: [
-                    "The number of babies born with no sign of life at 28 weeks or more of gestation per 1,000 total births",
-                    "The number of deaths in the first week per 1,000 live births",
-                    "The number of deaths of fetuses per 100,000 live births",
-                    "The number of babies born dead per 100 live births"
-                ],
-                correct: 0,
-                rationale: "The stillbirth rate is per 1,000 total births at 28 weeks or more of gestation."
-            },
-            {
-                id: 42,
-                question: "How is the neonatal mortality rate defined?",
-                options: [
-                    "The number of deaths during the first 28 completed days of life per 1000 live births",
-                    "The number of deaths in the first year per 1000 live births",
-                    "The number of deaths in the first 7 days per 100 births",
-                    "The number of deaths up to 5 years per 1000 live births"
-                ],
-                correct: 0,
-                rationale: "Neonatal mortality is the number of deaths during the first 28 completed days of life per 1000 live births."
-            },
-            {
-                id: 43,
-                question: "How are late neonatal deaths defined?",
-                options: [
-                    "Deaths occurring after the 7th day but before the 28th completed day of life",
-                    "Deaths in the first 7 days",
-                    "Deaths after 28 days",
-                    "Deaths in the first 24 hours"
-                ],
-                correct: 0,
-                rationale: "Late neonatal deaths occur after the 7th day but before the 28th completed day."
-            },
-            {
-                id: 44,
-                question: "When does the perinatal period end?",
-                options: [
-                    "At seven completed days after birth",
-                    "At 28 days after birth",
-                    "At birth",
-                    "At 42 days after birth"
-                ],
-                correct: 0,
-                rationale: "The perinatal period commences at 22 completed weeks of gestation and ends at seven completed days after birth."
-            },
-            {
-                id: 45,
-                question: "How is the perinatal mortality rate expressed?",
-                options: [
-                    "The number of perinatal deaths per 1000 births",
-                    "The number of perinatal deaths per 100,000 live births",
-                    "The number of perinatal deaths per 100 births",
-                    "The number of perinatal deaths per 10,000 women"
-                ],
-                correct: 0,
-                rationale: "The perinatal mortality rate is the number of perinatal deaths per 1000 births."
-            },
-            {
-                id: 46,
-                question: "Which deaths make up perinatal deaths in the numerator?",
-                options: [
-                    "Fetal deaths and early neonatal deaths",
-                    "Late neonatal deaths and infant deaths",
-                    "Maternal and neonatal deaths",
-                    "Stillbirths only"
-                ],
-                correct: 0,
-                rationale: "The numerator is the number of perinatal deaths (fetal deaths and early neonatal deaths) x 1000."
-            },
-            {
-                id: 47,
-                question: "Perinatal mortality counts deaths of fetuses weighing at least what weight, when birth weight is available?",
-                options: [
-                    "500 g",
-                    "1000 g",
-                    "2500 g",
-                    "1500 g"
-                ],
-                correct: 0,
-                rationale: "Perinatal mortality is the number of deaths of fetuses weighing at least 500 g plus early neonatal deaths."
-            },
-            {
-                id: 48,
-                question: "Where is blood screened in the indicator of the prevalence of positive syphilis serology in pregnant women?",
-                options: [
-                    "Antenatal clinics",
-                    "Delivery rooms",
-                    "Community pharmacies",
-                    "Schools"
-                ],
-                correct: 0,
-                rationale: "It covers pregnant women aged 15 to 24 attending antenatal clinics whose blood was screened for syphilis."
-            },
-            {
-                id: 49,
-                question: "How is the reported prevalence of women with genital mutilation obtained?",
-                options: [
-                    "From a community survey of women who report having undergone genital mutilation, at age 15 to 49 years",
-                    "From hospital records only",
-                    "From school surveys",
-                    "From police reports"
-                ],
-                correct: 0,
-                rationale: "It is the percentage of women interviewed in a community survey who report genital mutilation."
-            },
-            {
-                id: 50,
-                question: "How is the prevalence of HIV infection in pregnant women measured?",
-                options: [
-                    "The percentage of blood samples from women aged 15 to 24 that test positive for HIV in routine sentinel surveillance at selected antenatal clinics",
-                    "The percentage of all pregnant women in hospitals",
-                    "The percentage of women over 30 who test positive",
-                    "The percentage of women in prison"
-                ],
-                correct: 0,
-                rationale: "The indicator uses blood samples from women aged 15 to 24 at selected antenatal clinics (sentinel surveillance sites)."
-            },
-            {
-                id: 51,
-                question: "Why can prevalent infections serve as a proxy for incident infection in the post-pubertal age group?",
-                options: [
-                    "Because this group is just beginning sexual activity",
-                    "Because this group has high immunity",
-                    "Because this group has no infection",
-                    "Because this group avoids testing"
-                ],
-                correct: 0,
-                rationale: "In the immediate post-pubertal group just beginning sexual activity, virtually all prevalent infections could be used as proxy for new infection."
-            },
-            {
-                id: 52,
-                question: "What is the denominator of the antenatal care coverage indicator?",
-                options: [
-                    "Total number of live births during the same period",
-                    "Total number of pregnant women",
-                    "Total number of women age 15 to 49",
-                    "Total number of antenatal visits"
-                ],
-                correct: 0,
-                rationale: "The denominator is the total number of live births during the same period."
-            },
-            {
-                id: 53,
-                question: "What is the denominator of the postnatal care coverage indicator?",
-                options: [
-                    "Total number of women age 15 to 49 years with a live birth in the specified period",
-                    "Total number of live births",
-                    "Total number of women of reproductive age",
-                    "Total number of newborns"
-                ],
-                correct: 0,
-                rationale: "The denominator is the total number of women age 15 to 49 with a live birth in the period."
-            },
-            {
-                id: 54,
-                question: "What is the denominator of contraceptive prevalence?",
-                options: [
-                    "Number of women of reproductive age at risk of pregnancy at the same point in time",
-                    "Total number of women in the population",
-                    "Number of married women",
-                    "Number of births"
-                ],
-                correct: 0,
-                rationale: "The denominator is the number of women of reproductive age at risk of pregnancy at the same time."
-            },
-            {
-                id: 55,
-                question: "The two process indicators related to essential obstetric care are used to gauge progress in reducing what?",
-                options: [
-                    "Maternal mortality",
-                    "Neonatal mortality",
-                    "Infertility",
-                    "Low birth weight"
-                ],
-                correct: 0,
-                rationale: "They are assessment tools to gauge national and global progress in reduction of maternal mortality."
-            },
-            {
-                id: 56,
-                question: "How is the availability of basic essential obstetric care (BEOC) expressed?",
-                options: [
-                    "The number of facilities with functioning basic essential obstetric care per 500 000 population",
-                    "The number of facilities per 100 000 population",
-                    "The number of beds per 1000 population",
-                    "The number of doctors per 10 000 population"
-                ],
-                correct: 0,
-                rationale: "BEOC is the number of facilities with functioning basic care per 500 000 population."
-            },
-            {
-                id: 57,
-                question: "How is the availability of comprehensive essential obstetric care (CEOC) expressed?",
-                options: [
-                    "The number of facilities with functioning comprehensive essential obstetric care per 500 000 population",
-                    "The number of facilities per 100 000 population",
-                    "The number of beds per 500 000 population",
-                    "The number of hospitals per 5000 population"
-                ],
-                correct: 0,
-                rationale: "CEOC is the number of facilities with functioning comprehensive care per 500 000 population."
-            },
-            {
-                id: 58,
-                question: "How does the lecture define maternal mortality for the ratio?",
-                options: [
-                    "The death of a woman while pregnant or within 42 days of termination of pregnancy, irrespective of duration and site, from any cause related to or aggravated by the pregnancy or its management, but not from accidental or incidental causes",
-                    "The death of any woman of reproductive age",
-                    "The death of a woman within one year of delivery",
-                    "The death of a woman from accidental causes during pregnancy"
-                ],
-                correct: 0,
-                rationale: "The lecture's definition excludes accidental or incidental causes and is irrespective of duration and site of pregnancy."
-            },
-            {
-                id: 59,
-                question: "What is the denominator of the maternal mortality ratio?",
-                options: [
-                    "Total number of live births occurring in the same period",
-                    "Total number of women of reproductive age",
-                    "Total number of pregnancies",
-                    "Total number of deliveries"
-                ],
-                correct: 0,
-                rationale: "The numerator is all maternal deaths in a period and the denominator is the total number of live births in the same period."
-            },
-            {
-                id: 60,
-                question: "The maternal mortality ratio is expressed per what number?",
-                options: [
-                    "100 000 live births",
-                    "1000 live births",
-                    "10 000 live births",
-                    "1 000 000 live births"
-                ],
-                correct: 0,
-                rationale: "The maternal mortality ratio is the number of maternal deaths per 100 000 live births."
-            },
-            {
-                id: 61,
-                question: "What is the numerator of the maternal mortality ratio?",
-                options: [
-                    "All maternal deaths occurring in a period, usually a year",
-                    "All deaths of women",
-                    "All deaths of infants",
-                    "All stillbirths"
-                ],
-                correct: 0,
-                rationale: "The numerator is all maternal deaths occurring in a period (usually a year)."
-            },
-            {
-                id: 62,
-                question: "Which indicator is listed first among the indicators of woman health?",
-                options: [
-                    "Woman fertility",
-                    "Prevalence of low birth weight",
-                    "Maternal mortality ratio",
-                    "Stillbirth rate"
-                ],
-                correct: 0,
-                rationale: "The first indicator listed is woman fertility, which covers the total fertility rate and the prevalence of infertility."
-            },
-            {
-                id: 63,
-                question: "How is the age-specific fertility rate (ASFR) calculated in the lecture's figure?",
-                options: [
-                    "Births in the year to women aged X divided by the number of women aged X at mid-year",
-                    "Total births divided by total women",
-                    "Births to women aged X divided by live births",
-                    "Sum of births divided by 1000"
-                ],
-                correct: 0,
-                rationale: "The figure gives ASFR as births in the year to women aged X over the number of women aged X at mid-year."
-            },
-            {
-                id: 64,
-                question: "An ethical indicator must comply with basic human rights and require only data consistent with the morals, beliefs, or values of the local population.",
-                options: [
-                    "True",
-                    "False"
-                ],
-                correct: 0,
-                rationale: "True. The lecture states that an indicator must be seen to comply with basic human rights and must require only data that are consistent with the morals, beliefs, or values of the local population."
-            },
-            {
-                id: 65,
-                question: "Very low birth weight is defined as less than 2500 g.",
-                options: [
-                    "True",
-                    "False"
-                ],
-                correct: 1,
-                rationale: "False. Low birth weight is less than 2500 g, very low birth weight is less than 1500 g, and extremely low birth weight is less than 1000 g."
-            },
-            {
-                id: 66,
-                question: "Maternal mortality includes deaths from accidental or incidental causes during pregnancy.",
-                options: [
-                    "True",
-                    "False"
-                ],
-                correct: 1,
-                rationale: "False. Maternal mortality is the death of a woman while pregnant or within 42 days of termination of pregnancy from any cause related to or aggravated by the pregnancy or its management, but not from accidental or incidental causes."
-            },
-            {
-                id: 67,
-                question: "Perinatal mortality includes fetal deaths of at least 500 g plus early neonatal deaths.",
-                options: [
-                    "True",
-                    "False"
-                ],
-                correct: 0,
-                rationale: "True. Perinatal mortality is the number of deaths of fetuses weighing at least 500 g, or after 22 completed weeks of gestation when birth weight is unavailable, plus the number of early neonatal deaths."
-            },
-            {
-                id: 68,
-                question: "An indicator is a variable, susceptible to direct measurement, that reflects the state of health of women in a community.",
-                options: [
-                    "True",
-                    "False"
-                ],
-                correct: 0,
-                rationale: "This is the lecture's definition of a women's health indicator."
-            },
-            {
-                id: 69,
-                question: "Normal birth weight is 2500 to 4000 g.",
-                options: [
-                    "True",
-                    "False"
-                ],
-                correct: 0,
-                rationale: "The lecture gives normal birth weight as 2500 to 4000 g."
-            },
-            {
-                id: 70,
-                question: "Anemia in non-pregnant women is defined as hemoglobin below 110 g/l.",
-                options: [
-                    "True",
-                    "False"
-                ],
-                correct: 1,
-                rationale: "The lecture defines anemia as below 110 g/l in pregnant women and below 120 g/l in non-pregnant women."
-            },
-            {
-                id: 71,
-                question: "Neonatal deaths are deaths among live births during the first 28 completed days of life.",
-                options: [
-                    "True",
-                    "False"
-                ],
-                correct: 0,
-                rationale: "This is the lecture's definition of neonatal deaths."
-            },
-            {
-                id: 72,
-                question: "Total fertility rate uses age-specific fertility rates from age 15 to 49 years.",
-                options: [
-                    "True",
-                    "False"
-                ],
-                correct: 0,
-                rationale: "The TFR is the number of births a woman would have by the end of her reproductive life under the prevailing age-specific fertility rates from age 15 to 49."
-            },
-            {
-                id: 73,
-                question: "The reproductive age group for the prevalence of infertility in women is 15 to 49 years.",
-                options: [
-                    "True",
-                    "False"
-                ],
-                correct: 0,
-                rationale: "The lecture says women of reproductive age (15 to 49 years) who report trying for a pregnancy for two years or more."
-            },
-            {
-                id: 74,
-                question: "A reliable indicator gives the same results when measured by different people in similar circumstances.",
-                options: [
-                    "True",
-                    "False"
-                ],
-                correct: 0,
-                rationale: "This is the lecture's definition of reliable."
-            },
-            {
-                id: 75,
-                question: "Extremely low birth weight is less than 1500 g.",
-                options: [
-                    "True",
-                    "False"
-                ],
-                correct: 1,
-                rationale: "Extremely low birth weight is less than 1000 g; very low birth weight is less than 1500 g."
-            },
-            {
-                id: 76,
-                question: "Stillbirth is a baby born with no signs of life after 28 weeks of completed gestation.",
-                options: [
-                    "True",
-                    "False"
-                ],
-                correct: 0,
-                rationale: "This is the lecture's definition."
-            },
-            {
-                id: 77,
-                question: "Early neonatal deaths occur during the first 7 days of life.",
-                options: [
-                    "True",
-                    "False"
-                ],
-                correct: 0,
-                rationale: "Late neonatal deaths occur after the 7th day but before the 28th completed day."
-            },
-            {
-                id: 78,
-                question: "The prevalence of HIV infection in pregnant women uses blood samples from women aged 15 to 24 years at selected antenatal clinics.",
-                options: [
-                    "True",
-                    "False"
-                ],
-                correct: 0,
-                rationale: "The indicator uses routine sentinel surveillance at selected antenatal clinics."
-            },
-            {
-                id: 79,
-                question: "The perinatal period ends at 28 completed days after birth.",
-                options: [
-                    "True",
-                    "False"
-                ],
-                correct: 1,
-                rationale: "The perinatal period commences at 22 completed weeks of gestation and ends at seven completed days after birth."
-            }
-        ];
-
-        // --- 2. SHUFFLE & RENDER LOGIC (DO NOT EDIT) ---
-        const quizData = rawQuizData.map(q => {
-            const opts = q.options.map((text, i) => ({ text, isCorrect: i === q.correct }));
-            for (let i = opts.length - 1; i > 0; i--) {
-                const j = Math.floor(Math.random() * (i + 1));
-                [opts[i], opts[j]] = [opts[j], opts[i]];
-            }
-            return { ...q, options: opts.map(o => o.text), correct: opts.findIndex(o => o.isCorrect) };
-        });
-
-        const container = document.getElementById('quiz-container');
-        let score = 0;
-        let answeredCount = 0;
-
-        function renderQuiz() {
-            document.getElementById('total-display').innerText = `/ ${quizData.length}`;
-            container.innerHTML = quizData.map((q, index) => {
-                return `
-                <div class="card bg-purple-100 rounded-xl p-6 mb-6 border border-purple-300 shadow-sm">
-                    <div class="flex justify-between items-center mb-4 border-b border-purple-200 pb-3">
-                        <span class="bg-purple-700 text-white text-xs font-bold px-3 py-1 rounded-full">Question ${index + 1}</span>
-                        ${q.options.length === 2 ? '<span class="bg-fuchsia-700 text-white text-xs font-bold px-2 py-1 rounded-md">True/False</span>' : ''}
-                    </div>
-                    <h3 class="text-purple-950 font-bold mb-6 text-lg leading-relaxed font-cairo" style="direction: ltr; text-align: left;">${q.question}</h3>
-                    <div class="grid gap-3 ${q.options.length === 2 ? 'grid-cols-2' : ''}">
-                        ${q.options.map((opt, i) => `<button onclick="checkAnswer(${index}, ${i})" class="option-btn option-btn-${index} w-full text-left px-5 py-4 rounded-xl border border-purple-300 hover:bg-purple-200 hover:border-purple-500 focus:outline-none flex items-center justify-between group bg-purple-50"><span class="font-medium text-purple-900 group-hover:text-purple-950 font-sans">${opt}</span></button>`).join('')}
-                    </div>
-                    <div id="feedback-${index}" class="hidden-content mt-6 rounded-xl p-5 border animate-fade-in text-left">
-                        <p class="text-sm leading-relaxed"><strong>Rationale:</strong> ${q.rationale}</p>
-                    </div>
-                </div>`;
-            }).join('');
+window.checkAnswer = function(qIndex, optIndex) {
+    const q = quizData[qIndex];
+    const feedback = document.getElementById(`feedback-${qIndex}`);
+    const btns = document.querySelectorAll(`.option-btn-${qIndex}`);
+    if (!feedback.classList.contains('hidden-content')) return;
+    feedback.classList.remove('hidden-content');
+    btns.forEach((btn, i) => {
+        btn.disabled = true;
+        if (i === q.correct) {
+            btn.classList.add('correct-answer', 'show-mark');
+            btn.innerHTML += ICON_OK;
+        } else if (i === optIndex) {
+            btn.classList.add('wrong-answer', 'show-mark');
+            btn.innerHTML += ICON_NO;
+        } else {
+            btn.classList.add('dim');
         }
+    });
+    if (optIndex === q.correct) {
+        score++;
+        feedback.classList.add('correct-answer');
+    } else {
+        feedback.classList.add('wrong-answer');
+    }
+    answeredCount++;
+    if (answeredCount === quizData.length) {
+        document.getElementById('result-summary').classList.remove('hidden-content');
+        document.getElementById('score-display').innerText = score;
+        document.getElementById('score-message').innerText = (score / quizData.length * 100) >= 50 ? "Good Job!" : "Keep Studying";
+        setTimeout(() => window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' }), 500);
+    }
+};
 
-        window.checkAnswer = function(qIndex, optIndex) {
-            const q = quizData[qIndex];
-            const feedback = document.getElementById(`feedback-${qIndex}`);
-            const btns = document.querySelectorAll(`.option-btn-${qIndex}`);
-            if (!feedback.classList.contains('hidden-content')) return;
-            feedback.classList.remove('hidden-content');
-            btns.forEach((btn, i) => {
-                btn.disabled = true;
-                if (i === q.correct) {
-                    btn.classList.add('correct-answer');
-                    btn.innerHTML += '<i class="fas fa-check float-right"></i>';
-                } else if (i === optIndex) {
-                    btn.classList.add('wrong-answer');
-                    btn.innerHTML += '<i class="fas fa-times float-right"></i>';
-                } else {
-                    btn.classList.add('opacity-50');
-                }
-            });
-            if (optIndex === q.correct) {
-                score++;
-                feedback.classList.add('correct-answer');
-            } else {
-                feedback.classList.add('wrong-answer');
-            }
-            answeredCount++;
-            if (answeredCount === quizData.length) {
-                document.getElementById('result-summary').classList.remove('hidden-content');
-                document.getElementById('score-display').innerText = score;
-                document.getElementById('score-message').innerText = (score / quizData.length * 100) >= 50 ? "Good Job!" : "Keep Studying";
-                setTimeout(() => window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' }), 500);
-            }
-        };
-
-        renderQuiz();
-    </script>
+renderQuiz();
+</script>
 </body>
 </html>
