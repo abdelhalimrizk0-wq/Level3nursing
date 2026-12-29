@@ -1,1134 +1,381 @@
 <!DOCTYPE html>
 <html lang="en" dir="ltr">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Quiz</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
-    <style>
-        @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&family=Noto+Sans:wght@400;600;700&display=swap');
-        body { font-family: 'Noto Sans', 'Cairo', sans-serif; background-color: #ddd6fe; }
-        .card { transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); }
-        .card:hover { transform: translateY(-4px); box-shadow: 0 12px 20px -5px rgba(109, 40, 217, 0.15); }
-        .correct-answer { background-color: #dcfce7 !important; border-color: #22c55e !important; color: #15803d !important; }
-        .wrong-answer { background-color: #fee2e2 !important; border-color: #ef4444 !important; color: #b91c1c !important; }
-        .hidden-content { display: none; }
-        .option-btn { transition: all 0.2s; }
-        .option-btn:disabled { cursor: default; }
-        @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
-        .animate-fade-in { animation: fadeIn 0.3s ease-out forwards; }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lecture 2 - Environmental Factors and Woman's Health</title>
+<style>
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:#ddd6fe;color:#3b0764;font-family:'Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,'Noto Sans Arabic','Cairo',Tahoma,sans-serif;line-height:1.5;padding-bottom:3rem}
+.wrap{max-width:768px;margin:0 auto;padding:2rem 1rem}
+.hero{position:relative;overflow:hidden;background:#f3e8ff;border-top:4px solid #6d28d9;border-radius:1rem;box-shadow:0 4px 6px -1px rgba(109,40,217,.18),0 2px 4px -2px rgba(109,40,217,.12);padding:2rem;margin-bottom:2rem;text-align:center}
+.hero .wm{position:absolute;bottom:0;right:0;padding:.35rem;opacity:.09;line-height:0;pointer-events:none}
+.hero h1{font-size:1.75rem;font-weight:700;color:#2e1065;margin:0 0 .75rem;line-height:1.35}
+.credit{display:inline-flex;align-items:center;gap:.5rem;background:rgba(216,180,254,.6);color:#4c1d95;font-weight:600;font-size:.875rem;padding:.25rem 1rem;border-radius:999px}
+.credit svg{flex:0 0 auto}
+.card{background:#f3e8ff;border:1px solid #d8b4fe;border-radius:.75rem;padding:1.5rem;margin-bottom:1.5rem;box-shadow:0 1px 2px rgba(109,40,217,.08);transition:transform .3s cubic-bezier(.4,0,.2,1),box-shadow .3s cubic-bezier(.4,0,.2,1)}
+.card:hover{transform:translateY(-4px);box-shadow:0 12px 20px -5px rgba(109,40,217,.15)}
+.card-head{display:flex;justify-content:space-between;align-items:center;gap:.5rem;border-bottom:1px solid #e9d5ff;padding-bottom:.75rem;margin-bottom:1rem}
+.badge{background:#6d28d9;color:#fff;font-size:.75rem;font-weight:700;padding:.25rem .75rem;border-radius:999px;white-space:nowrap}
+.badge-tf{background:#a21caf}
+.q{font-size:1.0625rem;font-weight:700;color:#2e1065;margin:0 0 1.25rem;line-height:1.6;direction:ltr;text-align:left}
+.opts{display:grid;gap:.75rem}
+.opts.tf{grid-template-columns:1fr 1fr}
+.option-btn{display:flex;align-items:center;justify-content:space-between;gap:.75rem;width:100%;text-align:left;background:#faf5ff;border:1px solid #d8b4fe;border-radius:.75rem;padding:.9rem 1.25rem;font:inherit;font-weight:500;color:#4c1d95;cursor:pointer;transition:background-color .2s,border-color .2s,color .2s}
+.option-btn:hover:not(:disabled){background:#e9d5ff;border-color:#a855f7;color:#2e1065}
+.option-btn:disabled{cursor:default}
+.option-btn .mark{display:none;flex:0 0 auto;line-height:0}
+.option-btn.show-mark .mark{display:inline-flex}
+.correct-answer{background:#dcfce7!important;border-color:#22c55e!important;color:#15803d!important}
+.wrong-answer{background:#fee2e2!important;border-color:#ef4444!important;color:#b91c1c!important}
+.dim{opacity:.5}
+.hidden-content{display:none}
+.feedback{margin-top:1.25rem;border:1px solid;border-radius:.75rem;padding:1.25rem;font-size:.9375rem;text-align:left;animation:fadeIn .3s ease-out forwards}
+.feedback p{margin:0}
+.summary{background:#f3e8ff;border:1px solid #d8b4fe;border-radius:1rem;box-shadow:0 10px 15px -3px rgba(109,40,217,.18);padding:2rem;text-align:center;margin-top:2rem}
+.summary h2{font-size:1.5rem;font-weight:700;color:#2e1065;margin:0}
+.score{font-size:2.25rem;font-weight:700;color:#6d28d9;margin:1rem 0 .5rem}
+.score .of{font-size:1.25rem;color:#a855f7;font-weight:600}
+.msg{color:#4c1d95;margin:0 0 1.5rem}
+.restart{display:inline-flex;align-items:center;gap:.5rem;background:#6d28d9;color:#fff;border:0;padding:.8rem 2rem;border-radius:.75rem;font:inherit;font-weight:600;cursor:pointer;box-shadow:0 10px 15px -3px rgba(109,40,217,.3);transition:background-color .2s,box-shadow .2s}
+.restart:hover{background:#5b21b6;box-shadow:0 12px 18px -4px rgba(109,40,217,.4)}
+@keyframes fadeIn{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+@media(max-width:480px){.opts.tf{grid-template-columns:1fr}.hero h1{font-size:1.4rem}.card{padding:1.15rem}.wrap{padding:1.25rem .75rem}}
+</style>
 </head>
-<body class="pb-12 bg-violet-200">
-    <div class="max-w-3xl mx-auto px-4 py-8">
-        <div class="bg-purple-100 rounded-2xl shadow-md p-8 mb-8 text-center border-t-4 border-purple-700 relative overflow-hidden">
-            <div class="absolute top-0 right-0 p-4 opacity-10"><i class="fas fa-user-md text-8xl text-purple-800"></i></div>
+<body>
+<div class="wrap">
+<div class="hero">
+<div class="wm"><svg width="70" height="70" viewBox="0 0 24 24" fill="#6d28d9"><path d="M13.5 2h-3A1.5 1.5 0 0 0 9 3.5V6H6.5A1.5 1.5 0 0 0 5 7.5v3A1.5 1.5 0 0 0 6.5 12H9v8.5A1.5 1.5 0 0 0 10.5 22h3a1.5 1.5 0 0 0 1.5-1.5V12h2.5a1.5 1.5 0 0 0 1.5-1.5v-3A1.5 1.5 0 0 0 17.5 6H15V3.5A1.5 1.5 0 0 0 13.5 2z"/></svg></div>
+<h1 dir="auto">Lecture 2 - Environmental Factors and Woman's Health</h1>
+<div class="credit"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm-1.2 14.6-4-4 1.4-1.4 2.6 2.6 5.6-5.6 1.4 1.4-7 7z"/></svg> "تم صنع هذا الامتحان بواسطة عبدالحليم رزق"</div>
+</div>
+<div id="quiz-container"></div>
+<div id="result-summary" class="hidden-content summary">
+<h2>Exam Completed</h2>
+<div class="score"><span id="score-display">0</span> <span class="of" id="total-display"></span></div>
+<p id="score-message" class="msg"></p>
+<button onclick="location.reload()" class="restart"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg> Restart Exam</button>
+</div>
+</div>
 
-            <h1 class="text-3xl font-bold text-purple-950 mb-2 font-cairo text-center" dir="auto">Environmental Factors and Woman's Health</h1>
+<script>
+// --- 1. QUESTIONS ARRAY (GENERATE EXACTLY 30 QUESTIONS HERE) ---
+const rawQuizData = [
+    {
+        id: "q1",
+        question: "The lecture recommends sleeping at least how many hours each night?",
+        options: ["9", "7", "8", "6"],
+        correct: 2,
+        difficulty: "straightforward",
+        rationale: "Catching at least 8 hours of sleep each night is described as one of the most important contributors to staying healthy; without it the body becomes lethargic, cranky and unable to concentrate."
+    },
+    {
+        id: "q2",
+        question: "According to the recommended screenings, women aged 21 to 65 should have a Pap smear at least every:",
+        options: ["5 years", "2 years", "1 year", "3 years"],
+        correct: 3,
+        difficulty: "hard",
+        rationale: "Women aged 21 to 65 should have annual pelvic exams and a Pap smear at least every three years."
+    },
+    {
+        id: "q3",
+        question: "Reproductive health care is the entire set of methods, techniques and services that contribute to reproductive health through:",
+        options: ["Training of health care providers", "Treatment of infertility and its causes", "Screening of women at every age group", "Prevention and solution of reproductive problems"],
+        correct: 3,
+        difficulty: "intermediate",
+        rationale: "Reproductive health care is the entire set of methods, techniques and services that contribute to reproductive health and its well-being through prevention and solution of various problems related to reproductive health."
+    },
+    {
+        id: "q4",
+        question: "Which practice is recommended as part of a healthy diet in the lecture?",
+        options: ["Skipping breakfast", "Eating larger portions", "Increasing sugar intake", "Using less salt"],
+        correct: 3,
+        difficulty: "intermediate",
+        rationale: "The healthy diet advice includes limiting high-sugar foods, eating smaller portions spread over the day, watching carbohydrates, eating whole grains, fruit and vegetables, eating less fat, avoiding alcohol and using less salt."
+    },
+    {
+        id: "q5",
+        question: "People are exposed to ionizing radiation only through medical tests and treatments.",
+        options: ["True", "False"],
+        correct: 1,
+        difficulty: "hard",
+        rationale: "People are exposed to ionizing radiation every day from food, building materials, soil and outer space, in addition to medical tests and treatments."
+    },
+    {
+        id: "q6",
+        question: "Reproductive health is defined as complete physical, mental and social well-being in all matters relating to the reproductive system and to its:",
+        options: ["Functions and processes", "Hormones and cycles", "Diseases and defects", "Organs and structures"],
+        correct: 0,
+        difficulty: "intermediate",
+        rationale: "Reproductive health is a state of complete physical, mental and social well-being and not merely the absence of disease or infirmity, in all matters relating to the reproductive system and to its functions and processes."
+    },
+    {
+        id: "q7",
+        question: "The biological environment consists of:",
+        options: ["Chemicals, radiation and noise", "Air, water and soil sediment", "Climate, rainfall and temperature", "Flora, fauna and microorganisms"],
+        correct: 3,
+        difficulty: "intermediate",
+        rationale: "The lecture gives two types: the physical environment of air, water, and soil or sediment, and the biological environment of flora, fauna and microorganisms."
+    },
+    {
+        id: "q8",
+        question: "Which member is listed as part of the women's health services team?",
+        options: ["Nurse midwife", "Pharmacist", "Physiotherapist", "Dental surgeon"],
+        correct: 0,
+        difficulty: "intermediate",
+        rationale: "The team includes the obstetrician and gynecologist, general surgeons specializing in breast care, radiologist, physician assistant, primary care doctor, nurse practitioner, and nurse midwives."
+    },
+    {
+        id: "q9",
+        question: "Women are more likely than men to report stress symptoms such as headaches, upset stomach, anxiety and:",
+        options: ["Hair loss", "Tremor", "Blurred vision", "Depression"],
+        correct: 3,
+        difficulty: "intermediate",
+        rationale: "Women are more likely than men to report symptoms of stress, including headaches, upset stomach, anxiety and depression."
+    },
+    {
+        id: "q10",
+        question: "According to the World Health Organization, hygiene refers to conditions and practices that help maintain health and prevent the spread of disease.",
+        options: ["True", "False"],
+        correct: 0,
+        difficulty: "intermediate",
+        rationale: "The lecture quotes WHO: hygiene refers to conditions and practices that help to maintain health and prevent the spread of diseases; good menstrual hygiene management helps women and girls reach their full potential."
+    },
+    {
+        id: "q11",
+        question: "Environmental factors are the complex of physical, chemical and biotic factors that act upon an organism and ultimately determine its:",
+        options: ["Growth and maturity", "Form and survival", "Colour and structure", "Speed and movement"],
+        correct: 1,
+        difficulty: "very hard",
+        rationale: "Environmental factors are the physical, chemical and biotic factors such as climate, soil and living things that act upon an organism or ecological community and determine its form and survival."
+    },
+    {
+        id: "q12",
+        question: "During extreme weather events, access to contraception is hampered partly because women focused on survival may:",
+        options: ["Refuse all medical treatment", "Forget their contraceptives during evacuation", "Lose contact with their families", "Stop attending school"],
+        correct: 1,
+        difficulty: "hard",
+        rationale: "Access to contraception is hampered; women focused on survival may forget their contraceptives during evacuation, and some see their medicines destroyed or washed away by storms."
+    },
+    {
+        id: "q13",
+        question: "Women's health includes conditions that affect both men and women but that may affect women differently, such as:",
+        options: ["Hepatitis and typhoid", "Asthma and arthritis", "Heart disease and diabetes", "Measles and mumps"],
+        correct: 2,
+        difficulty: "hard",
+        rationale: "Women's health covers issues unique to women such as menstruation and pregnancy, and conditions affecting both sexes but affecting women differently, such as heart disease and diabetes."
+    },
+    {
+        id: "q14",
+        question: "Health, according to the World Health Organization, is a state of complete physical, mental and social well-being and not merely the absence of:",
+        options: ["Infection and injury", "Illness and disability", "Disease and infirmity", "Pain and suffering"],
+        correct: 2,
+        difficulty: "straightforward",
+        rationale: "The lecture quotes the WHO definition: a state of complete physical, mental and social well-being and not merely the absence of disease and infirmity."
+    },
+    {
+        id: "q15",
+        question: "The physical environment consists of air, water, and soil or sediment.",
+        options: ["True", "False"],
+        correct: 0,
+        difficulty: "straightforward",
+        rationale: "The physical environment consists of air, water, and soil or sediment; the biological environment consists of flora, fauna and microorganisms."
+    },
+    {
+        id: "q16",
+        question: "Malnutrition is defined as ill health caused by deficiencies of calories, protein, vitamins and minerals interacting with:",
+        options: ["Pollution and radiation", "Sedentary habits and obesity", "Genetic factors and aging", "Infections and poor health conditions"],
+        correct: 3,
+        difficulty: "hard",
+        rationale: "Malnutrition is ill health caused by deficiencies of calories, protein, vitamins and minerals interacting with infections and other poor health and social conditions."
+    },
+    {
+        id: "q17",
+        question: "Which focus area is listed under women's health in the lecture?",
+        options: ["Ophthalmology", "Mammography", "Dermatology", "Orthodontics"],
+        correct: 1,
+        difficulty: "straightforward",
+        rationale: "The listed focus areas include birth control, STIs and gynecology, female cancers, mammography, menopause and hormone therapy, osteoporosis, pregnancy and childbirth, sexual health, heart disease, and benign conditions of the reproductive organs."
+    },
+    {
+        id: "q18",
+        question: "Recent estimates indicate that more than half of the estimated 38 million cases of adult HIV infection worldwide occur in:",
+        options: ["Women", "Adolescents", "Men", "Children"],
+        correct: 0,
+        difficulty: "very hard",
+        rationale: "The lecture states that more than half of the estimated 38 million cases of adult HIV infection worldwide is in women."
+    },
+    {
+        id: "q19",
+        question: "Endocrine-disrupting chemicals in the environment affect:",
+        options: ["Female fertility only", "Male fertility only", "Fertility after the age of 40", "Both male and female fertility"],
+        correct: 3,
+        difficulty: "very hard",
+        rationale: "Organic pollutants and endocrine-disrupting chemicals such as pesticides, metals, food additives and personal care products alter reproductive function in both men and women, and can pass from mothers to children across the placenta and through breast milk."
+    },
+    {
+        id: "q20",
+        question: "About 650 million girls and women have been married as children, and over 200 million have been subjected to female genital mutilation.",
+        options: ["True", "False"],
+        correct: 0,
+        difficulty: "hard",
+        rationale: "The lecture states that some 650 million girls and women worldwide have been married as children and over 200 million have been subjected to female genital mutilation."
+    },
+    {
+        id: "q21",
+        question: "Which measure is recommended in the lecture to prevent environmental impact on health?",
+        options: ["Expanding deforestation for new housing", "Raising community noise levels", "Increasing the use of chemicals in farming", "Encouraging organic agriculture instead of pesticide use"],
+        correct: 3,
+        difficulty: "intermediate",
+        rationale: "Prevention measures include reducing air pollution, proper water use and sanitation, minimal use of chemicals and biological agents, preventing radiation, reducing community noise, prioritizing occupational care, encouraging organic agriculture, and stopping deforestation."
+    },
+    {
+        id: "q22",
+        question: "The lecture states that minimizing environmental threats to human health and reproduction is necessary to progress towards:",
+        options: ["The 1987 safe motherhood plan", "The 2020 Alma-Ata declaration", "The 2030 Agenda for Sustainable Development", "The 1994 Cairo conference"],
+        correct: 2,
+        difficulty: "very hard",
+        rationale: "The introduction states that minimizing environmental threats to human health and reproduction is a necessity to progress towards the 2030 Agenda for Sustainable Development."
+    },
+    {
+        id: "q23",
+        question: "Childhood radiotherapy increases the risk of damage to the hypothalamus and pituitary gland, which leads to:",
+        options: ["Early menopause and obesity", "Ovarian dysfunction and infertility", "Breast disease and cancer", "Uterine fibroids and bleeding"],
+        correct: 1,
+        difficulty: "very hard",
+        rationale: "Childhood radiotherapy raises the risk of damage to the hypothalamus and pituitary gland, decreasing pituitary gonadotropins with subsequent ovarian dysfunction and highly likely infertility."
+    },
+    {
+        id: "q24",
+        question: "Research on air pollution has linked it to outcomes ranging from altered production of sperm and eggs to:",
+        options: ["Epigenetic changes and birth defects", "Hearing loss and poor vision", "Bone loss and joint disease", "Muscle wasting and weakness"],
+        correct: 0,
+        difficulty: "hard",
+        rationale: "Air pollution is associated with a diverse set of outcomes, from altered production of sperm and eggs to epigenetic changes and birth defects."
+    },
+    {
+        id: "q25",
+        question: "Malnutrition affects only pregnant women and adolescent girls.",
+        options: ["True", "False"],
+        correct: 1,
+        difficulty: "intermediate",
+        rationale: "Malnutrition saps the strength and well-being of millions of women and adolescent girls around the world; the lecture does not limit it to pregnant women and adolescents."
+    },
+    {
+        id: "q26",
+        question: "Most healthcare providers recommend annual mammograms beginning at age:",
+        options: ["40 to 50 years", "30 to 40 years", "50 to 60 years", "20 to 30 years"],
+        correct: 0,
+        difficulty: "very hard",
+        rationale: "All women should receive a breast exam every year beginning at age 20, and most providers recommend annual mammograms from age 40 to 50 years old."
+    },
+    {
+        id: "q27",
+        question: "According to the lecture, environmental illnesses are significantly more common among:",
+        options: ["Children than adults", "Women than men", "Men than women", "Elderly than adults"],
+        correct: 1,
+        difficulty: "hard",
+        rationale: "The lecture states that environmental illnesses are significantly more common among women than men, and that environmental hazards raise the risk of cancer, heart disease and asthma."
+    },
+    {
+        id: "q28",
+        question: "How many minutes of exercise each day does the lecture recommend?",
+        options: ["20", "30", "60", "45"],
+        correct: 1,
+        difficulty: "straightforward",
+        rationale: "30 minutes of exercise each day can minimize the chances of illness, and exercise helps prevent heart ailments, osteoporosis and diabetes."
+    },
+    {
+        id: "q29",
+        question: "The lecture states that women are less likely than men to experience sexual violence.",
+        options: ["True", "False"],
+        correct: 1,
+        difficulty: "hard",
+        rationale: "The lecture states the opposite: women are more likely than men to experience certain types of violence, such as sexual violence, that are more likely to cause conditions such as post-traumatic stress disorder."
+    },
+    {
+        id: "q30",
+        question: "In the lecture, the environment is defined as the surroundings or conditions in which a person, animal, or plant:",
+        options: ["Feeds and rests", "Moves and adapts", "Grows and reproduces", "Lives or operates"],
+        correct: 3,
+        difficulty: "straightforward",
+        rationale: "The lecture defines environment as the surroundings or conditions in which a person, animal, or plant lives or operates."
+    }
+];
 
-            <div class="flex items-center justify-center gap-2 text-purple-900 font-semibold bg-purple-300/60 w-fit mx-auto px-4 py-1 rounded-full text-sm">
-                <i class="fas fa-check-circle"></i> "تم صنع هذا الامتحان بواسطة عبدالحليم رزق"
+// --- 2. SHUFFLE & RENDER LOGIC ---
+const ICON_OK = '<span class="mark"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span>';
+const ICON_NO = '<span class="mark"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></svg></span>';
+
+const quizData = rawQuizData.map(q => {
+    const opts = q.options.map((text, i) => ({ text, isCorrect: i === q.correct }));
+    for (let i = opts.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [opts[i], opts[j]] = [opts[j], opts[i]];
+    }
+    return { ...q, options: opts.map(o => o.text), correct: opts.findIndex(o => o.isCorrect) };
+});
+
+const container = document.getElementById('quiz-container');
+let score = 0;
+let answeredCount = 0;
+
+function renderQuiz() {
+    document.getElementById('total-display').innerText = `/ ${quizData.length}`;
+    container.innerHTML = quizData.map((q, index) => {
+        return `
+        <div class="card">
+            <div class="card-head">
+                <span class="badge">Question ${index + 1}</span>
+                ${q.options.length === 2 ? '<span class="badge badge-tf">True/False</span>' : ''}
             </div>
-        </div>
-        <div id="quiz-container"></div>
-        <div id="result-summary" class="hidden-content bg-purple-100 rounded-2xl shadow-lg p-8 text-center mt-8 border border-purple-300">
-            <h2 class="text-2xl font-bold text-purple-950">Exam Completed</h2>
-            <div class="mt-4 text-4xl font-bold text-purple-700 mb-2">
-                <span id="score-display">0</span> <span class="text-xl text-purple-500" id="total-display"></span>
+            <h3 class="q">${q.question}</h3>
+            <div class="opts ${q.options.length === 2 ? 'tf' : ''}">
+                ${q.options.map((opt, i) => `<button onclick="checkAnswer(${index}, ${i})" class="option-btn option-btn-${index}"><span>${opt}</span></button>`).join('')}
             </div>
-            <p id="score-message" class="text-purple-800 mb-6"></p>
-            <button onclick="location.reload()" class="bg-purple-700 text-white px-8 py-3 rounded-xl hover:bg-purple-800 transition shadow-lg hover:shadow-purple-300">
-                <i class="fas fa-redo mr-2"></i> Restart Exam
-            </button>
-        </div>
-    </div>
+            <div id="feedback-${index}" class="hidden-content feedback">
+                <p><strong>Rationale:</strong> ${q.rationale}</p>
+            </div>
+        </div>`;
+    }).join('');
+}
 
-    <script>
-        // --- 1. QUESTIONS ARRAY (GENERATE EXACTLY 87 QUESTIONS HERE) ---
-        const rawQuizData = [
-            {
-                id: 1,
-                question: "How is the environment defined in the lecture?",
-                options: [
-                    "The surroundings or conditions in which a person, animal, or plant lives or operates",
-                    "The set of health services available to a community",
-                    "The genetic factors inherited from parents",
-                    "The social relationships within a household"
-                ],
-                correct: 0,
-                rationale: "The lecture defines environment as the surroundings or conditions in which a person, animal, or plant lives or operates."
-            },
-            {
-                id: 2,
-                question: "Which components make up the physical environment?",
-                options: [
-                    "Air, water, and soil or sediment",
-                    "Flora, fauna, and microorganisms",
-                    "Climate, culture, and income",
-                    "Radiation, noise, and stress"
-                ],
-                correct: 0,
-                rationale: "The physical environment consists of air, water, and soil or sediment, while the biological environment consists of flora, fauna, and microorganisms."
-            },
-            {
-                id: 3,
-                question: "Which components make up the biological environment?",
-                options: [
-                    "Flora, fauna, and microorganisms",
-                    "Air, water, and soil",
-                    "Pesticides, metals, and food additives",
-                    "Noise, radiation, and toxic chemicals"
-                ],
-                correct: 0,
-                rationale: "The lecture describes the biological environment as consisting of flora, fauna, and microorganisms."
-            },
-            {
-                id: 4,
-                question: "Which condition does the lecture give as an example of a health problem that affects both men and women but may affect women differently?",
-                options: [
-                    "Heart disease",
-                    "Menstruation",
-                    "Pregnancy",
-                    "Menopause"
-                ],
-                correct: 0,
-                rationale: "Women's health includes conditions that affect both men and women but may affect women differently, such as heart disease and diabetes. Menstruation, pregnancy, and menopause are given as issues unique to women."
-            },
-            {
-                id: 5,
-                question: "Which provider is listed as a possible member of the women's health services team?",
-                options: [
-                    "Nurse midwife",
-                    "Clinical pharmacist",
-                    "Medical laboratory technician",
-                    "Health inspector"
-                ],
-                correct: 0,
-                rationale: "The team may include an obstetrician and gynecologist, general surgeons specializing in breast care, a radiologist, a physician assistant, a primary care doctor, a nurse practitioner, and nurse midwives."
-            },
-            {
-                id: 6,
-                question: "Air pollution is associated with which reproductive outcome according to the lecture?",
-                options: [
-                    "Altered production of sperm and eggs, epigenetic changes, and birth defects",
-                    "Increased fertility in both sexes",
-                    "Improved ovarian reserve",
-                    "Reduced risk of miscarriage"
-                ],
-                correct: 0,
-                rationale: "Research cited in the lecture links air pollution to a diverse set of outcomes, from altered production of sperm and eggs to epigenetic changes and birth defects."
-            },
-            {
-                id: 7,
-                question: "How can endocrine-disrupting chemicals pass from a mother to her child?",
-                options: [
-                    "Across the placenta and through breast milk",
-                    "Only through direct skin contact after birth",
-                    "Only through household dust",
-                    "Only through drinking water during pregnancy"
-                ],
-                correct: 0,
-                rationale: "The lecture states that EDCs can be transferred from mothers to children across the placenta and through breast milk."
-            },
-            {
-                id: 8,
-                question: "Which pollutants are named as causes of water pollution in the lecture?",
-                options: [
-                    "Chemicals, plastics, trash, bacteria, and parasites",
-                    "Mercury, lead, and asbestos only",
-                    "Noise and ionizing radiation",
-                    "Carbon dioxide and methane"
-                ],
-                correct: 0,
-                rationale: "Water pollution is contamination by substances that make water unusable, and the pollutants named include chemicals, plastics, trash, bacteria, and parasites."
-            },
-            {
-                id: 9,
-                question: "Which factors explain why women are at higher risk and have a more severe course of many infectious diseases?",
-                options: [
-                    "Biologic differences, social inequities, and restrictive cultural norms",
-                    "Lower vaccination coverage and older age only",
-                    "Higher income and better nutrition",
-                    "Genetic resistance to antibiotics"
-                ],
-                correct: 0,
-                rationale: "The lecture attributes the higher risk and more severe course to biologic differences, social inequities, and restrictive cultural norms, which also drive disproportionate disease incidence among vulnerable populations."
-            },
-            {
-                id: 10,
-                question: "How does the lecture define malnutrition?",
-                options: [
-                    "Ill health caused by deficiencies of calories, protein, vitamins, and minerals interacting with infections and other poor health and social conditions",
-                    "A state of excess body weight caused by overeating",
-                    "The loss of appetite that follows childbirth",
-                    "An inherited inability to absorb certain foods"
-                ],
-                correct: 0,
-                rationale: "Malnutrition is defined as ill health caused by deficiencies of calories, protein, vitamins, and minerals interacting with infections and other poor health and social conditions."
-            },
-            {
-                id: 11,
-                question: "What does childhood radiotherapy do to the female reproductive system according to the lecture?",
-                options: [
-                    "It damages the hypothalamus and pituitary gland, decreasing pituitary gonadotropins and leading to ovarian dysfunction and infertility",
-                    "It improves endometrial receptivity and ovarian reserve",
-                    "It has no effect on the reproductive system if given before puberty",
-                    "It affects only the uterus and not the hormonal axis"
-                ],
-                correct: 0,
-                rationale: "Childhood radiotherapy increases the risk of damage to the hypothalamus and pituitary gland, decreasing the pituitary gonadotropins, with subsequent ovarian dysfunction that is highly likely to lead to infertility."
-            },
-            {
-                id: 12,
-                question: "Which items are listed as the main causes of long-term stress?",
-                options: [
-                    "Poverty and financial worries, discrimination, and traumatic events",
-                    "Overwork and irregular meals only",
-                    "Noise and air pollution",
-                    "Genetic factors and age"
-                ],
-                correct: 0,
-                rationale: "The lecture states that the main causes of long-term stress are poverty and financial worries, discrimination, and traumatic events."
-            },
-            {
-                id: 13,
-                question: "Which statement about socioeconomic status and health does the lecture make?",
-                options: [
-                    "People of higher socioeconomic status generally have better health indicators",
-                    "Socioeconomic status has no effect on health indicators",
-                    "People of lower socioeconomic status generally have better health indicators",
-                    "Only income, not education, affects health"
-                ],
-                correct: 0,
-                rationale: "The lecture states that people of higher socioeconomic status generally have better health indicators, and that poor education, low income, adverse living and working conditions, and stress are social determinants associated with poor health."
-            },
-            {
-                id: 14,
-                question: "Which measure is recommended to prevent environmental impact on health?",
-                options: [
-                    "Encouraging organic agricultural practices instead of pesticide use",
-                    "Increasing pesticide use to protect crops",
-                    "Expanding deforestation to create living space",
-                    "Raising community noise levels to mask other sounds"
-                ],
-                correct: 0,
-                rationale: "The prevention list includes encouraging organic agricultural practices instead of pesticide use, improving forest area, and stopping deforestation."
-            },
-            {
-                id: 15,
-                question: "How many hours of sleep does the lecture recommend each night?",
-                options: [
-                    "At least 8 hours",
-                    "At least 6 hours",
-                    "At least 10 hours",
-                    "At least 4 hours"
-                ],
-                correct: 0,
-                rationale: "The lecture states that catching at least 8 hours of shut-eye each night is perhaps one of the most important contributors to staying healthy."
-            },
-            {
-                id: 16,
-                question: "How much daily exercise does the lecture recommend?",
-                options: [
-                    "30 minutes each day",
-                    "60 minutes each day",
-                    "15 minutes each day",
-                    "120 minutes each day"
-                ],
-                correct: 0,
-                rationale: "The lecture states that 30 minutes of exercise each day can minimize the chances of illnesses such as heart ailments, osteoporosis, and diabetes."
-            },
-            {
-                id: 17,
-                question: "According to the lecture, how many girls and women around the world today have been married as children?",
-                options: [
-                    "Some 650 million",
-                    "Some 200 million",
-                    "Some 100 million",
-                    "Some 50 million"
-                ],
-                correct: 0,
-                rationale: "The lecture states that some 650 million girls and women around the world today have been married as children, and over 200 million have been subjected to female genital mutilation."
-            },
-            {
-                id: 18,
-                question: "What does the lecture recommend for breast examination?",
-                options: [
-                    "A breast exam every year beginning at age 20, with monthly breast self-examination",
-                    "A breast exam every five years beginning at age 30",
-                    "A breast exam only when a lump is felt",
-                    "A breast exam only during pregnancy"
-                ],
-                correct: 0,
-                rationale: "The lecture states that all women should receive a breast exam every year beginning at age 20, that most providers recommend annual mammograms from age 40 to 50, and that breast self-examination should be done every month."
-            },
-            {
-                id: 19,
-                question: "At what age does the lecture say bone density screening for osteoporosis should usually begin?",
-                options: [
-                    "Age 65",
-                    "Age 50",
-                    "Age 40",
-                    "Age 21"
-                ],
-                correct: 0,
-                rationale: "Women 65 and older are at greater risk for problems with their bones, and most doctors recommend annual bone density screenings beginning at age 65."
-            },
-            {
-                id: 20,
-                question: "Which role belongs to the nurse in women's health care according to the lecture?",
-                options: [
-                    "Providing immunizations such as rubella vaccination",
-                    "Prescribing chemotherapy for gynecologic cancer",
-                    "Performing surgery for uterine fibroids",
-                    "Reading mammograms as a radiologist"
-                ],
-                correct: 0,
-                rationale: "The nurse's role includes identifying and correcting health problems, providing immunizations such as rubella vaccinations, giving nutrition information, advising on avoiding unhealthy substances, providing genetic testing and counseling, and family planning counseling."
-            },
-            {
-                id: 21,
-                question: "Which factors does the lecture list as influencing health throughout the lifespan?",
-                options: [
-                    "Sex, gender, racial ethnicity, culture, socioeconomic status, and the environment",
-                    "Genetic makeup alone",
-                    "Age and occupation only",
-                    "Climate and altitude only"
-                ],
-                correct: 0,
-                rationale: "The introduction states that health is influenced throughout the lifespan by sex, gender, racial ethnicity, culture, socioeconomic status, and the environment."
-            },
-            {
-                id: 22,
-                question: "Women's health is an essential part of the research agenda of which institute, according to the lecture?",
-                options: [
-                    "The National Institute of Environmental Health, NIEHS",
-                    "The National Cancer Institute",
-                    "The Centers for Disease Control",
-                    "The International Planned Parenthood Federation"
-                ],
-                correct: 0,
-                rationale: "The lecture states that women's health is an essential part of the NIEHS (National Institute of Environmental Health) research agenda."
-            },
-            {
-                id: 23,
-                question: "Minimizing environmental threats to human health and reproduction is described as necessary to progress toward which agenda?",
-                options: [
-                    "The 2030 Agenda for Sustainable Development, SDGs",
-                    "The 1994 Cairo Programme of Action",
-                    "The Alma-Ata declaration",
-                    "The Millennium Development Goals of 2015"
-                ],
-                correct: 0,
-                rationale: "The lecture says minimizing environmental threats is a necessity to progress toward the 2030 Agenda for Sustainable Development."
-            },
-            {
-                id: 24,
-                question: "How does the lecture define environmental factors?",
-                options: [
-                    "The complex of physical, chemical, and biotic factors that act upon an organism or ecological community and ultimately determine its form and survival",
-                    "Only the chemical pollutants present in air and water",
-                    "The social and economic conditions of a community",
-                    "The inherited characteristics of an organism"
-                ],
-                correct: 0,
-                rationale: "Environmental factors are the complex of physical, chemical, and biotic factors (such as climate, soil, and living things) that act upon an organism or ecological community and determine its form and survival."
-            },
-            {
-                id: 25,
-                question: "How does the lecture define reproductive health in this lecture?",
-                options: [
-                    "A state of complete physical, mental, and social well-being in all matters relating to the reproductive system and its functions and processes",
-                    "The absence of gynecological cancers",
-                    "The treatment of infertility in couples",
-                    "The proper timing of every pregnancy"
-                ],
-                correct: 0,
-                rationale: "Reproductive health is a state of complete physical, mental and social well-being, not merely the absence of disease or infirmity, in all matters relating to the reproductive system, its functions, and processes."
-            },
-            {
-                id: 26,
-                question: "How is reproductive health care defined in this lecture?",
-                options: [
-                    "The entire set of methods, techniques, and services that contribute to reproductive health and well-being through prevention and solution of reproductive health problems",
-                    "The treatment of pregnancy complications in hospital",
-                    "The provision of contraceptives to married women only",
-                    "A state of complete physical, mental, and social well-being"
-                ],
-                correct: 0,
-                rationale: "Reproductive health care is the entire set of methods, techniques, and services that contribute to reproductive health and well-being through prevention and solution of reproductive health problems."
-            },
-            {
-                id: 27,
-                question: "Which conditions does the lecture give as unique to women within the broad category of women's health?",
-                options: [
-                    "Menstruation and pregnancy",
-                    "Heart disease and diabetes",
-                    "Asthma and allergy",
-                    "Hypertension and gout"
-                ],
-                correct: 0,
-                rationale: "Women's health includes issues unique to women such as menstruation and pregnancy, and also conditions affecting both sexes such as heart disease and diabetes."
-            },
-            {
-                id: 28,
-                question: "Which of the following is listed as a specialty or focus area of women's health?",
-                options: [
-                    "Mammography",
-                    "Pediatric cardiology",
-                    "Neurosurgery",
-                    "Ophthalmology"
-                ],
-                correct: 0,
-                rationale: "The listed areas include birth control, STIs and gynecology, breast and ovarian cancer, mammography, benign conditions of the reproductive organs, menopause and hormone therapy, osteoporosis, pregnancy and childbirth, sexual health, and heart disease."
-            },
-            {
-                id: 29,
-                question: "Which pair of specialties is listed within women's health?",
-                options: [
-                    "Menopause with hormone therapy, and osteoporosis",
-                    "Dermatology and dentistry",
-                    "Psychiatry and urology",
-                    "Nephrology and hematology"
-                ],
-                correct: 0,
-                rationale: "Menopause and hormone therapy, and osteoporosis, are both listed as women's health focus areas."
-            },
-            {
-                id: 30,
-                question: "Which of the following is a member of the women's health services team?",
-                options: [
-                    "Radiologist",
-                    "Pharmacist",
-                    "Physiotherapist",
-                    "Dietitian"
-                ],
-                correct: 0,
-                rationale: "The team may include an obstetrician/gynecologist, general surgeons specializing in breast care, a radiologist, a physician assistant, a primary care doctor, a nurse practitioner, and nurse midwives."
-            },
-            {
-                id: 31,
-                question: "Which of the following is a social environmental hazard in the lecture?",
-                options: [
-                    "Dangerous work, poor housing conditions, urban sprawl, and poverty",
-                    "Pollution, toxic chemicals, and food contaminants",
-                    "Radiation from outer space",
-                    "Pesticide residues in food"
-                ],
-                correct: 0,
-                rationale: "Physical hazards are pollution, toxic chemicals, and food contaminants; social hazards are dangerous work, poor housing, urban sprawl, and poverty."
-            },
-            {
-                id: 32,
-                question: "Which of the following is a physical environmental hazard in the lecture?",
-                options: [
-                    "Food contaminants",
-                    "Poverty",
-                    "Urban sprawl",
-                    "Dangerous work"
-                ],
-                correct: 0,
-                rationale: "Physical hazards include pollution, toxic chemicals, and food contaminants."
-            },
-            {
-                id: 33,
-                question: "Environmental hazards increase the risk of which illnesses, according to the lecture?",
-                options: [
-                    "Cancer, heart disease, and asthma",
-                    "Fractures and dental caries",
-                    "Appendicitis and hernia",
-                    "Hearing loss only"
-                ],
-                correct: 0,
-                rationale: "The lecture states that environmental hazards increase the risk of cancer, heart disease, asthma, and many more illnesses."
-            },
-            {
-                id: 34,
-                question: "The lecture describes a strong link between air pollution and which health issue?",
-                options: [
-                    "Fertility",
-                    "Dental health",
-                    "Vision",
-                    "Hearing"
-                ],
-                correct: 0,
-                rationale: "The lecture states there is a strong link between air pollution and fertility."
-            },
-            {
-                id: 35,
-                question: "Possible correlations between exposure to environmental toxins and which outcomes have been observed?",
-                options: [
-                    "Cancer, reproductive dysfunction, and immunologic and neurologic impairment",
-                    "Fractures, burns, and poisoning",
-                    "Dental caries and myopia",
-                    "Hypothyroidism only"
-                ],
-                correct: 0,
-                rationale: "Current research has observed possible correlations between environmental toxins and cancer, reproductive dysfunction, and immunologic and neurologic impairment."
-            },
-            {
-                id: 36,
-                question: "Water pollution is defined in the lecture as what?",
-                options: [
-                    "Contamination of water sources by substances that make the water unusable for drinking, cooking, agriculture, cleaning, swimming, and other activities",
-                    "The shortage of fresh water in dry climates",
-                    "The addition of chlorine to drinking water",
-                    "The loss of forest area around water sources"
-                ],
-                correct: 0,
-                rationale: "The lecture defines water pollution as the contamination of water sources by substances that make the water unusable for drinking, cooking, agriculture, cleaning, swimming, and other activities."
-            },
-            {
-                id: 37,
-                question: "Which of the following is listed among harmful environmental chemicals?",
-                options: [
-                    "Mercury, lead, asbestos, pesticides, fungicides, and herbicides",
-                    "Oxygen and nitrogen",
-                    "Calcium and iron",
-                    "Vitamin D and folic acid"
-                ],
-                correct: 0,
-                rationale: "The lecture lists mercury, lead, asbestos, pesticides, fungicides, and herbicides."
-            },
-            {
-                id: 38,
-                question: "Exposure to harmful environmental chemicals may cause which effects?",
-                options: [
-                    "Respiratory and cardiovascular diseases, allergies, and cancer",
-                    "Improved fertility",
-                    "Stronger immunity",
-                    "Increased bone density"
-                ],
-                correct: 0,
-                rationale: "The lecture states that exposure may cause respiratory and cardiovascular diseases, allergies, and cancer."
-            },
-            {
-                id: 39,
-                question: "Organic pollutants and endocrine-disrupting chemicals (EDCs) such as pesticides, metals, food additives, and personal care products affect which functions?",
-                options: [
-                    "Both male and female fertility",
-                    "Female fertility only",
-                    "Male fertility only",
-                    "Fetal growth only after birth"
-                ],
-                correct: 0,
-                rationale: "EDCs have an effect on both male and female fertility and alter reproductive function in both sexes."
-            },
-            {
-                id: 40,
-                question: "What proportion of the estimated 38 million adult HIV cases worldwide does the lecture say occurs in women?",
-                options: [
-                    "More than half",
-                    "About one tenth",
-                    "About one quarter",
-                    "Less than one third"
-                ],
-                correct: 0,
-                rationale: "The lecture states that more than half of the estimated 38 million cases of adult HIV infection worldwide are in women."
-            },
-            {
-                id: 41,
-                question: "Which diseases are named as disproportionately affecting women in the world's poorest regions?",
-                options: [
-                    "HIV/AIDS/STD, malaria, and tuberculosis",
-                    "Measles, mumps, and rubella",
-                    "Cholera and typhoid only",
-                    "Diabetes and hypertension"
-                ],
-                correct: 0,
-                rationale: "HIV/AIDS/STD, malaria, and tuberculosis continue to disproportionately affect and weaken women in the poorest regions."
-            },
-            {
-                id: 42,
-                question: "Which of the following is a threat that malnutrition poses to women?",
-                options: [
-                    "It weakens their ability to survive childbirth",
-                    "It increases their bone density",
-                    "It makes them more resistant to infection",
-                    "It increases their reserves to recover from illness"
-                ],
-                correct: 0,
-                rationale: "Malnutrition weakens women's ability to survive childbirth, makes them more susceptible to infections, and leaves them with fewer reserves to recover from illness."
-            },
-            {
-                id: 43,
-                question: "How does the lecture say climate change and disasters such as cyclones affect sexual and reproductive health?",
-                options: [
-                    "Access to contraception is hampered, and displacement can disrupt reproductive health services including family planning",
-                    "They increase access to family planning services",
-                    "They have no direct effect on reproductive health",
-                    "They only affect the male population"
-                ],
-                correct: 0,
-                rationale: "Extreme weather events hamper access to contraception, women may forget or lose contraceptives during evacuation, and displacement and migration disrupt reproductive health services."
-            },
-            {
-                id: 44,
-                question: "People are exposed to ionizing radiation every day from which sources, according to the lecture?",
-                options: [
-                    "Food, building materials, soil, and outer space, in addition to medical tests and treatments",
-                    "Mobile phones only",
-                    "Fluorescent lamps only",
-                    "Sunscreen products"
-                ],
-                correct: 0,
-                rationale: "The lecture states that people are exposed to ionizing radiation every day from food, building materials, soil, and outer space, in addition to medical tests and treatments."
-            },
-            {
-                id: 45,
-                question: "Radiotherapy in childhood affects which of the following in the female reproductive system?",
-                options: [
-                    "The hypothalamus, pituitary gland, and endometrial receptivity",
-                    "The breast ducts only",
-                    "The vaginal mucosa only",
-                    "The thyroid gland only"
-                ],
-                correct: 0,
-                rationale: "Radiotherapy affects all aspects of the female reproductive system, including the hypothalamic and pituitary function and endometrial receptivity."
-            },
-            {
-                id: 46,
-                question: "How does the lecture define stress?",
-                options: [
-                    "A reaction to a change or a challenge",
-                    "A permanent mental illness",
-                    "The absence of sleep",
-                    "A reaction only to physical injury"
-                ],
-                correct: 0,
-                rationale: "The lecture defines stress as a reaction to a change or a challenge."
-            },
-            {
-                id: 47,
-                question: "Which symptoms of stress are women more likely than men to report?",
-                options: [
-                    "Headaches, upset stomach, anxiety, and depression",
-                    "Hearing loss and tinnitus",
-                    "Fractures and bruising",
-                    "Weight gain only"
-                ],
-                correct: 0,
-                rationale: "Women are more likely than men to report stress symptoms including headaches, upset stomach, anxiety, and depression."
-            },
-            {
-                id: 48,
-                question: "Women are more likely than men to experience certain types of violence, which can cause which condition?",
-                options: [
-                    "Post-traumatic stress disorder, PTSD",
-                    "Osteoporosis",
-                    "Endometriosis",
-                    "Anemia"
-                ],
-                correct: 0,
-                rationale: "The lecture says that such violence, for example sexual violence, is more likely to cause mental health conditions such as PTSD."
-            },
-            {
-                id: 49,
-                question: "Which of the following is listed among the social determinants normally associated with poor health?",
-                options: [
-                    "Poor education, low income, adverse living and working conditions, and stress",
-                    "High income and good education",
-                    "Access to safe housing",
-                    "Strong social support only"
-                ],
-                correct: 0,
-                rationale: "The lecture lists poor education, low income, adverse living and working conditions, and stress as social and economic factors associated with poor health."
-            },
-            {
-                id: 50,
-                question: "Which measure for preventing the environmental impact on health concerns noise?",
-                options: [
-                    "Decreasing community noise through government policy implementation",
-                    "Playing music in public places",
-                    "Building more roads",
-                    "Removing sound barriers"
-                ],
-                correct: 0,
-                rationale: "The prevention list includes decreasing the community noise by certain policy implementation by government."
-            },
-            {
-                id: 51,
-                question: "Which of the following is a prevention measure for environmental impact listed in the lecture?",
-                options: [
-                    "Prioritizing occupational care for its hazards",
-                    "Increasing deforestation",
-                    "Increasing chemical use in agriculture",
-                    "Reducing screening"
-                ],
-                correct: 0,
-                rationale: "The prevention list includes prioritizing occupational care for its hazards, stopping deforestation, improving forest area, reducing air pollution, preventing radiation including UV and ionizing, and frequent screening and better treatment."
-            },
-            {
-                id: 52,
-                question: "Which measure does the lecture list for the individual level to limit exposure to toxins?",
-                options: [
-                    "Eating organic food, avoiding times and places of heavy air pollution, and testing water for dangerous metals and chemicals",
-                    "Eating only canned food",
-                    "Drinking only tap water without testing",
-                    "Staying outdoors during heavy pollution"
-                ],
-                correct: 0,
-                rationale: "The lecture advises eating organic food, avoiding heavy air pollution places and times, and having water tested for dangerous metals and chemicals."
-            },
-            {
-                id: 53,
-                question: "Which statement about the sun is made in the lecture?",
-                options: [
-                    "It is the richest source of vitamin D, which helps the body absorb calcium, but excessive exposure can cause skin cancer",
-                    "It is a source of vitamin C that prevents infection",
-                    "It is harmless at any level of exposure",
-                    "It is the richest source of folic acid"
-                ],
-                correct: 0,
-                rationale: "The sun is the richest source of vitamin D, which helps absorb calcium, but excessive exposure to harmful rays can cause skin cancer, so sunscreen is advised."
-            },
-            {
-                id: 54,
-                question: "Which protective measure does the lecture advise against skin cancer?",
-                options: [
-                    "Wearing sunscreen",
-                    "Taking vitamin D tablets only",
-                    "Sunbathing at midday",
-                    "Using tanning beds"
-                ],
-                correct: 0,
-                rationale: "To protect against skin cancer, the lecture advises wearing sunscreen."
-            },
-            {
-                id: 55,
-                question: "What happens when the body lacks proper sleep, according to the lecture?",
-                options: [
-                    "It becomes lethargic and cranky and suffers from lack of concentration",
-                    "It gains resistance to infection",
-                    "It increases bone density",
-                    "It improves mood"
-                ],
-                correct: 0,
-                rationale: "When the body is devoid of proper sleep, one becomes lethargic, cranky, and suffers from lack of concentration."
-            },
-            {
-                id: 56,
-                question: "What does the lecture advise regarding a healthy sex life?",
-                options: [
-                    "Women should start talking about their sexual needs",
-                    "Women should avoid discussing sexual issues",
-                    "Sexual health concerns are the concern of physicians only",
-                    "Sexual needs are limited to pregnancy"
-                ],
-                correct: 0,
-                rationale: "The lecture advises that women start talking about their sexual needs, which range from unintentional pregnancy to STDs."
-            },
-            {
-                id: 57,
-                question: "Which of the following is listed under assessing and taking care of mental health?",
-                options: [
-                    "Talking about feelings, taking periodic breaks, and asking for help when needed",
-                    "Avoiding all social contact",
-                    "Ignoring emotions",
-                    "Sleeping during the day only"
-                ],
-                correct: 0,
-                rationale: "The lecture lists talking about feelings, managing emotions, eating healthy, taking periodic breaks, and asking for help when needed."
-            },
-            {
-                id: 58,
-                question: "Which habits are listed under avoiding risky habits?",
-                options: [
-                    "Quitting smoking and limiting alcohol consumption",
-                    "Increasing caffeine intake",
-                    "Skipping meals",
-                    "Eating late at night"
-                ],
-                correct: 0,
-                rationale: "The lecture advises quitting smoking and other harmful habits and limiting alcohol consumption."
-            },
-            {
-                id: 59,
-                question: "Exercise is useful in preventing which of the following diseases, according to the lecture?",
-                options: [
-                    "Heart ailments, osteoporosis, and diabetes",
-                    "Measles and mumps",
-                    "Tuberculosis and malaria",
-                    "Appendicitis only"
-                ],
-                correct: 0,
-                rationale: "The lecture lists heart ailments, osteoporosis, and diabetes as diseases prevented by regular exercise, which also promotes mental health."
-            },
-            {
-                id: 60,
-                question: "Which activities does the lecture give as particularly useful for fitness?",
-                options: [
-                    "Jogging, swimming, bicycling, and aerobics",
-                    "Weightlifting only",
-                    "Sitting yoga only",
-                    "Playing chess"
-                ],
-                correct: 0,
-                rationale: "The lecture names jogging, swimming, bicycling, and aerobics."
-            },
-            {
-                id: 61,
-                question: "How many girls and women around the world have been subjected to female genital mutilation (FGM), according to the lecture?",
-                options: [
-                    "Over 200 million",
-                    "Over 650 million",
-                    "Over 20 million",
-                    "Over 2 million"
-                ],
-                correct: 0,
-                rationale: "The lecture states over 200 million have been subjected to FGM, while some 650 million have been married as children."
-            },
-            {
-                id: 62,
-                question: "Which of the following is advised in the lecture's healthy diet strategy?",
-                options: [
-                    "Eating a variety of whole-grain foods, fruits, and vegetables every day",
-                    "Eating large meals once a day",
-                    "Using more salt",
-                    "Eating more fat"
-                ],
-                correct: 0,
-                rationale: "The healthy diet advice includes limiting high-sugar foods, eating whole grains, fruits, and vegetables every day, less fat, smaller portions spread out over the day, careful carbohydrate intake, avoiding alcohol, and using less salt (sodium)."
-            },
-            {
-                id: 63,
-                question: "How does the lecture advise eating portions over the day?",
-                options: [
-                    "Eating smaller portions spread out over the day",
-                    "Eating one large meal",
-                    "Skipping breakfast",
-                    "Eating larger portions at night"
-                ],
-                correct: 0,
-                rationale: "The diet advice includes eating smaller portions spread out over the day."
-            },
-            {
-                id: 64,
-                question: "According to the WHO definition quoted in the lecture, what does hygiene refer to?",
-                options: [
-                    "Conditions and practices that help to maintain health and prevent the spread of diseases",
-                    "Only handwashing before meals",
-                    "Only the cleaning of the home",
-                    "The use of disinfectants in hospitals"
-                ],
-                correct: 0,
-                rationale: "Hygiene refers to conditions and practices that help to maintain health and prevent the spread of diseases."
-            },
-            {
-                id: 65,
-                question: "Good menstrual hygiene management (MHM) plays what role, according to the lecture?",
-                options: [
-                    "A fundamental role in enabling women, girls, and other menstruators to reach their full potential",
-                    "A minor role in women's health",
-                    "A role limited to adolescence only",
-                    "It only prevents infection"
-                ],
-                correct: 0,
-                rationale: "The lecture states that good MHM plays a fundamental role in enabling women, girls, and other menstruators to reach their full potential."
-            },
-            {
-                id: 66,
-                question: "At which age does the lecture say women should consider annual cholesterol tests and blood pressure checks?",
-                options: [
-                    "Ages 20 and up",
-                    "Ages 40 and up",
-                    "Ages 65 and up",
-                    "Ages 30 and up"
-                ],
-                correct: 0,
-                rationale: "Women ages 20 and up should consider annual cholesterol tests and blood pressure checks part of routine health care."
-            },
-            {
-                id: 67,
-                question: "Which statement about pelvic exams and Pap smears does the lecture give?",
-                options: [
-                    "Women ages 21 to 65 should have annual pelvic exams and a Pap smear at least every three years",
-                    "Women over 65 only should have annual exams",
-                    "Pap smears are needed every year from age 40",
-                    "Pelvic exams are not recommended before menopause"
-                ],
-                correct: 0,
-                rationale: "The lecture recommends annual pelvic exams and Pap smears at least every three years for women ages 21 to 65."
-            },
-            {
-                id: 68,
-                question: "From what age does the lecture suggest regular diabetes screening, depending on family history and risk factors?",
-                options: [
-                    "Age 40 onward",
-                    "Age 20 onward",
-                    "Age 30 onward",
-                    "Age 65 onward"
-                ],
-                correct: 0,
-                rationale: "The lecture recommends regular diabetes screenings from age 40 onward, depending on family history and risk factors."
-            },
-            {
-                id: 69,
-                question: "Which advice does the lecture give about skin cancer screening?",
-                options: [
-                    "Women of all ages should pay attention to changes in the skin or in moles and birthmarks",
-                    "Only women over 65 should check their skin",
-                    "Skin checks are needed only once every ten years",
-                    "Moles never change"
-                ],
-                correct: 0,
-                rationale: "Women of all ages should develop the habit of paying attention to changes in the skin, moles, and birthmarks."
-            },
-            {
-                id: 70,
-                question: "Which of the following is a nurse's role in women's health care?",
-                options: [
-                    "Providing genetic testing and counseling",
-                    "Performing major gynecologic surgery",
-                    "Prescribing chemotherapy",
-                    "Reading mammograms"
-                ],
-                correct: 0,
-                rationale: "The nurse's role includes providing genetic testing and counseling, family planning counseling, immunizations such as rubella, health promotion, and birth preparedness and complication readiness planning."
-            },
-            {
-                id: 71,
-                question: "The nurse provides nutrition information for whom, according to the lecture?",
-                options: [
-                    "Both mother and father",
-                    "The mother only",
-                    "The newborn only",
-                    "The father only"
-                ],
-                correct: 0,
-                rationale: "The nurse's role includes providing information about good nutrition for both mother and father."
-            },
-            {
-                id: 72,
-                question: "The biological environment consists of air, water, and soil or sediment.",
-                options: [
-                    "True",
-                    "False"
-                ],
-                correct: 1,
-                rationale: "False. Air, water, and soil or sediment make up the physical environment. The biological environment consists of flora, fauna, and microorganisms."
-            },
-            {
-                id: 73,
-                question: "Endocrine-disrupting chemicals can be transferred from mothers to children across the placenta and through breast milk.",
-                options: [
-                    "True",
-                    "False"
-                ],
-                correct: 0,
-                rationale: "True. The lecture states that EDCs alter reproductive function in both men and women and can be transferred from mothers to children across the placenta and through breast milk."
-            },
-            {
-                id: 74,
-                question: "Short-term stress can be helpful because it makes a person more alert and gives energy to get things done.",
-                options: [
-                    "True",
-                    "False"
-                ],
-                correct: 0,
-                rationale: "True. The lecture states that in the short term stress can be helpful, making humans more alert and giving energy to get things done, while long-term stress can lead to serious health problems."
-            },
-            {
-                id: 75,
-                question: "Most healthcare providers recommend annual mammograms starting between age 40 and 50.",
-                options: [
-                    "True",
-                    "False"
-                ],
-                correct: 0,
-                rationale: "True. The lecture states that most healthcare providers recommend annual mammograms from age 40 to 50 years old."
-            },
-            {
-                id: 76,
-                question: "The lecture recommends sleeping at least 6 hours each night.",
-                options: [
-                    "True",
-                    "False"
-                ],
-                correct: 1,
-                rationale: "False. The lecture recommends catching at least 8 hours of sleep each night."
-            },
-            {
-                id: 77,
-                question: "Environmental illnesses are significantly more common among women than men, according to the lecture.",
-                options: [
-                    "True",
-                    "False"
-                ],
-                correct: 0,
-                rationale: "The lecture states that environmental illnesses are significantly more common among women than men."
-            },
-            {
-                id: 78,
-                question: "The lecture recommends bone density screening annually beginning at age 40.",
-                options: [
-                    "True",
-                    "False"
-                ],
-                correct: 1,
-                rationale: "The lecture recommends annual bone density screenings beginning at age 65, because women 65 and older are at greater risk for bone problems."
-            },
-            {
-                id: 79,
-                question: "The nurse's role includes advising about avoidance of unhealthy substances such as alcohol, cigarette smoking, and drug use.",
-                options: [
-                    "True",
-                    "False"
-                ],
-                correct: 0,
-                rationale: "The nurse advises avoiding unhealthy substances such as alcohol use, cigarette smoking, and drug use."
-            },
-            {
-                id: 80,
-                question: "The nurse's role includes birth preparedness and complication readiness planning.",
-                options: [
-                    "True",
-                    "False"
-                ],
-                correct: 0,
-                rationale: "Birth preparedness and complication readiness planning is the last item listed in the nurse's role."
-            },
-            {
-                id: 81,
-                question: "Stress is a reaction to a change or a challenge, and in the short term it can be helpful.",
-                options: [
-                    "True",
-                    "False"
-                ],
-                correct: 0,
-                rationale: "The lecture states stress is a reaction to change or a challenge and that short-term stress makes a person more alert and gives energy to get things done."
-            },
-            {
-                id: 82,
-                question: "Environmental illnesses are significantly less common among women than men, according to the lecture.",
-                options: [
-                    "True",
-                    "False"
-                ],
-                correct: 1,
-                rationale: "The lecture states environmental illnesses are significantly more common among women than men."
-            },
-            {
-                id: 83,
-                question: "The lecture states that more than half of the estimated 38 million adult HIV cases worldwide are in women.",
-                options: [
-                    "True",
-                    "False"
-                ],
-                correct: 0,
-                rationale: "This is the figure quoted in the lecture."
-            },
-            {
-                id: 84,
-                question: "Women ages 20 and up should consider annual cholesterol tests and blood pressure checks part of regular health care.",
-                options: [
-                    "True",
-                    "False"
-                ],
-                correct: 0,
-                rationale: "This is the recommended screening in the lecture."
-            },
-            {
-                id: 85,
-                question: "The lecture recommends Pap smears at least every year for women ages 21 to 65.",
-                options: [
-                    "True",
-                    "False"
-                ],
-                correct: 1,
-                rationale: "The lecture recommends annual pelvic exams and a Pap smear at least every three years."
-            },
-            {
-                id: 86,
-                question: "Over 200 million girls and women have been subjected to FGM, according to the lecture.",
-                options: [
-                    "True",
-                    "False"
-                ],
-                correct: 0,
-                rationale: "The lecture quotes over 200 million subjected to FGM and some 650 million married as children."
-            },
-            {
-                id: 87,
-                question: "The lecture recommends sunscreen to protect against skin cancer.",
-                options: [
-                    "True",
-                    "False"
-                ],
-                correct: 0,
-                rationale: "The lecture advises wearing sunscreen because excessive sun exposure can cause skin cancer."
-            }
-        ];
-
-        // --- 2. SHUFFLE & RENDER LOGIC (DO NOT EDIT) ---
-        const quizData = rawQuizData.map(q => {
-            const opts = q.options.map((text, i) => ({ text, isCorrect: i === q.correct }));
-            for (let i = opts.length - 1; i > 0; i--) {
-                const j = Math.floor(Math.random() * (i + 1));
-                [opts[i], opts[j]] = [opts[j], opts[i]];
-            }
-            return { ...q, options: opts.map(o => o.text), correct: opts.findIndex(o => o.isCorrect) };
-        });
-
-        const container = document.getElementById('quiz-container');
-        let score = 0;
-        let answeredCount = 0;
-
-        function renderQuiz() {
-            document.getElementById('total-display').innerText = `/ ${quizData.length}`;
-            container.innerHTML = quizData.map((q, index) => {
-                return `
-                <div class="card bg-purple-100 rounded-xl p-6 mb-6 border border-purple-300 shadow-sm">
-                    <div class="flex justify-between items-center mb-4 border-b border-purple-200 pb-3">
-                        <span class="bg-purple-700 text-white text-xs font-bold px-3 py-1 rounded-full">Question ${index + 1}</span>
-                        ${q.options.length === 2 ? '<span class="bg-fuchsia-700 text-white text-xs font-bold px-2 py-1 rounded-md">True/False</span>' : ''}
-                    </div>
-                    <h3 class="text-purple-950 font-bold mb-6 text-lg leading-relaxed font-cairo" style="direction: ltr; text-align: left;">${q.question}</h3>
-                    <div class="grid gap-3 ${q.options.length === 2 ? 'grid-cols-2' : ''}">
-                        ${q.options.map((opt, i) => `<button onclick="checkAnswer(${index}, ${i})" class="option-btn option-btn-${index} w-full text-left px-5 py-4 rounded-xl border border-purple-300 hover:bg-purple-200 hover:border-purple-500 focus:outline-none flex items-center justify-between group bg-purple-50"><span class="font-medium text-purple-900 group-hover:text-purple-950 font-sans">${opt}</span></button>`).join('')}
-                    </div>
-                    <div id="feedback-${index}" class="hidden-content mt-6 rounded-xl p-5 border animate-fade-in text-left">
-                        <p class="text-sm leading-relaxed"><strong>Rationale:</strong> ${q.rationale}</p>
-                    </div>
-                </div>`;
-            }).join('');
+window.checkAnswer = function(qIndex, optIndex) {
+    const q = quizData[qIndex];
+    const feedback = document.getElementById(`feedback-${qIndex}`);
+    const btns = document.querySelectorAll(`.option-btn-${qIndex}`);
+    if (!feedback.classList.contains('hidden-content')) return;
+    feedback.classList.remove('hidden-content');
+    btns.forEach((btn, i) => {
+        btn.disabled = true;
+        if (i === q.correct) {
+            btn.classList.add('correct-answer', 'show-mark');
+            btn.innerHTML += ICON_OK;
+        } else if (i === optIndex) {
+            btn.classList.add('wrong-answer', 'show-mark');
+            btn.innerHTML += ICON_NO;
+        } else {
+            btn.classList.add('dim');
         }
+    });
+    if (optIndex === q.correct) {
+        score++;
+        feedback.classList.add('correct-answer');
+    } else {
+        feedback.classList.add('wrong-answer');
+    }
+    answeredCount++;
+    if (answeredCount === quizData.length) {
+        document.getElementById('result-summary').classList.remove('hidden-content');
+        document.getElementById('score-display').innerText = score;
+        document.getElementById('score-message').innerText = (score / quizData.length * 100) >= 50 ? "Good Job!" : "Keep Studying";
+        setTimeout(() => window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' }), 500);
+    }
+};
 
-        window.checkAnswer = function(qIndex, optIndex) {
-            const q = quizData[qIndex];
-            const feedback = document.getElementById(`feedback-${qIndex}`);
-            const btns = document.querySelectorAll(`.option-btn-${qIndex}`);
-            if (!feedback.classList.contains('hidden-content')) return;
-            feedback.classList.remove('hidden-content');
-            btns.forEach((btn, i) => {
-                btn.disabled = true;
-                if (i === q.correct) {
-                    btn.classList.add('correct-answer');
-                    btn.innerHTML += '<i class="fas fa-check float-right"></i>';
-                } else if (i === optIndex) {
-                    btn.classList.add('wrong-answer');
-                    btn.innerHTML += '<i class="fas fa-times float-right"></i>';
-                } else {
-                    btn.classList.add('opacity-50');
-                }
-            });
-            if (optIndex === q.correct) {
-                score++;
-                feedback.classList.add('correct-answer');
-            } else {
-                feedback.classList.add('wrong-answer');
-            }
-            answeredCount++;
-            if (answeredCount === quizData.length) {
-                document.getElementById('result-summary').classList.remove('hidden-content');
-                document.getElementById('score-display').innerText = score;
-                document.getElementById('score-message').innerText = (score / quizData.length * 100) >= 50 ? "Good Job!" : "Keep Studying";
-                setTimeout(() => window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' }), 500);
-            }
-        };
-
-        renderQuiz();
-    </script>
+renderQuiz();
+</script>
 </body>
 </html>
