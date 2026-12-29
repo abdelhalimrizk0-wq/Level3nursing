@@ -1,1216 +1,381 @@
 <!DOCTYPE html>
 <html lang="en" dir="ltr">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Quiz</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
-    <style>
-        @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&family=Noto+Sans:wght@400;600;700&display=swap');
-        body { font-family: 'Noto Sans', 'Cairo', sans-serif; background-color: #ddd6fe; }
-        .card { transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); }
-        .card:hover { transform: translateY(-4px); box-shadow: 0 12px 20px -5px rgba(109, 40, 217, 0.15); }
-        .correct-answer { background-color: #dcfce7 !important; border-color: #22c55e !important; color: #15803d !important; }
-        .wrong-answer { background-color: #fee2e2 !important; border-color: #ef4444 !important; color: #b91c1c !important; }
-        .hidden-content { display: none; }
-        .option-btn { transition: all 0.2s; }
-        .option-btn:disabled { cursor: default; }
-        @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
-        .animate-fade-in { animation: fadeIn 0.3s ease-out forwards; }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lecture 8 - Safe Motherhood Initiative</title>
+<style>
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:#ddd6fe;color:#3b0764;font-family:'Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,'Noto Sans Arabic','Cairo',Tahoma,sans-serif;line-height:1.5;padding-bottom:3rem}
+.wrap{max-width:768px;margin:0 auto;padding:2rem 1rem}
+.hero{position:relative;overflow:hidden;background:#f3e8ff;border-top:4px solid #6d28d9;border-radius:1rem;box-shadow:0 4px 6px -1px rgba(109,40,217,.18),0 2px 4px -2px rgba(109,40,217,.12);padding:2rem;margin-bottom:2rem;text-align:center}
+.hero .wm{position:absolute;bottom:0;right:0;padding:.35rem;opacity:.09;line-height:0;pointer-events:none}
+.hero h1{font-size:1.75rem;font-weight:700;color:#2e1065;margin:0 0 .75rem;line-height:1.35}
+.credit{display:inline-flex;align-items:center;gap:.5rem;background:rgba(216,180,254,.6);color:#4c1d95;font-weight:600;font-size:.875rem;padding:.25rem 1rem;border-radius:999px}
+.credit svg{flex:0 0 auto}
+.card{background:#f3e8ff;border:1px solid #d8b4fe;border-radius:.75rem;padding:1.5rem;margin-bottom:1.5rem;box-shadow:0 1px 2px rgba(109,40,217,.08);transition:transform .3s cubic-bezier(.4,0,.2,1),box-shadow .3s cubic-bezier(.4,0,.2,1)}
+.card:hover{transform:translateY(-4px);box-shadow:0 12px 20px -5px rgba(109,40,217,.15)}
+.card-head{display:flex;justify-content:space-between;align-items:center;gap:.5rem;border-bottom:1px solid #e9d5ff;padding-bottom:.75rem;margin-bottom:1rem}
+.badge{background:#6d28d9;color:#fff;font-size:.75rem;font-weight:700;padding:.25rem .75rem;border-radius:999px;white-space:nowrap}
+.badge-tf{background:#a21caf}
+.q{font-size:1.0625rem;font-weight:700;color:#2e1065;margin:0 0 1.25rem;line-height:1.6;direction:ltr;text-align:left}
+.opts{display:grid;gap:.75rem}
+.opts.tf{grid-template-columns:1fr 1fr}
+.option-btn{display:flex;align-items:center;justify-content:space-between;gap:.75rem;width:100%;text-align:left;background:#faf5ff;border:1px solid #d8b4fe;border-radius:.75rem;padding:.9rem 1.25rem;font:inherit;font-weight:500;color:#4c1d95;cursor:pointer;transition:background-color .2s,border-color .2s,color .2s}
+.option-btn:hover:not(:disabled){background:#e9d5ff;border-color:#a855f7;color:#2e1065}
+.option-btn:disabled{cursor:default}
+.option-btn .mark{display:none;flex:0 0 auto;line-height:0}
+.option-btn.show-mark .mark{display:inline-flex}
+.correct-answer{background:#dcfce7!important;border-color:#22c55e!important;color:#15803d!important}
+.wrong-answer{background:#fee2e2!important;border-color:#ef4444!important;color:#b91c1c!important}
+.dim{opacity:.5}
+.hidden-content{display:none}
+.feedback{margin-top:1.25rem;border:1px solid;border-radius:.75rem;padding:1.25rem;font-size:.9375rem;text-align:left;animation:fadeIn .3s ease-out forwards}
+.feedback p{margin:0}
+.summary{background:#f3e8ff;border:1px solid #d8b4fe;border-radius:1rem;box-shadow:0 10px 15px -3px rgba(109,40,217,.18);padding:2rem;text-align:center;margin-top:2rem}
+.summary h2{font-size:1.5rem;font-weight:700;color:#2e1065;margin:0}
+.score{font-size:2.25rem;font-weight:700;color:#6d28d9;margin:1rem 0 .5rem}
+.score .of{font-size:1.25rem;color:#a855f7;font-weight:600}
+.msg{color:#4c1d95;margin:0 0 1.5rem}
+.restart{display:inline-flex;align-items:center;gap:.5rem;background:#6d28d9;color:#fff;border:0;padding:.8rem 2rem;border-radius:.75rem;font:inherit;font-weight:600;cursor:pointer;box-shadow:0 10px 15px -3px rgba(109,40,217,.3);transition:background-color .2s,box-shadow .2s}
+.restart:hover{background:#5b21b6;box-shadow:0 12px 18px -4px rgba(109,40,217,.4)}
+@keyframes fadeIn{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+@media(max-width:480px){.opts.tf{grid-template-columns:1fr}.hero h1{font-size:1.4rem}.card{padding:1.15rem}.wrap{padding:1.25rem .75rem}}
+</style>
 </head>
-<body class="pb-12 bg-violet-200">
-    <div class="max-w-3xl mx-auto px-4 py-8">
-        <div class="bg-purple-100 rounded-2xl shadow-md p-8 mb-8 text-center border-t-4 border-purple-700 relative overflow-hidden">
-            <div class="absolute top-0 right-0 p-4 opacity-10"><i class="fas fa-user-md text-8xl text-purple-800"></i></div>
+<body>
+<div class="wrap">
+<div class="hero">
+<div class="wm"><svg width="70" height="70" viewBox="0 0 24 24" fill="#6d28d9"><path d="M13.5 2h-3A1.5 1.5 0 0 0 9 3.5V6H6.5A1.5 1.5 0 0 0 5 7.5v3A1.5 1.5 0 0 0 6.5 12H9v8.5A1.5 1.5 0 0 0 10.5 22h3a1.5 1.5 0 0 0 1.5-1.5V12h2.5a1.5 1.5 0 0 0 1.5-1.5v-3A1.5 1.5 0 0 0 17.5 6H15V3.5A1.5 1.5 0 0 0 13.5 2z"/></svg></div>
+<h1 dir="auto">Lecture 8 - Safe Motherhood Initiative</h1>
+<div class="credit"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm-1.2 14.6-4-4 1.4-1.4 2.6 2.6 5.6-5.6 1.4 1.4-7 7z"/></svg> "تم صنع هذا الامتحان بواسطة عبدالحليم رزق"</div>
+</div>
+<div id="quiz-container"></div>
+<div id="result-summary" class="hidden-content summary">
+<h2>Exam Completed</h2>
+<div class="score"><span id="score-display">0</span> <span class="of" id="total-display"></span></div>
+<p id="score-message" class="msg"></p>
+<button onclick="location.reload()" class="restart"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg> Restart Exam</button>
+</div>
+</div>
 
-            <h1 class="text-3xl font-bold text-purple-950 mb-2 font-cairo text-center" dir="auto">Safe Motherhood Initiative</h1>
+<script>
+// --- 1. QUESTIONS ARRAY (GENERATE EXACTLY 30 QUESTIONS HERE) ---
+const rawQuizData = [
+    {
+        id: "q1",
+        question: "An essential element of post abortion care is providing the woman with what before she leaves the facility?",
+        options: ["A course of antibiotics", "A referral to a surgeon", "A family planning method", "A follow-up ultrasound"],
+        correct: 2,
+        difficulty: "hard",
+        rationale: "An essential element of post abortion care is providing the woman with a family planning method before she leaves the facility, along with counseling and awareness about family planning methods."
+    },
+    {
+        id: "q2",
+        question: "A skilled attendant is defined as an accredited health professional educated and trained to proficiency in managing normal pregnancy, childbirth and the immediate postnatal period and in:",
+        options: ["Identifying, managing and referring complications", "Managing hospital administration", "Training traditional birth attendants", "Performing cesarean sections independently"],
+        correct: 0,
+        difficulty: "hard",
+        rationale: "A skilled attendant, such as a midwife, doctor or nurse, is educated and trained to proficiency in managing normal pregnancy, childbirth and the immediate postnatal period, and in identifying, managing and referring complications in women and newborns."
+    },
+    {
+        id: "q3",
+        question: "A health center in the safe motherhood program is defined as a facility staffed by:",
+        options: ["A traditional birth attendant", "A general surgeon and radiologist", "An obstetrician and anesthetist", "A trained nurse or nurse-midwife"],
+        correct: 3,
+        difficulty: "hard",
+        rationale: "The health center is a facility staffed by a trained nurse or nurse-midwife, offering facility-based and outreach services to the community in family planning and maternity care."
+    },
+    {
+        id: "q4",
+        question: "If an HIV positive woman remains untreated during pregnancy, the chance of transmitting the infection to her infant is:",
+        options: ["35%", "55%", "75%", "15%"],
+        correct: 0,
+        difficulty: "very hard",
+        rationale: "The chance of transmitting HIV to the infant is 35% if the woman remains untreated, so providers should give information on STDs, promote care seeking and provide condoms."
+    },
+    {
+        id: "q5",
+        question: "National Safe Motherhood Day is celebrated on 11 April in which country?",
+        options: ["Bangladesh", "Kenya", "Egypt", "India"],
+        correct: 3,
+        difficulty: "very hard",
+        rationale: "National Safe Motherhood Day is an annual event celebrated on 11 April in India, initiated by the White Ribbon Alliance India to highlight maternal health and reduce maternal mortality."
+    },
+    {
+        id: "q6",
+        question: "The WHO model recommends eight focused antenatal care visits for women without complications.",
+        options: ["True", "False"],
+        correct: 1,
+        difficulty: "intermediate",
+        rationale: "The WHO model recommends 4 to 5 focused antenatal care visits for women who have no problems or complications."
+    },
+    {
+        id: "q7",
+        question: "The second dose of tetanus toxoid is given at least how long after the first dose?",
+        options: ["6 weeks", "4 weeks", "2 weeks", "1 year"],
+        correct: 1,
+        difficulty: "very hard",
+        rationale: "TT1 is given at first contact or as early as possible in pregnancy, TT2 at least 4 weeks after TT1, TT3 at least 6 weeks after TT2, and TT4 and TT5 at least 1 year after the preceding dose."
+    },
+    {
+        id: "q8",
+        question: "Which delay is part of the three delays described in the lecture?",
+        options: ["Delay in paying for delivery", "Delay in choosing a hospital", "Delay in obtaining adequate treatment", "Delay in registering the pregnancy"],
+        correct: 2,
+        difficulty: "intermediate",
+        rationale: "The three delays are delay in the decision to seek care, delay in arrival at a health facility, and delay in obtaining adequate treatment."
+    },
+    {
+        id: "q9",
+        question: "Prevention of anemia in pregnancy includes food fortification and:",
+        options: ["Iron and folate supplementation", "Vitamin D supplementation", "Zinc supplementation", "Calcium supplementation"],
+        correct: 0,
+        difficulty: "intermediate",
+        rationale: "Anemia raises the risk of hemorrhage, sepsis, stillbirth, low birth weight and infant and maternal mortality; prevention is through food fortification and iron and folate supplementation."
+    },
+    {
+        id: "q10",
+        question: "Which is one of the six pillars of safe motherhood?",
+        options: ["Genetic counseling", "Post abortion care", "Menopause care", "Cervical screening"],
+        correct: 1,
+        difficulty: "intermediate",
+        rationale: "The six pillars are family planning, antenatal care, obstetric and newborn care, postnatal care, post abortion care, and STD or HIV and AIDS control."
+    },
+    {
+        id: "q11",
+        question: "Safe motherhood is designed so that women are ensured of high-quality gynecological, family planning, prenatal, delivery and postpartum care.",
+        options: ["True", "False"],
+        correct: 0,
+        difficulty: "intermediate",
+        rationale: "The lecture states that safe motherhood is designed so that women are ensured of high quality gynecological, family planning, prenatal, delivery and postpartum care."
+    },
+    {
+        id: "q12",
+        question: "If a mother has untreated syphilis, what proportion of babies born to her are infected?",
+        options: ["One quarter", "One half", "Two thirds", "One third"],
+        correct: 2,
+        difficulty: "very hard",
+        rationale: "Two thirds of babies born to mothers with untreated syphilis are infected; infection early in pregnancy can cause miscarriage or stillbirth, and later infection results in an infected infant."
+    },
+    {
+        id: "q13",
+        question: "Which factor is listed as affecting maternal health?",
+        options: ["Excessive antenatal visits", "Universal health insurance", "Inadequate health service coverage", "High female literacy"],
+        correct: 2,
+        difficulty: "intermediate",
+        rationale: "Factors affecting maternal health include socio-cultural factors, economy, inadequate health service coverage, psychological factors, health and nutrition services, interaction with providers, and gender discrimination."
+    },
+    {
+        id: "q14",
+        question: "The goal of the Safe Motherhood Program is to reduce maternal and neonatal morbidity and mortality and to improve health through preventive and promotive activities and by:",
+        options: ["Increasing the number of antenatal visits only", "Training traditional birth attendants only", "Addressing avoidable factors that cause death", "Expanding private hospital capacity"],
+        correct: 2,
+        difficulty: "hard",
+        rationale: "The program aims to reduce maternal and neonatal morbidity and mortality and improve maternal and neonatal health through preventive and promotive activities and by addressing avoidable factors that cause death during pregnancy, childbirth and the postpartum period."
+    },
+    {
+        id: "q15",
+        question: "Essential obstetric and newborn care encompasses all care provided during pregnancy, labor, childbirth and the postpartum period in order to:",
+        options: ["Prevent and manage complications", "Reduce the cost of delivery", "Replace antenatal care visits", "Train birth attendants"],
+        correct: 0,
+        difficulty: "hard",
+        rationale: "Essential obstetric and newborn care covers all care provided during pregnancy, labor, childbirth and the postpartum period to prevent and manage complications, for both normal and complicated pregnancy, delivery and postpartum."
+    },
+    {
+        id: "q16",
+        question: "First-referral facilities should be capable of providing essential obstetric services 24 hours a day.",
+        options: ["True", "False"],
+        correct: 0,
+        difficulty: "intermediate",
+        rationale: "First-referral centers should provide essential obstetric services 24 hours a day, including surgical obstetrics, anesthesia, treatment of sepsis and shock, blood transfusion, manual procedures and neonatal special care."
+    },
+    {
+        id: "q17",
+        question: "The WHO model of antenatal care recommends how many focused antenatal care visits for women without problems or complications?",
+        options: ["2 to 3", "8 to 10", "4 to 5", "6 to 7"],
+        correct: 2,
+        difficulty: "hard",
+        rationale: "The WHO model recommends 4 to 5 focused antenatal care visits for women who have no problems or complications."
+    },
+    {
+        id: "q18",
+        question: "Safe motherhood is defined as ensuring that all women receive the care they need to be safe and healthy throughout:",
+        options: ["Marriage and family life", "Childhood and adolescence", "Pregnancy and childbirth", "Menopause and beyond"],
+        correct: 2,
+        difficulty: "intermediate",
+        rationale: "Safe motherhood means ensuring all women receive the care they need to be safe and healthy throughout pregnancy and childbirth."
+    },
+    {
+        id: "q19",
+        question: "First-referral level facilities are defined as hospitals or adequately equipped health centers with how many beds or more?",
+        options: ["Twenty", "Fifty", "Thirty", "Ten"],
+        correct: 0,
+        difficulty: "very hard",
+        rationale: "First-referral facilities are hospitals or adequately equipped and staffed health centers with twenty or more beds, capable of providing essential obstetric services 24 hours a day."
+    },
+    {
+        id: "q20",
+        question: "Syphilis prevention in pregnancy depends on testing in antenatal care and treatment with penicillin before how many weeks of gestation?",
+        options: ["16 weeks", "28 weeks", "24 weeks", "12 weeks"],
+        correct: 0,
+        difficulty: "very hard",
+        rationale: "Effective prevention is through testing as part of antenatal care and treatment with penicillin before 16 weeks gestation."
+    },
+    {
+        id: "q21",
+        question: "Unsafe abortion is given as an example of cultural practices that contribute to maternal death.",
+        options: ["True", "False"],
+        correct: 0,
+        difficulty: "hard",
+        rationale: "Under cultural practices, the lecture notes that traditional practices often prevent individuals from seeking health care and determine the care given to pregnant women and food practices, and that unsafe abortion is also an example of cultural practices."
+    },
+    {
+        id: "q22",
+        question: "HIV screening within safe motherhood services is done to prevent and manage transmission of HIV and AIDS to:",
+        options: ["Health workers", "Other pregnant women", "The baby", "The partner"],
+        correct: 2,
+        difficulty: "intermediate",
+        rationale: "HIV screening is done to prevent and manage HIV and AIDS transmission to the baby, to assess risk for future infection, to provide voluntary counseling and testing, and to expand services addressing mother to child transmission."
+    },
+    {
+        id: "q23",
+        question: "Which statement about traditional birth attendants is made in the lecture?",
+        options: ["Trained or not, they are not considered skilled birth attendants", "They are considered skilled once trained", "They replace midwives in health centers", "They are part of the formal health system"],
+        correct: 0,
+        difficulty: "hard",
+        rationale: "A traditional birth attendant is traditional to the culture, independent of the health system, non-formally trained and community-based; trained or not, traditional birth attendants are not considered skilled birth attendants."
+    },
+    {
+        id: "q24",
+        question: "Which is a direct cause of the majority of maternal deaths?",
+        options: ["Cultural practices", "Severe bleeding", "Delay in reaching care", "Poverty"],
+        correct: 1,
+        difficulty: "intermediate",
+        rationale: "Direct causes are severe bleeding, infection, high blood pressure during pregnancy, complications from delivery and unsafe abortion; the three delays, accessibility, poverty and cultural practices are indirect causes."
+    },
+    {
+        id: "q25",
+        question: "Malaria in pregnancy increases the risk of maternal anemia, low birth weight, premature delivery and:",
+        options: ["Uterine rupture", "Placenta previa", "Gestational diabetes", "Fetal death"],
+        correct: 3,
+        difficulty: "hard",
+        rationale: "Malaria increases the risk of maternal anemia, low birth weight, premature delivery and fetal death, and compounds HIV risk to greatly increase the risk of infant death."
+    },
+    {
+        id: "q26",
+        question: "A traditional birth attendant who has received training is considered a skilled birth attendant.",
+        options: ["True", "False"],
+        correct: 1,
+        difficulty: "hard",
+        rationale: "Traditional birth attendants, trained or not, are not considered skilled birth attendants; a skilled attendant is an accredited health professional such as a midwife, doctor or nurse."
+    },
+    {
+        id: "q27",
+        question: "The Safe Motherhood initiative was launched in 1987 in which city?",
+        options: ["Alma-Ata", "Nairobi", "Geneva", "Cairo"],
+        correct: 1,
+        difficulty: "hard",
+        rationale: "The Safe Motherhood initiative was launched in 1987 in Nairobi, Kenya by a group of international agents, to reduce the burden of maternal deaths and morbidity in developing countries."
+    },
+    {
+        id: "q28",
+        question: "Tetanus is acquired through environmental exposure to spores of which bacterium?",
+        options: ["Clostridium perfringens", "Streptococcus pyogenes", "Staphylococcus aureus", "Clostridium tetani"],
+        correct: 3,
+        difficulty: "hard",
+        rationale: "Tetanus is a vaccine-preventable disease acquired through environmental exposure to spores of Clostridium tetani, which produce a neurotoxin; it is caused by non-sterile delivery or contamination of the umbilical cord."
+    },
+    {
+        id: "q29",
+        question: "Maternal tuberculosis has no effect on infant morbidity and mortality.",
+        options: ["True", "False"],
+        correct: 1,
+        difficulty: "intermediate",
+        rationale: "Maternal tuberculosis increases the risk of morbidity and mortality for the infant; effective management is through testing in antenatal care and treatment based on strain and resistance patterns."
+    },
+    {
+        id: "q30",
+        question: "The referral and communication system linking communities to referral facilities should include:",
+        options: ["Mobile applications and private cars", "Telephone or radio communication and emergency transport", "Written letters and public buses", "Community meetings and motorcycles"],
+        correct: 1,
+        difficulty: "hard",
+        rationale: "The system should include telephone or radio communications so community-based providers can obtain advice and follow-up, plus emergency transport linking communities and health centers to referral facilities."
+    }
+];
 
-            <div class="flex items-center justify-center gap-2 text-purple-900 font-semibold bg-purple-300/60 w-fit mx-auto px-4 py-1 rounded-full text-sm">
-                <i class="fas fa-check-circle"></i> "تم صنع هذا الامتحان بواسطة عبدالحليم رزق"
+// --- 2. SHUFFLE & RENDER LOGIC ---
+const ICON_OK = '<span class="mark"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span>';
+const ICON_NO = '<span class="mark"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></svg></span>';
+
+const quizData = rawQuizData.map(q => {
+    const opts = q.options.map((text, i) => ({ text, isCorrect: i === q.correct }));
+    for (let i = opts.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [opts[i], opts[j]] = [opts[j], opts[i]];
+    }
+    return { ...q, options: opts.map(o => o.text), correct: opts.findIndex(o => o.isCorrect) };
+});
+
+const container = document.getElementById('quiz-container');
+let score = 0;
+let answeredCount = 0;
+
+function renderQuiz() {
+    document.getElementById('total-display').innerText = `/ ${quizData.length}`;
+    container.innerHTML = quizData.map((q, index) => {
+        return `
+        <div class="card">
+            <div class="card-head">
+                <span class="badge">Question ${index + 1}</span>
+                ${q.options.length === 2 ? '<span class="badge badge-tf">True/False</span>' : ''}
             </div>
-        </div>
-        <div id="quiz-container"></div>
-        <div id="result-summary" class="hidden-content bg-purple-100 rounded-2xl shadow-lg p-8 text-center mt-8 border border-purple-300">
-            <h2 class="text-2xl font-bold text-purple-950">Exam Completed</h2>
-            <div class="mt-4 text-4xl font-bold text-purple-700 mb-2">
-                <span id="score-display">0</span> <span class="text-xl text-purple-500" id="total-display"></span>
+            <h3 class="q">${q.question}</h3>
+            <div class="opts ${q.options.length === 2 ? 'tf' : ''}">
+                ${q.options.map((opt, i) => `<button onclick="checkAnswer(${index}, ${i})" class="option-btn option-btn-${index}"><span>${opt}</span></button>`).join('')}
             </div>
-            <p id="score-message" class="text-purple-800 mb-6"></p>
-            <button onclick="location.reload()" class="bg-purple-700 text-white px-8 py-3 rounded-xl hover:bg-purple-800 transition shadow-lg hover:shadow-purple-300">
-                <i class="fas fa-redo mr-2"></i> Restart Exam
-            </button>
-        </div>
-    </div>
+            <div id="feedback-${index}" class="hidden-content feedback">
+                <p><strong>Rationale:</strong> ${q.rationale}</p>
+            </div>
+        </div>`;
+    }).join('');
+}
 
-    <script>
-        // --- 1. QUESTIONS ARRAY (GENERATE EXACTLY 94 QUESTIONS HERE) ---
-        const rawQuizData = [
-            {
-                id: 1,
-                question: "Where and when was the Safe Motherhood initiative launched?",
-                options: [
-                    "In 1987 in Nairobi, Kenya",
-                    "In 1994 in Cairo, Egypt",
-                    "In 1978 in Alma-Ata",
-                    "In 2000 in New York, United States"
-                ],
-                correct: 0,
-                rationale: "The lecture states that the Safe Motherhood initiative was launched in 1987 in Nairobi, Kenya by a group of international agents, aiming to reduce the burden of maternal deaths and morbidity in developing countries."
-            },
-            {
-                id: 2,
-                question: "What is the aim of the Safe Motherhood initiative as stated in the lecture?",
-                options: [
-                    "To reduce the burden of maternal deaths and morbidity in developing countries",
-                    "To build new hospitals in every capital city",
-                    "To train all women as traditional birth attendants",
-                    "To provide free contraception to all women worldwide"
-                ],
-                correct: 0,
-                rationale: "The initiative was launched in 1987 in Nairobi by a group of international agents, and the aim was to reduce the burden of maternal deaths and morbidity in developing countries."
-            },
-            {
-                id: 3,
-                question: "On which date is National Safe Motherhood Day celebrated, and in which country?",
-                options: [
-                    "April 11 in India",
-                    "May 11 in Egypt",
-                    "April 7 in Kenya",
-                    "March 8 in India"
-                ],
-                correct: 0,
-                rationale: "National Safe Motherhood Day is an annual event celebrated on April 11 in India, initiated by the White Ribbon Alliance India to highlight the importance of maternal health and reduce maternal mortality."
-            },
-            {
-                id: 4,
-                question: "How does the lecture define safe motherhood?",
-                options: [
-                    "Ensuring that all women receive the care they need to be safe and healthy throughout pregnancy and childbirth",
-                    "Providing free delivery care to all women in public hospitals",
-                    "Training every woman to deliver at home with a traditional birth attendant",
-                    "Reducing the number of pregnancies in developing countries"
-                ],
-                correct: 0,
-                rationale: "Safe motherhood means ensuring all women receive the care they need to be safe and healthy throughout pregnancy and childbirth, and it should be a time of expectation and joy for the woman, her family, and the community."
-            },
-            {
-                id: 5,
-                question: "Which of the following are the six pillars of safe motherhood?",
-                options: [
-                    "Family planning, antenatal care, obstetric and newborn care, postnatal care, post abortion care, and STD and HIV control",
-                    "Family planning, immunization, nutrition, education, water supply, and sanitation",
-                    "Antenatal care, delivery care, newborn care, child care, adolescent care, and elderly care",
-                    "Family planning, safe abortion, sterilization, immunization, screening, and counseling"
-                ],
-                correct: 0,
-                rationale: "The six pillars of safe motherhood are family planning, antenatal care, obstetric and newborn care, postnatal care, post abortion care, and STD and HIV and AIDS control."
-            },
-            {
-                id: 6,
-                question: "What does essential obstetric and newborn care encompass?",
-                options: [
-                    "All care provided during pregnancy, labor, childbirth, and the postpartum period to prevent and manage complications",
-                    "Only cesarean sections performed in referral hospitals",
-                    "Only newborn resuscitation after birth",
-                    "Only family planning counseling after delivery"
-                ],
-                correct: 0,
-                rationale: "Essential obstetric and newborn care encompasses all care provided during pregnancy, labor, childbirth, and the postpartum period to prevent and manage complications, describing the elements needed for the management of normal and complicated pregnancy, delivery, and postpartum period."
-            },
-            {
-                id: 7,
-                question: "What is an essential element of post abortion care services according to the lecture?",
-                options: [
-                    "Providing the woman with a family planning method before she leaves the facility",
-                    "Scheduling a follow-up visit after one year",
-                    "Referring every woman for a hysterectomy",
-                    "Admitting every woman for overnight observation"
-                ],
-                correct: 0,
-                rationale: "The lecture states that an essential element of post abortion care services is providing the woman with a family planning method before she leaves the facility, along with counseling and awareness about different family planning methods."
-            },
-            {
-                id: 8,
-                question: "Why is HIV screening done in the safe motherhood context according to the lecture?",
-                options: [
-                    "To prevent and manage HIV transmission to the baby, assess risk for future infection, provide voluntary counseling and testing, and expand services to address mother to child transmission",
-                    "To decide whether the woman may breastfeed",
-                    "To determine the mode of delivery in all cases",
-                    "To exclude the woman from antenatal care"
-                ],
-                correct: 0,
-                rationale: "The lecture states that HIV screening is done to prevent and manage HIV and AIDS transmission to the baby, to assess risk for future infection, to provide voluntary counseling and testing, and to expand services to address mother to child transmission."
-            },
-            {
-                id: 9,
-                question: "Which direct cause accounts for the majority of maternal deaths according to the lecture?",
-                options: [
-                    "Severe bleeding",
-                    "Poverty",
-                    "Cultural practices",
-                    "Delay in reaching a health facility"
-                ],
-                correct: 0,
-                rationale: "Direct causes of the majority of maternal deaths are severe bleeding, infection, high blood pressure during pregnancy, complications from delivery, and unsafe abortion. Poverty, cultural practices, and delays are indirect causes."
-            },
-            {
-                id: 10,
-                question: "What are the three delays described in the lecture?",
-                options: [
-                    "Delay in the decision to seek care, delay in arrival at a health facility, and delay in obtaining adequate treatment",
-                    "Delay in marriage, delay in conception, and delay in delivery",
-                    "Delay in immunization, delay in screening, and delay in referral",
-                    "Delay in diagnosis, delay in admission, and delay in discharge"
-                ],
-                correct: 0,
-                rationale: "The three delays are the delay in the decision to seek care, delay in arrival at a health facility, and delay in obtaining adequate treatment."
-            },
-            {
-                id: 11,
-                question: "What should community-based care include according to the components of safe motherhood programs?",
-                options: [
-                    "Family planning counseling and non-clinical services, prenatal, delivery and postpartum care, linkages between traditional birth attendants and skilled medical staff, nutrition monitoring, and a regular supply of contraceptives, iron and folate tablets",
-                    "Only hospital-based surgical services",
-                    "Only emergency transport to referral hospitals",
-                    "Only immunization campaigns"
-                ],
-                correct: 0,
-                rationale: "Community-based care should include family planning counseling and non-clinical services, prenatal, delivery and postpartum care, linkages between traditional birth attendants and skilled medical staff, nutrition monitoring and supplementation during pregnancy and lactation, and a regular supply of contraceptives, iron and folate tablets and home-based mother's records."
-            },
-            {
-                id: 12,
-                question: "How is a health center defined in the safe motherhood components?",
-                options: [
-                    "A facility staffed by a trained nurse or nurse-midwife that offers facility-based and outreach services to the community in family planning and maternity care",
-                    "A hospital with at least 100 beds and a surgical theater",
-                    "A private clinic run by a general practitioner",
-                    "A community center that offers only health education"
-                ],
-                correct: 0,
-                rationale: "The health center is defined as a facility staffed by a trained nurse or nurse-midwife, which offers facility-based and outreach services to the community in family planning and maternity care."
-            },
-            {
-                id: 13,
-                question: "How is a first-referral-level facility defined in the lecture?",
-                options: [
-                    "A hospital or adequately equipped and staffed health center with twenty or more beds",
-                    "A health center staffed only by a nurse-midwife",
-                    "A rural clinic with fewer than ten beds",
-                    "A specialized cardiac center"
-                ],
-                correct: 0,
-                rationale: "First-referral facilities are defined as hospitals or adequately equipped and staffed health centers with twenty or more beds, capable of providing essential obstetric services 24 hours a day."
-            },
-            {
-                id: 14,
-                question: "Which service must a first-referral facility be able to provide 24 hours a day?",
-                options: [
-                    "Blood transfusion",
-                    "Dental extraction",
-                    "Cosmetic surgery",
-                    "Physiotherapy for chronic pain"
-                ],
-                correct: 0,
-                rationale: "First-referral centers should be capable of providing essential obstetric services 24 hours a day, including surgical obstetrics, anesthesia, medical treatment for sepsis, shock, and eclampsia, blood transfusion, manual procedures and labor monitoring, management of high-risk women, family planning support including surgical methods, and neonatal special care."
-            },
-            {
-                id: 15,
-                question: "What does the WHO model of antenatal care recommend for women without problems or complications?",
-                options: [
-                    "4 to 5 focused antenatal care visits",
-                    "At least 10 antenatal visits",
-                    "Only 1 antenatal visit",
-                    "A visit every week until delivery"
-                ],
-                correct: 0,
-                rationale: "The lecture states that the WHO model of antenatal care recommends 4 to 5 focused antenatal care visits for women not having problems or complications."
-            },
-            {
-                id: 16,
-                question: "Which organism causes tetanus according to the lecture?",
-                options: [
-                    "Clostridium tetani",
-                    "Plasmodium falciparum",
-                    "Treponema pallidum",
-                    "Mycobacterium tuberculosis"
-                ],
-                correct: 0,
-                rationale: "Tetanus is described as a vaccine-preventable, non-communicable disease acquired through environmental exposure to the spores of the bacterium Clostridium tetani, which produce a neurotoxin."
-            },
-            {
-                id: 17,
-                question: "What is the chance of an untreated HIV positive pregnant woman transmitting the infection to her infant?",
-                options: [
-                    "35%",
-                    "5%",
-                    "75%",
-                    "95%"
-                ],
-                correct: 0,
-                rationale: "The lecture states that if an HIV positive woman becomes pregnant, the chance of transmitting the infection to her infant is 35% if she remains untreated."
-            },
-            {
-                id: 18,
-                question: "Which risks does malaria increase in pregnancy according to the lecture?",
-                options: [
-                    "Maternal anemia, low birth weight, premature delivery, and fetal death",
-                    "Only maternal anemia",
-                    "Only premature delivery",
-                    "Only fetal death"
-                ],
-                correct: 0,
-                rationale: "The lecture states that malaria increases the risk of maternal anemia, low birth weight, premature delivery, and fetal death, and compounds HIV risk to greatly increase the risk of infant death."
-            },
-            {
-                id: 19,
-                question: "How is anemia prevented in pregnancy according to the lecture?",
-                options: [
-                    "Food fortification and iron and folate supplementation",
-                    "Blood transfusion at every visit",
-                    "Bed rest for the whole pregnancy",
-                    "Avoiding all animal products"
-                ],
-                correct: 0,
-                rationale: "The lecture states that anemia increases the risk of hemorrhage, sepsis, stillbirth, low birth weight, and infant and maternal mortality, and that prevention of anemia in pregnancy is achieved through food fortification and iron and folate supplementation."
-            },
-            {
-                id: 20,
-                question: "Which professional is considered a skilled attendant at birth?",
-                options: [
-                    "An accredited health professional such as a midwife, doctor, or nurse trained to proficiency in managing normal pregnancy, childbirth, and the immediate postnatal period",
-                    "A traditional birth attendant trained by the community",
-                    "A community health worker with no formal training",
-                    "A family member who has attended previous deliveries"
-                ],
-                correct: 0,
-                rationale: "A skilled attendant is an accredited health professional such as a midwife, doctor, or nurse who has been educated and trained to proficiency in the skills needed to manage normal pregnancies, childbirth, and the immediate postnatal period, and in the identification, management, and referral of complications. Traditional birth attendants, trained or not, are not considered skilled birth attendants."
-            },
-            {
-                id: 21,
-                question: "What pregnancy interval does the lecture recommend after a live birth?",
-                options: [
-                    "At least 2 years",
-                    "At least 6 months",
-                    "At least 5 years",
-                    "At least 1 year"
-                ],
-                correct: 0,
-                rationale: "The recommended pregnancy intervals are at least 2 years after a live birth and at least 6 months after a miscarriage or induced abortion."
-            },
-            {
-                id: 22,
-                question: "Which intervals may increase the risk of pre-eclampsia, preterm birth, low birth weight, and small for gestational age infants?",
-                options: [
-                    "Intervals less than 18 months or more than 5 years",
-                    "Intervals between 2 and 5 years",
-                    "Intervals of exactly 24 months",
-                    "Intervals between 18 months and 5 years"
-                ],
-                correct: 0,
-                rationale: "The lecture states that intervals less than 18 months or more than 5 years may increase the risk of pre-eclampsia, preterm birth, low birth weight, and small for gestational age infants."
-            },
-            {
-                id: 23,
-                question: "Safe motherhood is an initiative of which body, launched in 1987?",
-                options: [
-                    "The UN",
-                    "The WHO alone",
-                    "UNICEF alone",
-                    "The World Bank"
-                ],
-                correct: 0,
-                rationale: "The lecture states safe motherhood is an initiative of the UN launched in 1987, reinforced by maternal mortality reduction in the MDGs."
-            },
-            {
-                id: 24,
-                question: "According to the introduction, safe motherhood begins when?",
-                options: [
-                    "Before conception with proper nutrition and a healthy lifestyle",
-                    "At the first antenatal visit",
-                    "At the onset of labor",
-                    "After delivery"
-                ],
-                correct: 0,
-                rationale: "Safe motherhood begins before conception with proper nutrition and a healthy lifestyle."
-            },
-            {
-                id: 25,
-                question: "Which of the following is essential to maternal care according to the introduction?",
-                options: [
-                    "Planned pregnancy, appropriate prenatal care, prevention of complications when possible, and early and effective treatment of complications",
-                    "Delivery by cesarean section",
-                    "Avoiding antenatal care",
-                    "Treatment only after complications become severe"
-                ],
-                correct: 0,
-                rationale: "The introduction lists planned pregnancy, appropriate prenatal care, prevention of complications when possible, and early effective treatment of complications."
-            },
-            {
-                id: 26,
-                question: "Which organization initiated National Safe Motherhood Day in India?",
-                options: [
-                    "The White Ribbon Alliance India, WRAI",
-                    "The Indian Medical Association",
-                    "UNICEF India",
-                    "The WHO"
-                ],
-                correct: 0,
-                rationale: "The White Ribbon Alliance India initiated this day to highlight the importance of maternal health and reduce maternal mortality rates."
-            },
-            {
-                id: 27,
-                question: "How does the lecture describe motherhood?",
-                options: [
-                    "A time of expectation and joy for a woman, her family, and the community",
-                    "A time of risk only",
-                    "A medical event only",
-                    "A burden for the family"
-                ],
-                correct: 0,
-                rationale: "Motherhood should be a time of expectation and joy for a woman, her family, and the community."
-            },
-            {
-                id: 28,
-                question: "The Safe Motherhood initiative was launched by whom?",
-                options: [
-                    "A group of international agents",
-                    "A single government",
-                    "A private hospital",
-                    "A national union"
-                ],
-                correct: 0,
-                rationale: "The lecture says it was launched in 1987 in Nairobi by a group of international agents."
-            },
-            {
-                id: 29,
-                question: "What are the three major components of safe motherhood?",
-                options: [
-                    "Safe pregnancy, safe delivery, and safe birth of the newborn",
-                    "Family planning, abortion, and infertility",
-                    "Antenatal, postnatal, and family planning care only",
-                    "Nutrition, exercise, and rest"
-                ],
-                correct: 0,
-                rationale: "Safe pregnancy, safe delivery, and safe birth of the newborn are the major components, achieved through the principles of safe motherhood."
-            },
-            {
-                id: 30,
-                question: "Which services is the woman ensured of in the safe motherhood program?",
-                options: [
-                    "High-quality gynecological, family planning, prenatal, delivery, and postpartum care",
-                    "Only delivery care",
-                    "Only family planning",
-                    "Only emergency surgery"
-                ],
-                correct: 0,
-                rationale: "Safe motherhood ensures high-quality gynecological, family planning, prenatal, delivery, and postpartum care."
-            },
-            {
-                id: 31,
-                question: "What is the goal of the Safe Motherhood Program?",
-                options: [
-                    "To reduce maternal and neonatal morbidity and mortality and improve maternal and neonatal health through preventive and promotive activities and by addressing avoidable factors",
-                    "To increase the number of births",
-                    "To eliminate all pregnancies",
-                    "To provide surgery only"
-                ],
-                correct: 0,
-                rationale: "The goal is to reduce maternal and neonatal morbidity and mortality and improve health through preventive and promotive activities and addressing avoidable causes of death."
-            },
-            {
-                id: 32,
-                question: "Which of the following is a major goal of safe motherhood?",
-                options: [
-                    "Reductions in neonatal mortality, reductions in maternal mortality, recognition and treatment of complications, and promotion of a healthy woman and healthy newborn",
-                    "Increased abortion rates",
-                    "Reduced antenatal visits",
-                    "Elimination of family planning"
-                ],
-                correct: 0,
-                rationale: "These are the four major goals listed."
-            },
-            {
-                id: 33,
-                question: "Which of the following is a factor affecting maternal health in the lecture?",
-                options: [
-                    "Gender discrimination",
-                    "Climate only",
-                    "Vaccination only",
-                    "Age of the physician"
-                ],
-                correct: 0,
-                rationale: "The factors include socio-cultural factors, economy, inadequate health service coverage, psychological factors, health and nutrition services, interaction with providers, and gender discrimination."
-            },
-            {
-                id: 34,
-                question: "Which of the following is a factor affecting maternal health in the lecture?",
-                options: [
-                    "Interaction with providers",
-                    "The time of year",
-                    "The type of building",
-                    "The birth weight"
-                ],
-                correct: 0,
-                rationale: "Interaction with providers is listed among the factors affecting maternal health."
-            },
-            {
-                id: 35,
-                question: "Why is family planning necessary in safe motherhood?",
-                options: [
-                    "To plan the timing and number of children, spacing between pregnancies, and delay pregnancy",
-                    "To eliminate antenatal care",
-                    "To increase family size",
-                    "To replace postnatal care"
-                ],
-                correct: 0,
-                rationale: "The lecture says FP is necessary to plan timing, number of children, and spacing, and to delay pregnancy."
-            },
-            {
-                id: 36,
-                question: "Why is the antenatal care checkup necessary?",
-                options: [
-                    "To detect complications early and treat them as soon as possible",
-                    "To avoid delivery in hospital",
-                    "To confirm the sex of the baby",
-                    "To delay delivery"
-                ],
-                correct: 0,
-                rationale: "ANC checkups detect complications early and allow early treatment."
-            },
-            {
-                id: 37,
-                question: "Which supplements and interventions does ANC provide to pregnant women?",
-                options: [
-                    "Vitamin supplements, iron tablets, and vaccinations",
-                    "Antibiotics and analgesics",
-                    "Sedatives",
-                    "Hormones"
-                ],
-                correct: 0,
-                rationale: "ANC provides pregnant women with vitamin supplements, iron tablets, and vaccinations so they can have a healthy and strong pregnancy."
-            },
-            {
-                id: 38,
-                question: "What should birth attendants have, according to the obstetric and newborn care pillar?",
-                options: [
-                    "The knowledge, skills, and equipment to perform a clean and safe delivery",
-                    "Only a diploma",
-                    "Traditional training only",
-                    "Only equipment"
-                ],
-                correct: 0,
-                rationale: "Birth attendants should have the knowledge, skills, and equipment to perform clean and safe delivery."
-            },
-            {
-                id: 39,
-                question: "How is obstetric and newborn care defined in the lecture?",
-                options: [
-                    "All the care and health care level initiatives provided to the mother and newborn to reduce maternal and newborn mortality and morbidity",
-                    "Care only at the time of labor",
-                    "Care only for the newborn",
-                    "Care for high-risk pregnancy only"
-                ],
-                correct: 0,
-                rationale: "The lecture defines it as all the care and health care level initiatives provided to mother and newborn to reduce mortality and morbidity."
-            },
-            {
-                id: 40,
-                question: "What does postnatal care (PNC) include?",
-                options: [
-                    "Counseling mothers about child handling and exclusive breastfeeding, awareness about FP, and managing danger signs in mother and child",
-                    "Only vaccination",
-                    "Only surgery",
-                    "Only nutrition advice"
-                ],
-                correct: 0,
-                rationale: "PNC includes counseling about child handling and exclusive breastfeeding, awareness regarding FP, and managing danger signs and symptoms in both mother and child."
-            },
-            {
-                id: 41,
-                question: "What does post abortion care help to do?",
-                options: [
-                    "Prevent complications of abortion, detect complications, and refer other reproductive health problems when necessary",
-                    "Increase abortion rates",
-                    "Replace family planning",
-                    "Avoid follow-up"
-                ],
-                correct: 0,
-                rationale: "Post abortion care prevents and detects complications and refers other reproductive health problems."
-            },
-            {
-                id: 42,
-                question: "What does STD/HIV/AIDS control include in the lecture?",
-                options: [
-                    "HIV screening, assessing risk for future infection, voluntary counseling and testing, and expanding services for mother to child transmission",
-                    "Vaccination against HIV",
-                    "Treatment of syphilis only",
-                    "Surgical care"
-                ],
-                correct: 0,
-                rationale: "It includes screening to prevent and manage transmission to the baby, assessing risk for future infection, voluntary counseling and testing, and expanding services for mother to child transmission."
-            },
-            {
-                id: 43,
-                question: "Which of the following is a direct cause of the majority of maternal deaths in this lecture?",
-                options: [
-                    "High blood pressure during pregnancy",
-                    "Poverty",
-                    "Accessibility",
-                    "Cultural practices"
-                ],
-                correct: 0,
-                rationale: "Direct causes are severe bleeding, infection, high blood pressure during pregnancy, complications from delivery, and unsafe abortion."
-            },
-            {
-                id: 44,
-                question: "Which of the following is a direct cause of the majority of maternal deaths in this lecture?",
-                options: [
-                    "Complications from delivery",
-                    "Cultural practices",
-                    "Poverty",
-                    "Delay in decision"
-                ],
-                correct: 0,
-                rationale: "Complications from delivery and unsafe abortion are direct causes."
-            },
-            {
-                id: 45,
-                question: "Which of the following is an indirect cause of maternal mortality listed in this lecture?",
-                options: [
-                    "Poverty",
-                    "Severe bleeding",
-                    "Infection",
-                    "Unsafe abortion"
-                ],
-                correct: 0,
-                rationale: "The indirect causes listed are the three delays, accessibility, poverty, and cultural practices."
-            },
-            {
-                id: 46,
-                question: "How does the lecture explain accessibility as an indirect cause?",
-                options: [
-                    "Reaching a health facility is often riskier in some places, and lack of accessibility promotes delay",
-                    "Facilities are always nearby",
-                    "Roads are never a problem",
-                    "Accessibility has no effect"
-                ],
-                correct: 0,
-                rationale: "Reaching the facility is often riskier in some places, and lack of accessibility promotes delay."
-            },
-            {
-                id: 47,
-                question: "How does the lecture explain poverty as a cause of maternal deaths?",
-                options: [
-                    "Seeking health services is often not a priority for people who have to worry about hand-to-mouth survival",
-                    "Poor people have better access",
-                    "Poor people prefer hospital delivery",
-                    "Poverty protects against death"
-                ],
-                correct: 0,
-                rationale: "The lecture says seeking health services often is not the priority to people who have to worry about hand to mouth."
-            },
-            {
-                id: 48,
-                question: "Which statement about cultural practices is made in the lecture?",
-                options: [
-                    "Traditional practices often prevent individuals from seeking health care, and they determine care given and food practices",
-                    "Cultural practices always support health",
-                    "Cultural practices have no role",
-                    "Cultural practices apply only to men"
-                ],
-                correct: 0,
-                rationale: "Cultural practices often prevent seeking care, determine care given to pregnant women and food practices, and unsafe abortion is an example."
-            },
-            {
-                id: 49,
-                question: "Which of the following is an example of cultural practices given in the lecture?",
-                options: [
-                    "Unsafe abortion",
-                    "Antenatal care",
-                    "Family planning",
-                    "Immunization"
-                ],
-                correct: 0,
-                rationale: "The lecture states unsafe abortion is also an example of cultural practices."
-            },
-            {
-                id: 50,
-                question: "Which of the following should be included in community-based care?",
-                options: [
-                    "Linkages between traditional birth attendants and skilled medical staff",
-                    "Surgical obstetrics",
-                    "Blood transfusion",
-                    "Anesthesia"
-                ],
-                correct: 0,
-                rationale: "Community-based care includes linkages between traditional birth attendants and skilled medical staff."
-            },
-            {
-                id: 51,
-                question: "Which items belong to a regular supply in community-based care?",
-                options: [
-                    "Contraceptives, iron and folate tablets, and a home-based mother's record",
-                    "Antibiotics only",
-                    "Surgical kits",
-                    "Anesthetics"
-                ],
-                correct: 0,
-                rationale: "A regular supply of contraceptives, iron and folate tablets, and a home-based mother's record is listed."
-            },
-            {
-                id: 52,
-                question: "What should the continuum of facility-based care and referral encompass?",
-                options: [
-                    "Health centers, first-referral facilities, and a communication system linking them",
-                    "Only hospitals",
-                    "Only health centers",
-                    "Only community workers"
-                ],
-                correct: 0,
-                rationale: "The continuum should encompass health centers, first-referral facilities, and a communication system linking them."
-            },
-            {
-                id: 53,
-                question: "Which of the following can a first-referral facility provide 24 hours a day?",
-                options: [
-                    "Surgical obstetrics, anesthesia, and neonatal special care",
-                    "Only family planning counseling",
-                    "Only health education",
-                    "Only nutrition monitoring"
-                ],
-                correct: 0,
-                rationale: "First-referral centers provide essential obstetric services 24 hours a day including surgical obstetric, anesthesia, medical treatment for sepsis, shock, and eclampsia, blood transfusion, manual procedures and labor monitoring, management of high-risk women, family planning support including surgical methods, and neonatal special care."
-            },
-            {
-                id: 54,
-                question: "Which manual procedures are mentioned for first-referral facilities?",
-                options: [
-                    "Vacuum extraction and manual removal of placenta",
-                    "Cesarean section only",
-                    "Forceps only",
-                    "Episiotomy only"
-                ],
-                correct: 0,
-                rationale: "The lecture gives vacuum extraction and manual removal of placenta as examples of manual procedures."
-            },
-            {
-                id: 55,
-                question: "Which high-risk women should first-referral facilities manage?",
-                options: [
-                    "Those who had previous operative delivery and those at risk of obstructed labor",
-                    "Women with normal pregnancies only",
-                    "Only adolescents",
-                    "Only multiparous women"
-                ],
-                correct: 0,
-                rationale: "They manage women at high risk, specifically those who have had previous operative delivery and those at risk of obstructed labor."
-            },
-            {
-                id: 56,
-                question: "What should the referral and communication system include?",
-                options: [
-                    "Telephone or radio communications and emergency transport",
-                    "Only emergency transport",
-                    "Only the internet",
-                    "Only paper records"
-                ],
-                correct: 0,
-                rationale: "It includes telephone or radio communications for advice and follow-up, and emergency transport linking communities and health centers to referral facilities."
-            },
-            {
-                id: 57,
-                question: "Which of the following is one of the effective strategies to achieve safe motherhood?",
-                options: [
-                    "Focused antenatal care, minimizing delays, skilled attendant at birth, and pregnancy spacing",
-                    "Delayed antenatal care",
-                    "Traditional birth attendants only",
-                    "Avoiding family planning"
-                ],
-                correct: 0,
-                rationale: "The four strategies are focused antenatal care, minimizing delays, skilled attendant at birth, and pregnancy spacing."
-            },
-            {
-                id: 58,
-                question: "Which of the following is a cost-effective component of antenatal care in the lecture?",
-                options: [
-                    "Syphilis screening",
-                    "Routine cesarean section",
-                    "Routine hysterectomy",
-                    "Routine sedation"
-                ],
-                correct: 0,
-                rationale: "Cost-effective components include tetanus immunization, syphilis and tuberculosis screening, early detection of maternal HIV, prevention of mother-to-child transmission, malaria prevention in endemic areas, anemia detection and treatment, iron and folate supplementation, and vitamin A and iodine supplementation in areas of deficiency."
-            },
-            {
-                id: 59,
-                question: "Vitamin A and iodine supplementation are recommended in which situation?",
-                options: [
-                    "In areas of deficiency",
-                    "In all pregnant women only",
-                    "Only in the third trimester",
-                    "Only in obese women"
-                ],
-                correct: 0,
-                rationale: "The lecture recommends vitamin A and iodine supplementation in areas of deficiency."
-            },
-            {
-                id: 60,
-                question: "Malaria prevention is recommended in which areas?",
-                options: [
-                    "Endemic areas",
-                    "All areas",
-                    "Urban areas only",
-                    "Cold climates"
-                ],
-                correct: 0,
-                rationale: "The lecture lists malaria prevention in endemic areas."
-            },
-            {
-                id: 61,
-                question: "How is tetanus described in the lecture?",
-                options: [
-                    "A vaccine-preventable, non-communicable disease acquired through environmental exposure to the spores of Clostridium tetani, which produce a neurotoxin",
-                    "A communicable viral disease spread person to person",
-                    "A parasitic disease",
-                    "A disease caused by an endotoxin"
-                ],
-                correct: 0,
-                rationale: "Tetanus is described as vaccine-preventable, non-communicable, acquired through spores of Clostridium tetani that produce a neurotoxin."
-            },
-            {
-                id: 62,
-                question: "When should TT1 be given in pregnancy?",
-                options: [
-                    "At first contact, or as early as possible during pregnancy",
-                    "At 36 weeks",
-                    "After delivery",
-                    "At 28 weeks only"
-                ],
-                correct: 0,
-                rationale: "TT1 is given at first contact or as early as possible during pregnancy."
-            },
-            {
-                id: 63,
-                question: "When should TT2 be given?",
-                options: [
-                    "At least 4 weeks after TT1",
-                    "At least 6 weeks after TT1",
-                    "At least 1 year after TT1",
-                    "At delivery"
-                ],
-                correct: 0,
-                rationale: "TT2 is at least 4 weeks after TT1."
-            },
-            {
-                id: 64,
-                question: "When should TT3 be given?",
-                options: [
-                    "At least 6 weeks after TT2",
-                    "At least 4 weeks after TT2",
-                    "At least 1 year after TT2",
-                    "At delivery"
-                ],
-                correct: 0,
-                rationale: "TT3 is at least 6 weeks after TT2."
-            },
-            {
-                id: 65,
-                question: "When should TT4 and TT5 be given?",
-                options: [
-                    "TT4 at least 1 year after TT3, and TT5 at least 1 year after TT4 or during the next pregnancy",
-                    "TT4 4 weeks after TT3, and TT5 6 weeks after TT4",
-                    "TT4 at delivery, TT5 one month later",
-                    "TT4 and TT5 together at first contact"
-                ],
-                correct: 0,
-                rationale: "TT4 is at least one year after TT3 and TT5 at least one year after TT4 or during the next pregnancy."
-            },
-            {
-                id: 66,
-                question: "What are the effects of syphilis infection early and late in pregnancy?",
-                options: [
-                    "Early infection can result in miscarriage or stillbirth, and later infection results in an infant infected with syphilis",
-                    "Early infection causes no effect",
-                    "Late infection causes miscarriage",
-                    "Syphilis only affects the mother"
-                ],
-                correct: 0,
-                rationale: "Early infection can cause miscarriage or stillbirth; infection later results in an infected infant."
-            },
-            {
-                id: 67,
-                question: "When should syphilis be treated with penicillin for effective prevention?",
-                options: [
-                    "Before 16 weeks gestation",
-                    "After 28 weeks gestation",
-                    "After delivery",
-                    "At 36 weeks"
-                ],
-                correct: 0,
-                rationale: "Effective prevention is through testing and penicillin treatment before 16 weeks gestation."
-            },
-            {
-                id: 68,
-                question: "Which statement about maternal tuberculosis is made in the lecture?",
-                options: [
-                    "It increases the risk of morbidity and mortality for the infant",
-                    "It has no effect on the infant",
-                    "It protects the infant",
-                    "It affects only the mother"
-                ],
-                correct: 0,
-                rationale: "Maternal Tb increases the risk of morbidity and mortality for the infant."
-            },
-            {
-                id: 69,
-                question: "Which action should health care providers be trained to do regarding HIV in pregnancy?",
-                options: [
-                    "Provide information on STDs, promote appropriate care seeking for STDs, and promote and provide condoms",
-                    "Avoid discussing STDs",
-                    "Prescribe antibiotics routinely",
-                    "Restrict condom use"
-                ],
-                correct: 0,
-                rationale: "Providers should provide STD information, promote appropriate health care seeking for STDs, and promote and provide condoms."
-            },
-            {
-                id: 70,
-                question: "Malaria in pregnancy compounds which risk to greatly increase the risk of infant death?",
-                options: [
-                    "HIV risk",
-                    "Rubella risk",
-                    "Syphilis risk",
-                    "Tetanus risk"
-                ],
-                correct: 0,
-                rationale: "Malaria compounds HIV risk to greatly increase risk of infant death."
-            },
-            {
-                id: 71,
-                question: "Anemia in pregnancy increases the risk of which of the following?",
-                options: [
-                    "Hemorrhage, sepsis, stillbirth, low birth weight, and infant and maternal mortality",
-                    "Only low birth weight",
-                    "Only hemorrhage",
-                    "Only stillbirth"
-                ],
-                correct: 0,
-                rationale: "Anemia increases the risk of hemorrhage, sepsis, stillbirth, low birth weight, and infant and maternal mortality."
-            },
-            {
-                id: 72,
-                question: "Deaths can be prevented by reducing delays at which three points?",
-                options: [
-                    "In the decision to seek care, in reaching the healthcare facility, and in receiving treatment at the facility",
-                    "In antenatal visits, delivery, and discharge",
-                    "In diagnosis, surgery, and recovery",
-                    "In registration, triage, and billing"
-                ],
-                correct: 0,
-                rationale: "The three points are decision to seek care, reaching the facility, and receiving treatment."
-            },
-            {
-                id: 73,
-                question: "Which statement about traditional birth attendants is correct according to the lecture?",
-                options: [
-                    "They are traditional to the culture, independent of the health system, non-formally trained, and community-based providers",
-                    "They are formally trained health professionals",
-                    "They are part of the formal health system",
-                    "They are accredited midwives"
-                ],
-                correct: 0,
-                rationale: "A TBA is traditional to the culture, independent of the health system, non-formally trained, and functions as a community-based provider."
-            },
-            {
-                id: 74,
-                question: "What should the skilled attendant be able to do, according to the lecture?",
-                options: [
-                    "Manage normal pregnancies, childbirth, and the immediate postnatal period, and identify, manage, and refer complications",
-                    "Manage only normal deliveries",
-                    "Manage cesarean sections only",
-                    "Manage newborn immunization only"
-                ],
-                correct: 0,
-                rationale: "A skilled attendant is educated and trained to manage normal pregnancy, childbirth, and the immediate postnatal period, and to identify, manage, and refer complications."
-            },
-            {
-                id: 75,
-                question: "What interval is recommended after a miscarriage or induced abortion?",
-                options: [
-                    "At least 6 months",
-                    "At least 2 years",
-                    "At least 1 year",
-                    "At least 5 years"
-                ],
-                correct: 0,
-                rationale: "At least 6 months after a miscarriage or induced abortion is recommended."
-            },
-            {
-                id: 76,
-                question: "What may short pregnancy intervals lead to?",
-                options: [
-                    "A higher occurrence of induced abortion",
-                    "Lower abortion rates",
-                    "Better maternal outcomes",
-                    "Fewer complications"
-                ],
-                correct: 0,
-                rationale: "Short intervals may lead to higher occurrence of induced abortion, which is a risk in areas where unsafe abortion is prevalent."
-            },
-            {
-                id: 77,
-                question: "Which foundations support the six pillars of safe motherhood in the lecture's figure?",
-                options: [
-                    "Communication for behaviour change, primary health care, and equity for women",
-                    "Education, employment, and housing",
-                    "Law, finance, and trade",
-                    "Surgery, anesthesia, and nursing"
-                ],
-                correct: 0,
-                rationale: "The figure shows the six pillars resting on communication for behaviour change, primary health care, and equity for women."
-            },
-            {
-                id: 78,
-                question: "The Safe Motherhood initiative was launched in 1987 in Nairobi, Kenya.",
-                options: [
-                    "True",
-                    "False"
-                ],
-                correct: 0,
-                rationale: "True. The lecture states that the Safe Motherhood initiative was launched in 1987 in Nairobi, Kenya by a group of international agents."
-            },
-            {
-                id: 79,
-                question: "A traditional birth attendant, trained or not, is considered a skilled birth attendant.",
-                options: [
-                    "True",
-                    "False"
-                ],
-                correct: 1,
-                rationale: "False. The lecture states that traditional birth attendants, trained or not, are not considered skilled birth attendants."
-            },
-            {
-                id: 80,
-                question: "Two thirds of babies born to mothers with untreated syphilis are infected.",
-                options: [
-                    "True",
-                    "False"
-                ],
-                correct: 0,
-                rationale: "True. The lecture states that two thirds of babies born to mothers with untreated syphilis are infected."
-            },
-            {
-                id: 81,
-                question: "Intervals of less than 6 months between pregnancies pose an increased risk of maternal mortality.",
-                options: [
-                    "True",
-                    "False"
-                ],
-                correct: 0,
-                rationale: "True. The lecture states that intervals less than 6 months pose increased risk of maternal mortality."
-            },
-            {
-                id: 82,
-                question: "The Safe Motherhood initiative was reinforced by maternal mortality reduction in the Millennium Development Goals.",
-                options: [
-                    "True",
-                    "False"
-                ],
-                correct: 0,
-                rationale: "True. The introduction states that safe motherhood is an initiative of the UN launched in 1987 to ensure that women go through pregnancy and childbirth safely and give birth to healthy children, reinforced by maternal mortality reduction in the MDGs."
-            },
-            {
-                id: 83,
-                question: "Tetanus can be caused by cutting the umbilical cord with a non-sterile instrument or treating the cord stump with dirt or animal dung.",
-                options: [
-                    "True",
-                    "False"
-                ],
-                correct: 0,
-                rationale: "True. The lecture states that tetanus is caused by non-sterile delivery, contamination of the umbilical cord by cutting with a non-sterile instrument, or treating the cord stump with dirt or animal dung."
-            },
-            {
-                id: 84,
-                question: "The lecture states that the WHO model of antenatal care recommends 4 to 5 focused antenatal care visits for women without problems.",
-                options: [
-                    "True",
-                    "False"
-                ],
-                correct: 0,
-                rationale: "The WHO model recommends 4 to 5 focused ANC visits for women not having problems or complications."
-            },
-            {
-                id: 85,
-                question: "TT3 is given at least 6 weeks after TT2.",
-                options: [
-                    "True",
-                    "False"
-                ],
-                correct: 0,
-                rationale: "The tetanus schedule is TT2 at least 4 weeks after TT1 and TT3 at least 6 weeks after TT2."
-            },
-            {
-                id: 86,
-                question: "Penicillin treatment for syphilis before 16 weeks gestation is part of effective prevention in pregnancy.",
-                options: [
-                    "True",
-                    "False"
-                ],
-                correct: 0,
-                rationale: "The lecture states effective prevention is testing as part of ANC and treatment (penicillin) before 16 weeks gestation."
-            },
-            {
-                id: 87,
-                question: "Intervals of more than 5 years between pregnancies may increase the risk of pre-eclampsia and preterm birth.",
-                options: [
-                    "True",
-                    "False"
-                ],
-                correct: 0,
-                rationale: "Intervals less than 18 months or more than 5 years may increase the risk of pre-eclampsia, preterm birth, low birth weight, and small for gestational age infants."
-            },
-            {
-                id: 88,
-                question: "A health center is defined in the lecture as a facility with twenty or more beds.",
-                options: [
-                    "True",
-                    "False"
-                ],
-                correct: 1,
-                rationale: "A health center is staffed by a trained nurse or nurse-midwife; the twenty or more beds definition belongs to first-referral facilities."
-            },
-            {
-                id: 89,
-                question: "National Safe Motherhood Day is celebrated on April 11 in India.",
-                options: [
-                    "True",
-                    "False"
-                ],
-                correct: 0,
-                rationale: "The White Ribbon Alliance India initiated this day."
-            },
-            {
-                id: 90,
-                question: "The six pillars of safe motherhood include post abortion care and STD/HIV/AIDS control.",
-                options: [
-                    "True",
-                    "False"
-                ],
-                correct: 0,
-                rationale: "The six pillars are family planning, ANC, obstetric and newborn care, PNC, post abortion care, and STD/HIV/AIDS control."
-            },
-            {
-                id: 91,
-                question: "A first-referral facility should provide essential obstetric services 24 hours a day.",
-                options: [
-                    "True",
-                    "False"
-                ],
-                correct: 0,
-                rationale: "This includes surgical obstetrics, anesthesia, blood transfusion, and neonatal special care."
-            },
-            {
-                id: 92,
-                question: "TT2 is given at least 1 year after TT1.",
-                options: [
-                    "True",
-                    "False"
-                ],
-                correct: 1,
-                rationale: "TT2 is given at least 4 weeks after TT1."
-            },
-            {
-                id: 93,
-                question: "The lecture recommends an interval of at least 6 months after a miscarriage or induced abortion.",
-                options: [
-                    "True",
-                    "False"
-                ],
-                correct: 0,
-                rationale: "After a live birth the recommended interval is at least 2 years."
-            },
-            {
-                id: 94,
-                question: "If an HIV positive woman remains untreated, the chance of transmitting the infection to her infant is 35%.",
-                options: [
-                    "True",
-                    "False"
-                ],
-                correct: 0,
-                rationale: "This is the figure given in the lecture."
-            }
-        ];
-
-        // --- 2. SHUFFLE & RENDER LOGIC (DO NOT EDIT) ---
-        const quizData = rawQuizData.map(q => {
-            const opts = q.options.map((text, i) => ({ text, isCorrect: i === q.correct }));
-            for (let i = opts.length - 1; i > 0; i--) {
-                const j = Math.floor(Math.random() * (i + 1));
-                [opts[i], opts[j]] = [opts[j], opts[i]];
-            }
-            return { ...q, options: opts.map(o => o.text), correct: opts.findIndex(o => o.isCorrect) };
-        });
-
-        const container = document.getElementById('quiz-container');
-        let score = 0;
-        let answeredCount = 0;
-
-        function renderQuiz() {
-            document.getElementById('total-display').innerText = `/ ${quizData.length}`;
-            container.innerHTML = quizData.map((q, index) => {
-                return `
-                <div class="card bg-purple-100 rounded-xl p-6 mb-6 border border-purple-300 shadow-sm">
-                    <div class="flex justify-between items-center mb-4 border-b border-purple-200 pb-3">
-                        <span class="bg-purple-700 text-white text-xs font-bold px-3 py-1 rounded-full">Question ${index + 1}</span>
-                        ${q.options.length === 2 ? '<span class="bg-fuchsia-700 text-white text-xs font-bold px-2 py-1 rounded-md">True/False</span>' : ''}
-                    </div>
-                    <h3 class="text-purple-950 font-bold mb-6 text-lg leading-relaxed font-cairo" style="direction: ltr; text-align: left;">${q.question}</h3>
-                    <div class="grid gap-3 ${q.options.length === 2 ? 'grid-cols-2' : ''}">
-                        ${q.options.map((opt, i) => `<button onclick="checkAnswer(${index}, ${i})" class="option-btn option-btn-${index} w-full text-left px-5 py-4 rounded-xl border border-purple-300 hover:bg-purple-200 hover:border-purple-500 focus:outline-none flex items-center justify-between group bg-purple-50"><span class="font-medium text-purple-900 group-hover:text-purple-950 font-sans">${opt}</span></button>`).join('')}
-                    </div>
-                    <div id="feedback-${index}" class="hidden-content mt-6 rounded-xl p-5 border animate-fade-in text-left">
-                        <p class="text-sm leading-relaxed"><strong>Rationale:</strong> ${q.rationale}</p>
-                    </div>
-                </div>`;
-            }).join('');
+window.checkAnswer = function(qIndex, optIndex) {
+    const q = quizData[qIndex];
+    const feedback = document.getElementById(`feedback-${qIndex}`);
+    const btns = document.querySelectorAll(`.option-btn-${qIndex}`);
+    if (!feedback.classList.contains('hidden-content')) return;
+    feedback.classList.remove('hidden-content');
+    btns.forEach((btn, i) => {
+        btn.disabled = true;
+        if (i === q.correct) {
+            btn.classList.add('correct-answer', 'show-mark');
+            btn.innerHTML += ICON_OK;
+        } else if (i === optIndex) {
+            btn.classList.add('wrong-answer', 'show-mark');
+            btn.innerHTML += ICON_NO;
+        } else {
+            btn.classList.add('dim');
         }
+    });
+    if (optIndex === q.correct) {
+        score++;
+        feedback.classList.add('correct-answer');
+    } else {
+        feedback.classList.add('wrong-answer');
+    }
+    answeredCount++;
+    if (answeredCount === quizData.length) {
+        document.getElementById('result-summary').classList.remove('hidden-content');
+        document.getElementById('score-display').innerText = score;
+        document.getElementById('score-message').innerText = (score / quizData.length * 100) >= 50 ? "Good Job!" : "Keep Studying";
+        setTimeout(() => window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' }), 500);
+    }
+};
 
-        window.checkAnswer = function(qIndex, optIndex) {
-            const q = quizData[qIndex];
-            const feedback = document.getElementById(`feedback-${qIndex}`);
-            const btns = document.querySelectorAll(`.option-btn-${qIndex}`);
-            if (!feedback.classList.contains('hidden-content')) return;
-            feedback.classList.remove('hidden-content');
-            btns.forEach((btn, i) => {
-                btn.disabled = true;
-                if (i === q.correct) {
-                    btn.classList.add('correct-answer');
-                    btn.innerHTML += '<i class="fas fa-check float-right"></i>';
-                } else if (i === optIndex) {
-                    btn.classList.add('wrong-answer');
-                    btn.innerHTML += '<i class="fas fa-times float-right"></i>';
-                } else {
-                    btn.classList.add('opacity-50');
-                }
-            });
-            if (optIndex === q.correct) {
-                score++;
-                feedback.classList.add('correct-answer');
-            } else {
-                feedback.classList.add('wrong-answer');
-            }
-            answeredCount++;
-            if (answeredCount === quizData.length) {
-                document.getElementById('result-summary').classList.remove('hidden-content');
-                document.getElementById('score-display').innerText = score;
-                document.getElementById('score-message').innerText = (score / quizData.length * 100) >= 50 ? "Good Job!" : "Keep Studying";
-                setTimeout(() => window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' }), 500);
-            }
-        };
-
-        renderQuiz();
-    </script>
+renderQuiz();
+</script>
 </body>
 </html>
