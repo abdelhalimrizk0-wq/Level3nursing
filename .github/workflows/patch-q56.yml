@@ -1,0 +1,27 @@
+name: patch-q56
+on:
+  push:
+    branches: [ main ]
+permissions:
+  contents: write
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Apply patch
+        run: |
+          echo 'aW1wb3J0IHJlLCBzeXMKcCA9ICJxdWl6emVzLzEyIC0gTGFzdCBGaW5hbC5odG1sIgpzID0gb3BlbihwLCBlbmNvZGluZz0idXRmLTgiKS5yZWFkKCkKTkVXID0gItin2YTYrNmF2YTYqSDYr9mKINmB2Yog2KfZhNmD2KrYp9ioINiq2K3YqiDYp9mE2KrZhdmD2YrZhiDYp9mE2LPZitin2LPZiiAoV29tZW4ncyBwb2xpdGljYWwgZW1wb3dlcm1lbnQpINmF2LQg2KfZhNin2KzYqtmF2KfYudmK2Iwg2YHYp9mE2KzZhdmE2Kkg2LrZhNi3LiIKaSA9IHMuZmluZCgiV29tZW4ncyBzb2NpYWwgZW1wb3dlcm1lbnQgcmVmZXJzIHRvIGVuY291cmFnaW5nIGFsbCBmb3JtcyBvZiBwb2xpdGljYWwgcGFydGljaXBhdGlvbiIpCmFzc2VydCBpID4gMCwgInF1ZXN0aW9uIHRleHQgbm90IGZvdW5kIgpzdGFydCA9IHMucmZpbmQoJyJyYXRpb25hbGUiOiAiJywgMCwgaSArIDQwMCkKZnJhZyA9IHMuZmluZCgi2KfZhNis2YXZhNipINmF2YjYrNmI2K/YqSDYqNin2YTZhti1INmB2Yog2KfZhNmD2KrYp9ioIiwgc3RhcnQpCmFzc2VydCBmcmFnID4gMCwgIm9sZCByYXRpb25hbGUgbm90IGZvdW5kIgplbmQgPSBzLmZpbmQoJ0ZhbHNlLiInLCBmcmFnKQphc3NlcnQgZW5kID4gMCwgInJhdGlvbmFsZSBlbmQgbm90IGZvdW5kIgpzID0gc1s6c3RhcnRdICsgJyJyYXRpb25hbGUiOiAiJyArIE5FVyArICciJyArIHNbZW5kICsgbGVuKCdGYWxzZS4iJyk6XQptID0gcmUuc2VhcmNoKHInKCJpZCI6ICJxNTYiLio/ImNvcnJlY3QiOiApKFxkKScsIHMsIHJlLlMpCmFzc2VydCBtLCAicTU2IGNvcnJlY3Qgbm90IGZvdW5kIgpzID0gc1s6bS5zdGFydCgyKV0gKyAiMSIgKyBzW20uZW5kKDIpOl0Kb3BlbihwLCAidyIsIGVuY29kaW5nPSJ1dGYtOCIpLndyaXRlKHMpCnByaW50KCJwYXRjaGVkIG9rIikK' | base64 -d > /tmp/p.py
+          python3 /tmp/p.py
+      - name: Commit patch
+        run: |
+          git config user.name "instinct-patch"
+          git config user.email "actions@users.noreply.github.com"
+          git add "quizzes/12 - Last Final.html"
+          git diff --cached --quiet || git commit -m "Fix Q56 answer (social empowerment -> False) and rationale"
+          git push
+      - name: Remove workflow
+        run: |
+          git rm -f .github/workflows/patch-q56.yml
+          git commit -m "Remove temporary patch workflow"
+          git push
