@@ -1,0 +1,893 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lecture 12 - Last Final</title>
+<style>
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:#ddd6fe;color:#3b0764;font-family:'Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,'Noto Sans Arabic','Cairo',Tahoma,sans-serif;line-height:1.5;padding-bottom:3rem}
+.wrap{max-width:768px;margin:0 auto;padding:2rem 1rem}
+.hero{position:relative;overflow:hidden;background:#f3e8ff;border-top:4px solid #6d28d9;border-radius:1rem;box-shadow:0 4px 6px -1px rgba(109,40,217,.18),0 2px 4px -2px rgba(109,40,217,.12);padding:2rem;margin-bottom:2rem;text-align:center}
+.hero .wm{position:absolute;bottom:0;right:0;padding:.35rem;opacity:.09;line-height:0;pointer-events:none}
+.hero h1{font-size:1.75rem;font-weight:700;color:#2e1065;margin:0 0 .75rem;line-height:1.35}
+.credit{display:inline-flex;align-items:center;gap:.5rem;background:rgba(216,180,254,.6);color:#4c1d95;font-weight:600;font-size:.875rem;padding:.25rem 1rem;border-radius:999px}
+.credit svg{flex:0 0 auto}
+.card{background:#f3e8ff;border:1px solid #d8b4fe;border-radius:.75rem;padding:1.5rem;margin-bottom:1.5rem;box-shadow:0 1px 2px rgba(109,40,217,.08);transition:transform .3s cubic-bezier(.4,0,.2,1),box-shadow .3s cubic-bezier(.4,0,.2,1)}
+.card:hover{transform:translateY(-4px);box-shadow:0 12px 20px -5px rgba(109,40,217,.15)}
+.card-head{display:flex;justify-content:space-between;align-items:center;gap:.5rem;border-bottom:1px solid #e9d5ff;padding-bottom:.75rem;margin-bottom:1rem}
+.badge{background:#6d28d9;color:#fff;font-size:.75rem;font-weight:700;padding:.25rem .75rem;border-radius:999px;white-space:nowrap}
+.badge-tf{background:#a21caf}
+.q{font-size:1.0625rem;font-weight:700;color:#2e1065;margin:0 0 1.25rem;line-height:1.6;direction:ltr;text-align:left}
+.opts{display:grid;gap:.75rem}
+.opts.tf{grid-template-columns:1fr 1fr}
+.option-btn{display:flex;align-items:center;justify-content:space-between;gap:.75rem;width:100%;text-align:left;background:#faf5ff;border:1px solid #d8b4fe;border-radius:.75rem;padding:.9rem 1.25rem;font:inherit;font-weight:500;color:#4c1d95;cursor:pointer;transition:background-color .2s,border-color .2s,color .2s}
+.option-btn:hover:not(:disabled){background:#e9d5ff;border-color:#a855f7;color:#2e1065}
+.option-btn:disabled{cursor:default}
+.option-btn .mark{display:none;flex:0 0 auto;line-height:0}
+.option-btn.show-mark .mark{display:inline-flex}
+.correct-answer{background:#dcfce7!important;border-color:#22c55e!important;color:#15803d!important}
+.wrong-answer{background:#fee2e2!important;border-color:#ef4444!important;color:#b91c1c!important}
+.dim{opacity:.5}
+.hidden-content{display:none}
+.feedback{margin-top:1.25rem;border:1px solid;border-radius:.75rem;padding:1.25rem;font-size:.9375rem;text-align:left;animation:fadeIn .3s ease-out forwards}
+.feedback p{margin:0}
+.summary{background:#f3e8ff;border:1px solid #d8b4fe;border-radius:1rem;box-shadow:0 10px 15px -3px rgba(109,40,217,.18);padding:2rem;text-align:center;margin-top:2rem}
+.summary h2{font-size:1.5rem;font-weight:700;color:#2e1065;margin:0}
+.score{font-size:2.25rem;font-weight:700;color:#6d28d9;margin:1rem 0 .5rem}
+.score .of{font-size:1.25rem;color:#a855f7;font-weight:600}
+.msg{color:#4c1d95;margin:0 0 1.5rem}
+.restart{display:inline-flex;align-items:center;gap:.5rem;background:#6d28d9;color:#fff;border:0;padding:.8rem 2rem;border-radius:.75rem;font:inherit;font-weight:600;cursor:pointer;box-shadow:0 10px 15px -3px rgba(109,40,217,.3);transition:background-color .2s,box-shadow .2s}
+.restart:hover{background:#5b21b6;box-shadow:0 12px 18px -4px rgba(109,40,217,.4)}
+@keyframes fadeIn{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+@media(max-width:480px){.opts.tf{grid-template-columns:1fr}.hero h1{font-size:1.4rem}.card{padding:1.15rem}.wrap{padding:1.25rem .75rem}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="hero">
+<div class="wm"><svg width="70" height="70" viewBox="0 0 24 24" fill="#6d28d9"><path d="M13.5 2h-3A1.5 1.5 0 0 0 9 3.5V6H6.5A1.5 1.5 0 0 0 5 7.5v3A1.5 1.5 0 0 0 6.5 12H9v8.5A1.5 1.5 0 0 0 10.5 22h3a1.5 1.5 0 0 0 1.5-1.5V12h2.5a1.5 1.5 0 0 0 1.5-1.5v-3A1.5 1.5 0 0 0 17.5 6H15V3.5A1.5 1.5 0 0 0 13.5 2z"/></svg></div>
+<h1 dir="auto">Lecture 12 - Last Final</h1>
+<div class="credit"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm-1.2 14.6-4-4 1.4-1.4 2.6 2.6 5.6-5.6 1.4 1.4-7 7z"/></svg> "تم صنع هذا الامتحان بواسطة عبدالحليم رزق"</div>
+</div>
+<div id="quiz-container"></div>
+<div id="result-summary" class="hidden-content summary">
+<h2>Exam Completed</h2>
+<div class="score"><span id="score-display">0</span> <span class="of" id="total-display"></span></div>
+<p id="score-message" class="msg"></p>
+<button onclick="location.reload()" class="restart"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg> Restart Exam</button>
+</div>
+</div>
+
+<script>
+// --- 1. QUESTIONS ARRAY ---
+const rawQuizData = [
+        {
+            "id": "q1",
+            "question": "Genital mutilation prevalence is measured in women aged 10-20 years only.",
+            "options": [
+                "True",
+                "False"
+            ],
+            "correct": 1,
+            "rationale": "الكتاب بيقيس معدل انتشار ختان الإناث في الستات من 15 لـ 49 سنة، مش 10-20 سنة."
+        },
+        {
+            "id": "q2",
+            "question": "Which of the following factors is a risk factor for violence against women?",
+            "options": [
+                "High levels of women's access to employment",
+                "history of childhood abuse",
+                "Effective communication skills",
+                "Strong family support"
+            ],
+            "correct": 1,
+            "rationale": "تاريخ التعرض للإيذاء في الطفولة من عوامل الخطر، وقلة فرص عمل الستات (مش زيادتها) هي الخطر."
+        },
+        {
+            "id": "q3",
+            "question": "The three delays in maternal care refer to delays in decision-making, reaching care, and receiving care.",
+            "options": [
+                "True",
+                "False"
+            ],
+            "correct": 0,
+            "rationale": "التأخيرات التلاتة: التأخير في قرار طلب الرعاية، والتأخير في الوصول للمرفق، والتأخير في تلقي العلاج."
+        },
+        {
+            "id": "q4",
+            "question": "Screening tests like Pap smears and mammograms are unnecessary.",
+            "options": [
+                "True",
+                "False"
+            ],
+            "correct": 1,
+            "rationale": "الكتاب بيوصي بمسحة عنق الرحم كل 3 سنين من 21 لـ 65 سنة، والماموجرام من سن 40-50، فمش غير ضرورية."
+        },
+        {
+            "id": "q5",
+            "question": "What level of prevention involves proper treatment and caring of women at risk?",
+            "options": [
+                "Tertiary prevention",
+                "Quaternary prevention",
+                "Secondary prevention",
+                "Primary prevention"
+            ],
+            "correct": 2,
+            "rationale": "المستوى الثانوي = العلاج والرعاية للستات المعرضات للخطر؛ والتالت إعادة تأهيل."
+        },
+        {
+            "id": "q6",
+            "question": "Policy-makers and local male leaders should be involved in promoting male involvement.",
+            "options": [
+                "False",
+                "True"
+            ],
+            "correct": 1,
+            "rationale": "من طرق تحسين مشاركة الرجل: استخدام قادة المجتمع والرأي وصناع القرار في التوعية."
+        },
+        {
+            "id": "q7",
+            "question": "Parsons model A focus on:",
+            "options": [
+                "high professional qualification is important only for the man",
+                "co-education schools have same content of classes for boys and girls",
+                "all housework is done by both parties to the marriage in equal shares",
+                "equal professional opportunities for men and women are necessary"
+            ],
+            "correct": 0,
+            "rationale": "موديل A هو الفصل الكامل للأدوار: تعليم نوعي والمؤهل العالي للراجل بس. باقي الاختيارات بتاعة موديل B."
+        },
+        {
+            "id": "q8",
+            "question": "Gender equity emphasizes:",
+            "options": [
+                "None of the above",
+                "Fairness and justice in the distribution of benefits and responsibilities between women and men",
+                "Recognition of gender sensitivity",
+                "Elimination of gender discrimination"
+            ],
+            "correct": 1,
+            "rationale": "تعريف الكتاب للـ gender equity هو العدل والإنصاف في توزيع المنافع والمسؤوليات بين الستات والرجالة."
+        },
+        {
+            "id": "q9",
+            "question": "Environmental factors that affect women's health address all of the following EXCEPT:",
+            "options": [
+                "Chemical factors",
+                "Physical factors",
+                "Biological factors",
+                "Genetic factors"
+            ],
+            "correct": 3,
+            "rationale": "البيئة بتشمل عوامل فيزيائية وكيميائية وبيولوجية، مفيش فيها عوامل وراثية."
+        },
+        {
+            "id": "q10",
+            "question": "What is a common challenge to male involvement in reproductive health at the individual level?",
+            "options": [
+                "negative staff attitude and behavior toward men",
+                "High level of awareness of resources",
+                "inadequate and inconsistent communication about reproductive health",
+                "excessive waiting time at health care facilities"
+            ],
+            "correct": 0,
+            "rationale": "سلوك العاملين السلبي تجاه الرجال بيخلي الخدمة مش مرحبة بيهم. (الكتاب بيحطها تحت الحواجز المؤسسية، وباقي الاختيارات إما مؤسسية أو مش مشكلة أصلاً)."
+        },
+        {
+            "id": "q11",
+            "question": "Post-abortion care involves preventing complications and providing family planning methods.",
+            "options": [
+                "True",
+                "False"
+            ],
+            "correct": 0,
+            "rationale": "رعاية ما بعد الإجهاض = منع المضاعفات + إعطاء وسيلة تنظيم أسرة قبل ما الست تمشي."
+        },
+        {
+            "id": "q12",
+            "question": "What is a common indirect cause of maternal death?",
+            "options": [
+                "Abruptio placenta.",
+                "Cardiac disease.",
+                "Puerperal sepsis.",
+                "Pregnancy induced hypertension"
+            ],
+            "correct": 1,
+            "rationale": "أمراض القلب من الأسباب غير المباشرة (13%)، والباقي أسباب مباشرة."
+        },
+        {
+            "id": "q13",
+            "question": "Antenatal Care (ANC) is essential for:",
+            "options": [
+                "Early detection of complications and provision of supplements",
+                "Providing delivery services",
+                "Postnatal counseling",
+                "Only family planning"
+            ],
+            "correct": 0,
+            "rationale": "رعاية الحمل بتبكر في اكتشاف المضاعفات وبتدي مكملات حديد وفيتامينات وتطعيمات."
+        },
+        {
+            "id": "q14",
+            "question": "What does the term 'skilled birth attendant' refer to?",
+            "options": [
+                "A family member assisting with childbirth",
+                "A non-professional who assists with childbirth",
+                "An accredited health professional trained in managing pregnancies and childbirth",
+                "Only a midwife"
+            ],
+            "correct": 2,
+            "rationale": "تعريف الكتاب: شخص مؤهل معتمد (قابلة/طبيب/ممرضة) متدرب على إدارة الحمل والولادة والمضاعفات. الـ TBA مش skilled."
+        },
+        {
+            "id": "q15",
+            "question": "Greater male involvement often leads to women receiving more emotional support, less workload, and access to healthcare. These changes improve harmony in the household and contribute to:",
+            "options": [
+                "Higher financial burden",
+                "Increased family size",
+                "Improved family wellbeing and health",
+                "Reduced male responsibilities"
+            ],
+            "correct": 2,
+            "rationale": "من فوائد مشاركة الرجل: تحسين صحة ورفاهية الأسرة وانسجامها."
+        },
+        {
+            "id": "q16",
+            "question": "The term 'cost-effective' in health indicators means",
+            "options": [
+                "should be sensitive to changes in the situation concerned",
+                "The indicator is used infrequently",
+                "The results justify the investment made in measuring the indicator",
+                "The indicator is complex to measure"
+            ],
+            "correct": 2,
+            "rationale": "خاصية cost-effective: نتايج استخدام المؤشر تبرر الاستثمار في قياسه."
+        },
+        {
+            "id": "q17",
+            "question": "What is a benefit of greater male involvement in reproductive health?",
+            "options": [
+                "Decreased harmony in the family unit.",
+                "Reduced utilization of health services.",
+                "Increased workload for women in household chores.",
+                "Improved maternal and newborn outcomes."
+            ],
+            "correct": 3,
+            "rationale": "مشاركة الرجل بترفع استخدام الخدمات الصحية وبتنظم الحمل فبتتحسن نتايج الأم والطفل."
+        },
+        {
+            "id": "q18",
+            "question": "A public health nurse is evaluating a program aimed at reducing maternal mortality in a rural area. Which initiative FIRST emphasized on maternal health and reduction of maternal mortality",
+            "options": [
+                "Millennium Development Goals (2000)",
+                "ICPD Conference (1994)",
+                "Alma-Ata Conference (1978)",
+                "Safe Motherhood Initiative (1987)"
+            ],
+            "correct": 3,
+            "rationale": "مبادرة الأمومة الآمنة 1987 هي أول مبادرة ركزت على صحة الأم وخفض وفيات الأمهات (نص الكتاب)."
+        },
+        {
+            "id": "q19",
+            "question": "Climate change can interrupt access to reproductive health services",
+            "options": [
+                "True",
+                "False"
+            ],
+            "correct": 0,
+            "rationale": "الكوارث وتغير المناخ بيقطعوا الوصول لخدمات الصحة الإنجابية وتنظيم الأسرة."
+        },
+        {
+            "id": "q20",
+            "question": "What is the main objective of increasing awareness of reproductive health?",
+            "options": [
+                "To increase maternal mortality",
+                "To educate youth about safe sexual practices",
+                "To promote early marriage",
+                "To reduce access to reproductive health services"
+            ],
+            "correct": 1,
+            "rationale": "التوعية بتستهدف تعليم الشباب والمراهقين الممارسات الآمنة وتجنب السلوكيات الخطرة."
+        },
+        {
+            "id": "q21",
+            "question": "Sleeping less than 4 hours improves productivity and health",
+            "options": [
+                "False",
+                "True"
+            ],
+            "correct": 0,
+            "rationale": "الكتاب بيقول النوم 8 ساعات على الأقل، وقلة النوم بتسبب خمول وقلة تركيز."
+        },
+        {
+            "id": "q22",
+            "question": "Encouraging deforestation is a recommended method to prevent environmental impacts on health.",
+            "options": [
+                "True",
+                "False"
+            ],
+            "correct": 1,
+            "rationale": "الكتاب بيوصي بوقف إزالة الغابات والمحافظة على النظام البيئي، مش تشجيعها."
+        },
+        {
+            "id": "q23",
+            "question": "Postnatal care coverage is a key indicator for assessing the quality of care provided after childbirth.",
+            "options": [
+                "True",
+                "False"
+            ],
+            "correct": 0,
+            "rationale": "رعاية ما بعد الولادة من مؤشرات صحة المرأة: نسبة الأمهات والمواليد اللي أخدوا رعاية خلال أول يومين."
+        },
+        {
+            "id": "q24",
+            "question": "Health workers' encouragement increases male involvement",
+            "options": [
+                "True",
+                "False"
+            ],
+            "correct": 0,
+            "rationale": "تدريب مقدمي الخدمة على الترحيب بالرجال وتشجيعهم بيرفع مشاركتهم."
+        },
+        {
+            "id": "q25",
+            "question": "Women's health issues do not differ in presentation or severity from those experienced by men",
+            "options": [
+                "False",
+                "True"
+            ],
+            "correct": 0,
+            "rationale": "تعريف صحة المرأة في الكتاب بيقول إن فيه أمراض بتختلف في الظهور أو الشدة أو النتائج عند الستات."
+        },
+        {
+            "id": "q26",
+            "question": "Exposure to endocrine-disrupting chemicals has no effect on reproduction",
+            "options": [
+                "True",
+                "False"
+            ],
+            "correct": 1,
+            "rationale": "المواد المسببة لاختلال الغدد الصماء (EDCs) بتأثر على خصوبة الرجال والستات، وبتنتقل للجنين وعن طريق اللبن."
+        },
+        {
+            "id": "q27",
+            "question": "What is a common source of air pollution?",
+            "options": [
+                "Volcanic eruptions",
+                "Car and truck exhaust",
+                "Ocean pollution",
+                "Soil erosion"
+            ],
+            "correct": 1,
+            "rationale": "عوادم العربيات والشاحنات من أهم مصادر تلوث الهواء."
+        },
+        {
+            "id": "q28",
+            "question": "Which type of abusive behavior involves promising, swearing, or threatening to hit the victim?",
+            "options": [
+                "Economic violence",
+                "Psychological violence",
+                "Physical violence",
+                "sexual violence"
+            ],
+            "correct": 1,
+            "rationale": "الكتاب بيحط الوعد والحلف والتهديد بالضرب تحت العنف اللفظي وغير اللفظي = العنف النفسي."
+        },
+        {
+            "id": "q29",
+            "question": "The Total Fertility Rate (TFR) is calculated by summing the age-specific fertility rates (ASFRs) and multiplying by 5.",
+            "options": [
+                "False",
+                "True"
+            ],
+            "correct": 1,
+            "rationale": "البسط = مجموع الـ ASFR × 5، والمقام 1000 (نص الكتاب)."
+        },
+        {
+            "id": "q30",
+            "question": "Which of the following is an example of a social determinant of health?",
+            "options": [
+                "Bone density",
+                "Personal income",
+                "Genetic disorders",
+                "Blood pressure"
+            ],
+            "correct": 1,
+            "rationale": "الدخل والتعليم وظروف المعيشة من المحددات الاجتماعية؛ الباقي عوامل بيولوجية وفسيولوجية."
+        },
+        {
+            "id": "q31",
+            "question": "Nurses play a crucial advocacy role in promoting policies that enhance maternal health and access to care.",
+            "options": [
+                "False",
+                "True"
+            ],
+            "correct": 1,
+            "rationale": "من أدوار الممرضة الدفاع عن سياسات تحسن صحة الأم وتوسع الوصول للرعاية."
+        },
+        {
+            "id": "q32",
+            "question": "What are the three phases of the cycle of violence?",
+            "options": [
+                "Arguing, Fighting, Apologizing",
+                "Building tension, Denial, Loving behavior",
+                "agitation, denial and anger",
+                "Tension building, a battering incident, honeymoon phase"
+            ],
+            "correct": 3,
+            "rationale": "دورة العنف: بناء التوتر، ثم حادثة الضرب، ثم شهر العسل."
+        },
+        {
+            "id": "q33",
+            "question": "What strategy is recommended to prevent untreated sexually transmitted infections (STIs)?",
+            "options": [
+                "Healthy lifestyle choices",
+                "Unhealthy lifestyle choices",
+                "Avoiding reproductive health services",
+                "Consuming alcohol excessively"
+            ],
+            "correct": 0,
+            "rationale": "من استراتيجيات تحسين الصحة الإنجابية: خيارات نمط حياة صحي (تجنب التدخين والكحول) مع الفحص الدوري."
+        },
+        {
+            "id": "q34",
+            "question": "Which type of cancer is the most aggressive cancer affecting the global female population?",
+            "options": [
+                "skin cancer",
+                "Vaginal cancer",
+                "Ovarian cancer",
+                "Breast cancer"
+            ],
+            "correct": 2,
+            "rationale": "الكتاب مبيصنفش \"الأشد\" بالنص، لكن سرطان المبيض هو الأشد شراسة بين أورام النساء؛ أكتر سرطان شيوعًا هو سرطان الثدي."
+        },
+        {
+            "id": "q35",
+            "question": "Which of the following is a critical component of safe motherhood?",
+            "options": [
+                "Prenatal and post-natal care",
+                "Minimal prenatal visits",
+                "Avoidance of vaccinations",
+                "Regular physical exercise"
+            ],
+            "correct": 0,
+            "rationale": "رعاية الحمل ورعاية ما بعد الولادة من مكونات الأمومة الآمنة الأساسية."
+        },
+        {
+            "id": "q36",
+            "question": "The right to choose whether or not to marry is not included in sexual reproductive health rights.",
+            "options": [
+                "False",
+                "True"
+            ],
+            "correct": 0,
+            "rationale": "من حقوق الصحة الإنجابية: الحق في اختيار الجواز أو عدمه وتكوين أسرة."
+        },
+        {
+            "id": "q37",
+            "question": "Reproductive health only deals with pregnancy and childbirth",
+            "options": [
+                "True",
+                "False"
+            ],
+            "correct": 1,
+            "rationale": "الصحة الإنجابية شاملة: تنظيم الأسرة، الصحة الجنسية، صحة الأم، الأمراض المنقولة جنسيًا، العقم، سن اليأس."
+        },
+        {
+            "id": "q38",
+            "question": "During which phase do victims report their partners becoming increasingly irritable and frustrated",
+            "options": [
+                "None of the above",
+                "Phase 2–A battering incident",
+                "Phase 3–A honeymoon phase",
+                "Phase 1-Tension Building"
+            ],
+            "correct": 3,
+            "rationale": "المرحلة الأولى (بناء التوتر): الشريك بيبقى عصبي ومحبط ومش قادر يتعامل مع ضغوط اليوم."
+        },
+        {
+            "id": "q39",
+            "question": "Violence Against Women is any act of gender-based violence that results in or is likely to result in physical, sexual or psychological harm or suffering to women whether occurring in public or private life",
+            "options": [
+                "True",
+                "False"
+            ],
+            "correct": 0,
+            "rationale": "ده نص تعريف الكتاب للعنف ضد المرأة بالحرف."
+        },
+        {
+            "id": "q40",
+            "question": "Stress reduction measures are part of health improvement strategies",
+            "options": [
+                "True",
+                "False"
+            ],
+            "correct": 0,
+            "rationale": "الكتاب بيحط تنفيذ إجراءات تقليل التوتر تحت استراتيجيات تحسين صحة المرأة."
+        },
+        {
+            "id": "q41",
+            "question": "Reproductive health education aims to prevent sexually transmitted infections, including HIV/AIDS.",
+            "options": [
+                "True",
+                "False"
+            ],
+            "correct": 0,
+            "rationale": "التوعية الصحية بتقلل السلوكيات الخطرة وخطر الأمراض المنقولة جنسيًا بما فيها HIV."
+        },
+        {
+            "id": "q42",
+            "question": "Achieving safe sex is not a goal outlined in sexual reproductive health rights.",
+            "options": [
+                "False",
+                "True"
+            ],
+            "correct": 0,
+            "rationale": "الجنس الآمن جزء من الحقوق: الحق في الصحة الجنسية والإنجابية والحماية من العنف والإكراه."
+        },
+        {
+            "id": "q43",
+            "question": "Vulnerability in the context of reproductive health means:",
+            "options": [
+                "Being exposed to the possibility of physical or emotional harm",
+                "Having strong reproductive organs",
+                "Being immune to sexually transmitted infections",
+                "Having access to all reproductive health services"
+            ],
+            "correct": 0,
+            "rationale": "القابلية للخطر = التعرض المحتمل لضرر جسدي أو نفسي، زي مراحل الحياة الأكتر عرضة."
+        },
+        {
+            "id": "q44",
+            "question": "Routine follow-ups are essential for maintaining reproductive health",
+            "options": [
+                "False",
+                "True"
+            ],
+            "correct": 1,
+            "rationale": "المتابعة الدورية (مسحة عنق الرحم، فحص الأمراض المنقولة جنسيًا) من استراتيجيات تحسين الصحة الإنجابية."
+        },
+        {
+            "id": "q45",
+            "question": "Condom promotion campaigns have been ineffective in improving male involvement in reproductive health",
+            "options": [
+                "False",
+                "True"
+            ],
+            "correct": 0,
+            "rationale": "الكتاب بيحط توفير وترويج الواقي كوسيلة حاجز ضمن مشاركة الرجل، ومبيقولش إن الحملات دي فاشلة."
+        },
+        {
+            "id": "q46",
+            "question": "Which infrastructure issue can lead to bad quality healthcare services?",
+            "options": [
+                "Advanced hospitals",
+                "Poor road networks",
+                "Developed pharmaceutical industries",
+                "Highly trained medical staff"
+            ],
+            "correct": 1,
+            "rationale": "سوء الطرق وصعوبة الوصول للمرفق من معوقات الوصول للخدمة الصحية."
+        },
+        {
+            "id": "q47",
+            "question": "Poverty can influence health outcomes by:",
+            "options": [
+                "Providing better nutrition",
+                "Improving access to healthcare services",
+                "Increasing the likelihood of frequent illnesses",
+                "Decreasing stress levels"
+            ],
+            "correct": 2,
+            "rationale": "الفقر = سوء تغذية وظروف معيشة سيئة وتوتر عالي ووصول أقل للرعاية، فبيزود المرض المتكرر."
+        },
+        {
+            "id": "q48",
+            "question": "What is the primary focus of discussions and debates surrounding gender equality?",
+            "options": [
+                "Political ideologies",
+                "Economic factors",
+                "Social constructs",
+                "Biological determinants"
+            ],
+            "correct": 2,
+            "rationale": "الجندر نفسه تكوين اجتماعي، والنقاش حوالين معنى المساواة بيدور على الأدوار والتصورات الاجتماعية."
+        },
+        {
+            "id": "q49",
+            "question": "Maternal Mortality Rate (MMR) is the number of maternal deaths in a given period per 100,000 women of reproductive age during the same time.",
+            "options": [
+                "False",
+                "True"
+            ],
+            "correct": 1,
+            "rationale": "ده تعريف معدل وفيات الأمهات (Rate) في الكتاب؛ الـ Ratio بيتحسب لكل 100,000 مولود حي."
+        },
+        {
+            "id": "q50",
+            "question": "Gender equality implies equal opportunities for both men and women",
+            "options": [
+                "False",
+                "True"
+            ],
+            "correct": 1,
+            "rationale": "المساواة = غياب التمييز في الفرص وتوزيع الموارد والوصول للخدمات."
+        },
+        {
+            "id": "q51",
+            "question": "poverty can influence health outcomes by",
+            "options": [
+                "providing better nutrition",
+                "decreasing stress levels",
+                "increasing the likelihood of frequent illnesses",
+                "improving access to health care services"
+            ],
+            "correct": 2,
+            "rationale": "زي السؤال 52: الفقر بيزود احتمالية المرض المتكرر بسبب سوء التغذية والتوتر وقلة الوصول للرعاية."
+        },
+        {
+            "id": "q52",
+            "question": "Counseling on human sexuality should avoid discussing sexual health issues",
+            "options": [
+                "True",
+                "False"
+            ],
+            "correct": 1,
+            "rationale": "من احتياجات المرأة الصحية: الإرشاد والتوعية عن الحياة الجنسية والصحة الإنجابية، مش تجنبها."
+        },
+        {
+            "id": "q53",
+            "question": "Which of the following is a strategy for secondary prevention of violence against women?",
+            "options": [
+                "Educating children in schools about healthy relationships",
+                "Implementing legal consequences for perpetrators",
+                "Providing community resources for psychological counseling",
+                "Screening for early case finding and assessment of victims"
+            ],
+            "correct": 3,
+            "rationale": "الوقاية الثانوية بتبدأ بالفحص للاكتشاف المبكر وتقييم الضحية؛ التوعية في المدارس وقاية أولية."
+        },
+        {
+            "id": "q54",
+            "question": "Economic violence can involve granting financial independence and access to money.",
+            "options": [
+                "False",
+                "True"
+            ],
+            "correct": 0,
+            "rationale": "العنف الاقتصادي = السيطرة على الموارد المالية ومنع الوصول للفلوس، مش منح الاستقلال."
+        },
+        {
+            "id": "q55",
+            "question": "Referral systems should include communication tools and emergency transport.",
+            "options": [
+                "False",
+                "True"
+            ],
+            "correct": 1,
+            "rationale": "نظام الإحالة لازم فيه تليفون أو راديو للتواصل مع المستوى الأول + نقل طارئ."
+        },
+        {
+            "id": "q56",
+            "question": "Women's social empowerment refers to encouraging all forms of political participation, including parliamentary representation and representation in local councils.",
+            "options": [
+                "True",
+                "False"
+            ],
+            "correct": 0,
+            "rationale": "الجملة موجودة بالنص في الكتاب، بس تحت \"التمكين السياسي\" مش الاجتماعي — لو السؤال بيركز على التسمية تبقى False."
+        },
+        {
+            "id": "q57",
+            "question": "Neonatal mortality rate measures",
+            "options": [
+                "Deaths of infants within the first year of life/ 1000 live birth",
+                "Stillbirths",
+                "Deaths occurring after 28 days but before the first year/ 1000 live birth",
+                "Deaths during the first 28 days completed days of life/ 1000 live birth in a given year or other period"
+            ],
+            "correct": 3,
+            "rationale": "معدل وفيات حديثي الولادة = الوفيات خلال أول 28 يوم مكتمل لكل 1000 مولود حي."
+        },
+        {
+            "id": "q58",
+            "question": "Attitudes demonstrating belief in rigid gender roles contribute to",
+            "options": [
+                "Gender Sensitivity",
+                "Gender equity",
+                "Gender inequality",
+                "Gender equality"
+            ],
+            "correct": 2,
+            "rationale": "الكتاب بيسمي الأفكار دي \"attitudes demonstrating belief in rigid gender roles\" وهي من أسباب عدم المساواة."
+        },
+        {
+            "id": "q59",
+            "question": "The concept of health includes only physical health and does not consider mental or social well-being",
+            "options": [
+                "True",
+                "False"
+            ],
+            "correct": 1,
+            "rationale": "تعريف الصحة: اكتمال جسدي ونفسي واجتماعي، مش مجرد غياب المرض."
+        },
+        {
+            "id": "q60",
+            "question": "The right to be free from discrimination include:",
+            "options": [
+                "Reproductive right",
+                "economic right",
+                "political right",
+                "sexual right"
+            ],
+            "correct": 0,
+            "rationale": "الحق في المساواة وعدم التمييز من حقوق الصحة الإنجابية، والتمييز بيمنع الوصول لخدماتها."
+        },
+        {
+            "id": "q61",
+            "question": "During pregnancy, a husband can support his wife by",
+            "options": [
+                "Providing nutritious food and accompanying her to antenatal visits",
+                "Ignoring prenatal care",
+                "Avoiding discussions about childbirth",
+                "Discouraging exercise"
+            ],
+            "correct": 0,
+            "rationale": "الراجل بيدعم بإنه يوفر أكل مغذي ويصحبها لزيارات الحمل."
+        },
+        {
+            "id": "q62",
+            "question": "A good health indicator should be valid, meaning it accurately measures what it is supposed to measure.",
+            "options": [
+                "True",
+                "False"
+            ],
+            "correct": 0,
+            "rationale": "ده تعريف Valid في الكتاب بالحرف."
+        },
+        {
+            "id": "q63",
+            "question": "What is recommended to prevent environmental impacts on health?",
+            "options": [
+                "Reduce chemical exposure.",
+                "Encourage deforestation.",
+                "Increase air pollution.",
+                "Increase radiation exposure."
+            ],
+            "correct": 0,
+            "rationale": "تقليل التعرض للمواد الكيميائية من توصيات الوقاية من التأثيرات البيئية."
+        },
+        {
+            "id": "q64",
+            "question": "Gender inequality can result from:",
+            "options": [
+                "Gender mainstreaming initiatives",
+                "Promotion of gender diversity",
+                "Elimination of gender stereotypes",
+                "Lack of economic independence for women"
+            ],
+            "correct": 3,
+            "rationale": "من أسباب عدم المساواة: نقص الاستقلال الاقتصادي — الاقتصاديات بتدي الستات ¾ حقوق الرجال بس."
+        },
+        {
+            "id": "q65",
+            "question": "Female genital mutilation (FGM) is considered a harmful cultural practice that affects women's health.",
+            "options": [
+                "True",
+                "False"
+            ],
+            "correct": 0,
+            "rationale": "الكتاب بيصنف الختان كـ harmful practice وممارسة عنف ثقافي بتضر صحة الست."
+        },
+        {
+            "id": "q66",
+            "question": "Which indicator measures the number of births a woman would have by the end of her reproductive life?",
+            "options": [
+                "Total fertility rate",
+                "Prevalence of infertility",
+                "Birth weight",
+                "Age-specific fertility rate"
+            ],
+            "correct": 0,
+            "rationale": "ده تعريف معدل الخصوبة الكلي (TFR) في الكتاب."
+        },
+        {
+            "id": "q67",
+            "question": "Environmental health addresses all physical, chemical, and biological factors external to a person.",
+            "options": [
+                "False",
+                "True"
+            ],
+            "correct": 1,
+            "rationale": "الكتاب بيعرف العوامل البيئية كمجموعة العوامل الفيزيائية والكيميائية والحيوية اللي بتأثر على الكائن."
+        },
+        {
+            "id": "q68",
+            "question": "Maternal mortality is defined as the death of a woman during pregnancy or within how many days of termination of pregnancy?",
+            "options": [
+                "60 days",
+                "42 days",
+                "30 days",
+                "90 days"
+            ],
+            "correct": 1,
+            "rationale": "التعريف: الوفاة خلال 42 يوم من انتهاء الحمل."
+        }
+    ];
+
+// --- 2. SHUFFLE & RENDER LOGIC ---
+const ICON_OK = '<span class="mark"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span>';
+const ICON_NO = '<span class="mark"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></svg></span>';
+
+const quizData = rawQuizData.map(q => {
+    const opts = q.options.map((text, i) => ({ text, isCorrect: i === q.correct }));
+    for (let i = opts.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [opts[i], opts[j]] = [opts[j], opts[i]];
+    }
+    return { ...q, options: opts.map(o => o.text), correct: opts.findIndex(o => o.isCorrect) };
+});
+
+const container = document.getElementById('quiz-container');
+let score = 0;
+let answeredCount = 0;
+
+function renderQuiz() {
+    document.getElementById('total-display').innerText = `/ ${quizData.length}`;
+    container.innerHTML = quizData.map((q, index) => {
+        return `
+        <div class="card">
+            <div class="card-head">
+                <span class="badge">Question ${index + 1}</span>
+                ${q.options.length === 2 ? '<span class="badge badge-tf">True/False</span>' : ''}
+            </div>
+            <h3 class="q">${q.question}</h3>
+            <div class="opts ${q.options.length === 2 ? 'tf' : ''}">
+                ${q.options.map((opt, i) => `<button onclick="checkAnswer(${index}, ${i})" class="option-btn option-btn-${index}"><span>${opt}</span></button>`).join('')}
+            </div>
+            <div id="feedback-${index}" class="hidden-content feedback">
+                <p><strong>Rationale:</strong> ${q.rationale}</p>
+            </div>
+        </div>`;
+    }).join('');
+}
+
+window.checkAnswer = function(qIndex, optIndex) {
+    const q = quizData[qIndex];
+    const feedback = document.getElementById(`feedback-${qIndex}`);
+    const btns = document.querySelectorAll(`.option-btn-${qIndex}`);
+    if (!feedback.classList.contains('hidden-content')) return;
+    feedback.classList.remove('hidden-content');
+    btns.forEach((btn, i) => {
+        btn.disabled = true;
+        if (i === q.correct) {
+            btn.classList.add('correct-answer', 'show-mark');
+            btn.innerHTML += ICON_OK;
+        } else if (i === optIndex) {
+            btn.classList.add('wrong-answer', 'show-mark');
+            btn.innerHTML += ICON_NO;
+        } else {
+            btn.classList.add('dim');
+        }
+    });
+    if (optIndex === q.correct) {
+        score++;
+        feedback.classList.add('correct-answer');
+    } else {
+        feedback.classList.add('wrong-answer');
+    }
+    answeredCount++;
+    if (answeredCount === quizData.length) {
+        document.getElementById('result-summary').classList.remove('hidden-content');
+        document.getElementById('score-display').innerText = score;
+        document.getElementById('score-message').innerText = (score / quizData.length * 100) >= 50 ? "Good Job!" : "Keep Studying";
+        setTimeout(() => window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' }), 500);
+    }
+};
+
+renderQuiz();
+</script>
+</body>
+</html>
