@@ -190,7 +190,7 @@
   {
     "id": "obgyn-medicine",
     "name": "Obstetrics & Gynecology Medicine",
-    "nameAr": "طب أمراض النساء والتوليد",
+    "nameAr": "مادة طب نسا",
     "emoji": "🩺",
     "color": "#fb7185",
     "department": "obgyn",
@@ -198,67 +198,67 @@
       {
         "name": "1 - Anatomy of the Female Genital System",
         "file": "quizzes/1 - Anatomy of the Female Genital System.html",
-        "questions": 160
+        "questions": 50
       },
       {
         "name": "2 - Fetal Disposition in The Uterus",
         "file": "quizzes/2 - Fetal Disposition in The Uterus.html",
-        "questions": 67
+        "questions": 20
       },
       {
         "name": "3 - Normal Labour",
         "file": "quizzes/3 - Normal Labour.html",
-        "questions": 91
+        "questions": 20
       },
       {
         "name": "4 - Abnormal Presentations",
         "file": "quizzes/4 - Abnormal Presentations.html",
-        "questions": 137
+        "questions": 48
       },
       {
         "name": "5 - Episiotomy",
         "file": "quizzes/5 - Episiotomy.html",
-        "questions": 22
+        "questions": 20
       },
       {
         "name": "6 - Prolapse",
         "file": "quizzes/6 - Prolapse.html",
-        "questions": 33
+        "questions": 20
       },
       {
         "name": "7 - Abortion",
         "file": "quizzes/7 - Abortion.html",
-        "questions": 49
+        "questions": 20
       },
       {
         "name": "8 - Vesicular Mole",
         "file": "quizzes/8 - Vesicular Mole.html",
-        "questions": 42
+        "questions": 20
       },
       {
         "name": "9 - Ectopic Pregnancy",
         "file": "quizzes/9 - Ectopic Pregnancy.html",
-        "questions": 61
+        "questions": 20
       },
       {
         "name": "10 - Antepartum Haemorrhage",
         "file": "quizzes/10 - Antepartum Haemorrhage.html",
-        "questions": 112
+        "questions": 21
       },
       {
         "name": "11 - Pre-eclamptic Toxaemia",
         "file": "quizzes/11 - Pre-eclamptic Toxaemia.html",
-        "questions": 59
+        "questions": 20
       },
       {
         "name": "12 - Diseases Associated with Pregnancy",
         "file": "quizzes/12 - Diseases Associated with Pregnancy.html",
-        "questions": 83
+        "questions": 20
       },
       {
         "name": "13 - Sterility and Infertility",
         "file": "quizzes/13 - Sterility and Infertility.html",
-        "questions": 84
+        "questions": 20
       }
     ],
     "book": {
