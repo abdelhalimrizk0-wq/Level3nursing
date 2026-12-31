@@ -3,32 +3,148 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Quiz</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <title>4 - Abnormal Presentations</title>
     <style>
-        @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&family=Noto+Sans:wght@400;600;700&display=swap');
-        body { font-family: 'Noto Sans', 'Cairo', sans-serif; background-color: #ddd6fe; }
-        .card { transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); }
-        .card:hover { transform: translateY(-4px); box-shadow: 0 12px 20px -5px rgba(109, 40, 217, 0.15); }
-        .correct-answer { background-color: #dcfce7 !important; border-color: #22c55e !important; color: #15803d !important; }
-        .wrong-answer { background-color: #fee2e2 !important; border-color: #ef4444 !important; color: #b91c1c !important; }
-        .hidden-content { display: none; }
-        .option-btn { transition: all 0.2s; }
-        .option-btn:disabled { cursor: default; }
-        @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
-        .animate-fade-in { animation: fadeIn 0.3s ease-out forwards; }
-    </style>
+/* ---------- minimal base reset ---------- */
+*,::before,::after{box-sizing:border-box;border-width:0;border-style:solid;border-color:#e5e7eb}
+html{-webkit-text-size-adjust:100%;tab-size:4}
+body{margin:0;line-height:1.5;-webkit-font-smoothing:antialiased}
+h1,h2,h3,p{margin:0;font-size:inherit;font-weight:inherit}
+button{font-family:inherit;font-size:100%;font-weight:inherit;line-height:inherit;color:inherit;margin:0;padding:0;background-color:transparent;background-image:none;text-transform:none;-webkit-appearance:button;appearance:button;cursor:pointer}
+svg{display:block;vertical-align:middle}
+
+/* ---------- layout ---------- */
+.max-w-3xl{max-width:48rem}
+.mx-auto{margin-left:auto;margin-right:auto}
+.px-4{padding-left:1rem;padding-right:1rem}
+.py-8{padding-top:2rem;padding-bottom:2rem}
+.pb-12{padding-bottom:3rem}
+.relative{position:relative}
+.absolute{position:absolute}
+.top-0{top:0}
+.right-0{right:0}
+.overflow-hidden{overflow:hidden}
+.flex{display:flex}
+.grid{display:grid}
+.items-center{align-items:center}
+.justify-center{justify-content:center}
+.justify-between{justify-content:space-between}
+.gap-2{gap:.5rem}
+.gap-3{gap:.75rem}
+.grid-cols-2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.w-full{width:100%}
+.w-fit{width:fit-content}
+.float-right{float:right}
+.opacity-10{opacity:.1}
+.opacity-50{opacity:.5}
+
+/* ---------- spacing ---------- */
+.p-4{padding:1rem}
+.p-5{padding:1.25rem}
+.p-6{padding:1.5rem}
+.p-8{padding:2rem}
+.px-2{padding-left:.5rem;padding-right:.5rem}
+.px-3{padding-left:.75rem;padding-right:.75rem}
+.px-4{padding-left:1rem;padding-right:1rem}
+.px-5{padding-left:1.25rem;padding-right:1.25rem}
+.px-8{padding-left:2rem;padding-right:2rem}
+.py-1{padding-top:.25rem;padding-bottom:.25rem}
+.py-3{padding-top:.75rem;padding-bottom:.75rem}
+.py-4{padding-top:1rem;padding-bottom:1rem}
+.pb-3{padding-bottom:.75rem}
+.mb-2{margin-bottom:.5rem}
+.mb-4{margin-bottom:1rem}
+.mb-6{margin-bottom:1.5rem}
+.mb-8{margin-bottom:2rem}
+.mt-4{margin-top:1rem}
+.mt-6{margin-top:1.5rem}
+.mt-8{margin-top:2rem}
+.mr-2{margin-right:.5rem}
+
+/* ---------- typography ---------- */
+.text-xs{font-size:.75rem;line-height:1rem}
+.text-sm{font-size:.875rem;line-height:1.25rem}
+.text-lg{font-size:1.125rem;line-height:1.75rem}
+.text-xl{font-size:1.25rem;line-height:1.75rem}
+.text-2xl{font-size:1.5rem;line-height:2rem}
+.text-3xl{font-size:1.875rem;line-height:2.25rem}
+.text-4xl{font-size:2.25rem;line-height:2.5rem}
+.text-8xl{font-size:6rem;line-height:1}
+.font-medium{font-weight:500}
+.font-semibold{font-weight:600}
+.font-bold{font-weight:700}
+.leading-relaxed{line-height:1.625}
+.text-center{text-align:center}
+.text-left{text-align:left}
+.font-sans{font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif}
+.font-cairo{font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif}
+/* Arabic rationale inside the English card: let the paragraph follow its own script */
+#quiz-container [id^="feedback-"] p{direction:rtl;text-align:right}
+.nowrap{white-space:nowrap}
+
+/* ---------- colours ---------- */
+.bg-violet-200{background-color:#ddd6fe}
+.bg-purple-50{background-color:#faf5ff}
+.bg-purple-100{background-color:#f3e8ff}
+.bg-purple-300\/60{background-color:rgba(216,180,254,.6)}
+.bg-purple-700{background-color:#7e22ce}
+.bg-fuchsia-700{background-color:#a21caf}
+.text-white{color:#fff}
+.text-purple-500{color:#a855f7}
+.text-purple-700{color:#7e22ce}
+.text-purple-800{color:#6b21a8}
+.text-purple-900{color:#581c87}
+.text-purple-950{color:#3b0764}
+
+/* ---------- borders & radius ---------- */
+.border{border-width:1px}
+.border-t-4{border-top-width:4px}
+.border-purple-200{border-color:#e9d5ff}
+.border-purple-300{border-color:#d8b4fe}
+.border-purple-700{border-color:#7e22ce}
+.rounded-md{border-radius:.375rem}
+.rounded-xl{border-radius:.75rem}
+.rounded-2xl{border-radius:1rem}
+.rounded-full{border-radius:9999px}
+
+/* ---------- effects ---------- */
+.shadow-sm{box-shadow:0 1px 2px 0 rgba(0,0,0,.05)}
+.shadow-md{box-shadow:0 4px 6px -1px rgba(0,0,0,.1),0 2px 4px -2px rgba(0,0,0,.1)}
+.shadow-lg{box-shadow:0 10px 15px -3px rgba(0,0,0,.1),0 4px 6px -4px rgba(0,0,0,.1)}
+.transition{transition-property:color,background-color,border-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter;transition-timing-function:cubic-bezier(.4,0,.2,1);transition-duration:.15s}
+.hover\:bg-purple-200:hover{background-color:#e9d5ff}
+.hover\:bg-purple-800:hover{background-color:#6b21a8}
+.hover\:border-purple-500:hover{border-color:#a855f7}
+.hover\:shadow-purple-300:hover{box-shadow:0 10px 15px -3px rgba(216,180,254,.8),0 4px 6px -4px rgba(216,180,254,.8)}
+.group:hover .group-hover\:text-purple-950{color:#3b0764}
+.focus\:outline-none:focus{outline:2px solid transparent;outline-offset:2px}
+
+/* ---------- icons (inline symbols, no icon font) ---------- */
+.fas.fa-check::before{content:"\2713";font-weight:700}
+.fas.fa-times::before{content:"\2715";font-weight:700}
+
+/* ---------- template rules (unchanged) ---------- */
+body{font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif;background-color:#ddd6fe}
+.card{transition:all .3s cubic-bezier(.4,0,.2,1)}
+.card:hover{transform:translateY(-4px);box-shadow:0 12px 20px -5px rgba(109,40,217,.15)}
+.correct-answer{background-color:#dcfce7 !important;border-color:#22c55e !important;color:#15803d !important}
+.wrong-answer{background-color:#fee2e2 !important;border-color:#ef4444 !important;color:#b91c1c !important}
+.hidden-content{display:none}
+.option-btn{transition:all .2s}
+.option-btn:disabled{cursor:default}
+@keyframes fadeIn{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+.animate-fade-in{animation:fadeIn .3s ease-out forwards}
+</style>
 </head>
 <body class="pb-12 bg-violet-200">
     <div class="max-w-3xl mx-auto px-4 py-8">
         <div class="bg-purple-100 rounded-2xl shadow-md p-8 mb-8 text-center border-t-4 border-purple-700 relative overflow-hidden">
-            <div class="absolute top-0 right-0 p-4 opacity-10"><i class="fas fa-user-md text-8xl text-purple-800"></i></div>
+            <div class="absolute top-0 right-0 p-4 opacity-10"><svg class="text-8xl text-purple-800" width="96" height="96" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3v5a4 4 0 0 0 8 0V3"/><path d="M6 3h4"/><path d="M14 3h4"/><path d="M12 12v3a4 4 0 0 0 4 4h1a2 2 0 0 0 2-2v-1"/><circle cx="19" cy="14" r="2"/></svg></div>
 
-            <h1 class="text-3xl font-bold text-purple-950 mb-2 font-cairo text-center" dir="auto">Abnormal Presentations</h1>
+            <h1 class="text-3xl font-bold text-purple-950 mb-2 font-cairo text-center" dir="auto">4 - Abnormal Presentations</h1>
 
             <div class="flex items-center justify-center gap-2 text-purple-900 font-semibold bg-purple-300/60 w-fit mx-auto px-4 py-1 rounded-full text-sm">
-                <i class="fas fa-check-circle"></i> "تم صنع هذا الامتحان بواسطة عبدالحليم رزق"
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m8.5 12.5 2.5 2.5 4.5-5"/></svg> "تم صنع هذا الامتحان بواسطة عبدالحليم رزق"
             </div>
         </div>
         <div id="quiz-container"></div>
@@ -39,1622 +155,573 @@
             </div>
             <p id="score-message" class="text-purple-800 mb-6"></p>
             <button onclick="location.reload()" class="bg-purple-700 text-white px-8 py-3 rounded-xl hover:bg-purple-800 transition shadow-lg hover:shadow-purple-300">
-                <i class="fas fa-redo mr-2"></i> Restart Exam
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;margin-right:.5rem;vertical-align:-3px" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg> Restart Exam
             </button>
         </div>
     </div>
 
     <script>
-        // --- 1. QUESTIONS ARRAY (GENERATE EXACTLY 55 QUESTIONS HERE) ---
+        // --- 1. QUESTIONS ARRAY (GENERATE EXACTLY 48 QUESTIONS HERE) ---
         const rawQuizData = [
-    {
-        "id": 1,
-        "question": "What is done in cord presentation with intact membranes and a living fetus?",
-        "options": [
-            "Keep the membranes and raise the leg of the bed",
-            "Rupture the membranes at once",
-            "Do a vaginal examination every hour",
-            "Encourage bearing down"
-        ],
-        "correct": 0,
-        "rationale": "The membranes are kept until the cervix is fully dilated by raising the leg of the bed, with no vaginal examination and no bearing down."
-    },
-    {
-        "id": 2,
-        "question": "Which fetal condition can interfere with the fetal ovoid and cause an abnormal presentation?",
-        "options": [
-            "Bicornuate uterus",
-            "Hydrocephalus",
-            "Pendulous abdomen",
-            "Contracted pelvis"
-        ],
-        "correct": 1,
-        "rationale": "Hydrocephalus is a fetal cause. Bicornuate uterus and pendulous abdomen are maternal causes and contracted pelvis is a pelvic cause."
-    },
-    {
-        "id": 3,
-        "question": "Which finding on vaginal examination suggests breech?",
-        "options": [
-            "Fontanelles and sutures",
-            "Orbital margin and mentum",
-            "Soft buttocks with the anus",
-            "Shoulder and axilla"
-        ],
-        "correct": 2,
-        "rationale": "Landmarks of breech include soft buttocks, anus, genitalia, lower sacral spine, feet, meconium and no sutures or fontanelles."
-    },
-    {
-        "id": 4,
-        "question": "Which condition gives a good prognosis in cord presentation?",
-        "options": [
-            "Ruptured membranes with a primigravida",
-            "A long loop prolapsed with a closed cervix",
-            "A dead fetus with a contracted pelvis",
-            "Intact membranes with a pulsating cord"
-        ],
-        "correct": 3,
-        "rationale": "Good prognosis needs intact membranes, multipara, pulsating cord, breech or transverse lie, flat pelvis, full dilatation and a short loop."
-    },
-    {
-        "id": 5,
-        "question": "Why is occipito-posterior presentation more common in android and anthropoid pelves?",
-        "options": [
-            "The posterior segment is wide",
-            "The anterior segment is wide",
-            "The inlet is flat",
-            "The outlet is narrow"
-        ],
-        "correct": 0,
-        "rationale": "In both pelvic types the posterior segment is wide, favouring occipito-posterior position."
-    },
-    {
-        "id": 6,
-        "question": "Which manoeuvre rotates the baby 180 degrees to the right then to the left to deliver the arms?",
-        "options": [
-            "Burns Marshall method",
-            "Lovset manoeuvre",
-            "Ritgen manoeuvre",
-            "Jaw flexion"
-        ],
-        "correct": 1,
-        "rationale": "The Lovset manoeuvre rotates the baby 180 degrees to the right then left until the arms are delivered."
-    },
-    {
-        "id": 7,
-        "question": "What is the definition of face presentation?",
-        "options": [
-            "A cephalic presentation with the head midway between flexion and extension",
-            "A cephalic presentation with the occiput posterior",
-            "A cephalic presentation with the head fully extended",
-            "A longitudinal lie with the podalic end"
-        ],
-        "correct": 2,
-        "rationale": "Face presentation is a cephalic presentation with the head fully extended."
-    },
-    {
-        "id": 8,
-        "question": "Which is part of the triad of occipito-posterior?",
-        "options": [
-            "Placenta previa",
-            "Hydramnios",
-            "Cord prolapse",
-            "Uterine inertia"
-        ],
-        "correct": 3,
-        "rationale": "The triad is premature rupture of the membranes, perineal tears and uterine inertia."
-    },
-    {
-        "id": 9,
-        "question": "Platypelloid or flat pelvis is a good prognostic factor in cord presentation.",
-        "options": [
-            "True",
-            "False"
-        ],
-        "correct": 0,
-        "rationale": "Platypelloid or flat pelvis is listed among the good prognostic factors."
-    },
-    {
-        "id": 10,
-        "question": "How long after cord pulsations stop is the dead fetus left for spontaneous delivery?",
-        "options": [
-            "8 minutes",
-            "2 minutes",
-            "15 minutes",
-            "1 hour"
-        ],
-        "correct": 0,
-        "rationale": "If the fetus is dead, with no cord pulsations and no fetal heart sound, and 8 minutes have passed, it is left for spontaneous delivery."
-    },
-    {
-        "id": 11,
-        "question": "In which type of breech are the hips flexed and the knees extended?",
-        "options": [
-            "Complete breech",
-            "Frank breech",
-            "Knee presentation",
-            "Foot presentation"
-        ],
-        "correct": 1,
-        "rationale": "Frank breech has flexed hips and extended knees, while complete breech has all hip and knee joints flexed."
-    },
-    {
-        "id": 12,
-        "question": "Why is there a liability to many tears in mento-anterior face delivery?",
-        "options": [
-            "The head moulds too much during descent",
-            "The cord is short and compresses the head",
-            "A large diameter dilates the introitus without moulding",
-            "The fetus is premature and fragile"
-        ],
-        "correct": 2,
-        "rationale": "Many tears occur because a larger diameter dilates the introitus, there is no moulding and the shoulder enters the vagina with the head."
-    },
-    {
-        "id": 13,
-        "question": "In a frank breech the knees are flexed and the hips are extended.",
-        "options": [
-            "True",
-            "False"
-        ],
-        "correct": 1,
-        "rationale": "In frank breech the hips are flexed and the knees are extended."
-    },
-    {
-        "id": 14,
-        "question": "What does the lecture list as a cause of neonatal asphyxia in breech?",
-        "options": [
-            "Delay in delivery of the head for more than 2 minutes",
-            "A long second stage",
-            "Early rupture of membranes only",
-            "Delay in delivery of the head for more than 8 minutes"
-        ],
-        "correct": 3,
-        "rationale": "Asphyxia is due to premature onset of respiration, cerebral haemorrhage and delayed delivery of the head more than 8 minutes."
-    },
-    {
-        "id": 15,
-        "question": "How does the lecture define breech presentation?",
-        "options": [
-            "A longitudinal lie with the podalic end presenting",
-            "A transverse lie with the shoulder presenting",
-            "A cephalic presentation with an extended head",
-            "An oblique lie with the cord presenting"
-        ],
-        "correct": 0,
-        "rationale": "Breech is a longitudinal lie with the podalic end presenting."
-    },
-    {
-        "id": 16,
-        "question": "Why is a warm towel placed over the buttocks when they appear?",
-        "options": [
-            "To prevent perineal tears",
-            "To avoid stimulation of respiration",
-            "To stop uterine bleeding",
-            "To keep the umbilical cord warm"
-        ],
-        "correct": 1,
-        "rationale": "The buttocks are covered with a warm towel to avoid stimulation of respiration."
-    },
-    {
-        "id": 17,
-        "question": "Lovset manoeuvre is performed when the elbow appears.",
-        "options": [
-            "True",
-            "False"
-        ],
-        "correct": 0,
-        "rationale": "When the elbow appears the arm is disentangled and the Lovset manoeuvre is done."
-    },
-    {
-        "id": 18,
-        "question": "In what percentage of cases does spontaneous long anterior rotation occur in occipito-posterior in the second stage?",
-        "options": [
-            "10%",
-            "50%",
-            "90%",
-            "100%"
-        ],
-        "correct": 2,
-        "rationale": "The lecture waits for spontaneous long anterior rotation, which occurs in 90% of cases."
-    },
-    {
-        "id": 19,
-        "question": "What happens if the face is to pubis in the second stage?",
-        "options": [
-            "All deliver spontaneously in flexion",
-            "All need an emergency caesarean section",
-            "All need immediate breech extraction",
-            "Half deliver spontaneously and half need forceps"
-        ],
-        "correct": 3,
-        "rationale": "With face to pubis, 50% are delivered in flexion spontaneously and 50% need forceps delivery."
-    },
-    {
-        "id": 20,
-        "question": "Which pair are the denominators of shoulder presentation?",
-        "options": [
-            "Head and back",
-            "Occiput and back",
-            "Mentum and head",
-            "Sacrum and back"
-        ],
-        "correct": 0,
-        "rationale": "The denominators of shoulder presentation are the head and the back."
-    },
-    {
-        "id": 21,
-        "question": "What is a transient brow presentation?",
-        "options": [
-            "A brow present before labour",
-            "Occipito-posterior changing into face",
-            "A face changing into breech",
-            "A breech changing into shoulder"
-        ],
-        "correct": 1,
-        "rationale": "Transient brow is occipito-posterior changing into face, while persistent brow is present before labour."
-    },
-    {
-        "id": 22,
-        "question": "What is the management of cord prolapse when the cervix is not dilated enough?",
-        "options": [
-            "Reposition of the cord",
-            "Forceps delivery",
-            "Caesarean section",
-            "Breech extraction"
-        ],
-        "correct": 2,
-        "rationale": "If the cervix allows the hand, the cord is repositioned by hanging it on the fetal limb. If not, caesarean section is done."
-    },
-    {
-        "id": 23,
-        "question": "What happens to a persistent mento-posterior face presentation?",
-        "options": [
-            "It is delivered as mento-anterior",
-            "It is delivered by Ritgen manoeuvre",
-            "It converts to brow",
-            "It cannot be delivered"
-        ],
-        "correct": 3,
-        "rationale": "If the face does not rotate forward 3/8 circle it will not be delivered, and persistent mento-posterior is non-deliverable."
-    },
-    {
-        "id": 24,
-        "question": "In shoulder presentation the transverse diameter of the abdomen is less than the longitudinal diameter.",
-        "options": [
-            "True",
-            "False"
-        ],
-        "correct": 1,
-        "rationale": "On inspection the transverse diameter is increased over the longitudinal diameter."
-    },
-    {
-        "id": 25,
-        "question": "Which patient may be allowed spontaneous breech delivery?",
-        "options": [
-            "A multigravida with a small baby and a large pelvis",
-            "A primigravida with a big baby and a small pelvis",
-            "A woman with placenta previa and bleeding",
-            "A woman with a contracted pelvis and a large baby"
-        ],
-        "correct": 0,
-        "rationale": "Spontaneous delivery is only for a multigravida with previous normal delivery, a small baby and a larger pelvis."
-    },
-    {
-        "id": 26,
-        "question": "Persistent occipito-posterior and deep transverse arrest may need caesarean section.",
-        "options": [
-            "True",
-            "False"
-        ],
-        "correct": 0,
-        "rationale": "Both are non-delivered and need interference, which may be caesarean section."
-    },
-    {
-        "id": 27,
-        "question": "Which procedure converts a shoulder presentation to cephalic or breech?",
-        "options": [
-            "Ritgen manoeuvre",
-            "External podalic version",
-            "Lovset manoeuvre",
-            "Dublin method"
-        ],
-        "correct": 1,
-        "rationale": "External cephalic or podalic version changes it to cephalic or breech, even during the first stage of labour."
-    },
-    {
-        "id": 28,
-        "question": "The Burns Marshall method raises the baby on the mother's abdomen as soon as the buttocks appear.",
-        "options": [
-            "True",
-            "False"
-        ],
-        "correct": 1,
-        "rationale": "In the Burns Marshall method the baby is left hanging until the sub-occiput appears and is then raised on the abdomen."
-    },
-    {
-        "id": 29,
-        "question": "Which findings are felt vaginally in face presentation?",
-        "options": [
-            "Anterior fontanelle and orbital margin only",
-            "Sutures and fontanelles",
-            "Orbital margin, alveolar margin and mentum",
-            "Soft buttocks and anus"
-        ],
-        "correct": 2,
-        "rationale": "Vaginal examination finds the orbital margin, alveolar margin, alae nasi and mentum."
-    },
-    {
-        "id": 30,
-        "question": "What is the postural treatment during pregnancy for occipito-posterior position?",
-        "options": [
-            "Sleeping on the same side as the occiput",
-            "Sleeping on the back",
-            "Sleeping in the knee chest position only",
-            "Sleeping on the lateral side opposite to the occiput"
-        ],
-        "correct": 3,
-        "rationale": "The patient sleeps in an exaggerated lateral position against that of the occiput so the fetus is thrown to the other side."
-    },
-    {
-        "id": 31,
-        "question": "How is a complex presentation differentiated from breech?",
-        "options": [
-            "By the presence of the head",
-            "By the presence of the cord",
-            "By the presence of the buttocks",
-            "By the position of the fetal heart"
-        ],
-        "correct": 0,
-        "rationale": "A complex presentation is differentiated from breech by the presence of the head."
-    },
-    {
-        "id": 32,
-        "question": "When is vaginal examination done to exclude cord prolapse?",
-        "options": [
-            "Always before rupture of the membranes",
-            "Always after rupture of the membranes",
-            "Only in the second stage",
-            "Never in labour"
-        ],
-        "correct": 1,
-        "rationale": "Vaginal examination is always done after rupture of the membranes to exclude cord prolapse."
-    },
-    {
-        "id": 33,
-        "question": "Which type of face presentation occurs only during labour?",
-        "options": [
-            "Primary face",
-            "Transient face",
-            "Secondary face",
-            "Persistent face"
-        ],
-        "correct": 2,
-        "rationale": "Secondary face occurs only in labour due to extension of the head in occipito-posterior during descent."
-    },
-    {
-        "id": 34,
-        "question": "The anterior fontanelle is felt near the iliopectineal eminence in occipito-posterior position.",
-        "options": [
-            "True",
-            "False"
-        ],
-        "correct": 0,
-        "rationale": "This is a vaginal finding of occipito-posterior position."
-    },
-    {
-        "id": 35,
-        "question": "Which sign is found on palpation in shoulder presentation?",
-        "options": [
-            "A head in the fundus",
-            "A breech in the pelvis",
-            "A lax lower segment filled with head",
-            "An empty fundal grip"
-        ],
-        "correct": 3,
-        "rationale": "In shoulder presentation the fundal grip is empty, the head is on one side and the breech on the other."
-    },
-    {
-        "id": 36,
-        "question": "Which breech type has the hip and knee extended?",
-        "options": [
-            "Foot presentation",
-            "Knee presentation",
-            "Complete breech",
-            "Frank breech"
-        ],
-        "correct": 0,
-        "rationale": "Foot presentation has hip and knee extended, while knee presentation has the knee flexed and hip extended."
-    },
-    {
-        "id": 37,
-        "question": "What does the Burns Marshall method involve?",
-        "options": [
-            "Rotating the baby 180 degrees",
-            "Leaving the baby hanging until the sub-occiput appears",
-            "Pulling the baby by the feet",
-            "Raising the baby immediately after the buttocks appear"
-        ],
-        "correct": 1,
-        "rationale": "In the Burns Marshall method the baby hangs on the table until the sub-occiput appears, then is raised on the mother's abdomen."
-    },
-    {
-        "id": 38,
-        "question": "Cord prolapse is listed among the complications of breech delivery.",
-        "options": [
-            "True",
-            "False"
-        ],
-        "correct": 0,
-        "rationale": "Cord prolapse is listed with premature rupture of membranes, inertia, weak cervical dilatation and tears among the complications of breech delivery."
-    },
-    {
-        "id": 39,
-        "question": "A brow presentation has only 2 positions.",
-        "options": [
-            "True",
-            "False"
-        ],
-        "correct": 0,
-        "rationale": "The lecture lists fronto-anterior and fronto-posterior."
-    },
-    {
-        "id": 40,
-        "question": "How can an X-ray differentiate face from brow when the fetus has anomalies?",
-        "options": [
-            "A closed mouth means brow",
-            "An open mouth means face",
-            "An open mouth means brow",
-            "The sutures are visible in brow only"
-        ],
-        "correct": 2,
-        "rationale": "If the mouth is open it is a brow, and if the mouth is closed it is a face."
-    },
-    {
-        "id": 41,
-        "question": "Where should an assisted breech delivery always take place?",
-        "options": [
-            "At home with a midwife present",
-            "On the labour bed with oxytocin running",
-            "In the outpatient clinic with a doctor",
-            "On the operating table with forceps ready"
-        ],
-        "correct": 3,
-        "rationale": "Assisted breech delivery is always on the operating table with forceps and anaesthesia ready."
-    },
-    {
-        "id": 42,
-        "question": "Which is a fetal complication of occipito-posterior presentation?",
-        "options": [
-            "Cord prolapse as the head does not fit",
-            "Shortening of the second stage",
-            "Reduced fetal mortality",
-            "Fewer perineal tears"
-        ],
-        "correct": 0,
-        "rationale": "Fetal complications include premature rupture of membranes, asphyxia, mortality and more cord prolapse."
-    },
-    {
-        "id": 43,
-        "question": "Which pelvic shapes increase the risk of abnormal presentations?",
-        "options": [
-            "Normal gynaecoid shape only",
-            "Android, anthropoid and platypelloid",
-            "A normal sized pelvis only",
-            "Gynaecoid and android only"
-        ],
-        "correct": 1,
-        "rationale": "The lecture lists exaggerated android, anthropoid and platypelloid shapes."
-    },
-    {
-        "id": 44,
-        "question": "Which maternal cause interferes with the uterine ovoid?",
-        "options": [
-            "Anencephaly",
-            "Congenital goiter",
-            "Lax uterus in a multigravida",
-            "Multiple pregnancy"
-        ],
-        "correct": 2,
-        "rationale": "A lax uterus in a multigravida is a maternal cause, while the other options are fetal causes."
-    },
-    {
-        "id": 45,
-        "question": "Which rule applies to external cephalic version?",
-        "options": [
-            "General anaesthesia is always used",
-            "Regional anaesthesia is always used",
-            "The vulva is closed with a pad",
-            "No anaesthesia is used so pain stops it"
-        ],
-        "correct": 3,
-        "rationale": "No anaesthesia is used so any pain stops the version, and the vulva is not closed so any bleeding is seen."
-    },
-    {
-        "id": 46,
-        "question": "Between which weeks is external cephalic version done for breech?",
-        "options": [
-            "32 to 36 weeks",
-            "20 to 24 weeks",
-            "28 to 30 weeks",
-            "38 to 40 weeks"
-        ],
-        "correct": 0,
-        "rationale": "Version is done from 32 to 36 weeks, because earlier spontaneous version may recur and it is difficult."
-    },
-    {
-        "id": 47,
-        "question": "The fetus is raised on the mother's abdomen when the nape is under the symphysis pubis.",
-        "options": [
-            "True",
-            "False"
-        ],
-        "correct": 0,
-        "rationale": "When the nape, or sub-occiput, is under the symphysis pubis the fetus is raised on the mother's abdomen to allow delivery of the head."
-    },
-    {
-        "id": 48,
-        "question": "Which indication is given for breech extraction?",
-        "options": [
-            "A primigravida with a small baby",
-            "A previous history of IUFD",
-            "A normal first stage",
-            "A frank breech in a multipara"
-        ],
-        "correct": 1,
-        "rationale": "Breech extraction is indicated for fetal or maternal distress in the second stage, cord prolapse and a previous IUFD."
-    },
-    {
-        "id": 49,
-        "question": "Which vaginal finding suggests occipito-posterior position?",
-        "options": [
-            "The posterior fontanelle near the symphysis",
-            "The sagittal suture in the anteroposterior diameter",
-            "The anterior fontanelle near the iliopectineal eminence",
-            "Sutures that cannot be felt"
-        ],
-        "correct": 2,
-        "rationale": "In occipito-posterior the anterior fontanelle is near the iliopectineal eminence and the posterior fontanelle near the opposite sacroiliac joint."
-    },
-    {
-        "id": 50,
-        "question": "How is brow presentation diagnosed?",
-        "options": [
-            "Abdominally by palpating an empty lower segment",
-            "By hearing the fetal heart at the umbilicus",
-            "By feeling the mouth and the chin together",
-            "Vaginally by feeling the orbital margin and maxilla"
-        ],
-        "correct": 3,
-        "rationale": "Brow cannot be diagnosed abdominally. Vaginally the anterior fontanelle, orbital margin and maxilla are felt, but not the mouth."
-    },
-    {
-        "id": 51,
-        "question": "External podalic version is done only before labour begins.",
-        "options": [
-            "True",
-            "False"
-        ],
-        "correct": 1,
-        "rationale": "The lecture states it can be done at any time, even during the first stage of labour."
-    },
-    {
-        "id": 52,
-        "question": "What is done if cervix is not fully dilated in a complex presentation after displacing the limb?",
-        "options": [
-            "Traction on the head by ventouse",
-            "Traction on the head by forceps",
-            "Immediate version",
-            "Wait for spontaneous delivery"
-        ],
-        "correct": 0,
-        "rationale": "Forceps are used if the cervix is fully dilated and ventouse if not, and caesarean section if it fails."
-    },
-    {
-        "id": 53,
-        "question": "Where is the fetal heart heard in breech presentation?",
-        "options": [
-            "Below the umbilicus on the midline",
-            "At or above the level of the umbilicus",
-            "At the symphysis pubis",
-            "Laterally in the flank"
-        ],
-        "correct": 1,
-        "rationale": "In breech the fetal heart sounds are heard at or above the level of the umbilicus."
-    },
-    {
-        "id": 54,
-        "question": "Where is the fetal heart sound heard in occipito-posterior presentation?",
-        "options": [
-            "Near the midline above the umbilicus",
-            "At the symphysis pubis",
-            "Laterally far from the midline",
-            "Just below the xiphisternum"
-        ],
-        "correct": 2,
-        "rationale": "The anterior shoulder lies laterally in the flank, so the fetal heart is heard laterally far from the middle line."
-    },
-    {
-        "id": 55,
-        "question": "What does the back of a prolapsed hand indicate in shoulder presentation?",
-        "options": [
-            "The side of the placenta",
-            "The side of the cord",
-            "The side of the fetal head",
-            "The side of the fetal back"
-        ],
-        "correct": 3,
-        "rationale": "The back of the prolapsed hand denotes the side of the fetal back and the thumb points to the head."
-    },
-    {
-        "question": "Which list contains the abnormal presentations in the lecture?",
-        "options": [
-            "Breech, cephalic (occipito-posterior, brow, face), complex, cord, shoulder",
-            "Cephalic anterior, breech, cord",
-            "Breech and shoulder only",
-            "Vertex, brow, face only"
-        ],
-        "correct": 0,
-        "rationale": "The lecture lists breech, abnormal cephalic, complex, cord and shoulder presentations.",
-        "id": 56
-    },
-    {
-        "question": "Which congenital fetal anomaly list interferes with the fetal ovoid?",
-        "options": [
-            "Polydactyly, syndactyly",
-            "Cleft lip, club foot",
-            "Spina bifida, hypospadias",
-            "Hydrocephalus, anencephalus, double head monster, congenital goitre, spasm of nuchal muscles"
-        ],
-        "correct": 3,
-        "rationale": "The listed anomalies are these.",
-        "id": 57
-    },
-    {
-        "question": "What does a long cord cause as a presentation?",
-        "options": [
-            "Cord presentation or face",
-            "Shoulder",
-            "Brow",
-            "Breech"
-        ],
-        "correct": 0,
-        "rationale": "A long cord leads to cord presentation or face.",
-        "id": 58
-    },
-    {
-        "question": "Which of the following is a fetal cause of abnormal presentation?",
-        "options": [
-            "Lax uterus",
-            "Pendulous abdomen",
-            "Contracted pelvis",
-            "Intra-uterine fetal death"
-        ],
-        "correct": 3,
-        "rationale": "IUFD is among the fetal causes. The others are maternal or pelvic.",
-        "id": 59
-    },
-    {
-        "question": "Which of the following is a maternal cause interfering with the uterine ovoid?",
-        "options": [
-            "Hydrocephalus",
-            "Premature baby",
-            "Oligohydramnios",
-            "Pendulous abdomen"
-        ],
-        "correct": 3,
-        "rationale": "Maternal causes: bicornuate uterus, pendulous abdomen, lax uterus, increased uterine obliquity, ovarian and uterine tumours.",
-        "id": 60
-    },
-    {
-        "question": "Which pelvic abnormality can cause abnormal presentation?",
-        "options": [
-            "Normal pelvic inlet",
-            "Normal gynaecoid pelvis",
-            "Wide pubic arch",
-            "Contracted pelvis or exaggerated android, anthropoid or platypelloid shape"
-        ],
-        "correct": 3,
-        "rationale": "Pelvic factors interfere with the four quadrants of the pelvis.",
-        "id": 61
-    },
-    {
-        "question": "Which list gives causes of occipito-posterior position?",
-        "options": [
-            "Kyphoscoliosis only",
-            "Contracted pelvis, android or anthropoid shape, lumbar kyphosis, pendulous abdomen, anterior placenta",
-            "Gynaecoid pelvis, posterior placenta",
-            "Wide inlet only"
-        ],
-        "correct": 1,
-        "rationale": "These are the listed causes.",
-        "id": 62
-    },
-    {
-        "question": "Where is the placenta in the causes of occipito-posterior position?",
-        "options": [
-            "Fundus",
-            "Posterior wall",
-            "Inserted in the anterior wall of the uterus",
-            "Lower segment"
-        ],
-        "correct": 2,
-        "rationale": "An anterior placenta is a cause.",
-        "id": 63
-    },
-    {
-        "question": "Why is the fetal heart sound heard laterally and far from the midline in occipito-posterior?",
-        "options": [
-            "The anterior shoulder lies in the flank laterally",
-            "The back is anterior",
-            "The cord is short",
-            "The head is deflexed"
-        ],
-        "correct": 0,
-        "rationale": "Because the anterior shoulder is in the flank.",
-        "id": 64
-    },
-    {
-        "question": "Where is the posterior fontanelle felt on vaginal examination in occipito-posterior?",
-        "options": [
-            "Near the opposite sacroiliac joint",
-            "At the symphysis",
-            "At the sacral promontory",
-            "Near the iliopectineal eminence"
-        ],
-        "correct": 0,
-        "rationale": "Anterior fontanelle near iliopectineal eminence and posterior near the opposite sacroiliac joint.",
-        "id": 65
-    },
-    {
-        "question": "What does X-ray show in occipito-posterior?",
-        "options": [
-            "Back posterior",
-            "Breech",
-            "Extended head",
-            "Back anterior"
-        ],
-        "correct": 0,
-        "rationale": "X-ray shows back posterior.",
-        "id": 66
-    },
-    {
-        "question": "Which are maternal complications of occipito-posterior?",
-        "options": [
-            "Short labour",
-            "Prolonged labour, increased morbidity, perineal tears, postpartum haemorrhage",
-            "Uterine inversion",
-            "Eclampsia"
-        ],
-        "correct": 1,
-        "rationale": "Maternal complications are listed.",
-        "id": 67
-    },
-    {
-        "question": "Which are fetal complications of occipito-posterior?",
-        "options": [
-            "Macrosomia",
-            "Hydrocephalus",
-            "Premature rupture of membranes, asphyxia, mortality, cord prolapse",
-            "Cleft lip"
-        ],
-        "correct": 2,
-        "rationale": "Fetal complications are listed.",
-        "id": 68
-    },
-    {
-        "question": "What is the postural treatment in pregnancy for occipito-posterior?",
-        "options": [
-            "Sleeping on the side of the occiput",
-            "Prone",
-            "Sleeping in an exaggerated lateral position against the side of the occiput",
-            "Supine"
-        ],
-        "correct": 2,
-        "rationale": "The patient sleeps against the occiput so the fetus is thrown to the other side.",
-        "id": 69
-    },
-    {
-        "question": "What are the pads and abdominal binder used for?",
-        "options": [
-            "To flex the head",
-            "To press the fundus",
-            "To deliver the head",
-            "To push the fetus to the other side from the back side"
-        ],
-        "correct": 3,
-        "rationale": "Pads are put at the side of the back and a binder pushes the fetus the other way.",
-        "id": 70
-    },
-    {
-        "question": "Why is the first stage usually prolonged in occipito-posterior?",
-        "options": [
-            "Rapid dilatation",
-            "Inertia because the head does not fit on the cervix",
-            "Small baby",
-            "Rigid perineum"
-        ],
-        "correct": 1,
-        "rationale": "The head is not fitted on the cervix.",
-        "id": 71
-    },
-    {
-        "question": "Why is the patient put in bed in the first stage of occipito-posterior?",
-        "options": [
-            "To avoid premature rupture of membranes",
-            "To avoid enema",
-            "To speed labour",
-            "To induce sleep"
-        ],
-        "correct": 0,
-        "rationale": "Bed rest avoids premature rupture.",
-        "id": 72
-    },
-    {
-        "question": "What is awaited in the second stage of occipito-posterior?",
-        "options": [
-            "Rotation backward",
-            "Immediate forceps",
-            "Immediate C.S",
-            "Spontaneous long anterior rotation in 90%"
-        ],
-        "correct": 3,
-        "rationale": "Waiting for spontaneous long anterior rotation helped by two fingers flexing the head.",
-        "id": 73
-    },
-    {
-        "question": "When is C.S indicated in occipito-posterior?",
-        "options": [
-            "Fast rotation",
-            "Long anterior rotation",
-            "Normal primigravida",
-            "Old primigravida, fetal distress in the first stage, contracted pelvis, non-deliverable presentation"
-        ],
-        "correct": 3,
-        "rationale": "These are listed indications.",
-        "id": 74
-    },
-    {
-        "question": "Which of the following is a cause of face presentation?",
-        "options": [
-            "Short cord",
-            "Wide pelvis",
-            "Contracted flat pelvis",
-            "Oligohydramnios"
-        ],
-        "correct": 2,
-        "rationale": "Causes: contracted especially flat pelvis, pendulous abdomen, anomalies, long cord around the neck.",
-        "id": 75
-    },
-    {
-        "question": "Which fetal anomalies cause face presentation?",
-        "options": [
-            "Anencephaly, dolichocephaly, enlarged thyroid, nuchal spasm",
-            "Cleft lip",
-            "Spina bifida",
-            "Hydronephrosis"
-        ],
-        "correct": 0,
-        "rationale": "These are listed.",
-        "id": 76
-    },
-    {
-        "question": "What is a primary face presentation?",
-        "options": [
-            "Occurs after rupture",
-            "Occurs in breech",
-            "Present before labour due to congenital anomalies",
-            "Occurs at labour"
-        ],
-        "correct": 2,
-        "rationale": "Primary face is present before labour.",
-        "id": 77
-    },
-    {
-        "question": "How does a secondary face occur?",
-        "options": [
-            "After delivery",
-            "Extension of the head in occipito-posterior during descent",
-            "Congenital anomalies",
-            "Before labour"
-        ],
-        "correct": 1,
-        "rationale": "Secondary face occurs only at labour.",
-        "id": 78
-    },
-    {
-        "question": "What differentiates face from brow on X-ray?",
-        "options": [
-            "No difference",
-            "Mouth closed means face, open means brow",
-            "Mouth open means face",
-            "Eyes closed means brow"
-        ],
-        "correct": 1,
-        "rationale": "If the mouth is closed it is face.",
-        "id": 79
-    },
-    {
-        "question": "What is done in mento-anterior face for liability of premature rupture of membranes?",
-        "options": [
-            "Walk",
-            "Induce",
-            "Frequent examinations",
-            "Avoid frequent examinations and keep the patient in bed"
-        ],
-        "correct": 3,
-        "rationale": "Avoid examinations and keep in bed.",
-        "id": 80
-    },
-    {
-        "question": "Why does mento-anterior face have prolonged labour?",
-        "options": [
-            "Short cord",
-            "Non-fitting of the presenting part on the cervix",
-            "Fast contraction",
-            "Rigid cervix"
-        ],
-        "correct": 1,
-        "rationale": "Non-fitting presenting part.",
-        "id": 81
-    },
-    {
-        "question": "Which mechanism causes many tears in face delivery?",
-        "options": [
-            "Flexion",
-            "Moulding",
-            "Small head",
-            "Larger diameter dilating the introitus, non-moulding, shoulder entering with the head"
-        ],
-        "correct": 3,
-        "rationale": "These are listed.",
-        "id": 82
-    },
-    {
-        "question": "What happens to mento-posterior face if rotated forward by 3/8 circle?",
-        "options": [
-            "It needs C.S",
-            "It becomes brow",
-            "It is delivered as mento-anterior",
-            "It is non-deliverable"
-        ],
-        "correct": 2,
-        "rationale": "Rotation 3/8 circle delivers as mento-anterior.",
-        "id": 83
-    },
-    {
-        "question": "What is the definition of brow presentation?",
-        "options": [
-            "Fully flexed head",
-            "Fully extended head",
-            "Cephalic presentation with the head midway between flexion and extension",
-            "Breech"
-        ],
-        "correct": 2,
-        "rationale": "Brow: head midway between flexion and extension.",
-        "id": 84
-    },
-    {
-        "question": "What is a persistent brow presentation?",
-        "options": [
-            "Occipito-posterior changing to face",
-            "Brow after delivery",
-            "Brow in breech",
-            "Brow present before labour"
-        ],
-        "correct": 3,
-        "rationale": "Persistent brow: before labour.",
-        "id": 85
-    },
-    {
-        "question": "Can brow presentation be diagnosed abdominally?",
-        "options": [
-            "No, only vaginally",
-            "Only by auscultation",
-            "Only by palpation",
-            "Yes"
-        ],
-        "correct": 0,
-        "rationale": "It cannot be diagnosed abdominally.",
-        "id": 86
-    },
-    {
-        "question": "Which structures are felt vaginally in brow presentation?",
-        "options": [
-            "Posterior fontanelle",
-            "Mouth and chin",
-            "Sacrum",
-            "Anterior fontanelle to one side, orbital margin, maxilla, mouth not felt"
-        ],
-        "correct": 3,
-        "rationale": "Brow findings are listed.",
-        "id": 87
-    },
-    {
-        "question": "Which maternal cause of breech is listed?",
-        "options": [
-            "Prematurity",
-            "Hydrocephalus",
-            "Placenta previa",
-            "Contracted pelvis, bicornuate uterus, tumours"
-        ],
-        "correct": 3,
-        "rationale": "Maternal causes: contracted pelvis, uterine anomalies, tumours.",
-        "id": 88
-    },
-    {
-        "question": "Which are fetal causes of breech?",
-        "options": [
-            "Pelvic tumours",
-            "Hydrocephalus, prematurity, placenta previa, multiple pregnancy, polyhydramnios, IUFD",
-            "Contracted pelvis",
-            "Bicornuate uterus"
-        ],
-        "correct": 1,
-        "rationale": "Fetal causes are listed.",
-        "id": 89
-    },
-    {
-        "question": "What describes the complete breech?",
-        "options": [
-            "Knees flexed, hips extended",
-            "Hips flexed and knees extended",
-            "Hips and knees extended",
-            "All hip and knee joints flexed"
-        ],
-        "correct": 3,
-        "rationale": "Complete breech is all joints flexed.",
-        "id": 90
-    },
-    {
-        "question": "What describes a knee presentation?",
-        "options": [
-            "Hip flexed, knee extended",
-            "All extended",
-            "Knee flexed and hip extended",
-            "All flexed"
-        ],
-        "correct": 2,
-        "rationale": "Knee presentation: knee flexed, hip extended.",
-        "id": 91
-    },
-    {
-        "question": "What symptoms does the mother feel in breech presentation?",
-        "options": [
-            "No symptoms",
-            "Movement in fundus only",
-            "Tender lump in pelvis",
-            "A tender lump in one hypochondrium and movement in the pelvis from fetal legs"
-        ],
-        "correct": 3,
-        "rationale": "These are the listed symptoms.",
-        "id": 92
-    },
-    {
-        "question": "What does X-ray diagnose in breech?",
-        "options": [
-            "Breech, congenital anomalies, twins",
-            "Pelvic type",
-            "Only breech",
-            "Only twins"
-        ],
-        "correct": 0,
-        "rationale": "X-ray diagnoses breech, anomalies, twins.",
-        "id": 93
-    },
-    {
-        "question": "What are vaginal landmarks in breech?",
-        "options": [
-            "Face",
-            "Soft buttocks, anus, genitalia, lower sacral spine, feet, no sutures or fontanelle, meconium",
-            "Fontanelles",
-            "Hard head, sutures"
-        ],
-        "correct": 1,
-        "rationale": "Landmarks are listed.",
-        "id": 94
-    },
-    {
-        "question": "Which maternal complication of breech delivery occurs due to manipulation?",
-        "options": [
-            "Anaemia",
-            "Diabetes",
-            "Hypertension",
-            "Puerperal infection"
-        ],
-        "correct": 3,
-        "rationale": "Puerperal infection due to manipulations.",
-        "id": 95
-    },
-    {
-        "question": "Which causes cerebral haemorrhage and intracranial injury in breech?",
-        "options": [
-            "Prolonged compression",
-            "Rapid compression and decompression",
-            "Forceps",
-            "Cord prolapse"
-        ],
-        "correct": 1,
-        "rationale": "Rapid compression and decompression.",
-        "id": 96
-    },
-    {
-        "question": "Which fetal causes of death are listed in breech?",
-        "options": [
-            "Infection only",
-            "Hypertension",
-            "Jaundice",
-            "Intracranial injury, neonatal asphyxia, cervical vertebra dislocation or limb fracture, visceral injury"
-        ],
-        "correct": 3,
-        "rationale": "These are listed.",
-        "id": 97
-    },
-    {
-        "question": "What is the cause of neonatal asphyxia from premature respiration?",
-        "options": [
-            "Premature onset of respiration",
-            "Meconium",
-            "Late respiration",
-            "Cord compression"
-        ],
-        "correct": 0,
-        "rationale": "Asphyxia due to premature onset of respiration, cerebral haemorrhage, delayed head delivery over 8 minutes.",
-        "id": 98
-    },
-    {
-        "question": "Why is external cephalic version done from 32 to 36 weeks?",
-        "options": [
-            "Because labour is near",
-            "Before that spontaneous version may recur and version is difficult",
-            "Because the fetus is small",
-            "Because of the cord"
-        ],
-        "correct": 1,
-        "rationale": "Before 32 weeks spontaneous version may recur.",
-        "id": 99
-    },
-    {
-        "question": "How are the hands placed in external cephalic version?",
-        "options": [
-            "One on the fundus",
-            "Both on the head",
-            "Both on the breech",
-            "One hand on the head pushing toward the pelvis and the other on the breech taking it away"
-        ],
-        "correct": 3,
-        "rationale": "One hand on the head and one on the breech.",
-        "id": 100
-    },
-    {
-        "question": "Why is the vulva not covered during external cephalic version?",
-        "options": [
-            "To keep clean",
-            "To avoid infection",
-            "To see any bleeding",
-            "To avoid pain"
-        ],
-        "correct": 2,
-        "rationale": "Vulva not closed to see any bleeding.",
-        "id": 101
-    },
-    {
-        "question": "What is done after external cephalic version?",
-        "options": [
-            "Press head on the inlet and apply an abdominal binder",
-            "Give anaesthesia",
-            "Observe only",
-            "Induce labour"
-        ],
-        "correct": 0,
-        "rationale": "Press head on inlet then abdominal binder.",
-        "id": 102
-    },
-    {
-        "question": "Why is cephalic presentation better than breech?",
-        "options": [
-            "It shortens pregnancy",
-            "It reduces labour",
-            "It is easier to deliver only",
-            "It allows tests of cephalo-pelvic disproportion and is less dangerous"
-        ],
-        "correct": 3,
-        "rationale": "Cephalic presentations allow tests of CPD.",
-        "id": 103
-    },
-    {
-        "question": "Which condition allows spontaneous breech delivery?",
-        "options": [
-            "Contracted pelvis",
-            "Multigravida with previous normal delivery, small baby, larger pelvis",
-            "Large baby",
-            "Primigravida"
-        ],
-        "correct": 1,
-        "rationale": "Conditions are listed.",
-        "id": 104
-    },
-    {
-        "question": "What is done in the first stage of assisted breech delivery?",
-        "options": [
-            "Bearing down",
-            "Rupture membranes",
-            "Early traction",
-            "Avoid premature rupture and avoid traction while the cervix is not fully dilated"
-        ],
-        "correct": 3,
-        "rationale": "First stage is prolonged, avoid rupture and traction.",
-        "id": 105
-    },
-    {
-        "question": "What is done when the umbilicus appears in assisted breech delivery?",
-        "options": [
-            "Apply forceps",
-            "Bring a loop of cord to observe pulsation",
-            "Cut the cord",
-            "Pull the baby"
-        ],
-        "correct": 1,
-        "rationale": "A loop of cord is brought down.",
-        "id": 106
-    },
-    {
-        "question": "What is done when the elbow appears?",
-        "options": [
-            "Pull",
-            "Disentangle it from under the symphysis, extend the arm, and do the Lovset manoeuvre",
-            "Apply forceps",
-            "Cut episiotomy"
-        ],
-        "correct": 1,
-        "rationale": "Lovset is rotation of the baby 180 degrees right then left.",
-        "id": 107
-    },
-    {
-        "question": "What is done when the nape is under the symphysis pubis?",
-        "options": [
-            "Cut cord",
-            "Pull down",
-            "Raise the fetus on the mother's abdomen to deliver the head",
-            "Rotate"
-        ],
-        "correct": 2,
-        "rationale": "The baby is raised to allow head delivery.",
-        "id": 108
-    },
-    {
-        "question": "When is breech extraction done?",
-        "options": [
-            "Always",
-            "Normal labour",
-            "Fetal or maternal distress in second stage or cord prolapse",
-            "First stage"
-        ],
-        "correct": 2,
-        "rationale": "Breech extraction indications are listed.",
-        "id": 109
-    },
-    {
-        "question": "Which are indications for C.S in breech?",
-        "options": [
-            "Large baby, contracted pelvis, placenta previa",
-            "Wide pelvis",
-            "Small baby",
-            "Multigravida"
-        ],
-        "correct": 0,
-        "rationale": "C.S: large baby, contracted pelvis, placenta previa.",
-        "id": 110
-    },
-    {
-        "question": "How is the head delivered by jaw flexion and shoulder traction?",
-        "options": [
-            "Pull by feet",
-            "Forceps",
-            "Both hands on head",
-            "Baby on the right arm, fingers of the left hand on the shoulder, then traction"
-        ],
-        "correct": 3,
-        "rationale": "As described in the lecture.",
-        "id": 111
-    },
-    {
-        "question": "What is the definition of shoulder presentation?",
-        "options": [
-            "Oblique lie",
-            "Longitudinal lie",
-            "Transverse lie",
-            "Cephalic"
-        ],
-        "correct": 2,
-        "rationale": "Shoulder presentation is a transverse lie.",
-        "id": 112
-    },
-    {
-        "question": "Which causes of shoulder presentation are fetal?",
-        "options": [
-            "Pendulous abdomen",
-            "Contracted pelvis",
-            "Hydrocephalus, multiple pregnancy, placenta previa, prematurity",
-            "Uterine anomalies"
-        ],
-        "correct": 2,
-        "rationale": "Fetal causes are listed.",
-        "id": 113
-    },
-    {
-        "question": "What is the inspection finding in shoulder presentation?",
-        "options": [
-            "Longitudinal greater",
-            "Transverse diameter of the abdomen is greater than the longitudinal",
-            "Pendulous",
-            "Normal"
-        ],
-        "correct": 1,
-        "rationale": "The transverse diameter is increased.",
-        "id": 114
-    },
-    {
-        "question": "What is the fundal level and fundal grip in shoulder presentation?",
-        "options": [
-            "Empty and high",
-            "Fundal level lower than normal and empty fundal grip",
-            "Normal and full",
-            "High and full"
-        ],
-        "correct": 1,
-        "rationale": "Fundal level is low then normal and the grip is empty.",
-        "id": 115
-    },
-    {
-        "question": "What is the lateral grip in shoulder presentation?",
-        "options": [
-            "Empty",
-            "Head in the fundus",
-            "Breech in the pelvis",
-            "Head on one side and breech on the other"
-        ],
-        "correct": 3,
-        "rationale": "Lateral grip finds head on one side and breech on the other.",
-        "id": 116
-    },
-    {
-        "question": "What is the pelvic grip in shoulder presentation?",
-        "options": [
-            "Normal",
-            "Empty lower segment or shoulder impacted on the brim",
-            "Breech engaged",
-            "Head engaged"
-        ],
-        "correct": 1,
-        "rationale": "Pelvic grip is empty or the shoulder impacted.",
-        "id": 117
-    },
-    {
-        "question": "Which structures may be felt vaginally in shoulder presentation?",
-        "options": [
-            "Skull sutures",
-            "Face",
-            "Buttocks",
-            "Shoulder, axilla, arm, ribs, scapula, neck"
-        ],
-        "correct": 3,
-        "rationale": "These are listed.",
-        "id": 118
-    },
-    {
-        "question": "What does the thumb of a prolapsed hand point to?",
-        "options": [
-            "The back",
-            "The feet",
-            "The breech",
-            "The head"
-        ],
-        "correct": 3,
-        "rationale": "The back of the hand shows the fetal back and the thumb points to the head.",
-        "id": 119
-    },
-    {
-        "question": "When is external podalic version done in shoulder presentation?",
-        "options": [
-            "Only before labour",
-            "Any time, even during the first stage of labour",
-            "Only at term",
-            "Only after rupture"
-        ],
-        "correct": 1,
-        "rationale": "Not done if there is an indication for C.S.",
-        "id": 120
-    },
-    {
-        "question": "When is external version not done?",
-        "options": [
-            "Always",
-            "At 36 weeks",
-            "Never",
-            "If there is an indication for C.S"
-        ],
-        "correct": 3,
-        "rationale": "It is not done with C.S indication.",
-        "id": 121
-    },
-    {
-        "question": "What are the causes of complex presentation?",
-        "options": [
-            "As other presentations, non-fitting head",
-            "Short cord",
-            "Obesity",
-            "Contracted pelvis only"
-        ],
-        "correct": 0,
-        "rationale": "Complex has the same causes (non-fitting head).",
-        "id": 122
-    },
-    {
-        "question": "What is the management of complex presentation?",
-        "options": [
-            "Breech extraction",
-            "Observe",
-            "Displace the limb, then forceps or ventouse on the head, C.S if failed",
-            "Immediate C.S"
-        ],
-        "correct": 2,
-        "rationale": "Displace the limb, forceps if fully dilated or ventouse if not.",
-        "id": 123
-    },
-    {
-        "question": "Which is a cause of cord presentation?",
-        "options": [
-            "Short cord",
-            "Normal pelvis",
-            "Polyhydramnios",
-            "Post-term"
-        ],
-        "correct": 2,
-        "rationale": "Causes include abnormal presentation, contracted pelvis, placenta previa, polyhydramnios, prematurity, twin, long cord.",
-        "id": 124
-    },
-    {
-        "question": "What is the danger of cord prolapse?",
-        "options": [
-            "The cord is compressed between the head and the pelvic inlet and the fetus dies",
-            "Infection",
-            "Uterine rupture",
-            "Maternal haemorrhage"
-        ],
-        "correct": 0,
-        "rationale": "Circulation stops and the fetus dies.",
-        "id": 125
-    },
-    {
-        "question": "Which are good prognostic factors in cord presentation?",
-        "options": [
-            "Intact membranes, multipara, pulsating cord, breech or transverse lie, flat pelvis, full dilatation, short loop",
-            "No pulsation",
-            "Ruptured membranes",
-            "Primigravida"
-        ],
-        "correct": 0,
-        "rationale": "Good prognosis factors are listed.",
-        "id": 126
-    },
-    {
-        "question": "What is done if the fetus is dead in cord prolapse?",
-        "options": [
-            "Leave for spontaneous delivery if pulsations stopped for 8 minutes",
-            "Version",
-            "C.S",
-            "Forceps"
-        ],
-        "correct": 0,
-        "rationale": "If dead, leave for spontaneous delivery.",
-        "id": 127
-    },
-    {
-        "question": "What is done in cord presentation with intact membranes when cervix is fully dilated?",
-        "options": [
-            "Wait",
-            "C.S",
-            "Version",
-            "Forceps or breech extraction after rupturing membranes"
-        ],
-        "correct": 3,
-        "rationale": "After full dilatation, rupture membranes then forceps or breech extraction.",
-        "id": 128
-    },
-    {
-        "question": "What is done for cord prolapse if the cervix allows the hand?",
-        "options": [
-            "Forceps",
-            "Reposition the cord by hanging it on the fetal limb",
-            "C.S",
-            "Observe"
-        ],
-        "correct": 1,
-        "rationale": "Cord is repositioned on the fetal limb.",
-        "id": 129
-    },
-    {
-        "question": "Long cord is listed as a cause of both cord presentation and face presentation.",
-        "options": [
-            "True",
-            "False"
-        ],
-        "correct": 0,
-        "rationale": "Long cord causes cord presentation or face.",
-        "id": 130
-    },
-    {
-        "question": "In occipito-posterior, spontaneous long anterior rotation occurs in 90% of cases in the second stage.",
-        "options": [
-            "True",
-            "False"
-        ],
-        "correct": 0,
-        "rationale": "The lecture states 90%.",
-        "id": 131
-    },
-    {
-        "question": "A short loop of cord prolapse is a good prognostic factor.",
-        "options": [
-            "True",
-            "False"
-        ],
-        "correct": 0,
-        "rationale": "Short loop prolapsed is a good prognosis.",
-        "id": 132
-    },
-    {
-        "question": "External cephalic version for breech is done under general anaesthesia.",
-        "options": [
-            "True",
-            "False"
-        ],
-        "correct": 1,
-        "rationale": "No anaesthesia is used, so any pain stops it.",
-        "id": 133
-    },
-    {
-        "question": "The triad of occipito-posterior includes premature rupture of membranes, perineal tears and uterine inertia.",
-        "options": [
-            "True",
-            "False"
-        ],
-        "correct": 0,
-        "rationale": "This is the triad.",
-        "id": 134
-    },
-    {
-        "question": "The Burns Marshall method leaves the baby hanging until the sub-occiput appears.",
-        "options": [
-            "True",
-            "False"
-        ],
-        "correct": 0,
-        "rationale": "Then the baby is raised on the abdomen.",
-        "id": 135
-    },
-    {
-        "question": "Brow presentation can be diagnosed by abdominal examination.",
-        "options": [
-            "True",
-            "False"
-        ],
-        "correct": 1,
-        "rationale": "It can only be diagnosed vaginally.",
-        "id": 136
-    },
-    {
-        "question": "Spasm of the nuchal muscles is a cause of face presentation.",
-        "options": [
-            "True",
-            "False"
-        ],
-        "correct": 0,
-        "rationale": "It is listed with anencephaly and enlarged thyroid.",
-        "id": 137
-    }
+  {
+    "id": "g1",
+    "question": "Which of the following is a maternal cause of an abnormal presentation?",
+    "options": [
+      "Bicornuate uterus",
+      "Hydrocephalus",
+      "Polyhydramnios",
+      "Prematurity"
+    ],
+    "correct": 0,
+    "rationale": "الـ <span class=\"nowrap\"><bdi dir=\"ltr\">bicornuate uterus</bdi></span> عيب في الرحم نفسه وده سبب <span class=\"nowrap\"><bdi dir=\"ltr\">maternal</bdi></span> أما الـ <span class=\"nowrap\"><bdi dir=\"ltr\">hydrocephalus</bdi></span> والـ <span class=\"nowrap\"><bdi dir=\"ltr\">polyhydramnios</bdi></span> والـ <span class=\"nowrap\"><bdi dir=\"ltr\">prematurity</bdi></span> فكلهم أسباب <span class=\"nowrap\"><bdi dir=\"ltr\">fetal</bdi></span> بحتة.‏"
+  },
+  {
+    "id": "g2",
+    "question": "A long umbilical cord may lead to:",
+    "options": [
+      "Cord presentation or face presentation",
+      "Transverse lie only",
+      "Occipito-posterior position only",
+      "Brow presentation only"
+    ],
+    "correct": 0,
+    "rationale": "الـ <span class=\"nowrap\"><bdi dir=\"ltr\">long cord</bdi></span> بيدي فرصة للـ <span class=\"nowrap\"><bdi dir=\"ltr\">cord presentation</bdi></span> وللـ <span class=\"nowrap\"><bdi dir=\"ltr\">face presentation</bdi></span> عشان الـ <span class=\"nowrap\"><bdi dir=\"ltr\">cord</bdi></span> بيلف حوالين رقبة الجنين.‏"
+  },
+  {
+    "id": "g3",
+    "question": "Which of the following is not one of the types of abnormal presentations?",
+    "options": [
+      "Breech presentation",
+      "Complex presentation",
+      "Cord presentation",
+      "Mento-anterior presentation"
+    ],
+    "correct": 3,
+    "rationale": "الـ <span class=\"nowrap\"><bdi dir=\"ltr\">mento-anterior</bdi></span> هي وضع من أوضاع الـ <span class=\"nowrap\"><bdi dir=\"ltr\">face presentation</bdi></span> ومش نوع من أنواع الـ <span class=\"nowrap\"><bdi dir=\"ltr\">presentations</bdi></span> خالص.‏"
+  },
+  {
+    "id": "g4",
+    "question": "A contracted pelvis may cause an abnormal presentation because it affects the:",
+    "options": [
+      "Four quadrants of the pelvis",
+      "Fetal ovoid directly",
+      "Uterine ovoid directly",
+      "Placental site only"
+    ],
+    "correct": 0,
+    "rationale": "الـ <span class=\"nowrap\"><bdi dir=\"ltr\">contracted pelvis</bdi></span> بيأثر على الـ <span class=\"nowrap\"><bdi dir=\"ltr\">four quadrants of the pelvis</bdi></span> فالراس مش بتستقر في القاع صح وبيطلع <span class=\"nowrap\"><bdi dir=\"ltr\">presentation</bdi></span> غير طبيعي.‏"
+  },
+  {
+    "id": "o1",
+    "question": "An occipito-posterior position means a cephalic presentation with the occiput:",
+    "options": [
+      "Posterior",
+      "Anterior",
+      "Lateral",
+      "At the pelvic inlet"
+    ],
+    "correct": 0,
+    "rationale": "الـ <span class=\"nowrap\"><bdi dir=\"ltr\">occipito-posterior</bdi></span> معناه إن الـ <span class=\"nowrap\"><bdi dir=\"ltr\">occiput</bdi></span> لورا والظهر لورا كمان وده بيطول الـ <span class=\"nowrap\"><bdi dir=\"ltr\">labour</bdi></span> كتير.‏"
+  },
+  {
+    "id": "o2",
+    "question": "An occipito-posterior position is more common in which pelvic shapes?",
+    "options": [
+      "Android and anthropoid",
+      "Platypelloid and flat",
+      "Gynecoid and android",
+      "Anthropoid and platypelloid"
+    ],
+    "correct": 0,
+    "rationale": "الـ <span class=\"nowrap\"><bdi dir=\"ltr\">android</bdi></span> والـ <span class=\"nowrap\"><bdi dir=\"ltr\">anthropoid</bdi></span> فيهم الـ <span class=\"nowrap\"><bdi dir=\"ltr\">posterior segment</bdi></span> واسع فالـ <span class=\"nowrap\"><bdi dir=\"ltr\">occiput</bdi></span> بيلاقي مكان لورا والوضع بيبقى <span class=\"nowrap\"><bdi dir=\"ltr\">occipito-posterior</bdi></span> في أغلب الحالات.‏"
+  },
+  {
+    "id": "o3",
+    "question": "An occipito-posterior position is more liable to occur when the placenta is inserted in the:",
+    "options": [
+      "Anterior wall of the uterus",
+      "Posterior wall of the uterus",
+      "Fundus of the uterus",
+      "Lower uterine segment"
+    ],
+    "correct": 0,
+    "rationale": "لما الـ <span class=\"nowrap\"><bdi dir=\"ltr\">placenta</bdi></span> بتتزرع في الـ <span class=\"nowrap\"><bdi dir=\"ltr\">anterior wall</bdi></span> بتبعد ظهر الجنين لورا فبيبقى الوضع <span class=\"nowrap\"><bdi dir=\"ltr\">occipito-posterior</bdi></span> زي ما بيحصل كتير.‏"
+  },
+  {
+    "id": "o4",
+    "question": "In an occipito-posterior position the fetal heart sounds are heard:",
+    "options": [
+      "Laterally far from the midline",
+      "In the midline below the umbilicus",
+      "At the fundus above the umbilicus",
+      "Over the symphysis pubis"
+    ],
+    "correct": 0,
+    "rationale": "في الـ <span class=\"nowrap\"><bdi dir=\"ltr\">occipito-posterior</bdi></span> الـ <span class=\"nowrap\"><bdi dir=\"ltr\">anterior shoulder</bdi></span> بتبقى في الـ <span class=\"nowrap\"><bdi dir=\"ltr\">flank</bdi></span> فبتسمع الـ <span class=\"nowrap\"><bdi dir=\"ltr\">fetal heart sounds laterally</bdi></span> بعيد عن الـ <span class=\"nowrap\"><bdi dir=\"ltr\">midline</bdi></span> خالص.‏"
+  },
+  {
+    "id": "o5",
+    "question": "On vaginal examination in an occipito-posterior position, the anterior fontanelle is felt near the:",
+    "options": [
+      "Iliopectineal eminence",
+      "Opposite sacroiliac joint",
+      "Symphysis pubis",
+      "Ischial spine of the same side"
+    ],
+    "correct": 0,
+    "rationale": "الـ <span class=\"nowrap\"><bdi dir=\"ltr\">anterior fontanelle</bdi></span> بتتحس جنب الـ <span class=\"nowrap\"><bdi dir=\"ltr\">iliopectineal eminence</bdi></span> أما الـ <span class=\"nowrap\"><bdi dir=\"ltr\">posterior fontanelle</bdi></span> فبتتحس جنب الـ <span class=\"nowrap\"><bdi dir=\"ltr\">sacroiliac joint</bdi></span> اللي في الناحية التانية.‏"
+  },
+  {
+    "id": "o6",
+    "question": "The triad of an occipito-posterior position includes all of the following except:",
+    "options": [
+      "Cord prolapse",
+      "Premature rupture of membranes",
+      "Perineal tears",
+      "Uterine inertia"
+    ],
+    "correct": 0,
+    "rationale": "تلات علامات الـ <span class=\"nowrap\"><bdi dir=\"ltr\">occipito-posterior</bdi></span> هما الـ <span class=\"nowrap\"><bdi dir=\"ltr\">premature rupture of membranes</bdi></span> والـ <span class=\"nowrap\"><bdi dir=\"ltr\">perineal tears</bdi></span> والـ <span class=\"nowrap\"><bdi dir=\"ltr\">uterine inertia</bdi></span> والـ <span class=\"nowrap\"><bdi dir=\"ltr\">cord prolapse</bdi></span> مضاعفة مش من التلاتة.‏"
+  },
+  {
+    "id": "o7",
+    "question": "In the second stage of an occipito-posterior labour, spontaneous long anterior rotation occurs in about:",
+    "options": [
+      "90% of cases",
+      "50% of cases",
+      "10% of cases",
+      "75% of cases"
+    ],
+    "correct": 0,
+    "rationale": "في الـ <span class=\"nowrap\"><bdi dir=\"ltr\">occipito-posterior</bdi></span> بنستنى الـ <span class=\"nowrap\"><bdi dir=\"ltr\">long anterior rotation</bdi></span> اللي بتحصل لوحدها في حوالي <span class=\"nowrap\"><bdi dir=\"ltr\">90</bdi></span>% من الحالات.‏"
+  },
+  {
+    "id": "o8",
+    "question": "In a face to pubis delivery, spontaneous delivery in flexion occurs in:",
+    "options": [
+      "50% of cases",
+      "90% of cases",
+      "25% of cases",
+      "75% of cases"
+    ],
+    "correct": 0,
+    "rationale": "في حالة الـ <span class=\"nowrap\"><bdi dir=\"ltr\">face to pubis</bdi></span> نص الحالات بتولد لوحدها في وضع الـ <span class=\"nowrap\"><bdi dir=\"ltr\">flexion</bdi></span> والنص التاني محتاج <span class=\"nowrap\"><bdi dir=\"ltr\">forceps</bdi></span> عشان يخلص.‏"
+  },
+  {
+    "id": "o9",
+    "question": "Which of the following is an indication for caesarean section in an occipito-posterior labour?",
+    "options": [
+      "Fetal distress during the first stage",
+      "Face to pubis with good flexion",
+      "Long anterior rotation of the occiput",
+      "Postural treatment failure in pregnancy"
+    ],
+    "correct": 0,
+    "rationale": "الـ <span class=\"nowrap\"><bdi dir=\"ltr\">fetal distress</bdi></span> في الـ <span class=\"nowrap\"><bdi dir=\"ltr\">first stage</bdi></span> من دواعي الـ <span class=\"nowrap\"><bdi dir=\"ltr\">caesarean section</bdi></span> في الـ <span class=\"nowrap\"><bdi dir=\"ltr\">occipito-posterior</bdi></span> وكمان الـ <span class=\"nowrap\"><bdi dir=\"ltr\">contracted pelvis</bdi></span> والـ <span class=\"nowrap\"><bdi dir=\"ltr\">old primigravida</bdi></span> حالات تانية.‏"
+  },
+  {
+    "id": "f1",
+    "question": "A face presentation is a cephalic presentation with the head:",
+    "options": [
+      "Fully extended",
+      "Fully flexed",
+      "Midway between flexion and extension",
+      "Deflexed with the occiput posterior"
+    ],
+    "correct": 0,
+    "rationale": "الـ <span class=\"nowrap\"><bdi dir=\"ltr\">face presentation</bdi></span> معناها إن راس الجنين بقت <span class=\"nowrap\"><bdi dir=\"ltr\">fully extended</bdi></span> فالوش هو اللي بيطلع الأول.‏"
+  },
+  {
+    "id": "f2",
+    "question": "A primary face presentation is usually due to:",
+    "options": [
+      "Congenital anomalies of the fetus",
+      "Extension of the head during labour",
+      "A contracted pelvis discovered in labour",
+      "A prolonged second stage of labour"
+    ],
+    "correct": 0,
+    "rationale": "الـ <span class=\"nowrap\"><bdi dir=\"ltr\">primary face</bdi></span> بتبقى موجودة قبل الـ <span class=\"nowrap\"><bdi dir=\"ltr\">labour</bdi></span> وسببها عادة <span class=\"nowrap\"><bdi dir=\"ltr\">congenital anomalies</bdi></span> زي الـ <span class=\"nowrap\"><bdi dir=\"ltr\">anencephaly</bdi></span> في الجنين.‏"
+  },
+  {
+    "id": "f3",
+    "question": "A secondary face presentation results from:",
+    "options": [
+      "Extension of the head in an occipito-posterior position during descent",
+      "Congenital anomalies present before labour",
+      "A contracted pelvis with a flat brim only",
+      "Prolapse of the umbilical cord"
+    ],
+    "correct": 0,
+    "rationale": "الـ <span class=\"nowrap\"><bdi dir=\"ltr\">secondary face</bdi></span> بتحصل وقت الـ <span class=\"nowrap\"><bdi dir=\"ltr\">labour</bdi></span> لما الراس تتمد في الـ <span class=\"nowrap\"><bdi dir=\"ltr\">occipito-posterior</bdi></span> وهي بتنزل في الحوض.‏"
+  },
+  {
+    "id": "f4",
+    "question": "On X-ray, a face presentation is differentiated from a brow presentation by:",
+    "options": [
+      "The mouth being closed in the face",
+      "The mouth being open in the face",
+      "The position of the occiput",
+      "The level of the presenting part"
+    ],
+    "correct": 0,
+    "rationale": "على الـ <span class=\"nowrap\"><bdi dir=\"ltr\">X-ray</bdi></span> الـ <span class=\"nowrap\"><bdi dir=\"ltr\">mouth</bdi></span> لو مقفولة يبقى <span class=\"nowrap\"><bdi dir=\"ltr\">face</bdi></span> ولو مفتوحة يبقى <span class=\"nowrap\"><bdi dir=\"ltr\">brow</bdi></span> وده الفرق بينهم.‏"
+  },
+  {
+    "id": "f5",
+    "question": "A persistent mento-posterior face presentation:",
+    "options": [
+      "Cannot be delivered vaginally",
+      "Delivers spontaneously in flexion",
+      "Is delivered by forceps in all cases",
+      "Rotates backward and delivers easily"
+    ],
+    "correct": 0,
+    "rationale": "الـ <span class=\"nowrap\"><bdi dir=\"ltr\">persistent mento-posterior</bdi></span> مش بتتولد طبيعي لأنها لازم تلف <span class=\"nowrap\"><bdi dir=\"ltr\">3/8 circle</bdi></span> وتتحول لـ <span class=\"nowrap\"><bdi dir=\"ltr\">mento-anterior</bdi></span> الأول.‏"
+  },
+  {
+    "id": "w1",
+    "question": "In a brow presentation the head is:",
+    "options": [
+      "Midway between flexion and extension",
+      "Fully flexed on the chest",
+      "Fully extended with the mentum leading",
+      "Flexed with the occiput leading"
+    ],
+    "correct": 0,
+    "rationale": "الـ <span class=\"nowrap\"><bdi dir=\"ltr\">brow presentation</bdi></span> الراس بتبقى ما بين الـ <span class=\"nowrap\"><bdi dir=\"ltr\">flexion</bdi></span> والـ <span class=\"nowrap\"><bdi dir=\"ltr\">extension</bdi></span> بالظبط وده اللي بيخليها مش بتدخل الحوض.‏"
+  },
+  {
+    "id": "w2",
+    "question": "The two positions of a brow presentation are:",
+    "options": [
+      "Fronto-anterior and fronto-posterior",
+      "Mento-anterior and mento-posterior",
+      "Occipito-anterior and occipito-posterior",
+      "Sacro-anterior and sacro-posterior"
+    ],
+    "correct": 0,
+    "rationale": "الـ <span class=\"nowrap\"><bdi dir=\"ltr\">brow presentation</bdi></span> ليها وضعين بس هما <span class=\"nowrap\"><bdi dir=\"ltr\">fronto-anterior</bdi></span> والـ <span class=\"nowrap\"><bdi dir=\"ltr\">fronto-posterior</bdi></span> لأن راس الجنين مش بتدخل الحوض خالص.‏"
+  },
+  {
+    "id": "w3",
+    "question": "A brow presentation:",
+    "options": [
+      "Cannot be diagnosed by abdominal examination",
+      "Is easily diagnosed by abdominal palpation",
+      "Is diagnosed by hearing the fetal heart in the midline",
+      "Is diagnosed by an empty fundal grip"
+    ],
+    "correct": 0,
+    "rationale": "الـ <span class=\"nowrap\"><bdi dir=\"ltr\">brow</bdi></span> مينفعش تتشخص بالـ <span class=\"nowrap\"><bdi dir=\"ltr\">abdominal examination</bdi></span> وبنشخصها بالفحص المهبلي بس.‏"
+  },
+  {
+    "id": "br1",
+    "question": "In a complete breech presentation:",
+    "options": [
+      "All hip and knee joints are flexed",
+      "The hips are flexed and the knees extended",
+      "The hips are extended and the knees flexed",
+      "Both hips and knees are extended"
+    ],
+    "correct": 0,
+    "rationale": "الـ <span class=\"nowrap\"><bdi dir=\"ltr\">complete breech</bdi></span> كل مفاصل الـ <span class=\"nowrap\"><bdi dir=\"ltr\">hip</bdi></span> والـ <span class=\"nowrap\"><bdi dir=\"ltr\">knee</bdi></span> بتبقى <span class=\"nowrap\"><bdi dir=\"ltr\">flexed</bdi></span> فالطفل بيبقى مقرفص بالكامل.‏"
+  },
+  {
+    "id": "br2",
+    "question": "In a frank breech presentation:",
+    "options": [
+      "The hips are flexed and the knees extended",
+      "All hip and knee joints are flexed",
+      "The hips are extended and the knees flexed",
+      "Both hips and knees are extended"
+    ],
+    "correct": 0,
+    "rationale": "الـ <span class=\"nowrap\"><bdi dir=\"ltr\">frank breech</bdi></span> الـ <span class=\"nowrap\"><bdi dir=\"ltr\">hip</bdi></span> بتبقى <span class=\"nowrap\"><bdi dir=\"ltr\">flexed</bdi></span> والـ <span class=\"nowrap\"><bdi dir=\"ltr\">knee extended</bdi></span> فالساقين بتبقى مفرودة لفوق.‏"
+  },
+  {
+    "id": "br3",
+    "question": "In a foot presentation of a breech:",
+    "options": [
+      "Both the hip and the knee are extended",
+      "The hip is flexed and the knee extended",
+      "The hip is extended and the knee flexed",
+      "Both the hip and the knee are flexed"
+    ],
+    "correct": 0,
+    "rationale": "في الـ <span class=\"nowrap\"><bdi dir=\"ltr\">foot presentation</bdi></span> الـ <span class=\"nowrap\"><bdi dir=\"ltr\">hip</bdi></span> والـ <span class=\"nowrap\"><bdi dir=\"ltr\">knee</bdi></span> الاتنين <span class=\"nowrap\"><bdi dir=\"ltr\">extended</bdi></span> فالرجل بتبقى مفرودة لتحت.‏"
+  },
+  {
+    "id": "br4",
+    "question": "In a breech presentation the fetal heart sounds are heard:",
+    "options": [
+      "At or above the level of the umbilicus",
+      "Below the umbilicus near the symphysis",
+      "In the midline at the level of the umbilicus",
+      "Over the left iliac fossa only"
+    ],
+    "correct": 0,
+    "rationale": "في الـ <span class=\"nowrap\"><bdi dir=\"ltr\">breech</bdi></span> الـ <span class=\"nowrap\"><bdi dir=\"ltr\">fetal heart sounds</bdi></span> بتتسمع عند مستوى الـ <span class=\"nowrap\"><bdi dir=\"ltr\">umbilicus</bdi></span> أو فوقه لأن الراس بتبقى في القاع.‏"
+  },
+  {
+    "id": "br5",
+    "question": "External cephalic version for a breech is best done:",
+    "options": [
+      "From 32 to 36 weeks",
+      "Before 20 weeks",
+      "From 37 to 40 weeks",
+      "During the second stage of labour"
+    ],
+    "correct": 0,
+    "rationale": "الـ <span class=\"nowrap\"><bdi dir=\"ltr\">external cephalic version</bdi></span> بتتعمل من <span class=\"nowrap\"><bdi dir=\"ltr\">32</bdi></span> لـ <span class=\"nowrap\"><bdi dir=\"ltr\">36</bdi></span> أسبوع لأن قبل كده الرحم ممكن يرجع <span class=\"nowrap\"><bdi dir=\"ltr\">breech</bdi></span> تاني والـ <span class=\"nowrap\"><bdi dir=\"ltr\">version</bdi></span> بيبقى صعب.‏"
+  },
+  {
+    "id": "br6",
+    "question": "Lovset's manoeuvre is used in a breech delivery to:",
+    "options": [
+      "Deliver the extended arms",
+      "Deliver the after-coming head",
+      "Rotate the head to the occipito-anterior",
+      "Prevent premature rupture of membranes"
+    ],
+    "correct": 0,
+    "rationale": "الـ <span class=\"nowrap\"><bdi dir=\"ltr\">Lovset</bdi></span>'<span class=\"nowrap\"><bdi dir=\"ltr\">s manoeuvre</bdi></span> بتتعمل لما الـ <span class=\"nowrap\"><bdi dir=\"ltr\">elbow</bdi></span> يبان عشان نخلص الـ <span class=\"nowrap\"><bdi dir=\"ltr\">arms</bdi></span> عن طريق لف الجنين <span class=\"nowrap\"><bdi dir=\"ltr\">180</bdi></span> درجة يمين وشمال.‏"
+  },
+  {
+    "id": "br7",
+    "question": "Burns Marshall method in a breech delivery means:",
+    "options": [
+      "Leaving the baby hanging until the subocciput appears",
+      "Rotating the baby 180 degrees to deliver the arms",
+      "Applying forceps to the after-coming head",
+      "Pulling on the cord to deliver the placenta"
+    ],
+    "correct": 0,
+    "rationale": "في طريقة <span class=\"nowrap\"><bdi dir=\"ltr\">Burns Marshall</bdi></span> بنسيب الجنين معلق لحد ما الـ <span class=\"nowrap\"><bdi dir=\"ltr\">subocciput</bdi></span> يبان وبعدها بنرفعه على بطن الأم.‏"
+  },
+  {
+    "id": "br8",
+    "question": "Fetal asphyxia in a breech delivery is likely if delivery of the head is delayed more than:",
+    "options": [
+      "8 minutes",
+      "2 minutes",
+      "15 minutes",
+      "30 minutes"
+    ],
+    "correct": 0,
+    "rationale": "لو خروج الراس اتأخر أكتر من <span class=\"nowrap\"><bdi dir=\"ltr\">8</bdi></span> دقايق في الـ <span class=\"nowrap\"><bdi dir=\"ltr\">breech</bdi></span> بيحصل <span class=\"nowrap\"><bdi dir=\"ltr\">neonatal asphyxia</bdi></span> للجنين.‏"
+  },
+  {
+    "id": "s1",
+    "question": "A shoulder presentation is another name for:",
+    "options": [
+      "Transverse lie",
+      "Longitudinal lie",
+      "Oblique lie with a cephalic presentation",
+      "Breech presentation with extended legs"
+    ],
+    "correct": 0,
+    "rationale": "الـ <span class=\"nowrap\"><bdi dir=\"ltr\">shoulder presentation</bdi></span> معناها <span class=\"nowrap\"><bdi dir=\"ltr\">transverse lie</bdi></span> والجنين بيبقى عرضي في الرحم.‏"
+  },
+  {
+    "id": "s2",
+    "question": "The denominators of a shoulder presentation are the:",
+    "options": [
+      "Head and back",
+      "Sacrum and back",
+      "Occiput and mentum",
+      "Frontal bone and sacrum"
+    ],
+    "correct": 0,
+    "rationale": "الـ <span class=\"nowrap\"><bdi dir=\"ltr\">shoulder presentation</bdi></span> ليها <span class=\"nowrap\"><bdi dir=\"ltr\">denominator</bdi></span> اتنين هما الـ <span class=\"nowrap\"><bdi dir=\"ltr\">head</bdi></span> والـ <span class=\"nowrap\"><bdi dir=\"ltr\">back</bdi></span> عشان كده أوضاعها بتتسمى بالاتنين.‏"
+  },
+  {
+    "id": "s3",
+    "question": "In a shoulder presentation with a prolapsed hand, the thumb points to the:",
+    "options": [
+      "Head of the fetus",
+      "Back of the fetus",
+      "Placenta",
+      "Sacrum of the fetus"
+    ],
+    "correct": 0,
+    "rationale": "لو اليد نزلت في الـ <span class=\"nowrap\"><bdi dir=\"ltr\">shoulder presentation</bdi></span> فظهر اليد بيقولنا ناحية ظهر الجنين والـ <span class=\"nowrap\"><bdi dir=\"ltr\">thumb</bdi></span> بيشاور على ناحية الراس.‏"
+  },
+  {
+    "id": "s4",
+    "question": "In a shoulder presentation, external cephalic or podalic version:",
+    "options": [
+      "Can be done at any time even during the first stage",
+      "Is done only after full cervical dilatation",
+      "Is done only in the second stage",
+      "Is never done during labour"
+    ],
+    "correct": 0,
+    "rationale": "الـ <span class=\"nowrap\"><bdi dir=\"ltr\">version</bdi></span> في الـ <span class=\"nowrap\"><bdi dir=\"ltr\">shoulder presentation</bdi></span> ممكن تتعمل في أي وقت حتى في الـ <span class=\"nowrap\"><bdi dir=\"ltr\">first stage</bdi></span> إلا لو فيه دواعي لعملية قيصرية.‏"
+  },
+  {
+    "id": "cx1",
+    "question": "A complex presentation is differentiated from a breech presentation by the presence of the:",
+    "options": [
+      "Head",
+      "Sacrum",
+      "Feet",
+      "Cord"
+    ],
+    "correct": 0,
+    "rationale": "الـ <span class=\"nowrap\"><bdi dir=\"ltr\">complex presentation</bdi></span> فيها الراس مع طرف أو أكتر والفرق بينها وبين الـ <span class=\"nowrap\"><bdi dir=\"ltr\">breech</bdi></span> إن الراس بتتحس معاهم.‏"
+  },
+  {
+    "id": "cx2",
+    "question": "In a complex presentation, traction on the head is applied by ventouse when the cervix is:",
+    "options": [
+      "Not fully dilated",
+      "Fully dilated",
+      "Effaced only",
+      "Three fingers dilated"
+    ],
+    "correct": 0,
+    "rationale": "في الـ <span class=\"nowrap\"><bdi dir=\"ltr\">complex</bdi></span> بنبعد الطرف الأول وبعدين نجذب الراس بالـ <span class=\"nowrap\"><bdi dir=\"ltr\">forceps</bdi></span> لو الـ <span class=\"nowrap\"><bdi dir=\"ltr\">cervix</bdi></span> مفتوحة بالكامل أو بالـ <span class=\"nowrap\"><bdi dir=\"ltr\">ventouse</bdi></span> لو لسه مش مفتوحة بالكامل.‏"
+  },
+  {
+    "id": "cd1",
+    "question": "The danger of cord prolapse is that the cord is compressed between the:",
+    "options": [
+      "Head and the pelvic inlet",
+      "Placenta and the uterine wall",
+      "Cervix and the vagina",
+      "Buttocks and the perineum"
+    ],
+    "correct": 0,
+    "rationale": "الـ <span class=\"nowrap\"><bdi dir=\"ltr\">cord prolapse</bdi></span> خطير لأن الـ <span class=\"nowrap\"><bdi dir=\"ltr\">cord</bdi></span> بيتزنق بين الـ <span class=\"nowrap\"><bdi dir=\"ltr\">head</bdi></span> والـ <span class=\"nowrap\"><bdi dir=\"ltr\">pelvic inlet</bdi></span> فالدورة بتقف والجنين بيموت.‏"
+  },
+  {
+    "id": "cd2",
+    "question": "Which of the following gives a good prognosis in cord presentation?",
+    "options": [
+      "Intact membranes with a pulsating cord",
+      "Ruptured membranes with a non-pulsating cord",
+      "A fully dilated cervix with a long prolapsed loop",
+      "A cephalic presentation with a contracted pelvis"
+    ],
+    "correct": 0,
+    "rationale": "من علامات حسن الطالع في الـ <span class=\"nowrap\"><bdi dir=\"ltr\">cord presentation</bdi></span> إن الـ <span class=\"nowrap\"><bdi dir=\"ltr\">membranes</bdi></span> سليمة والـ <span class=\"nowrap\"><bdi dir=\"ltr\">cord</bdi></span> لسه بتنَبض وإن الأم <span class=\"nowrap\"><bdi dir=\"ltr\">multipara</bdi></span> عندها ولادة سابقة طبيعية.‏"
+  },
+  {
+    "id": "cd3",
+    "question": "If the fetus is dead after cord prolapse, the management is to:",
+    "options": [
+      "Leave the case for spontaneous delivery",
+      "Do an immediate caesarean section",
+      "Do a breech extraction at once",
+      "Replace the cord and apply forceps"
+    ],
+    "correct": 0,
+    "rationale": "لو الجنين مات بعد الـ <span class=\"nowrap\"><bdi dir=\"ltr\">cord prolapse</bdi></span> واتأكدنا إن مفيش <span class=\"nowrap\"><bdi dir=\"ltr\">pulsation</bdi></span> ولا <span class=\"nowrap\"><bdi dir=\"ltr\">fetal heart</bdi></span> لمدة <span class=\"nowrap\"><bdi dir=\"ltr\">8</bdi></span> دقايق بنسيبه يولد طبيعي.‏"
+  },
+  {
+    "id": "t1",
+    "question": "In an occipito-posterior position the fetal heart sounds are heard in the midline.",
+    "options": [
+      "True",
+      "False"
+    ],
+    "correct": 1,
+    "rationale": "الـ <span class=\"nowrap\"><bdi dir=\"ltr\">fetal heart sounds</bdi></span> في الـ <span class=\"nowrap\"><bdi dir=\"ltr\">occipito-posterior</bdi></span> بتتسمع <span class=\"nowrap\"><bdi dir=\"ltr\">laterally</bdi></span> بعيد عن الـ <span class=\"nowrap\"><bdi dir=\"ltr\">midline</bdi></span> مش عليه.‏"
+  },
+  {
+    "id": "t2",
+    "question": "A brow presentation can be diagnosed by abdominal examination.",
+    "options": [
+      "True",
+      "False"
+    ],
+    "correct": 1,
+    "rationale": "الـ <span class=\"nowrap\"><bdi dir=\"ltr\">brow</bdi></span> مينفعش تتشخص بالـ <span class=\"nowrap\"><bdi dir=\"ltr\">abdominal examination</bdi></span> وبنشخصها بالفحص المهبلي.‏"
+  },
+  {
+    "id": "t3",
+    "question": "A persistent mento-posterior face presentation cannot be delivered vaginally.",
+    "options": [
+      "True",
+      "False"
+    ],
+    "correct": 0,
+    "rationale": "الـ <span class=\"nowrap\"><bdi dir=\"ltr\">persistent mento-posterior</bdi></span> غير قابلة للولادة الطبيعية ولازم تتحول لـ <span class=\"nowrap\"><bdi dir=\"ltr\">mento-anterior</bdi></span> الأول.‏"
+  },
+  {
+    "id": "t4",
+    "question": "Spontaneous breech delivery is expected only in a multigravida with a small baby and a larger pelvis.",
+    "options": [
+      "True",
+      "False"
+    ],
+    "correct": 0,
+    "rationale": "الولادة التلقائية في الـ <span class=\"nowrap\"><bdi dir=\"ltr\">breech</bdi></span> بتحصل بس في <span class=\"nowrap\"><bdi dir=\"ltr\">multigravida</bdi></span> عندها ولادة طبيعية قبل كده وجنين صغير وحوض واسع.‏"
+  },
+  {
+    "id": "t5",
+    "question": "A large baby with a breech presentation is an indication for caesarean section.",
+    "options": [
+      "True",
+      "False"
+    ],
+    "correct": 0,
+    "rationale": "الجنين الكبير مع الـ <span class=\"nowrap\"><bdi dir=\"ltr\">breech</bdi></span> من دواعي الـ <span class=\"nowrap\"><bdi dir=\"ltr\">caesarean section</bdi></span> وكمان الـ <span class=\"nowrap\"><bdi dir=\"ltr\">contracted pelvis</bdi></span> والـ <span class=\"nowrap\"><bdi dir=\"ltr\">placenta previa</bdi></span> حالات تانية.‏"
+  },
+  {
+    "id": "t6",
+    "question": "In a shoulder presentation the fundal grip is empty.",
+    "options": [
+      "True",
+      "False"
+    ],
+    "correct": 0,
+    "rationale": "في الـ <span class=\"nowrap\"><bdi dir=\"ltr\">shoulder presentation</bdi></span> الـ <span class=\"nowrap\"><bdi dir=\"ltr\">fundal grip</bdi></span> بيبقى فاضي والراس بتبقى في ناحية والـ <span class=\"nowrap\"><bdi dir=\"ltr\">breech</bdi></span> في الناحية التانية.‏"
+  },
+  {
+    "id": "t7",
+    "question": "In a shoulder presentation the fetal heart is heard at or below the level of the umbilicus on one side.",
+    "options": [
+      "True",
+      "False"
+    ],
+    "correct": 0,
+    "rationale": "في الـ <span class=\"nowrap\"><bdi dir=\"ltr\">shoulder presentation</bdi></span> الـ <span class=\"nowrap\"><bdi dir=\"ltr\">fetal heart</bdi></span> بيتسمع على الـ <span class=\"nowrap\"><bdi dir=\"ltr\">anterior shoulder</bdi></span> عند مستوى الـ <span class=\"nowrap\"><bdi dir=\"ltr\">umbilicus</bdi></span> أو تحته في ناحية واحدة.‏"
+  },
+  {
+    "id": "t8",
+    "question": "In a face presentation the head is fully flexed.",
+    "options": [
+      "True",
+      "False"
+    ],
+    "correct": 1,
+    "rationale": "الـ <span class=\"nowrap\"><bdi dir=\"ltr\">face presentation</bdi></span> الراس بتبقى <span class=\"nowrap\"><bdi dir=\"ltr\">fully extended</bdi></span> مش <span class=\"nowrap\"><bdi dir=\"ltr\">flexed</bdi></span> وده عكس الـ <span class=\"nowrap\"><bdi dir=\"ltr\">vertex</bdi></span> اللي بتبقى متنيّة.‏"
+  },
+  {
+    "id": "t9",
+    "question": "In a breech delivery the buttocks are covered with a warm towel to avoid stimulation of respiration.",
+    "options": [
+      "True",
+      "False"
+    ],
+    "correct": 0,
+    "rationale": "بنغطي الـ <span class=\"nowrap\"><bdi dir=\"ltr\">buttocks</bdi></span> بفوطة دافية في الـ <span class=\"nowrap\"><bdi dir=\"ltr\">breech</bdi></span> عشان مانحفزش الطفل على التنفس بدري.‏"
+  },
+  {
+    "id": "t10",
+    "question": "In a cord presentation with intact membranes, the membranes are kept intact until full dilatation.",
+    "options": [
+      "True",
+      "False"
+    ],
+    "correct": 0,
+    "rationale": "لو الـ <span class=\"nowrap\"><bdi dir=\"ltr\">membranes</bdi></span> سليمة في الـ <span class=\"nowrap\"><bdi dir=\"ltr\">cord presentation</bdi></span> بنحافظ عليها لحد الـ <span class=\"nowrap\"><bdi dir=\"ltr\">full dilatation</bdi></span> وبنرفع رجلين السراير.‏"
+  }
 ];
 
+        // --- 2. SHUFFLE & RENDER LOGIC (DO NOT EDIT) ---
         const quizData = rawQuizData.map(q => {
             const opts = q.options.map((text, i) => ({ text, isCorrect: i === q.correct }));
             for (let i = opts.length - 1; i > 0; i--) {

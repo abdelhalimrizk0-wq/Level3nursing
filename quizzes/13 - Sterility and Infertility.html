@@ -3,32 +3,148 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Quiz</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <title>13 - Sterility and Infertility</title>
     <style>
-        @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&family=Noto+Sans:wght@400;600;700&display=swap');
-        body { font-family: 'Noto Sans', 'Cairo', sans-serif; background-color: #ddd6fe; }
-        .card { transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); }
-        .card:hover { transform: translateY(-4px); box-shadow: 0 12px 20px -5px rgba(109, 40, 217, 0.15); }
-        .correct-answer { background-color: #dcfce7 !important; border-color: #22c55e !important; color: #15803d !important; }
-        .wrong-answer { background-color: #fee2e2 !important; border-color: #ef4444 !important; color: #b91c1c !important; }
-        .hidden-content { display: none; }
-        .option-btn { transition: all 0.2s; }
-        .option-btn:disabled { cursor: default; }
-        @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
-        .animate-fade-in { animation: fadeIn 0.3s ease-out forwards; }
-    </style>
+/* ---------- minimal base reset ---------- */
+*,::before,::after{box-sizing:border-box;border-width:0;border-style:solid;border-color:#e5e7eb}
+html{-webkit-text-size-adjust:100%;tab-size:4}
+body{margin:0;line-height:1.5;-webkit-font-smoothing:antialiased}
+h1,h2,h3,p{margin:0;font-size:inherit;font-weight:inherit}
+button{font-family:inherit;font-size:100%;font-weight:inherit;line-height:inherit;color:inherit;margin:0;padding:0;background-color:transparent;background-image:none;text-transform:none;-webkit-appearance:button;appearance:button;cursor:pointer}
+svg{display:block;vertical-align:middle}
+
+/* ---------- layout ---------- */
+.max-w-3xl{max-width:48rem}
+.mx-auto{margin-left:auto;margin-right:auto}
+.px-4{padding-left:1rem;padding-right:1rem}
+.py-8{padding-top:2rem;padding-bottom:2rem}
+.pb-12{padding-bottom:3rem}
+.relative{position:relative}
+.absolute{position:absolute}
+.top-0{top:0}
+.right-0{right:0}
+.overflow-hidden{overflow:hidden}
+.flex{display:flex}
+.grid{display:grid}
+.items-center{align-items:center}
+.justify-center{justify-content:center}
+.justify-between{justify-content:space-between}
+.gap-2{gap:.5rem}
+.gap-3{gap:.75rem}
+.grid-cols-2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.w-full{width:100%}
+.w-fit{width:fit-content}
+.float-right{float:right}
+.opacity-10{opacity:.1}
+.opacity-50{opacity:.5}
+
+/* ---------- spacing ---------- */
+.p-4{padding:1rem}
+.p-5{padding:1.25rem}
+.p-6{padding:1.5rem}
+.p-8{padding:2rem}
+.px-2{padding-left:.5rem;padding-right:.5rem}
+.px-3{padding-left:.75rem;padding-right:.75rem}
+.px-4{padding-left:1rem;padding-right:1rem}
+.px-5{padding-left:1.25rem;padding-right:1.25rem}
+.px-8{padding-left:2rem;padding-right:2rem}
+.py-1{padding-top:.25rem;padding-bottom:.25rem}
+.py-3{padding-top:.75rem;padding-bottom:.75rem}
+.py-4{padding-top:1rem;padding-bottom:1rem}
+.pb-3{padding-bottom:.75rem}
+.mb-2{margin-bottom:.5rem}
+.mb-4{margin-bottom:1rem}
+.mb-6{margin-bottom:1.5rem}
+.mb-8{margin-bottom:2rem}
+.mt-4{margin-top:1rem}
+.mt-6{margin-top:1.5rem}
+.mt-8{margin-top:2rem}
+.mr-2{margin-right:.5rem}
+
+/* ---------- typography ---------- */
+.text-xs{font-size:.75rem;line-height:1rem}
+.text-sm{font-size:.875rem;line-height:1.25rem}
+.text-lg{font-size:1.125rem;line-height:1.75rem}
+.text-xl{font-size:1.25rem;line-height:1.75rem}
+.text-2xl{font-size:1.5rem;line-height:2rem}
+.text-3xl{font-size:1.875rem;line-height:2.25rem}
+.text-4xl{font-size:2.25rem;line-height:2.5rem}
+.text-8xl{font-size:6rem;line-height:1}
+.font-medium{font-weight:500}
+.font-semibold{font-weight:600}
+.font-bold{font-weight:700}
+.leading-relaxed{line-height:1.625}
+.text-center{text-align:center}
+.text-left{text-align:left}
+.font-sans{font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif}
+.font-cairo{font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif}
+/* Arabic rationale inside the English card: let the paragraph follow its own script */
+#quiz-container [id^="feedback-"] p{direction:rtl;text-align:right}
+.nowrap{white-space:nowrap}
+
+/* ---------- colours ---------- */
+.bg-violet-200{background-color:#ddd6fe}
+.bg-purple-50{background-color:#faf5ff}
+.bg-purple-100{background-color:#f3e8ff}
+.bg-purple-300\/60{background-color:rgba(216,180,254,.6)}
+.bg-purple-700{background-color:#7e22ce}
+.bg-fuchsia-700{background-color:#a21caf}
+.text-white{color:#fff}
+.text-purple-500{color:#a855f7}
+.text-purple-700{color:#7e22ce}
+.text-purple-800{color:#6b21a8}
+.text-purple-900{color:#581c87}
+.text-purple-950{color:#3b0764}
+
+/* ---------- borders & radius ---------- */
+.border{border-width:1px}
+.border-t-4{border-top-width:4px}
+.border-purple-200{border-color:#e9d5ff}
+.border-purple-300{border-color:#d8b4fe}
+.border-purple-700{border-color:#7e22ce}
+.rounded-md{border-radius:.375rem}
+.rounded-xl{border-radius:.75rem}
+.rounded-2xl{border-radius:1rem}
+.rounded-full{border-radius:9999px}
+
+/* ---------- effects ---------- */
+.shadow-sm{box-shadow:0 1px 2px 0 rgba(0,0,0,.05)}
+.shadow-md{box-shadow:0 4px 6px -1px rgba(0,0,0,.1),0 2px 4px -2px rgba(0,0,0,.1)}
+.shadow-lg{box-shadow:0 10px 15px -3px rgba(0,0,0,.1),0 4px 6px -4px rgba(0,0,0,.1)}
+.transition{transition-property:color,background-color,border-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter;transition-timing-function:cubic-bezier(.4,0,.2,1);transition-duration:.15s}
+.hover\:bg-purple-200:hover{background-color:#e9d5ff}
+.hover\:bg-purple-800:hover{background-color:#6b21a8}
+.hover\:border-purple-500:hover{border-color:#a855f7}
+.hover\:shadow-purple-300:hover{box-shadow:0 10px 15px -3px rgba(216,180,254,.8),0 4px 6px -4px rgba(216,180,254,.8)}
+.group:hover .group-hover\:text-purple-950{color:#3b0764}
+.focus\:outline-none:focus{outline:2px solid transparent;outline-offset:2px}
+
+/* ---------- icons (inline symbols, no icon font) ---------- */
+.fas.fa-check::before{content:"\2713";font-weight:700}
+.fas.fa-times::before{content:"\2715";font-weight:700}
+
+/* ---------- template rules (unchanged) ---------- */
+body{font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif;background-color:#ddd6fe}
+.card{transition:all .3s cubic-bezier(.4,0,.2,1)}
+.card:hover{transform:translateY(-4px);box-shadow:0 12px 20px -5px rgba(109,40,217,.15)}
+.correct-answer{background-color:#dcfce7 !important;border-color:#22c55e !important;color:#15803d !important}
+.wrong-answer{background-color:#fee2e2 !important;border-color:#ef4444 !important;color:#b91c1c !important}
+.hidden-content{display:none}
+.option-btn{transition:all .2s}
+.option-btn:disabled{cursor:default}
+@keyframes fadeIn{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+.animate-fade-in{animation:fadeIn .3s ease-out forwards}
+</style>
 </head>
 <body class="pb-12 bg-violet-200">
     <div class="max-w-3xl mx-auto px-4 py-8">
         <div class="bg-purple-100 rounded-2xl shadow-md p-8 mb-8 text-center border-t-4 border-purple-700 relative overflow-hidden">
-            <div class="absolute top-0 right-0 p-4 opacity-10"><i class="fas fa-user-md text-8xl text-purple-800"></i></div>
+            <div class="absolute top-0 right-0 p-4 opacity-10"><svg class="text-8xl text-purple-800" width="96" height="96" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3v5a4 4 0 0 0 8 0V3"/><path d="M6 3h4"/><path d="M14 3h4"/><path d="M12 12v3a4 4 0 0 0 4 4h1a2 2 0 0 0 2-2v-1"/><circle cx="19" cy="14" r="2"/></svg></div>
 
-            <h1 class="text-3xl font-bold text-purple-950 mb-2 font-cairo text-center" dir="auto">Sterility and Infertility</h1>
+            <h1 class="text-3xl font-bold text-purple-950 mb-2 font-cairo text-center" dir="auto">13 - Sterility and Infertility</h1>
 
             <div class="flex items-center justify-center gap-2 text-purple-900 font-semibold bg-purple-300/60 w-fit mx-auto px-4 py-1 rounded-full text-sm">
-                <i class="fas fa-check-circle"></i> "تم صنع هذا الامتحان بواسطة عبدالحليم رزق"
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m8.5 12.5 2.5 2.5 4.5-5"/></svg> "تم صنع هذا الامتحان بواسطة عبدالحليم رزق"
             </div>
         </div>
         <div id="quiz-container"></div>
@@ -39,1002 +155,249 @@
             </div>
             <p id="score-message" class="text-purple-800 mb-6"></p>
             <button onclick="location.reload()" class="bg-purple-700 text-white px-8 py-3 rounded-xl hover:bg-purple-800 transition shadow-lg hover:shadow-purple-300">
-                <i class="fas fa-redo mr-2"></i> Restart Exam
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;margin-right:.5rem;vertical-align:-3px" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg> Restart Exam
             </button>
         </div>
     </div>
 
     <script>
-        // --- 1. QUESTIONS ARRAY (GENERATE EXACTLY 25 QUESTIONS HERE) ---
+        // --- 1. QUESTIONS ARRAY (GENERATE EXACTLY 20 QUESTIONS HERE) ---
         const rawQuizData = [
-    {
-        "id": 1,
-        "question": "Weight loss restores full ovulation in 90% of anovulatory women with PCOS.",
-        "options": [
-            "True",
-            "False"
-        ],
-        "correct": 0,
-        "rationale": "The lecture states 90% of anovulatory women are restored to full ovulation despite small amounts of weight loss."
-    },
-    {
-        "id": 2,
-        "question": "Which tubal patency test causes shoulder pain?",
-        "options": [
-            "Insufflation with CO2",
-            "Hysterosalpingography",
-            "Culdoscopy",
-            "Laparoscopy"
-        ],
-        "correct": 0,
-        "rationale": "Insufflation uses CO2 passed through the cervix, heard by a stethoscope on the abdomen, and it causes shoulder pain."
-    },
-    {
-        "id": 3,
-        "question": "How many cysts at the periphery are required on ultrasound for polycystic ovaries?",
-        "options": [
-            "At least 2",
-            "At least 10",
-            "At least 5",
-            "At least 30"
-        ],
-        "correct": 1,
-        "rationale": "The ultrasound criterion is at least 10 cysts at the periphery like a chain with a thick medulla."
-    },
-    {
-        "id": 4,
-        "question": "What is the normal semen volume?",
-        "options": [
-            "0.5 to 1 ml",
-            "6 to 10 ml",
-            "2 to 5 ml",
-            "10 to 15 ml"
-        ],
-        "correct": 2,
-        "rationale": "The investigation lists the amount as 2 to 5 ml."
-    },
-    {
-        "id": 5,
-        "question": "Which pituitary cause of anovulation causes hyperprolactinaemia?",
-        "options": [
-            "Sheehan syndrome",
-            "Panhypopituitarism",
-            "Anorexia nervosa",
-            "Prolactinoma"
-        ],
-        "correct": 3,
-        "rationale": "Prolactinoma, a micro or macro adenoma, causes hyperprolactinaemia."
-    },
-    {
-        "id": 6,
-        "question": "By how much does the basal body temperature rise at ovulation?",
-        "options": [
-            "0.5 degrees",
-            "0.1 degrees",
-            "2 degrees",
-            "5 degrees"
-        ],
-        "correct": 0,
-        "rationale": "The basal body temperature increases by 0.5 degrees at ovulation because of progesterone."
-    },
-    {
-        "id": 7,
-        "question": "How many sperms in cervical mucus 5 hours after coitus indicate good penetration?",
-        "options": [
-            "1 sperm",
-            "10 sperms",
-            "50 sperms",
-            "100 sperms"
-        ],
-        "correct": 1,
-        "rationale": "The cervical factor test counts sperms in cervical mucus 5 hours after coitus, and 10 sperms is good."
-    },
-    {
-        "id": 8,
-        "question": "When is mid-luteal progesterone measured if the cycle is 28 days?",
-        "options": [
-            "Day 7",
-            "Day 14",
-            "Day 21",
-            "Day 28"
-        ],
-        "correct": 2,
-        "rationale": "Mid-luteal progesterone is measured on the 21st day of a 28 day cycle and is normally above 10 ng per ml."
-    },
-    {
-        "id": 9,
-        "question": "Which term means a woman can never get pregnant, for example after removal of the uterus?",
-        "options": [
-            "Infertility",
-            "Subfertility",
-            "Fecundity",
-            "Sterility"
-        ],
-        "correct": 3,
-        "rationale": "Sterility means the woman can never get pregnant, while infertility means she can get pregnant after treatment."
-    },
-    {
-        "id": 10,
-        "question": "What is the normal sperm motility after 1 hour?",
-        "options": [
-            "80%",
-            "20%",
-            "50%",
-            "100%"
-        ],
-        "correct": 0,
-        "rationale": "Motility is 80% after an hour with abnormal forms at most 10%."
-    },
-    {
-        "id": 11,
-        "question": "How far can cervical mucus stretch at ovulation?",
-        "options": [
-            "1 cm",
-            "10 cm",
-            "2 cm",
-            "20 cm"
-        ],
-        "correct": 1,
-        "rationale": "At ovulation the cervical mucus stretches 10 cm between the thumb and index finger."
-    },
-    {
-        "id": 12,
-        "question": "When is the premenstrual endometrial biopsy taken?",
-        "options": [
-            "On day 5 of the cycle",
-            "On day 14 of the cycle",
-            "1 day before menstruation",
-            "1 week after menstruation"
-        ],
-        "correct": 2,
-        "rationale": "The biopsy is taken one day before menstruation and normally shows a secretory endometrium."
-    },
-    {
-        "id": 13,
-        "question": "What is the percentage of infertility caused by the male factor alone?",
-        "options": [
-            "10%",
-            "35%",
-            "40%",
-            "25%"
-        ],
-        "correct": 3,
-        "rationale": "Male causes account for 25%, female causes 35% and both for 40%."
-    },
-    {
-        "id": 14,
-        "question": "Mumps is a cause of both male and female infertility.",
-        "options": [
-            "True",
-            "False"
-        ],
-        "correct": 0,
-        "rationale": "Mumps is listed as an infective cause in males and for the ovary in females."
-    },
-    {
-        "id": 15,
-        "question": "What percentage of cases have both partners as the cause?",
-        "options": [
-            "40%",
-            "25%",
-            "35%",
-            "60%"
-        ],
-        "correct": 0,
-        "rationale": "Both partners cause infertility in 40% of cases."
-    },
-    {
-        "id": 16,
-        "question": "Which condition is called trapped egg syndrome?",
-        "options": [
-            "PCOS",
-            "LUF syndrome",
-            "Sheehan syndrome",
-            "Anovulation"
-        ],
-        "correct": 1,
-        "rationale": "In LUF syndrome there are endometrial changes due to progesterone but no ovum is released."
-    },
-    {
-        "id": 17,
-        "question": "Pregnancy is the most sure sign of ovulation.",
-        "options": [
-            "True",
-            "False"
-        ],
-        "correct": 0,
-        "rationale": "The lecture states that pregnancy is the most sure sign of ovulation."
-    },
-    {
-        "id": 18,
-        "question": "Which chromosomal abnormality is listed as a general cause of male infertility?",
-        "options": [
-            "Turner syndrome",
-            "Down syndrome",
-            "Klinefelter syndrome",
-            "Edwards syndrome"
-        ],
-        "correct": 2,
-        "rationale": "Klinefelter syndrome, XXY, is listed among the general causes of male infertility."
-    },
-    {
-        "id": 19,
-        "question": "What is the follicle size at ovulation on ultrasound?",
-        "options": [
-            "8 mm",
-            "28 mm",
-            "38 mm",
-            "18 mm"
-        ],
-        "correct": 3,
-        "rationale": "The follicle at ovulation measures 18 mm."
-    },
-    {
-        "id": 20,
-        "question": "The luteal phase starts with menstruation and ends with ovulation.",
-        "options": [
-            "True",
-            "False"
-        ],
-        "correct": 1,
-        "rationale": "The luteal phase starts with ovulation and ends with the start of the period."
-    },
-    {
-        "id": 21,
-        "question": "Metformin combined with clomiphene citrate increases the chance of ovulation.",
-        "options": [
-            "True",
-            "False"
-        ],
-        "correct": 0,
-        "rationale": "The chance of ovulation increases if metformin is combined with clomiphene citrate."
-    },
-    {
-        "id": 22,
-        "question": "Which surgical procedure carries a 30% risk of adhesions?",
-        "options": [
-            "Wedge resection of the ovaries",
-            "Ovarian drilling",
-            "Laparoscopy",
-            "Hysterosalpingography"
-        ],
-        "correct": 0,
-        "rationale": "Wedge resection is rarely done now as it is invasive with a 30% risk of adhesions."
-    },
-    {
-        "id": 23,
-        "question": "How many times does ovarian drilling puncture the ovary?",
-        "options": [
-            "1 to 2 times",
-            "4 to 10 times",
-            "20 to 30 times",
-            "50 times"
-        ],
-        "correct": 1,
-        "rationale": "Ovarian drilling punctures the ovary 4 to 10 times and lowers male hormones within days."
-    },
-    {
-        "id": 24,
-        "question": "What is the most commonly used drug to stimulate ovulation in infertile PCOS women?",
-        "options": [
-            "Metformin",
-            "Contraceptive pills",
-            "Clomiphene citrate",
-            "Gonadotropins"
-        ],
-        "correct": 2,
-        "rationale": "Clomid is the most commonly used drug to stimulate ovulation in PCOS infertile women."
-    },
-    {
-        "id": 25,
-        "question": "How many of the 3 criteria define polycystic ovary syndrome?",
-        "options": [
-            "1 out of 3",
-            "3 out of 3",
-            "2 out of 5",
-            "2 out of 3"
-        ],
-        "correct": 3,
-        "rationale": "PCOS is defined when 2 of 3 criteria are met: oligo-ovulation, excess androgen and polycystic ovaries."
-    },
-    {
-        "question": "What is the difference between sterility and infertility?",
-        "options": [
-            "Sterility is treatable",
-            "Infertility means never",
-            "Both are the same",
-            "In infertility she can become pregnant after treatment, in sterility never"
-        ],
-        "correct": 3,
-        "rationale": "Sterility means never pregnant e.g. removal of the uterus or ovary, infertility means pregnancy possible after treatment.",
-        "id": 26
-    },
-    {
-        "question": "When is infertility called primary?",
-        "options": [
-            "If there was a previous pregnancy",
-            "If male only",
-            "If due to tubes",
-            "If there was no previous pregnancy"
-        ],
-        "correct": 3,
-        "rationale": "If no previous pregnancy it is primary.",
-        "id": 27
-    },
-    {
-        "question": "What is the female cause of infertility percentage?",
-        "options": [
-            "10%",
-            "35%",
-            "40%",
-            "25%"
-        ],
-        "correct": 1,
-        "rationale": "Male 25%, female 35%, both 40%.",
-        "id": 28
-    },
-    {
-        "question": "What is the fertility index?",
-        "options": [
-            "Male has a mark of 10 and female a mark of 10, below 60% needs treatment",
-            "Male 10 only",
-            "Male 5 and female 5",
-            "Both marked 100"
-        ],
-        "correct": 0,
-        "rationale": "If less than 60% treatment is needed, and if both 10 pregnancy is rapid.",
-        "id": 29
-    },
-    {
-        "question": "Which general causes of male infertility are listed?",
-        "options": [
-            "Obesity, ill health, smoking, chromosomal abnormality",
-            "Anaemia only",
-            "Diabetes only",
-            "Hypertension only"
-        ],
-        "correct": 0,
-        "rationale": "General: obesity, ill health, smoking, chromosomal abnormality such as Klinefelter (XXY).",
-        "id": 30
-    },
-    {
-        "question": "What is the karyotype of Klinefelter syndrome?",
-        "options": [
-            "XXX",
-            "XXY",
-            "XO",
-            "XYY"
-        ],
-        "correct": 1,
-        "rationale": "Klinefelter syndrome is XXY.",
-        "id": 31
-    },
-    {
-        "question": "Which local congenital causes of male infertility are listed?",
-        "options": [
-            "Varicocele",
-            "Epispadias only",
-            "Phimosis",
-            "No testis and hypospadias"
-        ],
-        "correct": 3,
-        "rationale": "Congenital: no testis, hypospadias.",
-        "id": 32
-    },
-    {
-        "question": "Which infections cause male infertility?",
-        "options": [
-            "Gonorrhoea only",
-            "Syphilis",
-            "Candida",
-            "Mumps and T.B"
-        ],
-        "correct": 3,
-        "rationale": "Infection: mumps, T.B.",
-        "id": 33
-    },
-    {
-        "question": "Which traumatic causes of male infertility are listed?",
-        "options": [
-            "Ligation of the vas, kick and haematoma",
-            "Burns",
-            "Cutting nerve",
-            "Radiation"
-        ],
-        "correct": 0,
-        "rationale": "Trauma: ligation of vas, kick & haematoma.",
-        "id": 34
-    },
-    {
-        "question": "Which tumour causes male infertility?",
-        "options": [
-            "Teratoma",
-            "Leydig tumour",
-            "Carcinoma of the prostate",
-            "Seminoma"
-        ],
-        "correct": 3,
-        "rationale": "Seminoma is the listed tumour.",
-        "id": 35
-    },
-    {
-        "question": "What is the normal sperm count?",
-        "options": [
-            "2 million",
-            "200 million",
-            "5 million",
-            "20 million per cm"
-        ],
-        "correct": 3,
-        "rationale": "Normal investigation: amount 2-5 ml, count 20 million/cm, alkaline pH, motility 80% after an hour.",
-        "id": 36
-    },
-    {
-        "question": "What is the normal pH of semen?",
-        "options": [
-            "Acidic",
-            "Variable",
-            "Neutral",
-            "Alkaline"
-        ],
-        "correct": 3,
-        "rationale": "PH alkaline.",
-        "id": 37
-    },
-    {
-        "question": "What is the normal percentage of abnormal forms in semen?",
-        "options": [
-            "10%",
-            "80%",
-            "1%",
-            "50%"
-        ],
-        "correct": 0,
-        "rationale": "Abnormal forms 10%, few pus cells, liquified in one hour.",
-        "id": 38
-    },
-    {
-        "question": "In how long does semen normally liquefy?",
-        "options": [
-            "10 minutes",
-            "24 hours",
-            "One hour",
-            "One minute"
-        ],
-        "correct": 2,
-        "rationale": "Viscosity: liquified in one hour.",
-        "id": 39
-    },
-    {
-        "question": "Which general causes of female infertility are listed?",
-        "options": [
-            "Hypertension",
-            "Smoking only",
-            "Obesity, ill health, anaemia, chronic diseases, addiction, metabolic diseases",
-            "Diabetes insipidus only"
-        ],
-        "correct": 2,
-        "rationale": "These general causes are listed.",
-        "id": 40
-    },
-    {
-        "question": "How can moniliasis cause infertility at the introitus?",
-        "options": [
-            "It causes narrow introitus",
-            "It kills sperm",
-            "It blocks the tube",
-            "It stops ovulation"
-        ],
-        "correct": 1,
-        "rationale": "Infection at the introitus, monilia kills sperm.",
-        "id": 41
-    },
-    {
-        "question": "Which cervical causes of infertility are listed?",
-        "options": [
-            "Hypoplastic cervix",
-            "Septate cervix",
-            "Absent cervix only",
-            "Stenosed cervix, erosion, fibroid and cancer cervix, tears"
-        ],
-        "correct": 3,
-        "rationale": "Congenital stenosed cx, infection erosion, tumours, tears.",
-        "id": 42
-    },
-    {
-        "question": "Which uterine causes of infertility are listed?",
-        "options": [
-            "Elongated uterus",
-            "Polycystic",
-            "Hypoplastic or septate uterus, endometritis, hysterectomy, fibroid, prolapse",
-            "Absent tubes"
-        ],
-        "correct": 2,
-        "rationale": "Uterus: hypoplastic or septate, endometritis, hysterectomy, fibroid, prolapse.",
-        "id": 43
-    },
-    {
-        "question": "Which tubal causes of infertility are listed?",
-        "options": [
-            "Elongation or obstruction, postpartum infection, T.B, gonorrhoea, ligation",
-            "Septum",
-            "Prolapse",
-            "Hypoplasia"
-        ],
-        "correct": 0,
-        "rationale": "Tubes: congenital elongation or obstruction, infection (postpartum, TB, gonorrhoea), ligation, tumours.",
-        "id": 44
-    },
-    {
-        "question": "Which ovarian causes of infertility are listed?",
-        "options": [
-            "Septum",
-            "Elongation",
-            "Stenosis",
-            "Absent ovary, mumps, irradiation or removal, tumours, PCO"
-        ],
-        "correct": 3,
-        "rationale": "Ovary: absent, mumps, irradiation, removal, tumours, polycystic ovaries.",
-        "id": 45
-    },
-    {
-        "question": "Which pelvic causes are listed?",
-        "options": [
-            "Mumps",
-            "Prolapse",
-            "Tumours only",
-            "Endometriosis and adhesions"
-        ],
-        "correct": 3,
-        "rationale": "Pelvic: endometriosis, adhesion.",
-        "id": 46
-    },
-    {
-        "question": "When are sperms counted in cervical mucus?",
-        "options": [
-            "Immediately",
-            "24 hours",
-            "1 hour",
-            "5 hours after coitus"
-        ],
-        "correct": 3,
-        "rationale": "Count the sperms in cervical mucus 5 hours after coitus, 10 sperms is good.",
-        "id": 47
-    },
-    {
-        "question": "Which are symptoms of ovulation?",
-        "options": [
-            "Headache",
-            "Fever",
-            "Mid-cyclic pain, blood spots, increased vaginal discharge",
-            "Vomiting"
-        ],
-        "correct": 2,
-        "rationale": "Symptoms: mid-cyclic pain due to follicle rupture, blood spots, increased vaginal discharge.",
-        "id": 48
-    },
-    {
-        "question": "How is basal body temperature recorded?",
-        "options": [
-            "Oral for 1 minute",
-            "Weekly",
-            "Axillary once",
-            "Daily rectal temperature for 5 minutes for a month"
-        ],
-        "correct": 3,
-        "rationale": "Daily rectal temp for 5 minutes, for a month, rising by 0.5 degree at ovulation due to progesterone.",
-        "id": 49
-    },
-    {
-        "question": "What hormone causes the temperature rise at ovulation?",
-        "options": [
-            "Estrogen",
-            "LH",
-            "Progesterone",
-            "FSH"
-        ],
-        "correct": 2,
-        "rationale": "Temperature increases due to progesterone.",
-        "id": 50
-    },
-    {
-        "question": "What does the premenstrual endometrial biopsy show if ovulation occurred?",
-        "options": [
-            "Proliferative endometrium",
-            "Hyperplastic endometrium",
-            "Secretory endometrium",
-            "Atrophic endometrium"
-        ],
-        "correct": 2,
-        "rationale": "Normally secretory, abnormally proliferative.",
-        "id": 51
-    },
-    {
-        "question": "What is the level of progesterone on day 23 indicating ovulation?",
-        "options": [
-            "10 ng",
-            "5 ng",
-            "100 ng",
-            "1 ng"
-        ],
-        "correct": 0,
-        "rationale": "Progesterone at day 23 is 10 ng.",
-        "id": 52
-    },
-    {
-        "question": "How is the cervical mucus at ovulation?",
-        "options": [
-            "Stretches 10 cm between thumb and index finger",
-            "Scanty",
-            "Thick and sticky",
-            "Absent"
-        ],
-        "correct": 0,
-        "rationale": "At ovulation cervical mucus stretches 10 cm.",
-        "id": 53
-    },
-    {
-        "question": "How does CO2 insufflation test tubal patency?",
-        "options": [
-            "Ultrasound",
-            "A camera",
-            "Dye is injected",
-            "CO2 passes via the cervix to the tube and is heard by a stethoscope on the abdomen"
-        ],
-        "correct": 3,
-        "rationale": "Insufflation: CO2 passes, heard by stethoscope, and shoulder pain results.",
-        "id": 54
-    },
-    {
-        "question": "Which of the following is a tubal patency test?",
-        "options": [
-            "Ferning",
-            "Basal body temperature",
-            "Semen analysis",
-            "Hysterosalpingography using lipiodol"
-        ],
-        "correct": 3,
-        "rationale": "Tests: insufflation, HSG (lipiodol), laparoscopy, culdoscopy.",
-        "id": 55
-    },
-    {
-        "question": "Which ovarian factors lead to infertility?",
-        "options": [
-            "Fibroids",
-            "PCOS only",
-            "Anovulation and luteal phase defect",
-            "Hyperprolactinaemia"
-        ],
-        "correct": 2,
-        "rationale": "Ovarian factors: anovulation and luteal phase defect.",
-        "id": 56
-    },
-    {
-        "question": "Which hypothalamic causes of anovulation are listed?",
-        "options": [
-            "Panhypopituitarism",
-            "Prolactinoma",
-            "Tumours, anorexia nervosa, stress, psychological upsets, weight changes, minor tranquilizers",
-            "Sheehan syndrome"
-        ],
-        "correct": 2,
-        "rationale": "Hypothalamic causes include these.",
-        "id": 57
-    },
-    {
-        "question": "Which drugs impair GnRH release?",
-        "options": [
-            "Minor tranquilizers",
-            "Antibiotics",
-            "Metformin",
-            "Antihypertensives"
-        ],
-        "correct": 0,
-        "rationale": "Minor tranquilizer intake impairs GnRH release.",
-        "id": 58
-    },
-    {
-        "question": "Which pituitary causes of anovulation are listed?",
-        "options": [
-            "Prolactinoma, Sheehan syndrome, panhypopituitarism",
-            "Tumours of the hypothalamus",
-            "Stress",
-            "Anorexia nervosa"
-        ],
-        "correct": 0,
-        "rationale": "Pituitary causes: prolactinoma, Sheehan syndrome, panhypopituitarism.",
-        "id": 59
-    },
-    {
-        "question": "Which of the following are the PCOS criteria?",
-        "options": [
-            "Hypertension",
-            "Oligo or anovulation, excess androgen, polycystic ovaries on ultrasound",
-            "Obesity",
-            "Amenorrhoea"
-        ],
-        "correct": 1,
-        "rationale": "Two of: oligo/anovulation, excess androgen, active polycystic ovaries.",
-        "id": 60
-    },
-    {
-        "question": "What are the ultrasound findings in active polycystic ovaries?",
-        "options": [
-            "Single large cyst",
-            "At least 10 cysts at the periphery like a chain and a thick medulla",
-            "Atrophic ovary",
-            "3 cysts"
-        ],
-        "correct": 1,
-        "rationale": "At least 10 cysts like a chain with thick medulla.",
-        "id": 61
-    },
-    {
-        "question": "Which of the following are signs of PCOS?",
-        "options": [
-            "Weight loss",
-            "Oligomenorrhoea, hirsutism, hyperandrogenism, central obesity, metabolic syndrome",
-            "Hyperthyroidism",
-            "Hypomenorrhoea"
-        ],
-        "correct": 1,
-        "rationale": "PCOS signs: oligomenorrhoea, amenorrhoea, hirsutism, hyperandrogenism, hypermenorrhoea, metabolic syndrome, central obesity.",
-        "id": 62
-    },
-    {
-        "question": "What happens in LUF syndrome?",
-        "options": [
-            "Ovum released and fertilised",
-            "Ovulation occurs",
-            "No endometrial change",
-            "Endometrial changes due to progesterone but no ovum is released"
-        ],
-        "correct": 3,
-        "rationale": "Trapped egg syndrome: no ovum release, no pregnancy.",
-        "id": 63
-    },
-    {
-        "question": "When does the luteal phase start and end?",
-        "options": [
-            "Starts with period, ends at ovulation",
-            "Starts at day 1",
-            "Starts with ovulation and ends with the start of the period",
-            "Ends at day 14"
-        ],
-        "correct": 2,
-        "rationale": "The luteal phase starts with ovulation and ends with the period.",
-        "id": 64
-    },
-    {
-        "question": "What does the corpus luteum do in the luteal phase?",
-        "options": [
-            "Releases FSH",
-            "Releases LH",
-            "Releases progesterone and prepares the endometrium for implantation",
-            "Releases hCG"
-        ],
-        "correct": 2,
-        "rationale": "It releases progesterone.",
-        "id": 65
-    },
-    {
-        "question": "Which are subjective evidence of ovulation?",
-        "options": [
-            "Irregular cycles",
-            "Amenorrhoea",
-            "Regular cycles, spasmodic dysmenorrhoea, mid-cycle pain, spotting, pre-menstrual tension",
-            "Oligomenorrhoea"
-        ],
-        "correct": 2,
-        "rationale": "Subjective evidence includes these.",
-        "id": 66
-    },
-    {
-        "question": "What causes midcycle pain?",
-        "options": [
-            "Uterine contraction",
-            "Rupture of the corpus luteum",
-            "Endometrial shedding",
-            "Distension of the Graafian follicle"
-        ],
-        "correct": 3,
-        "rationale": "Midcycle pain due to distension of Graafian follicle.",
-        "id": 67
-    },
-    {
-        "question": "What size should the dominant follicle reach in serial follicular scanning?",
-        "options": [
-            "5 mm",
-            "2 mm",
-            "18 to 20 mm",
-            "40 mm"
-        ],
-        "correct": 2,
-        "rationale": "Scan until the dominant follicle reaches 18-20 mm.",
-        "id": 68
-    },
-    {
-        "question": "What is the normal midluteal progesterone level?",
-        "options": [
-            "50 ng/ml",
-            "1 ng/ml",
-            "More than 10 to 20 ng/ml",
-            "2 ng/ml"
-        ],
-        "correct": 2,
-        "rationale": "Normally >10-20 ng/ml on day 21 of a 28-day cycle.",
-        "id": 69
-    },
-    {
-        "question": "What is the endometrium finding that is abnormal in a premenstrual biopsy?",
-        "options": [
-            "Menstrual endometrium",
-            "Normal secretory",
-            "Secretory endometrium",
-            "Proliferative endometrium"
-        ],
-        "correct": 3,
-        "rationale": "Abnormally proliferative.",
-        "id": 70
-    },
-    {
-        "question": "What is the effect of metformin alone in PCOS?",
-        "options": [
-            "Often effective in establishing ovulation",
-            "Always effective",
-            "Never effective",
-            "Causes anovulation"
-        ],
-        "correct": 0,
-        "rationale": "Metformin sole therapy is often effective, better with clomiphene.",
-        "id": 71
-    },
-    {
-        "question": "When are contraceptive pills used in PCOS?",
-        "options": [
-            "If infertile",
-            "If the woman does not need children",
-            "If hirsute only",
-            "If pregnant"
-        ],
-        "correct": 1,
-        "rationale": "Contraceptive pills if not need children.",
-        "id": 72
-    },
-    {
-        "question": "Which options treat hirsutism in PCOS?",
-        "options": [
-            "Clomid",
-            "Wedge resection",
-            "Shaving, waxing, electrolysis, laser, weight loss, oral contraceptive or Diane",
-            "Metformin"
-        ],
-        "correct": 2,
-        "rationale": "Hirsutism: mechanical, weight loss, oral contraceptive or Diane (1 pill a day).",
-        "id": 73
-    },
-    {
-        "question": "Why was wedge resection replaced by laparoscopy?",
-        "options": [
-            "It is not available",
-            "It is more invasive with a 30% risk of adhesions",
-            "It is cheaper",
-            "It is not effective"
-        ],
-        "correct": 1,
-        "rationale": "Wedge resection is rarely done now, replaced by laparoscopy.",
-        "id": 74
-    },
-    {
-        "question": "How is ovarian drilling done?",
-        "options": [
-            "By ultrasound",
-            "By laparotomy",
-            "By drugs",
-            "During laparoscopy with a laser fiber or electrosurgical needle"
-        ],
-        "correct": 3,
-        "rationale": "Done during laparoscopy.",
-        "id": 75
-    },
-    {
-        "question": "What is the result of ovarian drilling?",
-        "options": [
-            "No effect",
-            "Raises androgens",
-            "Raises estrogen",
-            "Dramatic lowering of male hormones within days"
-        ],
-        "correct": 3,
-        "rationale": "It lowers male hormones.",
-        "id": 76
-    },
-    {
-        "question": "What is controlled ovarian hyperstimulation?",
-        "options": [
-            "Using ovarian induction agents",
-            "Radiotherapy",
-            "Surgery",
-            "Observation"
-        ],
-        "correct": 0,
-        "rationale": "Controlled ovarian hyperstimulation uses induction agents.",
-        "id": 77
-    },
-    {
-        "question": "Which drugs are used for ovarian hyperstimulation?",
-        "options": [
-            "Heparin",
-            "Antibiotics",
-            "Thiouracil",
-            "Clomiphene citrate, GnRH agonist, gonadotropins, adjuvant drugs"
-        ],
-        "correct": 3,
-        "rationale": "The drugs listed are clomiphene citrate, GnRH-A, gonadotropins, adjuvant drugs.",
-        "id": 78
-    },
-    {
-        "question": "Sterility means a woman may get pregnant after treatment.",
-        "options": [
-            "True",
-            "False"
-        ],
-        "correct": 1,
-        "rationale": "That is infertility. Sterility means never.",
-        "id": 79
-    },
-    {
-        "question": "Male factors cause infertility in 25% of couples, female factors in 35% and both in 40%.",
-        "options": [
-            "True",
-            "False"
-        ],
-        "correct": 0,
-        "rationale": "These are the percentages listed.",
-        "id": 80
-    },
-    {
-        "question": "Sheehan syndrome is a cause of anovulation at the pituitary level.",
-        "options": [
-            "True",
-            "False"
-        ],
-        "correct": 0,
-        "rationale": "Sheehan's syndrome is listed with prolactinoma and panhypopituitarism.",
-        "id": 81
-    },
-    {
-        "question": "Wedge resection is the commonly used modern surgical treatment for PCOS.",
-        "options": [
-            "True",
-            "False"
-        ],
-        "correct": 1,
-        "rationale": "It is rarely done now and was replaced by laparoscopy.",
-        "id": 82
-    },
-    {
-        "question": "Culdoscopy is a tubal patency test.",
-        "options": [
-            "True",
-            "False"
-        ],
-        "correct": 0,
-        "rationale": "Tests: insufflation, HSG, laparoscopy, culdoscopy.",
-        "id": 83
-    },
-    {
-        "question": "Hysterosalpingography uses lipiodol passed through the cervix.",
-        "options": [
-            "True",
-            "False"
-        ],
-        "correct": 0,
-        "rationale": "HSG: lipiodol passes via cervix.",
-        "id": 84
-    }
+  {
+    "id": "y1",
+    "question": "Sterility means that a woman:",
+    "options": [
+      "Can never get pregnant at all, as after removal of the uterus or ovary",
+      "Gets pregnant only after treatment",
+      "Has had one previous abortion",
+      "Has irregular menstrual cycles"
+    ],
+    "correct": 0,
+    "rationale": "الـ <span class=\"nowrap\"><bdi dir=\"ltr\">sterility</bdi></span> معناها إن الست عمرها ما هتحمل خالص بسبب استئصال الرحم أو المبيض.‏"
+  },
+  {
+    "id": "y2",
+    "question": "Infertility means that a woman:",
+    "options": [
+      "Can get pregnant after treatment",
+      "Can never get pregnant at all",
+      "Has no uterus at all",
+      "Has reached the menopause"
+    ],
+    "correct": 0,
+    "rationale": "الـ <span class=\"nowrap\"><bdi dir=\"ltr\">infertility</bdi></span> معناها إنها ممكن تحمل بعد العلاج ولو مفيش حمل قبل كده تبقى من النوع الابتدائي يعني <span class=\"nowrap\"><bdi dir=\"ltr\">primary infertility</bdi></span> عندها.‏"
+  },
+  {
+    "id": "y3",
+    "question": "The male factor is responsible for infertility in about:",
+    "options": [
+      "25% of cases",
+      "35% of cases",
+      "40% of cases",
+      "60% of cases"
+    ],
+    "correct": 0,
+    "rationale": "السبب الذكري بيمثل <span class=\"nowrap\"><bdi dir=\"ltr\">25</bdi></span>% من حالات الـ <span class=\"nowrap\"><bdi dir=\"ltr\">infertility</bdi></span> والأنثوي <span class=\"nowrap\"><bdi dir=\"ltr\">35</bdi></span>% والاتنين مع بعض <span class=\"nowrap\"><bdi dir=\"ltr\">40</bdi></span>%.‏"
+  },
+  {
+    "id": "y4",
+    "question": "A normal semen analysis shows a sperm count of at least:",
+    "options": [
+      "20 million per ml",
+      "5 million per ml",
+      "50 million per ml",
+      "100 million per ml"
+    ],
+    "correct": 0,
+    "rationale": "الـ <span class=\"nowrap\"><bdi dir=\"ltr\">sperm count</bdi></span> الطبيعي <span class=\"nowrap\"><bdi dir=\"ltr\">20</bdi></span> مليون في المليمتر على الأقل والكمية من <span class=\"nowrap\"><bdi dir=\"ltr\">2</bdi></span> لـ <span class=\"nowrap\"><bdi dir=\"ltr\">5</bdi></span> مل.‏"
+  },
+  {
+    "id": "y5",
+    "question": "Klinefelter syndrome is a cause of male infertility because it is:",
+    "options": [
+      "A chromosomal abnormality with an XXY pattern",
+      "An infection of the epididymis",
+      "A congenital absence of the testis",
+      "A tumour of the testis"
+    ],
+    "correct": 0,
+    "rationale": "الـ <span class=\"nowrap\"><bdi dir=\"ltr\">Klinefelter syndrome XXY</bdi></span> من الأسباب الـ <span class=\"nowrap\"><bdi dir=\"ltr\">chromosomal</bdi></span> للعقم عند الرجل.‏"
+  },
+  {
+    "id": "y6",
+    "question": "Which infection is a known cause of male infertility?",
+    "options": [
+      "Mumps",
+      "Rubella",
+      "Chickenpox",
+      "Influenza"
+    ],
+    "correct": 0,
+    "rationale": "الـ <span class=\"nowrap\"><bdi dir=\"ltr\">mumps</bdi></span> من أشهر أسباب العقم عند الرجل لأنها بتعمل <span class=\"nowrap\"><bdi dir=\"ltr\">infection</bdi></span> للخصية.‏"
+  },
+  {
+    "id": "y7",
+    "question": "In the sperm penetration test of cervical mucus, a good result is:",
+    "options": [
+      "10 sperms five hours after coitus",
+      "1 sperm five hours after coitus",
+      "100 sperms after 24 hours",
+      "No sperms at all after coitus"
+    ],
+    "correct": 0,
+    "rationale": "اختبار اختراق الحيوانات المنوية لمخاط عنق الرحم بيعتمد على وجود <span class=\"nowrap\"><bdi dir=\"ltr\">10</bdi></span> حيوانات بعد <span class=\"nowrap\"><bdi dir=\"ltr\">5</bdi></span> ساعات من الجماع.‏"
+  },
+  {
+    "id": "y8",
+    "question": "The basal body temperature rises at ovulation by about:",
+    "options": [
+      "0.5 degree",
+      "2 degrees",
+      "0.1 degree",
+      "1.5 degrees"
+    ],
+    "correct": 0,
+    "rationale": "حرارة الجسم القاعدية بترتفع نص درجة عند الـ <span class=\"nowrap\"><bdi dir=\"ltr\">ovulation</bdi></span> بسبب هرمون الـ <span class=\"nowrap\"><bdi dir=\"ltr\">progesterone</bdi></span> اللي بيرتفع بعد التبويض.‏"
+  },
+  {
+    "id": "y9",
+    "question": "A midluteal progesterone level confirms ovulation when it is more than:",
+    "options": [
+      "10 ng per ml",
+      "2 ng per ml",
+      "50 ng per ml",
+      "100 ng per ml"
+    ],
+    "correct": 0,
+    "rationale": "الـ <span class=\"nowrap\"><bdi dir=\"ltr\">midluteal progesterone</bdi></span> في اليوم <span class=\"nowrap\"><bdi dir=\"ltr\">21</bdi></span> بيكون أكتر من <span class=\"nowrap\"><bdi dir=\"ltr\">10</bdi></span> نانوجرام وده دليل على التبويض.‏"
+  },
+  {
+    "id": "y10",
+    "question": "At ovulation the dominant follicle measures about:",
+    "options": [
+      "18 mm",
+      "5 mm",
+      "40 mm",
+      "30 mm"
+    ],
+    "correct": 0,
+    "rationale": "حجم الجريب وقت التبويض حوالي <span class=\"nowrap\"><bdi dir=\"ltr\">18</bdi></span> مم على الـ <span class=\"nowrap\"><bdi dir=\"ltr\">ultrasound</bdi></span> وقت التبويض.‏"
+  },
+  {
+    "id": "y11",
+    "question": "At the time of ovulation, cervical mucus can be stretched between the thumb and index finger to about:",
+    "options": [
+      "10 cm",
+      "2 cm",
+      "20 cm",
+      "1 cm"
+    ],
+    "correct": 0,
+    "rationale": "مخاط عنق الرحم وقت التبويض بيتمطط لـ <span class=\"nowrap\"><bdi dir=\"ltr\">10</bdi></span> سم بين الصبعين.‏"
+  },
+  {
+    "id": "y12",
+    "question": "Tubal insufflation with carbon dioxide may cause:",
+    "options": [
+      "Shoulder pain",
+      "Severe vaginal bleeding",
+      "A high fever",
+      "Urinary retention"
+    ],
+    "correct": 0,
+    "rationale": "اختبار نفاذية الأنابيب بالـ <span class=\"nowrap\"><bdi dir=\"ltr\">CO2</bdi></span> ممكن يعمل ألم في الكتف بسبب الغاز.‏"
+  },
+  {
+    "id": "y13",
+    "question": "Which of the following causes anovulation at the hypothalamic level?",
+    "options": [
+      "Anorexia nervosa",
+      "Prolactinoma",
+      "Sheehan's syndrome",
+      "Polycystic ovaries"
+    ],
+    "correct": 0,
+    "rationale": "الـ <span class=\"nowrap\"><bdi dir=\"ltr\">anorexia nervosa</bdi></span> والـ <span class=\"nowrap\"><bdi dir=\"ltr\">stress</bdi></span> من أسباب عدم التبويض على مستوى الـ <span class=\"nowrap\"><bdi dir=\"ltr\">hypothalamus</bdi></span> في المخ.‏"
+  },
+  {
+    "id": "y14",
+    "question": "Polycystic ovary syndrome is diagnosed when how many of its three criteria are present?",
+    "options": [
+      "Two",
+      "Three",
+      "One",
+      "All three plus a high FSH"
+    ],
+    "correct": 0,
+    "rationale": "تشخيص الـ <span class=\"nowrap\"><bdi dir=\"ltr\">PCOS</bdi></span> بيتحقق بوجود اتنين من تلات معايير.‏"
+  },
+  {
+    "id": "y15",
+    "question": "The most commonly used drug to induce ovulation in an infertile woman with polycystic ovaries is:",
+    "options": [
+      "Clomiphene citrate",
+      "Metformin alone",
+      "Oral contraceptive pills",
+      "Diane pills"
+    ],
+    "correct": 0,
+    "rationale": "الـ <span class=\"nowrap\"><bdi dir=\"ltr\">clomiphene citrate</bdi></span> هو الدواء الأشهر لتحفيز التبويض في حالات الـ <span class=\"nowrap\"><bdi dir=\"ltr\">PCOS</bdi></span> اللي عندها عقم.‏"
+  },
+  {
+    "id": "y16",
+    "question": "Ovarian drilling during laparoscopy punctures each ovary:",
+    "options": [
+      "4 to 10 times",
+      "1 to 2 times",
+      "20 to 30 times",
+      "50 times"
+    ],
+    "correct": 0,
+    "rationale": "الـ <span class=\"nowrap\"><bdi dir=\"ltr\">ovarian drilling</bdi></span> بيتعمل بالمنظار وبيعمل من <span class=\"nowrap\"><bdi dir=\"ltr\">4</bdi></span> لـ <span class=\"nowrap\"><bdi dir=\"ltr\">10</bdi></span> ثقوب في المبيض.‏"
+  },
+  {
+    "id": "t1",
+    "question": "In polycystic ovary syndrome the ovaries show at least 10 cysts at the periphery.",
+    "options": [
+      "True",
+      "False"
+    ],
+    "correct": 0,
+    "rationale": "في الـ <span class=\"nowrap\"><bdi dir=\"ltr\">PCOS</bdi></span> المبايض فيها <span class=\"nowrap\"><bdi dir=\"ltr\">10</bdi></span> أكياس على الأقل على المحيط زي السلسلة.‏"
+  },
+  {
+    "id": "t2",
+    "question": "Wedge resection of the ovaries is the first line surgical treatment for polycystic ovary syndrome nowadays.",
+    "options": [
+      "True",
+      "False"
+    ],
+    "correct": 1,
+    "rationale": "الـ <span class=\"nowrap\"><bdi dir=\"ltr\">wedge resection</bdi></span> اتبدل بالـ <span class=\"nowrap\"><bdi dir=\"ltr\">laparoscopy</bdi></span> لأنه بيعمل التصاقات في <span class=\"nowrap\"><bdi dir=\"ltr\">30</bdi></span>% من الحالات.‏"
+  },
+  {
+    "id": "t3",
+    "question": "Pregnancy is the most certain sign of ovulation.",
+    "options": [
+      "True",
+      "False"
+    ],
+    "correct": 0,
+    "rationale": "الحمل هو أضمن دليل على حدوث التبويض.‏"
+  },
+  {
+    "id": "t4",
+    "question": "In the trapped egg syndrome the ovum is released but not fertilized.",
+    "options": [
+      "True",
+      "False"
+    ],
+    "correct": 1,
+    "rationale": "في الـ <span class=\"nowrap\"><bdi dir=\"ltr\">LUF syndrome</bdi></span> مفيش خروج للبويضة خالص فمفيش حمل.‏"
+  }
 ];
 
+        // --- 2. SHUFFLE & RENDER LOGIC (DO NOT EDIT) ---
         const quizData = rawQuizData.map(q => {
             const opts = q.options.map((text, i) => ({ text, isCorrect: i === q.correct }));
             for (let i = opts.length - 1; i > 0; i--) {

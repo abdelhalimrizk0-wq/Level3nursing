@@ -3,32 +3,148 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Quiz</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <title>6 - Prolapse</title>
     <style>
-        @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&family=Noto+Sans:wght@400;600;700&display=swap');
-        body { font-family: 'Noto Sans', 'Cairo', sans-serif; background-color: #ddd6fe; }
-        .card { transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); }
-        .card:hover { transform: translateY(-4px); box-shadow: 0 12px 20px -5px rgba(109, 40, 217, 0.15); }
-        .correct-answer { background-color: #dcfce7 !important; border-color: #22c55e !important; color: #15803d !important; }
-        .wrong-answer { background-color: #fee2e2 !important; border-color: #ef4444 !important; color: #b91c1c !important; }
-        .hidden-content { display: none; }
-        .option-btn { transition: all 0.2s; }
-        .option-btn:disabled { cursor: default; }
-        @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
-        .animate-fade-in { animation: fadeIn 0.3s ease-out forwards; }
-    </style>
+/* ---------- minimal base reset ---------- */
+*,::before,::after{box-sizing:border-box;border-width:0;border-style:solid;border-color:#e5e7eb}
+html{-webkit-text-size-adjust:100%;tab-size:4}
+body{margin:0;line-height:1.5;-webkit-font-smoothing:antialiased}
+h1,h2,h3,p{margin:0;font-size:inherit;font-weight:inherit}
+button{font-family:inherit;font-size:100%;font-weight:inherit;line-height:inherit;color:inherit;margin:0;padding:0;background-color:transparent;background-image:none;text-transform:none;-webkit-appearance:button;appearance:button;cursor:pointer}
+svg{display:block;vertical-align:middle}
+
+/* ---------- layout ---------- */
+.max-w-3xl{max-width:48rem}
+.mx-auto{margin-left:auto;margin-right:auto}
+.px-4{padding-left:1rem;padding-right:1rem}
+.py-8{padding-top:2rem;padding-bottom:2rem}
+.pb-12{padding-bottom:3rem}
+.relative{position:relative}
+.absolute{position:absolute}
+.top-0{top:0}
+.right-0{right:0}
+.overflow-hidden{overflow:hidden}
+.flex{display:flex}
+.grid{display:grid}
+.items-center{align-items:center}
+.justify-center{justify-content:center}
+.justify-between{justify-content:space-between}
+.gap-2{gap:.5rem}
+.gap-3{gap:.75rem}
+.grid-cols-2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.w-full{width:100%}
+.w-fit{width:fit-content}
+.float-right{float:right}
+.opacity-10{opacity:.1}
+.opacity-50{opacity:.5}
+
+/* ---------- spacing ---------- */
+.p-4{padding:1rem}
+.p-5{padding:1.25rem}
+.p-6{padding:1.5rem}
+.p-8{padding:2rem}
+.px-2{padding-left:.5rem;padding-right:.5rem}
+.px-3{padding-left:.75rem;padding-right:.75rem}
+.px-4{padding-left:1rem;padding-right:1rem}
+.px-5{padding-left:1.25rem;padding-right:1.25rem}
+.px-8{padding-left:2rem;padding-right:2rem}
+.py-1{padding-top:.25rem;padding-bottom:.25rem}
+.py-3{padding-top:.75rem;padding-bottom:.75rem}
+.py-4{padding-top:1rem;padding-bottom:1rem}
+.pb-3{padding-bottom:.75rem}
+.mb-2{margin-bottom:.5rem}
+.mb-4{margin-bottom:1rem}
+.mb-6{margin-bottom:1.5rem}
+.mb-8{margin-bottom:2rem}
+.mt-4{margin-top:1rem}
+.mt-6{margin-top:1.5rem}
+.mt-8{margin-top:2rem}
+.mr-2{margin-right:.5rem}
+
+/* ---------- typography ---------- */
+.text-xs{font-size:.75rem;line-height:1rem}
+.text-sm{font-size:.875rem;line-height:1.25rem}
+.text-lg{font-size:1.125rem;line-height:1.75rem}
+.text-xl{font-size:1.25rem;line-height:1.75rem}
+.text-2xl{font-size:1.5rem;line-height:2rem}
+.text-3xl{font-size:1.875rem;line-height:2.25rem}
+.text-4xl{font-size:2.25rem;line-height:2.5rem}
+.text-8xl{font-size:6rem;line-height:1}
+.font-medium{font-weight:500}
+.font-semibold{font-weight:600}
+.font-bold{font-weight:700}
+.leading-relaxed{line-height:1.625}
+.text-center{text-align:center}
+.text-left{text-align:left}
+.font-sans{font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif}
+.font-cairo{font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif}
+/* Arabic rationale inside the English card: let the paragraph follow its own script */
+#quiz-container [id^="feedback-"] p{direction:rtl;text-align:right}
+.nowrap{white-space:nowrap}
+
+/* ---------- colours ---------- */
+.bg-violet-200{background-color:#ddd6fe}
+.bg-purple-50{background-color:#faf5ff}
+.bg-purple-100{background-color:#f3e8ff}
+.bg-purple-300\/60{background-color:rgba(216,180,254,.6)}
+.bg-purple-700{background-color:#7e22ce}
+.bg-fuchsia-700{background-color:#a21caf}
+.text-white{color:#fff}
+.text-purple-500{color:#a855f7}
+.text-purple-700{color:#7e22ce}
+.text-purple-800{color:#6b21a8}
+.text-purple-900{color:#581c87}
+.text-purple-950{color:#3b0764}
+
+/* ---------- borders & radius ---------- */
+.border{border-width:1px}
+.border-t-4{border-top-width:4px}
+.border-purple-200{border-color:#e9d5ff}
+.border-purple-300{border-color:#d8b4fe}
+.border-purple-700{border-color:#7e22ce}
+.rounded-md{border-radius:.375rem}
+.rounded-xl{border-radius:.75rem}
+.rounded-2xl{border-radius:1rem}
+.rounded-full{border-radius:9999px}
+
+/* ---------- effects ---------- */
+.shadow-sm{box-shadow:0 1px 2px 0 rgba(0,0,0,.05)}
+.shadow-md{box-shadow:0 4px 6px -1px rgba(0,0,0,.1),0 2px 4px -2px rgba(0,0,0,.1)}
+.shadow-lg{box-shadow:0 10px 15px -3px rgba(0,0,0,.1),0 4px 6px -4px rgba(0,0,0,.1)}
+.transition{transition-property:color,background-color,border-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter;transition-timing-function:cubic-bezier(.4,0,.2,1);transition-duration:.15s}
+.hover\:bg-purple-200:hover{background-color:#e9d5ff}
+.hover\:bg-purple-800:hover{background-color:#6b21a8}
+.hover\:border-purple-500:hover{border-color:#a855f7}
+.hover\:shadow-purple-300:hover{box-shadow:0 10px 15px -3px rgba(216,180,254,.8),0 4px 6px -4px rgba(216,180,254,.8)}
+.group:hover .group-hover\:text-purple-950{color:#3b0764}
+.focus\:outline-none:focus{outline:2px solid transparent;outline-offset:2px}
+
+/* ---------- icons (inline symbols, no icon font) ---------- */
+.fas.fa-check::before{content:"\2713";font-weight:700}
+.fas.fa-times::before{content:"\2715";font-weight:700}
+
+/* ---------- template rules (unchanged) ---------- */
+body{font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif;background-color:#ddd6fe}
+.card{transition:all .3s cubic-bezier(.4,0,.2,1)}
+.card:hover{transform:translateY(-4px);box-shadow:0 12px 20px -5px rgba(109,40,217,.15)}
+.correct-answer{background-color:#dcfce7 !important;border-color:#22c55e !important;color:#15803d !important}
+.wrong-answer{background-color:#fee2e2 !important;border-color:#ef4444 !important;color:#b91c1c !important}
+.hidden-content{display:none}
+.option-btn{transition:all .2s}
+.option-btn:disabled{cursor:default}
+@keyframes fadeIn{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+.animate-fade-in{animation:fadeIn .3s ease-out forwards}
+</style>
 </head>
 <body class="pb-12 bg-violet-200">
     <div class="max-w-3xl mx-auto px-4 py-8">
         <div class="bg-purple-100 rounded-2xl shadow-md p-8 mb-8 text-center border-t-4 border-purple-700 relative overflow-hidden">
-            <div class="absolute top-0 right-0 p-4 opacity-10"><i class="fas fa-user-md text-8xl text-purple-800"></i></div>
+            <div class="absolute top-0 right-0 p-4 opacity-10"><svg class="text-8xl text-purple-800" width="96" height="96" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3v5a4 4 0 0 0 8 0V3"/><path d="M6 3h4"/><path d="M14 3h4"/><path d="M12 12v3a4 4 0 0 0 4 4h1a2 2 0 0 0 2-2v-1"/><circle cx="19" cy="14" r="2"/></svg></div>
 
-            <h1 class="text-3xl font-bold text-purple-950 mb-2 font-cairo text-center" dir="auto">Prolapse</h1>
+            <h1 class="text-3xl font-bold text-purple-950 mb-2 font-cairo text-center" dir="auto">6 - Prolapse</h1>
 
             <div class="flex items-center justify-center gap-2 text-purple-900 font-semibold bg-purple-300/60 w-fit mx-auto px-4 py-1 rounded-full text-sm">
-                <i class="fas fa-check-circle"></i> "تم صنع هذا الامتحان بواسطة عبدالحليم رزق"
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m8.5 12.5 2.5 2.5 4.5-5"/></svg> "تم صنع هذا الامتحان بواسطة عبدالحليم رزق"
             </div>
         </div>
         <div id="quiz-container"></div>
@@ -39,402 +155,249 @@
             </div>
             <p id="score-message" class="text-purple-800 mb-6"></p>
             <button onclick="location.reload()" class="bg-purple-700 text-white px-8 py-3 rounded-xl hover:bg-purple-800 transition shadow-lg hover:shadow-purple-300">
-                <i class="fas fa-redo mr-2"></i> Restart Exam
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;margin-right:.5rem;vertical-align:-3px" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg> Restart Exam
             </button>
         </div>
     </div>
 
     <script>
-        // --- 1. QUESTIONS ARRAY (GENERATE EXACTLY 15 QUESTIONS HERE) ---
+        // --- 1. QUESTIONS ARRAY (GENERATE EXACTLY 20 QUESTIONS HERE) ---
         const rawQuizData = [
-    {
-        "id": 1,
-        "question": "Urethrocele is prolapse of the lower anterior vaginal wall causing dysuria.",
-        "options": [
-            "True",
-            "False"
-        ],
-        "correct": 0,
-        "rationale": "The lecture describes urethrocele as prolapse of the lower anterior vaginal wall causing dysuria."
-    },
-    {
-        "id": 2,
-        "question": "A ring pessary is used in the first trimester of pregnancy and the puerperium to avoid operation.",
-        "options": [
-            "True",
-            "False"
-        ],
-        "correct": 0,
-        "rationale": "The ring pessary, a rubber ring, is used in the first trimester and puerperium to avoid operation."
-    },
-    {
-        "id": 3,
-        "question": "Which description fits second degree uterine prolapse?",
-        "options": [
-            "The external os is outside the vagina but the uterine body is still inside",
-            "The external os is below the spine but not outside the vagina",
-            "The whole uterus is outside the vagina",
-            "The fornices are at the level of the ischial spine"
-        ],
-        "correct": 0,
-        "rationale": "Second degree has the external os outside the vagina with the body still in the vagina."
-    },
-    {
-        "id": 4,
-        "question": "What happens in rectocele?",
-        "options": [
-            "The upper posterior vaginal wall bulges with intestine in it",
-            "The middle posterior vaginal wall bulges with stool collected in it",
-            "The lower anterior vaginal wall descends causing dysuria",
-            "The lower anterior vaginal wall bulges with a divided bladder"
-        ],
-        "correct": 1,
-        "rationale": "Rectocele is prolapse of the middle posterior vaginal wall with stool collected in it, causing false frequency."
-    },
-    {
-        "id": 5,
-        "question": "What distinguishes pseudo prolapse from true prolapse?",
-        "options": [
-            "In pseudo prolapse the fornices are below the spine",
-            "In pseudo prolapse the cervix is of normal length",
-            "In pseudo prolapse the fornices stay at their normal site",
-            "In pseudo prolapse the uterus is outside the vagina"
-        ],
-        "correct": 2,
-        "rationale": "In pseudo prolapse the cervix is elongated so the os is below the spine but the fornix is normal. In true prolapse the fornices are below the spine."
-    },
-    {
-        "id": 6,
-        "question": "Which operation is suitable for a woman who needs intercourse but not children?",
-        "options": [
-            "Suture of the anterior to the posterior vaginal walls",
-            "Posterior fixation of the cervix",
-            "Ring pessary",
-            "Vaginal hysterectomy"
-        ],
-        "correct": 3,
-        "rationale": "For women who need intercourse and not children, the lecture gives vaginal hysterectomy."
-    },
-    {
-        "id": 7,
-        "question": "Which acquired cause of prolapse is due to mismanaged labour?",
-        "options": [
-            "Bearing down during the first stage",
-            "Ascites with high pressure",
-            "Chronic cough with high pressure",
-            "Constipation with straining"
-        ],
-        "correct": 0,
-        "rationale": "Bearing down in the first stage, forceps, breech extraction and tears weaken the supports. Ascites, cough and constipation raise intra-abdominal pressure."
-    },
-    {
-        "id": 8,
-        "question": "What is the definition of prolapse in this lecture?",
-        "options": [
-            "The external os of the cervix at the introitus",
-            "The external os of the cervix below the ischial spine",
-            "The fornices at the level of the ischial spine",
-            "The body of the uterus outside the vagina"
-        ],
-        "correct": 1,
-        "rationale": "Prolapse is defined as the external os of the cervix lying below the ischial spine."
-    },
-    {
-        "id": 9,
-        "question": "What is present in pseudo prolapse?",
-        "options": [
-            "Fornices below the ischial spine",
-            "An elongated cervix with the fornices at the normal site",
-            "Whole uterus outside the vagina",
-            "Prolapse of the anterior vaginal wall only"
-        ],
-        "correct": 1,
-        "rationale": "In pseudo prolapse the cervix is elongated so the external os is below the spine, but the fornix is at its normal site."
-    },
-    {
-        "id": 10,
-        "question": "Which feature belongs to cystocele?",
-        "options": [
-            "Stool collected in the bulge",
-            "Intestine inside the prolapsed wall",
-            "Urine not completely evacuated",
-            "Anovulation"
-        ],
-        "correct": 2,
-        "rationale": "In cystocele the bladder is divided into two pouches, so urine is not completely evacuated, with frequency."
-    },
-    {
-        "id": 11,
-        "question": "Hernia of Douglas pouch is prolapse of which part with intestine in it?",
-        "options": [
-            "Lower anterior vaginal wall",
-            "Middle posterior vaginal wall",
-            "Upper posterior vaginal wall",
-            "Uterine fundus"
-        ],
-        "correct": 2,
-        "rationale": "Hernia of Douglas pouch is prolapse of the upper posterior wall of the vagina with intestine in it."
-    },
-    {
-        "id": 12,
-        "question": "What defines third degree uterine prolapse?",
-        "options": [
-            "The external os is below the ischial spine but inside the vagina",
-            "The external os is outside but the body is inside",
-            "All of the uterus is outside the vagina",
-            "Only the cervix is elongated"
-        ],
-        "correct": 2,
-        "rationale": "In third degree the whole uterus is outside the vagina."
-    },
-    {
-        "id": 13,
-        "question": "What is the operation for old or unmarried women who do not need intercourse?",
-        "options": [
-            "Vaginal hysterectomy",
-            "Posterior fixation",
-            "Suture of the anterior to the posterior vaginal walls",
-            "Ring pessary only"
-        ],
-        "correct": 2,
-        "rationale": "When there is no need for intercourse, the anterior and posterior vaginal walls are sutured together."
-    },
-    {
-        "id": 14,
-        "question": "Which condition is an acquired cause of prolapse through high intra-abdominal pressure?",
-        "options": [
-            "Fibroids",
-            "Chronic constipation",
-            "Congenital weak supports",
-            "Recurrent pregnancy"
-        ],
-        "correct": 1,
-        "rationale": "High intra-abdominal pressure causes include ascites, chronic cough and constipation. Fibroids act through a heavy uterus."
-    },
-    {
-        "id": 15,
-        "question": "In uterine prolapse, the trophic ulcer is caused by less blood supply.",
-        "options": [
-            "True",
-            "False"
-        ],
-        "correct": 0,
-        "rationale": "The lecture states less blood causes a trophic ulcer."
-    },
-    {
-        "question": "What happens to the bladder in cystocele?",
-        "options": [
-            "It is pushed behind the uterus",
-            "It is elongated and fixed to the promontory",
-            "It is divided into two pouches",
-            "It becomes ballooned with stool"
-        ],
-        "correct": 2,
-        "rationale": "In cystocele the bladder is divided into two pouches and urine is not completely evacuated.",
-        "id": 16
-    },
-    {
-        "question": "Which of the following is NOT a feature of cystocele?",
-        "options": [
-            "Prolapse of the lower anterior vaginal wall",
-            "Urine not completely evacuated",
-            "Stool collected in the bulge causing false frequency",
-            "Frequency"
-        ],
-        "correct": 2,
-        "rationale": "Stool collected with false frequency belongs to rectocele.",
-        "id": 17
-    },
-    {
-        "question": "Why does uterine prolapse cause congestion?",
-        "options": [
-            "The vessels are kinked",
-            "The cervix is elongated",
-            "The ovaries are prolapsed",
-            "The bladder is divided into two pouches"
-        ],
-        "correct": 0,
-        "rationale": "In uterine prolapse the vessels are kinked, so there is congestion.",
-        "id": 18
-    },
-    {
-        "question": "Which effect is listed for prolapsed ovaries?",
-        "options": [
-            "Trophic ulcer",
-            "False frequency",
-            "Dysuria",
-            "Anovulation"
-        ],
-        "correct": 3,
-        "rationale": "Prolapsed ovaries show congestion and anovulation.",
-        "id": 19
-    },
-    {
-        "question": "What is the congenital cause of prolapse?",
-        "options": [
-            "Weakness of the supports",
-            "A heavy uterus",
-            "Chronic cough",
-            "Ascites"
-        ],
-        "correct": 0,
-        "rationale": "Congenital prolapse is due to weakness of the supports.",
-        "id": 20
-    },
-    {
-        "question": "Which condition is listed under heavy uterus as a cause of prolapse?",
-        "options": [
-            "Fibroids",
-            "Ascites",
-            "Constipation",
-            "Chronic cough"
-        ],
-        "correct": 0,
-        "rationale": "A heavy uterus is caused by pregnancy, puerperium or fibroids. Ascites, cough and constipation raise intra-abdominal pressure.",
-        "id": 21
-    },
-    {
-        "question": "Asthenia, old age and recurrent pregnancy are listed as causes of which problem?",
-        "options": [
-            "Weak supports",
-            "High intra-abdominal pressure",
-            "Elongated cervix",
-            "Heavy uterus"
-        ],
-        "correct": 0,
-        "rationale": "They are listed under weak supports due to bad managed labour or ageing.",
-        "id": 22
-    },
-    {
-        "question": "Where is the external os in first degree uterine prolapse?",
-        "options": [
-            "Above the ischial spine",
-            "Below the ischial spine but not outside the vagina",
-            "Outside the vagina with the body still inside",
-            "At the introitus with the whole uterus outside"
-        ],
-        "correct": 1,
-        "rationale": "First degree: external os below the ischial spine but not outside the vagina.",
-        "id": 23
-    },
-    {
-        "question": "Which of the following is a listed symptom of uterine prolapse?",
-        "options": [
-            "Jaundice",
-            "Hypertension",
-            "Fever",
-            "Dyschesia"
-        ],
-        "correct": 3,
-        "rationale": "The listed symptoms include dysuria, frequency, backache, discharge, menstrual irregularity, infertility, dyschesia and swelling in the vagina.",
-        "id": 24
-    },
-    {
-        "question": "Backache and infertility are among the listed symptoms of prolapse.",
-        "options": [
-            "True",
-            "False"
-        ],
-        "correct": 0,
-        "rationale": "Backache and infertility are both in the symptoms list.",
-        "id": 25
-    },
-    {
-        "question": "What advice is given about the first stage of labour to prevent prolapse?",
-        "options": [
-            "Early use of forceps",
-            "Bearing down from the start",
-            "No bearing down, forceps or breech extraction",
-            "Routine breech extraction"
-        ],
-        "correct": 2,
-        "rationale": "Prophylaxis: during the first stage no bearing down, forceps or breech extraction.",
-        "id": 26
-    },
-    {
-        "question": "Which measure in the puerperium is part of prophylaxis against prolapse?",
-        "options": [
-            "Rest and postnatal exercises",
-            "Early heavy work",
-            "Ring pessary in all women",
-            "Vaginal hysterectomy"
-        ],
-        "correct": 0,
-        "rationale": "Prophylaxis includes repair of tears, and rest and postnatal exercises in the puerperium.",
-        "id": 27
-    },
-    {
-        "question": "What is done in posterior fixation?",
-        "options": [
-            "The cervix is fixed to the promontory",
-            "The uterus is removed through the vagina",
-            "The anterior and posterior vaginal walls are sutured",
-            "A rubber ring is inserted"
-        ],
-        "correct": 0,
-        "rationale": "Posterior fixation fixes the cervix to the promontory.",
-        "id": 28
-    },
-    {
-        "question": "Which operation set is used for a woman who needs intercourse and children?",
-        "options": [
-            "Vaginal hysterectomy",
-            "Repair of cystocele, urethrocele, rectocele and hernia of Douglas pouch, with posterior fixation",
-            "Ring pessary only",
-            "Suture of anterior to posterior vaginal walls"
-        ],
-        "correct": 1,
-        "rationale": "For women who need children the repair operations and posterior fixation are used.",
-        "id": 29
-    },
-    {
-        "question": "Which symptom does a rectocele cause because stool collects in the bulge?",
-        "options": [
-            "Trophic ulcer",
-            "False frequency",
-            "Dysuria",
-            "Anovulation"
-        ],
-        "correct": 1,
-        "rationale": "Rectocele causes false frequency from stool collected in the bulge.",
-        "id": 30
-    },
-    {
-        "question": "What is the ring pessary made of?",
-        "options": [
-            "Glass",
-            "Rubber",
-            "Metal",
-            "Silk"
-        ],
-        "correct": 1,
-        "rationale": "The lecture describes it as a ring pessary (rubber ring).",
-        "id": 31
-    },
-    {
-        "question": "In true prolapse the fornices are below the ischial spine.",
-        "options": [
-            "True",
-            "False"
-        ],
-        "correct": 0,
-        "rationale": "True prolapse is defined by fornices below the spine.",
-        "id": 32
-    },
-    {
-        "question": "Which structure does a hernia of Douglas pouch contain?",
-        "options": [
-            "Bladder",
-            "Ovary",
-            "Intestine",
-            "Stool only"
-        ],
-        "correct": 2,
-        "rationale": "It is prolapse of the upper posterior vaginal wall with intestine in it.",
-        "id": 33
-    }
+  {
+    "id": "r1",
+    "question": "Uterine prolapse is defined as an external os of the cervix that lies:",
+    "options": [
+      "Below the ischial spine",
+      "Above the ischial spine",
+      "At the level of the symphysis pubis",
+      "Below the introitus only in the second degree"
+    ],
+    "correct": 0,
+    "rationale": "الـ <span class=\"nowrap\"><bdi dir=\"ltr\">prolapse</bdi></span> معناه إن الـ <span class=\"nowrap\"><bdi dir=\"ltr\">external os</bdi></span> بتبقى تحت مستوى الـ <span class=\"nowrap\"><bdi dir=\"ltr\">ischial spine</bdi></span> في الحوض.‏"
+  },
+  {
+    "id": "r2",
+    "question": "In a pseudo-prolapse:",
+    "options": [
+      "The cervix is elongated and the fornices are at their normal site",
+      "The fornices are below the ischial spine",
+      "The whole uterus is outside the vagina",
+      "The bladder is divided into two pouches"
+    ],
+    "correct": 0,
+    "rationale": "الـ <span class=\"nowrap\"><bdi dir=\"ltr\">pseudo prolapse</bdi></span> الـ <span class=\"nowrap\"><bdi dir=\"ltr\">cervix</bdi></span> بتبقى متطاولة فالـ <span class=\"nowrap\"><bdi dir=\"ltr\">os</bdi></span> تحت الـ <span class=\"nowrap\"><bdi dir=\"ltr\">spine</bdi></span> لكن الـ <span class=\"nowrap\"><bdi dir=\"ltr\">fornices</bdi></span> في مكانها الطبيعي.‏"
+  },
+  {
+    "id": "r3",
+    "question": "A true prolapse is diagnosed when:",
+    "options": [
+      "The fornices are below the ischial spine",
+      "The cervix is elongated with normal fornices",
+      "The external os is at the level of the ischial spine",
+      "The uterus is bulky with fibroids"
+    ],
+    "correct": 0,
+    "rationale": "الـ <span class=\"nowrap\"><bdi dir=\"ltr\">true prolapse</bdi></span> الـ <span class=\"nowrap\"><bdi dir=\"ltr\">fornices</bdi></span> نفسها بتبقى تحت الـ <span class=\"nowrap\"><bdi dir=\"ltr\">ischial spine</bdi></span> وده اللي بيفرقها عن الـ <span class=\"nowrap\"><bdi dir=\"ltr\">pseudo prolapse</bdi></span> بالظبط.‏"
+  },
+  {
+    "id": "r4",
+    "question": "Which of the following raises the intra-abdominal pressure and predisposes to prolapse?",
+    "options": [
+      "Chronic cough and constipation",
+      "A small fibroid uterus",
+      "Early marriage",
+      "A single normal delivery"
+    ],
+    "correct": 0,
+    "rationale": "الضغط المتزايد جوه البطن زي الـ <span class=\"nowrap\"><bdi dir=\"ltr\">ascites</bdi></span> والكحة المزمنة والـ <span class=\"nowrap\"><bdi dir=\"ltr\">constipation</bdi></span> من أشهر أسباب الـ <span class=\"nowrap\"><bdi dir=\"ltr\">prolapse</bdi></span> عند الستات.‏"
+  },
+  {
+    "id": "r5",
+    "question": "A prolapse of the lower anterior vaginal wall causing dysuria is called:",
+    "options": [
+      "Urethrocele",
+      "Cystocele",
+      "Rectocele",
+      "Hernia of Douglas pouch"
+    ],
+    "correct": 0,
+    "rationale": "الـ <span class=\"nowrap\"><bdi dir=\"ltr\">urethrocele</bdi></span> هو نزول الجزء الأمامي السفلي من المهبل وبيعمل <span class=\"nowrap\"><bdi dir=\"ltr\">dysuria</bdi></span> مع كل تبول.‏"
+  },
+  {
+    "id": "r6",
+    "question": "In a cystocele the bladder:",
+    "options": [
+      "Is divided into two pouches with incomplete evacuation of urine",
+      "Is pushed upwards with no change in shape",
+      "Contains a diverticulum with stones",
+      "Prolapses behind the uterus"
+    ],
+    "correct": 0,
+    "rationale": "في الـ <span class=\"nowrap\"><bdi dir=\"ltr\">cystocele</bdi></span> الـ <span class=\"nowrap\"><bdi dir=\"ltr\">bladder</bdi></span> بتتقسم لكيسين والبول مبيتفضاش كامل فبيبقى فيه <span class=\"nowrap\"><bdi dir=\"ltr\">frequency</bdi></span> وعدم تفريغ كامل.‏"
+  },
+  {
+    "id": "r7",
+    "question": "A rectocele causes false frequency of defaecation because:",
+    "options": [
+      "Stool collects in the bulging middle posterior wall",
+      "The rectum is compressed by the uterus",
+      "The anal sphincter becomes lax",
+      "The bladder is divided into two pouches"
+    ],
+    "correct": 0,
+    "rationale": "الـ <span class=\"nowrap\"><bdi dir=\"ltr\">rectocele</bdi></span> نزول الجزء الخلفي الأوسط من المهبل والبراز بيتجمع فيه فبيعمل <span class=\"nowrap\"><bdi dir=\"ltr\">false frequency</bdi></span> على التبرز.‏"
+  },
+  {
+    "id": "r8",
+    "question": "A hernia of the Douglas pouch involves the:",
+    "options": [
+      "Upper posterior vaginal wall with intestine",
+      "Lower anterior vaginal wall with urethra",
+      "Middle posterior vaginal wall with stool",
+      "Upper anterior wall with bladder"
+    ],
+    "correct": 0,
+    "rationale": "الـ <span class=\"nowrap\"><bdi dir=\"ltr\">hernia of Douglas pouch</bdi></span> نزول الجزء الخلفي العلوي من المهبل ومعاه جزء من الأمعاء.‏"
+  },
+  {
+    "id": "r9",
+    "question": "In a first degree uterine prolapse:",
+    "options": [
+      "The external os is below the ischial spine but not outside the vagina",
+      "The external os is outside the vagina with the body inside",
+      "The whole uterus is outside the vagina",
+      "The fornices are at their normal site"
+    ],
+    "correct": 0,
+    "rationale": "في الدرجة الأولى الـ <span class=\"nowrap\"><bdi dir=\"ltr\">external os</bdi></span> بتبقى تحت الـ <span class=\"nowrap\"><bdi dir=\"ltr\">ischial spine</bdi></span> بس لسه جوه المهبل.‏"
+  },
+  {
+    "id": "r10",
+    "question": "In a second degree uterine prolapse:",
+    "options": [
+      "The external os is outside the vagina but the body is still inside",
+      "The external os is below the spine but inside the vagina",
+      "The whole uterus is outside the vagina",
+      "Only the cervix is elongated"
+    ],
+    "correct": 0,
+    "rationale": "في الدرجة التانية الـ <span class=\"nowrap\"><bdi dir=\"ltr\">external os</bdi></span> بتبقى بره المهبل لكن جسم الرحم لسه جوه.‏"
+  },
+  {
+    "id": "r11",
+    "question": "In a third degree uterine prolapse:",
+    "options": [
+      "The whole uterus is outside the vagina",
+      "The external os is outside with the body inside",
+      "The external os is below the ischial spine only",
+      "The fornices are at their normal site"
+    ],
+    "correct": 0,
+    "rationale": "في الدرجة التالتة الرحم كله بيبقى بره المهبل.‏"
+  },
+  {
+    "id": "r12",
+    "question": "A ring pessary is used in:",
+    "options": [
+      "The first trimester of pregnancy and the puerperium",
+      "All cases of third degree prolapse",
+      "Young women who need more children",
+      "Postmenopausal women with a cystocele"
+    ],
+    "correct": 0,
+    "rationale": "الـ <span class=\"nowrap\"><bdi dir=\"ltr\">ring pessary</bdi></span> بنستخدمه في التلت الأول من الحمل وفي الـ <span class=\"nowrap\"><bdi dir=\"ltr\">puerperium</bdi></span> عشان نتجنب العملية.‏"
+  },
+  {
+    "id": "r13",
+    "question": "An old unmarried woman with a prolapse who does not need intercourse is treated by:",
+    "options": [
+      "Suturing the anterior to the posterior vaginal wall",
+      "Vaginal hysterectomy",
+      "Posterior fixation of the cervix",
+      "Repair with a ring pessary for life"
+    ],
+    "correct": 0,
+    "rationale": "لو مفيش جماع في المستقبل زي كبيرة السن أو غير متزوجة بنخيط الجدار الأمامي للخلفي للمهبل.‏"
+  },
+  {
+    "id": "r14",
+    "question": "A woman with prolapse who needs intercourse and still wants children is treated by:",
+    "options": [
+      "Repair of the prolapse with posterior fixation of the cervix",
+      "Vaginal hysterectomy",
+      "Suturing the vaginal walls together",
+      "Ring pessary only"
+    ],
+    "correct": 0,
+    "rationale": "لو عايزة تخلّف تاني بنصلح الـ <span class=\"nowrap\"><bdi dir=\"ltr\">cystocele</bdi></span> والـ <span class=\"nowrap\"><bdi dir=\"ltr\">rectocele</bdi></span> والـ <span class=\"nowrap\"><bdi dir=\"ltr\">hernia</bdi></span> وبعدين نعمل <span class=\"nowrap\"><bdi dir=\"ltr\">posterior fixation</bdi></span> للـ <span class=\"nowrap\"><bdi dir=\"ltr\">cervix</bdi></span> على الـ <span class=\"nowrap\"><bdi dir=\"ltr\">promontory</bdi></span> في الحوض.‏"
+  },
+  {
+    "id": "r15",
+    "question": "A woman with prolapse who needs intercourse but does not want more children is treated by:",
+    "options": [
+      "Vaginal hysterectomy",
+      "Posterior fixation of the cervix",
+      "Ring pessary",
+      "Suturing the vaginal walls together"
+    ],
+    "correct": 0,
+    "rationale": "لو عايزة جماع ومش عايزة تخلّف تاني يبقى الـ <span class=\"nowrap\"><bdi dir=\"ltr\">vaginal hysterectomy</bdi></span> هو الاختيار.‏"
+  },
+  {
+    "id": "r16",
+    "question": "Which of the following is part of the prophylaxis against prolapse?",
+    "options": [
+      "Avoiding bearing down and forceps in the first stage",
+      "Elective caesarean section in all women",
+      "Avoiding postnatal exercises",
+      "Early repair of cystocele in the puerperium"
+    ],
+    "correct": 0,
+    "rationale": "من الوقاية إننا نمنع الـ <span class=\"nowrap\"><bdi dir=\"ltr\">bearing down</bdi></span> والـ <span class=\"nowrap\"><bdi dir=\"ltr\">forceps</bdi></span> والـ <span class=\"nowrap\"><bdi dir=\"ltr\">breech extraction</bdi></span> في الـ <span class=\"nowrap\"><bdi dir=\"ltr\">first stage</bdi></span> خالص.‏"
+  },
+  {
+    "id": "t1",
+    "question": "In a true prolapse the fornices are below the ischial spine.",
+    "options": [
+      "True",
+      "False"
+    ],
+    "correct": 0,
+    "rationale": "الـ <span class=\"nowrap\"><bdi dir=\"ltr\">true prolapse</bdi></span> الـ <span class=\"nowrap\"><bdi dir=\"ltr\">fornices</bdi></span> بتبقى تحت الـ <span class=\"nowrap\"><bdi dir=\"ltr\">ischial spine</bdi></span> مش في مكانها الطبيعي.‏"
+  },
+  {
+    "id": "t2",
+    "question": "A ring pessary can be used in the first trimester of pregnancy and in the puerperium.",
+    "options": [
+      "True",
+      "False"
+    ],
+    "correct": 0,
+    "rationale": "الـ <span class=\"nowrap\"><bdi dir=\"ltr\">ring pessary</bdi></span> بيستخدم في التلت الأول من الحمل والـ <span class=\"nowrap\"><bdi dir=\"ltr\">puerperium</bdi></span> لتجنب العملية.‏"
+  },
+  {
+    "id": "t3",
+    "question": "In a third degree prolapse the body of the uterus is still inside the vagina.",
+    "options": [
+      "True",
+      "False"
+    ],
+    "correct": 1,
+    "rationale": "في الدرجة التالتة الرحم كله بره المهبل مش جسمه بس.‏"
+  },
+  {
+    "id": "t4",
+    "question": "Dyschezia is one of the symptoms of uterine prolapse.",
+    "options": [
+      "True",
+      "False"
+    ],
+    "correct": 0,
+    "rationale": "الـ <span class=\"nowrap\"><bdi dir=\"ltr\">dyschezia</bdi></span> من أعراض الـ <span class=\"nowrap\"><bdi dir=\"ltr\">prolapse</bdi></span> زي الـ <span class=\"nowrap\"><bdi dir=\"ltr\">dysuria</bdi></span> والـ <span class=\"nowrap\"><bdi dir=\"ltr\">backache</bdi></span> عند المريضة.‏"
+  }
 ];
 
+        // --- 2. SHUFFLE & RENDER LOGIC (DO NOT EDIT) ---
         const quizData = rawQuizData.map(q => {
             const opts = q.options.map((text, i) => ({ text, isCorrect: i === q.correct }));
             for (let i = opts.length - 1; i > 0; i--) {

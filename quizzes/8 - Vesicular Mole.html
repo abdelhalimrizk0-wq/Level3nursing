@@ -3,32 +3,148 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Quiz</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <title>8 - Vesicular Mole</title>
     <style>
-        @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&family=Noto+Sans:wght@400;600;700&display=swap');
-        body { font-family: 'Noto Sans', 'Cairo', sans-serif; background-color: #ddd6fe; }
-        .card { transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); }
-        .card:hover { transform: translateY(-4px); box-shadow: 0 12px 20px -5px rgba(109, 40, 217, 0.15); }
-        .correct-answer { background-color: #dcfce7 !important; border-color: #22c55e !important; color: #15803d !important; }
-        .wrong-answer { background-color: #fee2e2 !important; border-color: #ef4444 !important; color: #b91c1c !important; }
-        .hidden-content { display: none; }
-        .option-btn { transition: all 0.2s; }
-        .option-btn:disabled { cursor: default; }
-        @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
-        .animate-fade-in { animation: fadeIn 0.3s ease-out forwards; }
-    </style>
+/* ---------- minimal base reset ---------- */
+*,::before,::after{box-sizing:border-box;border-width:0;border-style:solid;border-color:#e5e7eb}
+html{-webkit-text-size-adjust:100%;tab-size:4}
+body{margin:0;line-height:1.5;-webkit-font-smoothing:antialiased}
+h1,h2,h3,p{margin:0;font-size:inherit;font-weight:inherit}
+button{font-family:inherit;font-size:100%;font-weight:inherit;line-height:inherit;color:inherit;margin:0;padding:0;background-color:transparent;background-image:none;text-transform:none;-webkit-appearance:button;appearance:button;cursor:pointer}
+svg{display:block;vertical-align:middle}
+
+/* ---------- layout ---------- */
+.max-w-3xl{max-width:48rem}
+.mx-auto{margin-left:auto;margin-right:auto}
+.px-4{padding-left:1rem;padding-right:1rem}
+.py-8{padding-top:2rem;padding-bottom:2rem}
+.pb-12{padding-bottom:3rem}
+.relative{position:relative}
+.absolute{position:absolute}
+.top-0{top:0}
+.right-0{right:0}
+.overflow-hidden{overflow:hidden}
+.flex{display:flex}
+.grid{display:grid}
+.items-center{align-items:center}
+.justify-center{justify-content:center}
+.justify-between{justify-content:space-between}
+.gap-2{gap:.5rem}
+.gap-3{gap:.75rem}
+.grid-cols-2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.w-full{width:100%}
+.w-fit{width:fit-content}
+.float-right{float:right}
+.opacity-10{opacity:.1}
+.opacity-50{opacity:.5}
+
+/* ---------- spacing ---------- */
+.p-4{padding:1rem}
+.p-5{padding:1.25rem}
+.p-6{padding:1.5rem}
+.p-8{padding:2rem}
+.px-2{padding-left:.5rem;padding-right:.5rem}
+.px-3{padding-left:.75rem;padding-right:.75rem}
+.px-4{padding-left:1rem;padding-right:1rem}
+.px-5{padding-left:1.25rem;padding-right:1.25rem}
+.px-8{padding-left:2rem;padding-right:2rem}
+.py-1{padding-top:.25rem;padding-bottom:.25rem}
+.py-3{padding-top:.75rem;padding-bottom:.75rem}
+.py-4{padding-top:1rem;padding-bottom:1rem}
+.pb-3{padding-bottom:.75rem}
+.mb-2{margin-bottom:.5rem}
+.mb-4{margin-bottom:1rem}
+.mb-6{margin-bottom:1.5rem}
+.mb-8{margin-bottom:2rem}
+.mt-4{margin-top:1rem}
+.mt-6{margin-top:1.5rem}
+.mt-8{margin-top:2rem}
+.mr-2{margin-right:.5rem}
+
+/* ---------- typography ---------- */
+.text-xs{font-size:.75rem;line-height:1rem}
+.text-sm{font-size:.875rem;line-height:1.25rem}
+.text-lg{font-size:1.125rem;line-height:1.75rem}
+.text-xl{font-size:1.25rem;line-height:1.75rem}
+.text-2xl{font-size:1.5rem;line-height:2rem}
+.text-3xl{font-size:1.875rem;line-height:2.25rem}
+.text-4xl{font-size:2.25rem;line-height:2.5rem}
+.text-8xl{font-size:6rem;line-height:1}
+.font-medium{font-weight:500}
+.font-semibold{font-weight:600}
+.font-bold{font-weight:700}
+.leading-relaxed{line-height:1.625}
+.text-center{text-align:center}
+.text-left{text-align:left}
+.font-sans{font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif}
+.font-cairo{font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif}
+/* Arabic rationale inside the English card: let the paragraph follow its own script */
+#quiz-container [id^="feedback-"] p{direction:rtl;text-align:right}
+.nowrap{white-space:nowrap}
+
+/* ---------- colours ---------- */
+.bg-violet-200{background-color:#ddd6fe}
+.bg-purple-50{background-color:#faf5ff}
+.bg-purple-100{background-color:#f3e8ff}
+.bg-purple-300\/60{background-color:rgba(216,180,254,.6)}
+.bg-purple-700{background-color:#7e22ce}
+.bg-fuchsia-700{background-color:#a21caf}
+.text-white{color:#fff}
+.text-purple-500{color:#a855f7}
+.text-purple-700{color:#7e22ce}
+.text-purple-800{color:#6b21a8}
+.text-purple-900{color:#581c87}
+.text-purple-950{color:#3b0764}
+
+/* ---------- borders & radius ---------- */
+.border{border-width:1px}
+.border-t-4{border-top-width:4px}
+.border-purple-200{border-color:#e9d5ff}
+.border-purple-300{border-color:#d8b4fe}
+.border-purple-700{border-color:#7e22ce}
+.rounded-md{border-radius:.375rem}
+.rounded-xl{border-radius:.75rem}
+.rounded-2xl{border-radius:1rem}
+.rounded-full{border-radius:9999px}
+
+/* ---------- effects ---------- */
+.shadow-sm{box-shadow:0 1px 2px 0 rgba(0,0,0,.05)}
+.shadow-md{box-shadow:0 4px 6px -1px rgba(0,0,0,.1),0 2px 4px -2px rgba(0,0,0,.1)}
+.shadow-lg{box-shadow:0 10px 15px -3px rgba(0,0,0,.1),0 4px 6px -4px rgba(0,0,0,.1)}
+.transition{transition-property:color,background-color,border-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter;transition-timing-function:cubic-bezier(.4,0,.2,1);transition-duration:.15s}
+.hover\:bg-purple-200:hover{background-color:#e9d5ff}
+.hover\:bg-purple-800:hover{background-color:#6b21a8}
+.hover\:border-purple-500:hover{border-color:#a855f7}
+.hover\:shadow-purple-300:hover{box-shadow:0 10px 15px -3px rgba(216,180,254,.8),0 4px 6px -4px rgba(216,180,254,.8)}
+.group:hover .group-hover\:text-purple-950{color:#3b0764}
+.focus\:outline-none:focus{outline:2px solid transparent;outline-offset:2px}
+
+/* ---------- icons (inline symbols, no icon font) ---------- */
+.fas.fa-check::before{content:"\2713";font-weight:700}
+.fas.fa-times::before{content:"\2715";font-weight:700}
+
+/* ---------- template rules (unchanged) ---------- */
+body{font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif;background-color:#ddd6fe}
+.card{transition:all .3s cubic-bezier(.4,0,.2,1)}
+.card:hover{transform:translateY(-4px);box-shadow:0 12px 20px -5px rgba(109,40,217,.15)}
+.correct-answer{background-color:#dcfce7 !important;border-color:#22c55e !important;color:#15803d !important}
+.wrong-answer{background-color:#fee2e2 !important;border-color:#ef4444 !important;color:#b91c1c !important}
+.hidden-content{display:none}
+.option-btn{transition:all .2s}
+.option-btn:disabled{cursor:default}
+@keyframes fadeIn{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+.animate-fade-in{animation:fadeIn .3s ease-out forwards}
+</style>
 </head>
 <body class="pb-12 bg-violet-200">
     <div class="max-w-3xl mx-auto px-4 py-8">
         <div class="bg-purple-100 rounded-2xl shadow-md p-8 mb-8 text-center border-t-4 border-purple-700 relative overflow-hidden">
-            <div class="absolute top-0 right-0 p-4 opacity-10"><i class="fas fa-user-md text-8xl text-purple-800"></i></div>
+            <div class="absolute top-0 right-0 p-4 opacity-10"><svg class="text-8xl text-purple-800" width="96" height="96" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3v5a4 4 0 0 0 8 0V3"/><path d="M6 3h4"/><path d="M14 3h4"/><path d="M12 12v3a4 4 0 0 0 4 4h1a2 2 0 0 0 2-2v-1"/><circle cx="19" cy="14" r="2"/></svg></div>
 
-            <h1 class="text-3xl font-bold text-purple-950 mb-2 font-cairo text-center" dir="auto">Vesicular Mole</h1>
+            <h1 class="text-3xl font-bold text-purple-950 mb-2 font-cairo text-center" dir="auto">8 - Vesicular Mole</h1>
 
             <div class="flex items-center justify-center gap-2 text-purple-900 font-semibold bg-purple-300/60 w-fit mx-auto px-4 py-1 rounded-full text-sm">
-                <i class="fas fa-check-circle"></i> "تم صنع هذا الامتحان بواسطة عبدالحليم رزق"
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m8.5 12.5 2.5 2.5 4.5-5"/></svg> "تم صنع هذا الامتحان بواسطة عبدالحليم رزق"
             </div>
         </div>
         <div id="quiz-container"></div>
@@ -39,506 +155,249 @@
             </div>
             <p id="score-message" class="text-purple-800 mb-6"></p>
             <button onclick="location.reload()" class="bg-purple-700 text-white px-8 py-3 rounded-xl hover:bg-purple-800 transition shadow-lg hover:shadow-purple-300">
-                <i class="fas fa-redo mr-2"></i> Restart Exam
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;margin-right:.5rem;vertical-align:-3px" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg> Restart Exam
             </button>
         </div>
     </div>
 
     <script>
-        // --- 1. QUESTIONS ARRAY (GENERATE EXACTLY 15 QUESTIONS HERE) ---
+        // --- 1. QUESTIONS ARRAY (GENERATE EXACTLY 20 QUESTIONS HERE) ---
         const rawQuizData = [
-    {
-        "id": 1,
-        "question": "Hyperthyroidism occurs in 10% of cases and is cured spontaneously.",
-        "options": [
-            "True",
-            "False"
-        ],
-        "correct": 0,
-        "rationale": "Hyperthyroidism in 10% of cases is due to TSH secreted by the villi and is cured spontaneously."
-    },
-    {
-        "id": 2,
-        "question": "What is the microscopic finding in a vesicular mole?",
-        "options": [
-            "Villi filled with oedema and no blood vessels",
-            "Villi with many dilated blood vessels",
-            "Villi enclosed within a fetal sac",
-            "Normal villi with some fetal parts"
-        ],
-        "correct": 0,
-        "rationale": "Microscopically the vesicle villi are filled with oedema and have no blood vessels."
-    },
-    {
-        "id": 3,
-        "question": "Which tumor has extra pelvic extension?",
-        "options": [
-            "Invasive mole",
-            "Choriocarcinoma",
-            "Partial mole",
-            "Complete mole"
-        ],
-        "correct": 1,
-        "rationale": "An invasive mole extends locally in the pelvis, while choriocarcinoma extends outside the pelvis."
-    },
-    {
-        "id": 4,
-        "question": "Pre-eclampsia occurs in 20% of cases before 20 weeks, especially with large uteri.",
-        "options": [
-            "True",
-            "False"
-        ],
-        "correct": 0,
-        "rationale": "The lecture states PET occurs in 20% before 20 weeks, especially in large uteri."
-    },
-    {
-        "id": 5,
-        "question": "Which ultrasound appearance is seen in a vesicular mole?",
-        "options": [
-            "Double bleb sign",
-            "Empty cavity",
-            "Snowstorm appearance",
-            "Ring of fire"
-        ],
-        "correct": 2,
-        "rationale": "Ultrasound is 100% diagnostic and shows a snowstorm appearance."
-    },
-    {
-        "id": 6,
-        "question": "What level of HCG suggests a vesicular mole?",
-        "options": [
-            "More than 100000 IU",
-            "Less than 100000 IU",
-            "Exactly 100000 IU",
-            "More than 500000 IU"
-        ],
-        "correct": 3,
-        "rationale": "The normal level in pregnancy is 100000 IU per 24 hours, and more than 500000 suggests a vesicular mole."
-    },
-    {
-        "id": 7,
-        "question": "Which type of mole has a fetus and vesicles in part of the placenta?",
-        "options": [
-            "Partial mole",
-            "Complete mole",
-            "Invasive mole",
-            "Choriocarcinoma"
-        ],
-        "correct": 0,
-        "rationale": "A partial mole has a fetus and vesicles in part of the placenta, while a complete mole has vesicles and no fetus."
-    },
-    {
-        "id": 8,
-        "question": "From which tissue does a vesicular mole arise?",
-        "options": [
-            "Maternal endometrium",
-            "Fetal tissues",
-            "Maternal myometrium",
-            "The ovarian stroma"
-        ],
-        "correct": 1,
-        "rationale": "A vesicular mole arises from fetal tissues, from the extraembryonic mesoderm."
-    },
-    {
-        "id": 9,
-        "question": "What does an invasive mole show?",
-        "options": [
-            "Extra pelvic extension",
-            "Local extension in the pelvis",
-            "A fetus with vesicles",
-            "No malignant potential"
-        ],
-        "correct": 1,
-        "rationale": "Invasive mole shows local extension in the pelvis, while choriocarcinoma extends outside the pelvis."
-    },
-    {
-        "id": 10,
-        "question": "Which patient with a mole is treated by hysterectomy?",
-        "options": [
-            "Older than 40 and not needing children",
-            "Younger than 20 with mild bleeding",
-            "Any woman with a partial mole",
-            "A woman with hyperthyroidism"
-        ],
-        "correct": 0,
-        "rationale": "Hysterectomy is done if the woman is more than 40 years old and does not need children."
-    },
-    {
-        "id": 11,
-        "question": "What is the follow up after evacuation of a mole?",
-        "options": [
-            "Low dose oral pills for a year",
-            "High dose progesterone for 3 months",
-            "No contraception",
-            "Weekly ultrasound only"
-        ],
-        "correct": 0,
-        "rationale": "Follow up includes low dose oral pills for a year, weekly HCG until normal then monthly for a year, and chest X-ray every 3 months."
-    },
-    {
-        "id": 12,
-        "question": "Which feature raises the risk of malignant change of a mole?",
-        "options": [
-            "Cysts more than 6 cm",
-            "Small uterus",
-            "Age less than 20",
-            "Single pregnancy"
-        ],
-        "correct": 0,
-        "rationale": "Malignant change is more likely with age over 40, large uterus, cysts more than 6 cm, recurrent mole and high HCG."
-    },
-    {
-        "id": 13,
-        "question": "In what percentage is the uterus larger than dates in a vesicular mole?",
-        "options": [
-            "10%",
-            "30%",
-            "50%",
-            "90%"
-        ],
-        "correct": 2,
-        "rationale": "The uterus is larger than dates in 50 percent and smaller in 30 percent."
-    },
-    {
-        "id": 14,
-        "question": "Which finding is an indication for chemotherapy after evacuation of a mole?",
-        "options": [
-            "HCG that falls steadily",
-            "Continuously rising HCG",
-            "Normal HCG with no bleeding",
-            "Regression of the cysts"
-        ],
-        "correct": 1,
-        "rationale": "Chemotherapy is indicated for continuously rising HCG, a rise after normal, persistent bleeding or persistent cysts."
-    },
-    {
-        "id": 15,
-        "question": "Multiple ovarian cysts in a mole persist after evacuation and need surgical removal.",
-        "options": [
-            "True",
-            "False"
-        ],
-        "correct": 1,
-        "rationale": "The multiple ovarian cysts cure after evacuation."
-    },
-    {
-        "question": "A vesicular mole has a fetus and a sac.",
-        "options": [
-            "True",
-            "False"
-        ],
-        "correct": 1,
-        "rationale": "Macroscopically there is no fetus or sac.",
-        "id": 16
-    },
-    {
-        "question": "How do the vesicles of a vesicular mole look macroscopically?",
-        "options": [
-            "Multiple grape-like vesicles filled by serous fluid",
-            "Hard calcified nodules",
-            "A solid fleshy mass",
-            "A single large cyst"
-        ],
-        "correct": 0,
-        "rationale": "The mole shows multiple grape-like vesicles filled by serous fluid, with serosanguinous fluid and blood clots.",
-        "id": 17
-    },
-    {
-        "question": "What describes a complete mole?",
-        "options": [
-            "A fetus with vesicles in part of the placenta",
-            "Filled with vesicles and no fetus",
-            "Extra-pelvic extension",
-            "Local extension in the pelvis"
-        ],
-        "correct": 1,
-        "rationale": "A complete mole is filled with vesicles and has no fetus.",
-        "id": 18
-    },
-    {
-        "question": "Which of the following is a benign trophoblastic neoplasm?",
-        "options": [
-            "Chorion epithelioma",
-            "Choriocarcinoma",
-            "Partial mole",
-            "Invasive mole"
-        ],
-        "correct": 2,
-        "rationale": "Benign types are complete and partial mole. Invasive mole and choriocarcinoma are persistent.",
-        "id": 19
-    },
-    {
-        "question": "Which bleeding pattern occurs in the first trimester in a mole?",
-        "options": [
-            "No bleeding",
-            "Bleeding only after 20 weeks",
-            "Painless bright red bleeding in all cases",
-            "Serosanguinous, or profuse in one third of cases"
-        ],
-        "correct": 3,
-        "rationale": "Bleeding is serosanguinous or profuse in one third of cases.",
-        "id": 20
-    },
-    {
-        "question": "In what percentage of cases are vesicles passed in a vesicular mole?",
-        "options": [
-            "80%",
-            "50%",
-            "10%",
-            "20%"
-        ],
-        "correct": 0,
-        "rationale": "Passage of vesicles occurs in 80%.",
-        "id": 21
-    },
-    {
-        "question": "What is the nausea and vomiting like in a mole?",
-        "options": [
-            "Only in the third trimester",
-            "Absent",
-            "Severe and needs hospital admission",
-            "Mild"
-        ],
-        "correct": 2,
-        "rationale": "Nausea and vomiting are severe and need hospital.",
-        "id": 22
-    },
-    {
-        "question": "Which of the following is a symptom of vesicular mole?",
-        "options": [
-            "Excess abdominal distension",
-            "Fetal movements",
-            "Absent bleeding",
-            "Weight loss only"
-        ],
-        "correct": 0,
-        "rationale": "Symptoms include bleeding, passage of vesicles, severe vomiting, excess abdominal distension and pain.",
-        "id": 23
-    },
-    {
-        "question": "In what percentage is the uterus smaller than dates in a mole?",
-        "options": [
-            "10%",
-            "50%",
-            "30%",
-            "80%"
-        ],
-        "correct": 2,
-        "rationale": "The uterus is larger than dates in 50% but less in 30%.",
-        "id": 24
-    },
-    {
-        "question": "Which findings are present on examination of a mole?",
-        "options": [
-            "Hard uterus with fetal parts",
-            "Normal fetal heart sounds",
-            "A tense uterus with a palpable head",
-            "Doughy uterus with no fetal parts and no fetal heart sounds"
-        ],
-        "correct": 3,
-        "rationale": "The uterus is doughy with no fetal parts and no FHS.",
-        "id": 25
-    },
-    {
-        "question": "What happens to the multiple ovarian cysts after evacuation?",
-        "options": [
-            "They become malignant",
-            "They persist and need surgery",
-            "They increase in size",
-            "They are cured"
-        ],
-        "correct": 3,
-        "rationale": "Multiple ovarian cysts are cured after evacuation.",
-        "id": 26
-    },
-    {
-        "question": "What is the cause of hyperthyroidism in a mole?",
-        "options": [
-            "TSH secreted by the villi",
-            "Graves disease",
-            "Thyroid cancer",
-            "Iodine excess"
-        ],
-        "correct": 0,
-        "rationale": "Hyperthyroidism occurs in 10% and TSH is secreted by the villi. It is cured spontaneously.",
-        "id": 27
-    },
-    {
-        "question": "What is the normal level of HCG in pregnancy in this lecture?",
-        "options": [
-            "50000 IU per 24 hours",
-            "100000 IU per 24 hours",
-            "500000 IU per 24 hours",
-            "1000 IU per 24 hours"
-        ],
-        "correct": 1,
-        "rationale": "The normal level is 100000 IU per 24 hours, and over 500000 suggests a mole.",
-        "id": 28
-    },
-    {
-        "question": "Ultrasound is 100% diagnostic for a vesicular mole.",
-        "options": [
-            "True",
-            "False"
-        ],
-        "correct": 0,
-        "rationale": "Ultrasound is described as 100 percent diagnostic with a snowstorm appearance.",
-        "id": 29
-    },
-    {
-        "question": "Which feature raises the risk of malignant change to chorion epithelioma?",
-        "options": [
-            "Single ovarian cyst of 2 cm",
-            "Small uterus",
-            "Age more than 40 years",
-            "Age less than 20 years"
-        ],
-        "correct": 2,
-        "rationale": "The risk factors are age over 40, large uterus, cysts over 6 cm, recurrent mole and high HCG.",
-        "id": 30
-    },
-    {
-        "question": "Which complication of a mole is cured spontaneously?",
-        "options": [
-            "DIC",
-            "Severe bleeding",
-            "Distant transportation in the lungs",
-            "Malignant change"
-        ],
-        "correct": 2,
-        "rationale": "Distant transportation in the lungs is cured spontaneously.",
-        "id": 31
-    },
-    {
-        "question": "Which list contains only complications of a vesicular mole?",
-        "options": [
-            "Eclampsia and HELLP",
-            "Severe bleeding with anaemia, cyst complications, thyrotoxicosis, DIC",
-            "Placenta praevia and abruption",
-            "Hyperemesis only"
-        ],
-        "correct": 1,
-        "rationale": "Complications also include malignant change and lung transportation.",
-        "id": 32
-    },
-    {
-        "question": "Which method is the main treatment to evacuate a mole?",
-        "options": [
-            "Observation only",
-            "Radiotherapy",
-            "Suction curettage",
-            "Medical treatment only"
-        ],
-        "correct": 2,
-        "rationale": "Suction curettage is the second listed treatment.",
-        "id": 33
-    },
-    {
-        "question": "When is hysterotomy used in a mole?",
-        "options": [
-            "If the patient is young",
-            "If there is severe bleeding",
-            "If the HCG is normal",
-            "For follow up"
-        ],
-        "correct": 1,
-        "rationale": "Hysterotomy is used if severe bleeding.",
-        "id": 34
-    },
-    {
-        "question": "When is prophylactic chemotherapy given?",
-        "options": [
-            "In small uteri",
-            "In all patients",
-            "In large uteri",
-            "Never"
-        ],
-        "correct": 2,
-        "rationale": "Prophylactic chemotherapy is given in large uteri.",
-        "id": 35
-    },
-    {
-        "question": "How often is HCG measured during follow up of a mole?",
-        "options": [
-            "Only once",
-            "Every week until normal, then monthly for a year",
-            "Every year",
-            "Every 3 months"
-        ],
-        "correct": 1,
-        "rationale": "HCG is checked weekly until normal then monthly for a year.",
-        "id": 36
-    },
-    {
-        "question": "How often is a chest X-ray done during follow up?",
-        "options": [
-            "Every 3 months",
-            "Every year",
-            "Every week",
-            "Every month"
-        ],
-        "correct": 0,
-        "rationale": "Chest X-ray every 3 months.",
-        "id": 37
-    },
-    {
-        "question": "Which finding is an indication for chemotherapy?",
-        "options": [
-            "Resolved cysts",
-            "No bleeding",
-            "HCG rises after being normal",
-            "Normal HCG"
-        ],
-        "correct": 2,
-        "rationale": "Chemotherapy is given if HCG rises continuously or after normal, bleeding persists or cysts persist.",
-        "id": 38
-    },
-    {
-        "question": "Which drugs may be used to evacuate the mole?",
-        "options": [
-            "Antibiotics",
-            "Progesterone",
-            "Prostaglandins or oxytocin",
-            "Heparin"
-        ],
-        "correct": 2,
-        "rationale": "Prostaglandins or oxytocin may be used.",
-        "id": 39
-    },
-    {
-        "question": "What is the extraembryonic origin of a vesicular mole?",
-        "options": [
-            "Extraembryonic mesoderm",
-            "Neural crest",
-            "Endoderm",
-            "Maternal decidua"
-        ],
-        "correct": 0,
-        "rationale": "The mole arises from fetal tissues (extraembryonic mesoderm).",
-        "id": 40
-    },
-    {
-        "question": "Chest X-ray every 3 months is part of the follow up of a mole.",
-        "options": [
-            "True",
-            "False"
-        ],
-        "correct": 0,
-        "rationale": "Follow up includes weekly HCG until normal then monthly for a year, and chest X-ray every 3 months.",
-        "id": 41
-    },
-    {
-        "question": "Hysterotomy is used in a mole if there is severe bleeding.",
-        "options": [
-            "True",
-            "False"
-        ],
-        "correct": 0,
-        "rationale": "This is the third listed treatment.",
-        "id": 42
-    }
+  {
+    "id": "m1",
+    "question": "A vesicular mole arises from:",
+    "options": [
+      "Fetal tissues of the extraembryonic mesoderm",
+      "The maternal decidua only",
+      "The cervical mucosa",
+      "The ovarian stroma"
+    ],
+    "correct": 0,
+    "rationale": "الـ <span class=\"nowrap\"><bdi dir=\"ltr\">vesicular mole</bdi></span> أصله من أنسجة الجنين يعني من الـ <span class=\"nowrap\"><bdi dir=\"ltr\">extraembryonic mesoderm</bdi></span> بتاع الجنين.‏"
+  },
+  {
+    "id": "m2",
+    "question": "Macroscopically, a vesicular mole shows:",
+    "options": [
+      "Grape-like vesicles filled with serous fluid and no fetus",
+      "A normal fetus with a small placenta",
+      "A single large cyst filled with blood",
+      "A thickened placenta with a living fetus"
+    ],
+    "correct": 0,
+    "rationale": "شكل الـ <span class=\"nowrap\"><bdi dir=\"ltr\">mole</bdi></span> بالعين حويصلات زي العنب مليانة سائل مصلي ومفيش جنين ولا كيس.‏"
+  },
+  {
+    "id": "m3",
+    "question": "Microscopically, the villi in a vesicular mole:",
+    "options": [
+      "Are filled with oedema and have no blood vessels",
+      "Are filled with blood and have thick vessels",
+      "Show calcification with normal vessels",
+      "Show fibrosis with many capillaries"
+    ],
+    "correct": 0,
+    "rationale": "تحت الميكروسكوب الـ <span class=\"nowrap\"><bdi dir=\"ltr\">villi</bdi></span> بتطلع مليانة <span class=\"nowrap\"><bdi dir=\"ltr\">edema</bdi></span> ومفيش فيها أي <span class=\"nowrap\"><bdi dir=\"ltr\">blood vessels</bdi></span> خالص.‏"
+  },
+  {
+    "id": "m4",
+    "question": "A complete vesicular mole differs from a partial mole in that it:",
+    "options": [
+      "Has no fetus at all",
+      "Contains a living fetus",
+      "Involves only part of the placenta",
+      "Never causes bleeding"
+    ],
+    "correct": 0,
+    "rationale": "الـ <span class=\"nowrap\"><bdi dir=\"ltr\">complete mole</bdi></span> مفيش فيها جنين خالص أما الـ <span class=\"nowrap\"><bdi dir=\"ltr\">partial mole</bdi></span> فيها جنين وحويصلات في جزء من المشيمة.‏"
+  },
+  {
+    "id": "m5",
+    "question": "Which trophoblastic neoplasm extends outside the pelvis?",
+    "options": [
+      "Choriocarcinoma",
+      "Invasive mole",
+      "Complete mole",
+      "Partial mole"
+    ],
+    "correct": 0,
+    "rationale": "الـ <span class=\"nowrap\"><bdi dir=\"ltr\">choriocarcinoma</bdi></span> بيمتد بره الحوض أما الـ <span class=\"nowrap\"><bdi dir=\"ltr\">invasive mole</bdi></span> فبيمتد محليًا جوه الحوض.‏"
+  },
+  {
+    "id": "m6",
+    "question": "A vesicular mole is diagnosed when the urinary HCG exceeds:",
+    "options": [
+      "500000 IU per 24 hours",
+      "100000 IU per 24 hours",
+      "50000 IU per 24 hours",
+      "1000000 IU per 24 hours"
+    ],
+    "correct": 0,
+    "rationale": "لو الـ <span class=\"nowrap\"><bdi dir=\"ltr\">HCG</bdi></span> أكتر من <span class=\"nowrap\"><bdi dir=\"ltr\">500000</bdi></span> وحدة في <span class=\"nowrap\"><bdi dir=\"ltr\">24</bdi></span> ساعة يبقى ده <span class=\"nowrap\"><bdi dir=\"ltr\">vesicular mole</bdi></span> لأن الطبيعي في الحمل حوالي <span class=\"nowrap\"><bdi dir=\"ltr\">100000.</bdi></span>‏"
+  },
+  {
+    "id": "m7",
+    "question": "The ultrasound appearance of a vesicular mole is described as:",
+    "options": [
+      "A snowstorm appearance",
+      "An empty gestational sac",
+      "A single viable fetus",
+      "A thick-walled cyst"
+    ],
+    "correct": 0,
+    "rationale": "الـ <span class=\"nowrap\"><bdi dir=\"ltr\">ultrasound</bdi></span> بيشخص الـ <span class=\"nowrap\"><bdi dir=\"ltr\">mole</bdi></span> بدقة <span class=\"nowrap\"><bdi dir=\"ltr\">100</bdi></span>% وبيدي شكل <span class=\"nowrap\"><bdi dir=\"ltr\">snowstorm</bdi></span> واضح.‏"
+  },
+  {
+    "id": "m8",
+    "question": "Passage of vesicles through the vagina occurs in about:",
+    "options": [
+      "80% of cases",
+      "20% of cases",
+      "50% of cases",
+      "10% of cases"
+    ],
+    "correct": 0,
+    "rationale": "خروج الحويصلات بيحصل في حوالي <span class=\"nowrap\"><bdi dir=\"ltr\">80</bdi></span>% من حالات الـ <span class=\"nowrap\"><bdi dir=\"ltr\">vesicular mole</bdi></span> المعروفة.‏"
+  },
+  {
+    "id": "m9",
+    "question": "The size of the uterus in a vesicular mole is larger than the period of amenorrhoea in:",
+    "options": [
+      "50% of cases",
+      "80% of cases",
+      "20% of cases",
+      "10% of cases"
+    ],
+    "correct": 0,
+    "rationale": "حجم الرحم أكبر من مدة الحمل في <span class=\"nowrap\"><bdi dir=\"ltr\">50</bdi></span>% من الحالات وأصغر منها في <span class=\"nowrap\"><bdi dir=\"ltr\">30</bdi></span>%.‏"
+  },
+  {
+    "id": "m10",
+    "question": "The ovarian cysts associated with a vesicular mole:",
+    "options": [
+      "Regress after evacuation of the uterus",
+      "Persist for many years",
+      "Need removal at the same operation",
+      "Are always malignant"
+    ],
+    "correct": 0,
+    "rationale": "الأكياس على المبايض في الـ <span class=\"nowrap\"><bdi dir=\"ltr\">mole</bdi></span> بتروح لوحدها بعد الـ <span class=\"nowrap\"><bdi dir=\"ltr\">evacuation</bdi></span> للرحم.‏"
+  },
+  {
+    "id": "m11",
+    "question": "Pre-eclamptic toxaemia occurs before 20 weeks in a vesicular mole in about:",
+    "options": [
+      "20% of cases",
+      "50% of cases",
+      "80% of cases",
+      "10% of cases"
+    ],
+    "correct": 0,
+    "rationale": "الـ <span class=\"nowrap\"><bdi dir=\"ltr\">PET</bdi></span> ممكن تحصل في <span class=\"nowrap\"><bdi dir=\"ltr\">20</bdi></span>% من حالات الـ <span class=\"nowrap\"><bdi dir=\"ltr\">mole</bdi></span> قبل <span class=\"nowrap\"><bdi dir=\"ltr\">20</bdi></span> أسبوع خصوصًا لو الرحم كبير.‏"
+  },
+  {
+    "id": "m12",
+    "question": "Hyperthyroidism occurs in about 10% of cases of vesicular mole because the villi secrete:",
+    "options": [
+      "TSH",
+      "Progesterone",
+      "Oestrogen",
+      "Prolactin"
+    ],
+    "correct": 0,
+    "rationale": "الـ <span class=\"nowrap\"><bdi dir=\"ltr\">hyperthyroidism</bdi></span> بيحصل في <span class=\"nowrap\"><bdi dir=\"ltr\">10</bdi></span>% لأن الـ <span class=\"nowrap\"><bdi dir=\"ltr\">villi</bdi></span> بتفرز <span class=\"nowrap\"><bdi dir=\"ltr\">TSH</bdi></span> وبيتحسن لوحده.‏"
+  },
+  {
+    "id": "m13",
+    "question": "Which of the following increases the risk of malignant change in a vesicular mole?",
+    "options": [
+      "Maternal age over 40 years",
+      "Maternal age under 20 years",
+      "A small uterus for the date",
+      "A single small ovarian cyst"
+    ],
+    "correct": 0,
+    "rationale": "من عوامل التحول الخبيث في الـ <span class=\"nowrap\"><bdi dir=\"ltr\">mole</bdi></span> إن السن أكتر من <span class=\"nowrap\"><bdi dir=\"ltr\">40</bdi></span> سنة أو الأكياس أكتر من <span class=\"nowrap\"><bdi dir=\"ltr\">6 cm</bdi></span> في القطر.‏"
+  },
+  {
+    "id": "m14",
+    "question": "A vesicular mole in a woman over 40 years who does not want more children is treated by:",
+    "options": [
+      "Hysterectomy",
+      "Suction curettage",
+      "Prostaglandins only",
+      "Prophylactic chemotherapy"
+    ],
+    "correct": 0,
+    "rationale": "لو المريضة فوق <span class=\"nowrap\"><bdi dir=\"ltr\">40</bdi></span> ومش عايزة تخلّف تاني يبقى الـ <span class=\"nowrap\"><bdi dir=\"ltr\">hysterectomy</bdi></span> أحسن من الـ <span class=\"nowrap\"><bdi dir=\"ltr\">curettage</bdi></span> العادي.‏"
+  },
+  {
+    "id": "m15",
+    "question": "After evacuation of a vesicular mole, HCG is measured:",
+    "options": [
+      "Weekly until normal then monthly for a year",
+      "Once a month for three months only",
+      "Only if symptoms recur",
+      "Every three months for two years"
+    ],
+    "correct": 0,
+    "rationale": "المتابعة بعد الـ <span class=\"nowrap\"><bdi dir=\"ltr\">mole</bdi></span> إن الـ <span class=\"nowrap\"><bdi dir=\"ltr\">HCG</bdi></span> يتقاس كل أسبوع لحد ما يرجع طبيعي وبعدها كل شهر لمدة سنة.‏"
+  },
+  {
+    "id": "m16",
+    "question": "Chemotherapy after a vesicular mole is indicated when:",
+    "options": [
+      "HCG rises continuously or rises again after being normal",
+      "HCG falls steadily to a normal level",
+      "The uterus becomes smaller than the date",
+      "The patient has a single small cyst"
+    ],
+    "correct": 0,
+    "rationale": "الـ <span class=\"nowrap\"><bdi dir=\"ltr\">chemotherapy</bdi></span> بنعملها لو الـ <span class=\"nowrap\"><bdi dir=\"ltr\">HCG</bdi></span> بيعلى باستمرار أو رجع يعلى بعد ما كان طبيعي.‏"
+  },
+  {
+    "id": "t1",
+    "question": "A partial mole contains a fetus with vesicles in part of the placenta.",
+    "options": [
+      "True",
+      "False"
+    ],
+    "correct": 0,
+    "rationale": "الـ <span class=\"nowrap\"><bdi dir=\"ltr\">partial mole</bdi></span> فيها جنين مع حويصلات في جزء من المشيمة وده الفرق الأساسي بين النوعين.‏"
+  },
+  {
+    "id": "t2",
+    "question": "Ultrasound is diagnostic in all cases of vesicular mole and shows a snowstorm appearance.",
+    "options": [
+      "True",
+      "False"
+    ],
+    "correct": 0,
+    "rationale": "الـ <span class=\"nowrap\"><bdi dir=\"ltr\">ultrasound</bdi></span> بيشخص الـ <span class=\"nowrap\"><bdi dir=\"ltr\">vesicular mole</bdi></span> بدقة <span class=\"nowrap\"><bdi dir=\"ltr\">100</bdi></span>% وشكله <span class=\"nowrap\"><bdi dir=\"ltr\">snowstorm</bdi></span> على الشاشة.‏"
+  },
+  {
+    "id": "t3",
+    "question": "The ovarian cysts of a vesicular mole usually persist after evacuation.",
+    "options": [
+      "True",
+      "False"
+    ],
+    "correct": 1,
+    "rationale": "الأكياس في الـ <span class=\"nowrap\"><bdi dir=\"ltr\">mole</bdi></span> مش بتفضل بعد الـ <span class=\"nowrap\"><bdi dir=\"ltr\">evacuation</bdi></span> لأنها بتروح لوحدها.‏"
+  },
+  {
+    "id": "t4",
+    "question": "Hysterotomy may be needed in a vesicular mole with severe bleeding.",
+    "options": [
+      "True",
+      "False"
+    ],
+    "correct": 0,
+    "rationale": "لو فيه نزيف شديد في الـ <span class=\"nowrap\"><bdi dir=\"ltr\">vesicular mole</bdi></span> ممكن نعمل <span class=\"nowrap\"><bdi dir=\"ltr\">hysterotomy</bdi></span> بدل الـ <span class=\"nowrap\"><bdi dir=\"ltr\">suction curettage</bdi></span> العادي.‏"
+  }
 ];
 
+        // --- 2. SHUFFLE & RENDER LOGIC (DO NOT EDIT) ---
         const quizData = rawQuizData.map(q => {
             const opts = q.options.map((text, i) => ({ text, isCorrect: i === q.correct }));
             for (let i = opts.length - 1; i > 0; i--) {

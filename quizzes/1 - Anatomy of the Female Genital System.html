@@ -3,32 +3,148 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Quiz</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <title>1 - Anatomy of the Female Genital System</title>
     <style>
-        @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&family=Noto+Sans:wght@400;600;700&display=swap');
-        body { font-family: 'Noto Sans', 'Cairo', sans-serif; background-color: #ddd6fe; }
-        .card { transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); }
-        .card:hover { transform: translateY(-4px); box-shadow: 0 12px 20px -5px rgba(109, 40, 217, 0.15); }
-        .correct-answer { background-color: #dcfce7 !important; border-color: #22c55e !important; color: #15803d !important; }
-        .wrong-answer { background-color: #fee2e2 !important; border-color: #ef4444 !important; color: #b91c1c !important; }
-        .hidden-content { display: none; }
-        .option-btn { transition: all 0.2s; }
-        .option-btn:disabled { cursor: default; }
-        @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
-        .animate-fade-in { animation: fadeIn 0.3s ease-out forwards; }
-    </style>
+/* ---------- minimal base reset ---------- */
+*,::before,::after{box-sizing:border-box;border-width:0;border-style:solid;border-color:#e5e7eb}
+html{-webkit-text-size-adjust:100%;tab-size:4}
+body{margin:0;line-height:1.5;-webkit-font-smoothing:antialiased}
+h1,h2,h3,p{margin:0;font-size:inherit;font-weight:inherit}
+button{font-family:inherit;font-size:100%;font-weight:inherit;line-height:inherit;color:inherit;margin:0;padding:0;background-color:transparent;background-image:none;text-transform:none;-webkit-appearance:button;appearance:button;cursor:pointer}
+svg{display:block;vertical-align:middle}
+
+/* ---------- layout ---------- */
+.max-w-3xl{max-width:48rem}
+.mx-auto{margin-left:auto;margin-right:auto}
+.px-4{padding-left:1rem;padding-right:1rem}
+.py-8{padding-top:2rem;padding-bottom:2rem}
+.pb-12{padding-bottom:3rem}
+.relative{position:relative}
+.absolute{position:absolute}
+.top-0{top:0}
+.right-0{right:0}
+.overflow-hidden{overflow:hidden}
+.flex{display:flex}
+.grid{display:grid}
+.items-center{align-items:center}
+.justify-center{justify-content:center}
+.justify-between{justify-content:space-between}
+.gap-2{gap:.5rem}
+.gap-3{gap:.75rem}
+.grid-cols-2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.w-full{width:100%}
+.w-fit{width:fit-content}
+.float-right{float:right}
+.opacity-10{opacity:.1}
+.opacity-50{opacity:.5}
+
+/* ---------- spacing ---------- */
+.p-4{padding:1rem}
+.p-5{padding:1.25rem}
+.p-6{padding:1.5rem}
+.p-8{padding:2rem}
+.px-2{padding-left:.5rem;padding-right:.5rem}
+.px-3{padding-left:.75rem;padding-right:.75rem}
+.px-4{padding-left:1rem;padding-right:1rem}
+.px-5{padding-left:1.25rem;padding-right:1.25rem}
+.px-8{padding-left:2rem;padding-right:2rem}
+.py-1{padding-top:.25rem;padding-bottom:.25rem}
+.py-3{padding-top:.75rem;padding-bottom:.75rem}
+.py-4{padding-top:1rem;padding-bottom:1rem}
+.pb-3{padding-bottom:.75rem}
+.mb-2{margin-bottom:.5rem}
+.mb-4{margin-bottom:1rem}
+.mb-6{margin-bottom:1.5rem}
+.mb-8{margin-bottom:2rem}
+.mt-4{margin-top:1rem}
+.mt-6{margin-top:1.5rem}
+.mt-8{margin-top:2rem}
+.mr-2{margin-right:.5rem}
+
+/* ---------- typography ---------- */
+.text-xs{font-size:.75rem;line-height:1rem}
+.text-sm{font-size:.875rem;line-height:1.25rem}
+.text-lg{font-size:1.125rem;line-height:1.75rem}
+.text-xl{font-size:1.25rem;line-height:1.75rem}
+.text-2xl{font-size:1.5rem;line-height:2rem}
+.text-3xl{font-size:1.875rem;line-height:2.25rem}
+.text-4xl{font-size:2.25rem;line-height:2.5rem}
+.text-8xl{font-size:6rem;line-height:1}
+.font-medium{font-weight:500}
+.font-semibold{font-weight:600}
+.font-bold{font-weight:700}
+.leading-relaxed{line-height:1.625}
+.text-center{text-align:center}
+.text-left{text-align:left}
+.font-sans{font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif}
+.font-cairo{font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif}
+/* Arabic rationale inside the English card: let the paragraph follow its own script */
+#quiz-container [id^="feedback-"] p{direction:rtl;text-align:right}
+.nowrap{white-space:nowrap}
+
+/* ---------- colours ---------- */
+.bg-violet-200{background-color:#ddd6fe}
+.bg-purple-50{background-color:#faf5ff}
+.bg-purple-100{background-color:#f3e8ff}
+.bg-purple-300\/60{background-color:rgba(216,180,254,.6)}
+.bg-purple-700{background-color:#7e22ce}
+.bg-fuchsia-700{background-color:#a21caf}
+.text-white{color:#fff}
+.text-purple-500{color:#a855f7}
+.text-purple-700{color:#7e22ce}
+.text-purple-800{color:#6b21a8}
+.text-purple-900{color:#581c87}
+.text-purple-950{color:#3b0764}
+
+/* ---------- borders & radius ---------- */
+.border{border-width:1px}
+.border-t-4{border-top-width:4px}
+.border-purple-200{border-color:#e9d5ff}
+.border-purple-300{border-color:#d8b4fe}
+.border-purple-700{border-color:#7e22ce}
+.rounded-md{border-radius:.375rem}
+.rounded-xl{border-radius:.75rem}
+.rounded-2xl{border-radius:1rem}
+.rounded-full{border-radius:9999px}
+
+/* ---------- effects ---------- */
+.shadow-sm{box-shadow:0 1px 2px 0 rgba(0,0,0,.05)}
+.shadow-md{box-shadow:0 4px 6px -1px rgba(0,0,0,.1),0 2px 4px -2px rgba(0,0,0,.1)}
+.shadow-lg{box-shadow:0 10px 15px -3px rgba(0,0,0,.1),0 4px 6px -4px rgba(0,0,0,.1)}
+.transition{transition-property:color,background-color,border-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter;transition-timing-function:cubic-bezier(.4,0,.2,1);transition-duration:.15s}
+.hover\:bg-purple-200:hover{background-color:#e9d5ff}
+.hover\:bg-purple-800:hover{background-color:#6b21a8}
+.hover\:border-purple-500:hover{border-color:#a855f7}
+.hover\:shadow-purple-300:hover{box-shadow:0 10px 15px -3px rgba(216,180,254,.8),0 4px 6px -4px rgba(216,180,254,.8)}
+.group:hover .group-hover\:text-purple-950{color:#3b0764}
+.focus\:outline-none:focus{outline:2px solid transparent;outline-offset:2px}
+
+/* ---------- icons (inline symbols, no icon font) ---------- */
+.fas.fa-check::before{content:"\2713";font-weight:700}
+.fas.fa-times::before{content:"\2715";font-weight:700}
+
+/* ---------- template rules (unchanged) ---------- */
+body{font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif;background-color:#ddd6fe}
+.card{transition:all .3s cubic-bezier(.4,0,.2,1)}
+.card:hover{transform:translateY(-4px);box-shadow:0 12px 20px -5px rgba(109,40,217,.15)}
+.correct-answer{background-color:#dcfce7 !important;border-color:#22c55e !important;color:#15803d !important}
+.wrong-answer{background-color:#fee2e2 !important;border-color:#ef4444 !important;color:#b91c1c !important}
+.hidden-content{display:none}
+.option-btn{transition:all .2s}
+.option-btn:disabled{cursor:default}
+@keyframes fadeIn{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+.animate-fade-in{animation:fadeIn .3s ease-out forwards}
+</style>
 </head>
 <body class="pb-12 bg-violet-200">
     <div class="max-w-3xl mx-auto px-4 py-8">
         <div class="bg-purple-100 rounded-2xl shadow-md p-8 mb-8 text-center border-t-4 border-purple-700 relative overflow-hidden">
-            <div class="absolute top-0 right-0 p-4 opacity-10"><i class="fas fa-user-md text-8xl text-purple-800"></i></div>
+            <div class="absolute top-0 right-0 p-4 opacity-10"><svg class="text-8xl text-purple-800" width="96" height="96" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3v5a4 4 0 0 0 8 0V3"/><path d="M6 3h4"/><path d="M14 3h4"/><path d="M12 12v3a4 4 0 0 0 4 4h1a2 2 0 0 0 2-2v-1"/><circle cx="19" cy="14" r="2"/></svg></div>
 
-            <h1 class="text-3xl font-bold text-purple-950 mb-2 font-cairo text-center" dir="auto">Anatomy of the Female Genital System</h1>
+            <h1 class="text-3xl font-bold text-purple-950 mb-2 font-cairo text-center" dir="auto">1 - Anatomy of the Female Genital System</h1>
 
             <div class="flex items-center justify-center gap-2 text-purple-900 font-semibold bg-purple-300/60 w-fit mx-auto px-4 py-1 rounded-full text-sm">
-                <i class="fas fa-check-circle"></i> "تم صنع هذا الامتحان بواسطة عبدالحليم رزق"
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m8.5 12.5 2.5 2.5 4.5-5"/></svg> "تم صنع هذا الامتحان بواسطة عبدالحليم رزق"
             </div>
         </div>
         <div id="quiz-container"></div>
@@ -39,1896 +155,597 @@
             </div>
             <p id="score-message" class="text-purple-800 mb-6"></p>
             <button onclick="location.reload()" class="bg-purple-700 text-white px-8 py-3 rounded-xl hover:bg-purple-800 transition shadow-lg hover:shadow-purple-300">
-                <i class="fas fa-redo mr-2"></i> Restart Exam
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;margin-right:.5rem;vertical-align:-3px" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg> Restart Exam
             </button>
         </div>
     </div>
 
     <script>
-        // --- 1. QUESTIONS ARRAY (GENERATE EXACTLY 60 QUESTIONS HERE) ---
+        // --- 1. QUESTIONS ARRAY (GENERATE EXACTLY 50 QUESTIONS HERE) ---
         const rawQuizData = [
-    {
-        "id": 1,
-        "question": "Where is the muscle layer of the fallopian tube thickest?",
-        "options": [
-            "At the isthmus",
-            "At the ampulla",
-            "At the infundibulum",
-            "At the fimbriae"
-        ],
-        "correct": 0,
-        "rationale": "The muscle layer is thick at the isthmus and thin at the ampulla."
-    },
-    {
-        "id": 2,
-        "question": "What are Skene ducts?",
-        "options": [
-            "Two ducts of the Bartholin glands",
-            "Two blindly ending para-urethral tubules",
-            "Two tubules of the vestibular bulbs",
-            "Two ducts of the fallopian tubes"
-        ],
-        "correct": 1,
-        "rationale": "Skene ducts are 2 blindly ending para-urethral tubules opening in the floor of the urethra, a few millimetres from the external meatus."
-    },
-    {
-        "id": 3,
-        "question": "Which structure is a double sheet of peritoneum extending from the uterus to the lateral pelvic wall?",
-        "options": [
-            "The round ligament",
-            "The cardinal ligament",
-            "The broad ligament",
-            "The uterosacral ligament"
-        ],
-        "correct": 2,
-        "rationale": "The broad ligament is a double sheet of peritoneum from the lateral wall of the uterus to the lateral pelvic wall."
-    },
-    {
-        "id": 4,
-        "question": "What is the length of the cervix?",
-        "options": [
-            "4 to 5 mm",
-            "7.5 cm",
-            "10 cm",
-            "2.5 to 3.0 cm"
-        ],
-        "correct": 3,
-        "rationale": "The cervix is the elongated lower part of the uterus measuring 2.5 to 3.0 cm."
-    },
-    {
-        "id": 5,
-        "question": "How many fornices does the vaginal pouch around the cervix have?",
-        "options": [
-            "4",
-            "2",
-            "3",
-            "6"
-        ],
-        "correct": 0,
-        "rationale": "The pouch is divided into four fornices: two lateral, one anterior and one posterior."
-    },
-    {
-        "id": 6,
-        "question": "Approximately how far from the vestibule is the hymen situated?",
-        "options": [
-            "1 cm",
-            "2 cm",
-            "4 cm",
-            "6 cm"
-        ],
-        "correct": 1,
-        "rationale": "The hymen is a membrane about 2 cm from the vestibule that separates the external from the internal genital organs."
-    },
-    {
-        "id": 7,
-        "question": "What is the vestibule?",
-        "options": [
-            "The area between the labia majora and the clitoris",
-            "The area between the clitoris and the symphysis pubis",
-            "The area between the labia minora and the fourchette",
-            "The area between the hymen and the cervix"
-        ],
-        "correct": 2,
-        "rationale": "The vestibule is the area between the inner aspects of the labia minora and the fourchette."
-    },
-    {
-        "id": 8,
-        "question": "The anterior vaginal wall is longer than the posterior vaginal wall.",
-        "options": [
-            "True",
-            "False"
-        ],
-        "correct": 1,
-        "rationale": "The anterior wall is 8 to 9 cm and the posterior wall is 10 to 11 cm."
-    },
-    {
-        "id": 9,
-        "question": "Which structure is formed by the cervical mucosa ridges?",
-        "options": [
-            "Plicae of the tube",
-            "Fornix of the vagina",
-            "Fimbria ovarica",
-            "Arbor vitae uteri"
-        ],
-        "correct": 3,
-        "rationale": "The two ridges give rise to transverse ridges forming the arbor vitae uteri."
-    },
-    {
-        "id": 10,
-        "question": "What is the length of the isthmus of the uterus?",
-        "options": [
-            "4 to 5 mm",
-            "1 to 2 cm",
-            "2.5 to 3 cm",
-            "10 cm"
-        ],
-        "correct": 0,
-        "rationale": "The isthmus is 4 to 5 mm long and lies between the anatomical and histological internal os."
-    },
-    {
-        "id": 11,
-        "question": "Which procedure can be performed through the posterior fornix?",
-        "options": [
-            "Pudendal block",
-            "Culdocentesis",
-            "Episiotomy",
-            "Tubal ligation"
-        ],
-        "correct": 1,
-        "rationale": "The posterior fornix offers a passage to the pouch of Douglas for culdoscopy, culdocentesis and drainage of a pelvic abscess."
-    },
-    {
-        "id": 12,
-        "question": "What are the dimensions of the uterus?",
-        "options": [
-            "3 x 2 x 1 cm",
-            "10 x 6 x 4 cm",
-            "7.5 x 4.0 x 2.5 cm",
-            "5 x 5 x 5 cm"
-        ],
-        "correct": 2,
-        "rationale": "The uterus is pear shaped and measures about 7.5 x 4.0 x 2.5 cm."
-    },
-    {
-        "id": 13,
-        "question": "Which part of the fallopian tube is the widest?",
-        "options": [
-            "The isthmus",
-            "The interstitial part",
-            "The infundibulum",
-            "The ampulla"
-        ],
-        "correct": 3,
-        "rationale": "The ampulla is 5 cm long, the widest, tortuous and thin walled."
-    },
-    {
-        "id": 14,
-        "question": "The ureters pass through the cardinal ligaments 1 cm lateral to the vagina.",
-        "options": [
-            "True",
-            "False"
-        ],
-        "correct": 0,
-        "rationale": "The lecture states that the ureters pass through the cardinal ligaments 1 cm lateral to the vagina."
-    },
-    {
-        "id": 15,
-        "question": "What lies posterior to the middle 1/3 of the vagina?",
-        "options": [
-            "The ampulla of the rectum",
-            "The peritoneum of the pouch of Douglas",
-            "The perineal body",
-            "The urethra"
-        ],
-        "correct": 0,
-        "rationale": "Posteriorly the upper 1/3 relates to the Douglas pouch peritoneum, the middle 1/3 to the ampulla of the rectum and the lower 1/3 to the perineal body."
-    },
-    {
-        "id": 16,
-        "question": "What angle does the vagina form with the horizontal plane?",
-        "options": [
-            "30°",
-            "60°",
-            "45°",
-            "90°"
-        ],
-        "correct": 1,
-        "rationale": "The vagina is a fibromuscular tube forming an angle of 60° with the horizontal plane."
-    },
-    {
-        "id": 17,
-        "question": "What lies anterior to the lower 2/3 of the vagina?",
-        "options": [
-            "The trigone of the bladder",
-            "The ampulla of the rectum",
-            "The urethra",
-            "The perineal body"
-        ],
-        "correct": 2,
-        "rationale": "The upper 1/3 is related anteriorly to the bladder trigone and the lower 2/3 to the urethra."
-    },
-    {
-        "id": 18,
-        "question": "Which fimbria is long and directed towards the ovary?",
-        "options": [
-            "Fimbria tubaris",
-            "Fimbria uterina",
-            "Fimbria vaginalis",
-            "Fimbria ovarica"
-        ],
-        "correct": 3,
-        "rationale": "One of the fimbriae surrounding the tubal ostium is long and directed towards the ovary, called the fimbria ovarica."
-    },
-    {
-        "id": 19,
-        "question": "How many muscle layers does the myometrium have?",
-        "options": [
-            "3",
-            "2",
-            "4",
-            "5"
-        ],
-        "correct": 0,
-        "rationale": "The myometrium has an outer longitudinal layer, a middle interlacing layer and an inner circular layer."
-    },
-    {
-        "id": 20,
-        "question": "At which level does the ovarian artery arise from the aorta?",
-        "options": [
-            "L1",
-            "L2",
-            "L4",
-            "S1"
-        ],
-        "correct": 1,
-        "rationale": "The ovarian artery arises from the aorta at the level of L2 and passes through the infundibulopelvic ligament."
-    },
-    {
-        "id": 21,
-        "question": "What does the isthmus form during the last trimester?",
-        "options": [
-            "The cervical canal",
-            "The upper uterine segment",
-            "The lower uterine segment",
-            "The fundus"
-        ],
-        "correct": 2,
-        "rationale": "The isthmus expands during pregnancy and forms the lower uterine segment of 10 cm."
-    },
-    {
-        "id": 22,
-        "question": "Which ligament is also called the cardinal ligament?",
-        "options": [
-            "Uterosacral ligament",
-            "Pubocervical ligament",
-            "Round ligament",
-            "Mackenrodt ligament"
-        ],
-        "correct": 3,
-        "rationale": "Mackenrodt ligaments are the cardinal ligaments of the cervix and spread in a fan shape to the lateral pelvic wall."
-    },
-    {
-        "id": 23,
-        "question": "The round ligament pulls the uterus forwards and helps keep it anteverted.",
-        "options": [
-            "True",
-            "False"
-        ],
-        "correct": 0,
-        "rationale": "The round ligament pulls the uterus forwards and helps keep it in an anteverted position."
-    },
-    {
-        "id": 24,
-        "question": "What are the dimensions of the ovary?",
-        "options": [
-            "3 x 2 x 1 cm",
-            "7.5 x 4 x 2.5 cm",
-            "1 x 1 x 1 cm",
-            "10 x 5 x 3 cm"
-        ],
-        "correct": 0,
-        "rationale": "The ovary lies in the fossa ovarica and measures 3 x 2 x 1 cm."
-    },
-    {
-        "id": 25,
-        "question": "The ovary is covered by peritoneum.",
-        "options": [
-            "True",
-            "False"
-        ],
-        "correct": 1,
-        "rationale": "The ovary is not covered by peritoneum."
-    },
-    {
-        "id": 26,
-        "question": "What is the shape of the external os in a multipara?",
-        "options": [
-            "Round",
-            "Slit shaped",
-            "Triangular",
-            "Oval"
-        ],
-        "correct": 1,
-        "rationale": "The external os is round in nulliparas and slit shaped in multiparas."
-    },
-    {
-        "id": 27,
-        "question": "Which structure opens into the vestibule?",
-        "options": [
-            "The ureter",
-            "The cervical canal",
-            "The urethra",
-            "The fallopian tube"
-        ],
-        "correct": 2,
-        "rationale": "The urethra, the Bartholin gland ducts and the vagina open in the vestibule."
-    },
-    {
-        "id": 28,
-        "question": "The pubococcygeus sends fibres to the urethra, vagina and rectum.",
-        "options": [
-            "True",
-            "False"
-        ],
-        "correct": 0,
-        "rationale": "The pubococcygeus sends fibres to blend with the intrinsic muscles of the urethra, vagina and rectum."
-    },
-    {
-        "id": 29,
-        "question": "Which structure attaches the lower pole of the ovary to the uterine cornu?",
-        "options": [
-            "The mesovarium",
-            "The infundibulopelvic ligament",
-            "The round ligament",
-            "The ovarian ligament"
-        ],
-        "correct": 3,
-        "rationale": "The ovarian ligament attaches the lower pole of the ovary to the cornu of the uterus."
-    },
-    {
-        "id": 30,
-        "question": "From which artery do the uterine arteries arise?",
-        "options": [
-            "The anterior division of the internal iliac artery",
-            "The aorta at the level of L2",
-            "The internal pudendal artery",
-            "The posterior division of the internal iliac artery"
-        ],
-        "correct": 0,
-        "rationale": "The uterine arteries arise from the anterior division of the internal iliac artery."
-    },
-    {
-        "id": 31,
-        "question": "The uterus is slightly larger in the multipara than in the nullipara.",
-        "options": [
-            "True",
-            "False"
-        ],
-        "correct": 0,
-        "rationale": "The lecture states the uterus is slightly larger in the multipara."
-    },
-    {
-        "id": 32,
-        "question": "Which layer of the uterus shows cyclic changes?",
-        "options": [
-            "Myometrium",
-            "Endometrium",
-            "Perimetrium",
-            "Serosa"
-        ],
-        "correct": 1,
-        "rationale": "The endometrium shows cyclic changes with the menstrual cycle under the influence of ovarian hormones."
-    },
-    {
-        "id": 33,
-        "question": "Which structure is attached to the cornu of the uterus posteriorly?",
-        "options": [
-            "The round ligament",
-            "The fallopian tube",
-            "The ovarian ligament",
-            "The uterosacral ligament"
-        ],
-        "correct": 2,
-        "rationale": "The round ligament is attached anteriorly, the fallopian tube centrally and the ovarian ligament posteriorly."
-    },
-    {
-        "id": 34,
-        "question": "The vagina is formed of 3 layers: mucosa, musculosa and adventitia.",
-        "options": [
-            "True",
-            "False"
-        ],
-        "correct": 0,
-        "rationale": "The lecture lists mucosa, musculosa and adventitia as the 3 vaginal layers."
-    },
-    {
-        "id": 35,
-        "question": "The broad ligament contains the round ligament and the ureter.",
-        "options": [
-            "True",
-            "False"
-        ],
-        "correct": 0,
-        "rationale": "The contents of the broad ligament include the round ligament, ovarian vessels, uterine vessels and ureter."
-    },
-    {
-        "id": 36,
-        "question": "Through which opening does the round ligament enter the inguinal canal?",
-        "options": [
-            "The external inguinal ring",
-            "The obturator canal",
-            "The femoral ring",
-            "The internal inguinal ring"
-        ],
-        "correct": 3,
-        "rationale": "The round ligament enters the inguinal canal via the internal ring and is inserted in the upper part of the labium majus."
-    },
-    {
-        "id": 37,
-        "question": "The ovarian ligament plays a major role in pelvic support of the uterus.",
-        "options": [
-            "True",
-            "False"
-        ],
-        "correct": 1,
-        "rationale": "The ovarian ligament plays no role in pelvic support of the uterus."
-    },
-    {
-        "id": 38,
-        "question": "Which ligament extends from the anterior surface of the cervix to the posterior surface of the pubis?",
-        "options": [
-            "Pubo-cervical ligament",
-            "Mackenrodt ligament",
-            "Utero-sacral ligament",
-            "Infundibulopelvic ligament"
-        ],
-        "correct": 0,
-        "rationale": "The pubo-cervical ligaments extend from the anterior surface of the cervix and vagina, beneath the bladder and around the urethra, to the posterior surface of the pubis."
-    },
-    {
-        "id": 39,
-        "question": "The interstitial part of the fallopian tube is 1 cm long.",
-        "options": [
-            "True",
-            "False"
-        ],
-        "correct": 0,
-        "rationale": "The interstitial part is 1 cm long; it pierces the uterine wall, is very narrow and has no peritoneal covering."
-    },
-    {
-        "id": 40,
-        "question": "Which ligament carries the ovarian vessels, nerves and lymphatics?",
-        "options": [
-            "Ovarian ligament",
-            "Infundibulopelvic ligament",
-            "Mesovarium",
-            "Round ligament"
-        ],
-        "correct": 1,
-        "rationale": "The infundibulopelvic ligament suspends the upper pole of the ovary to the pelvic wall and carries the vessels, nerves and lymphatics."
-    },
-    {
-        "id": 41,
-        "question": "To which part of the sacrum are the uterosacral ligaments inserted?",
-        "options": [
-            "The first piece",
-            "The fifth piece",
-            "The third piece",
-            "The coccyx"
-        ],
-        "correct": 2,
-        "rationale": "The uterosacral ligaments pass backwards around the rectum and insert in the third piece of the sacrum."
-    },
-    {
-        "id": 42,
-        "question": "The uterine artery has an ascending branch and a descending cervical branch.",
-        "options": [
-            "True",
-            "False"
-        ],
-        "correct": 0,
-        "rationale": "The uterine artery has 2 branches: an ascending branch and a descending branch supplying the lower cervix."
-    },
-    {
-        "id": 43,
-        "question": "Which part of the levator ani originates from the ischial spine?",
-        "options": [
-            "The iliococcygeus",
-            "The pubococcygeus",
-            "The pubovaginalis",
-            "The ischiococcygeus"
-        ],
-        "correct": 3,
-        "rationale": "The ischiococcygeus originates from the ischial spine and inserts into the front of the coccyx."
-    },
-    {
-        "id": 44,
-        "question": "Which part of the fallopian tube pierces the uterine wall?",
-        "options": [
-            "The interstitial part",
-            "The isthmus",
-            "The ampulla",
-            "The infundibulum"
-        ],
-        "correct": 0,
-        "rationale": "The interstitial part is 1 cm long, very narrow and pierces the uterine wall."
-    },
-    {
-        "id": 45,
-        "question": "What is the length of each fallopian tube?",
-        "options": [
-            "2 cm",
-            "10 cm",
-            "5 cm",
-            "20 cm"
-        ],
-        "correct": 1,
-        "rationale": "The two tubes are tortuous and 10 cm in length, lying in the free upper part of the broad ligament."
-    },
-    {
-        "id": 46,
-        "question": "What do the Bartholin glands secrete during sexual excitement?",
-        "options": [
-            "Blood",
-            "Serous fluid",
-            "Mucus",
-            "Sebum"
-        ],
-        "correct": 2,
-        "rationale": "The Bartholin glands are compound racemose glands that secrete mucus during sexual excitement."
-    },
-    {
-        "id": 47,
-        "question": "Which ligaments are the chief support of the uterus?",
-        "options": [
-            "The round ligaments",
-            "The ovarian ligaments",
-            "The broad ligaments",
-            "The cervical ligaments"
-        ],
-        "correct": 3,
-        "rationale": "The cervical ligaments are condensed pelvic cellular tissue and act as the chief support of the uterus and pelvic structures."
-    },
-    {
-        "id": 48,
-        "question": "Where does the uterine artery cross the ureter?",
-        "options": [
-            "1/2 an inch lateral to the internal os",
-            "At the level of the ovarian fossa",
-            "At the level of the external os",
-            "Just above the fundus of the uterus"
-        ],
-        "correct": 0,
-        "rationale": "The ureter is crossed by the uterine artery 1/2 an inch lateral to the internal os, with the ureter below the artery."
-    },
-    {
-        "id": 49,
-        "question": "What is the shape of the cut section of the vagina?",
-        "options": [
-            "O shaped",
-            "H shaped",
-            "V shaped",
-            "T shaped"
-        ],
-        "correct": 1,
-        "rationale": "The cut section is H shaped because the anterior and posterior walls approximate each other."
-    },
-    {
-        "id": 50,
-        "question": "Which part of the fallopian tube is straight and thick walled?",
-        "options": [
-            "The ampulla",
-            "The interstitial part",
-            "The isthmus",
-            "The infundibulum"
-        ],
-        "correct": 2,
-        "rationale": "The isthmus is 2 cm long, straight, narrow and thick walled."
-    },
-    {
-        "id": 51,
-        "question": "Which artery gives the main arterial supply to the vagina?",
-        "options": [
-            "The ovarian artery",
-            "The uterine artery only",
-            "The femoral artery",
-            "The vaginal artery"
-        ],
-        "correct": 3,
-        "rationale": "The vaginal artery, from the internal iliac artery, is the main supply, with additional rectal artery branches."
-    },
-    {
-        "id": 52,
-        "question": "The pudendal nerve block is given around the nerve as it passes the ischial spine.",
-        "options": [
-            "True",
-            "False"
-        ],
-        "correct": 0,
-        "rationale": "The lecture describes the transvaginal injection around the pudendal nerve as it passes around the ischial spine."
-    },
-    {
-        "id": 53,
-        "question": "What are the vestibular bulbs?",
-        "options": [
-            "Oblong masses of erectile tissue beside the vaginal introitus",
-            "Compound racemose glands inside the labia majora",
-            "Blind tubules opening beside the urethra",
-            "Folds of skin covering the clitoris itself"
-        ],
-        "correct": 0,
-        "rationale": "The vestibular bulbs are oblong masses of erectile tissue lying on each side of the vaginal introitus."
-    },
-    {
-        "id": 54,
-        "question": "Where are the Bartholin glands situated?",
-        "options": [
-            "Deep in the labia minora at the junction of the anterior and middle thirds",
-            "Deep in the labia majora at the junction of the posterior and middle thirds",
-            "Beside the clitoris below the symphysis pubis",
-            "Within the wall of the urethra near the meatus"
-        ],
-        "correct": 1,
-        "rationale": "The Bartholin glands lie deep in the labia majora, at the junction of the posterior and the middle thirds."
-    },
-    {
-        "id": 55,
-        "question": "Which structure may be injured when clamping the angle of the vagina in a hysterectomy?",
-        "options": [
-            "The urethra",
-            "The rectum",
-            "The ureter",
-            "The ovarian artery"
-        ],
-        "correct": 2,
-        "rationale": "The ureter lies 1 to 2 cm lateral to the lateral fornix and may be injured during clamping."
-    },
-    {
-        "id": 56,
-        "question": "Which ligament supports the upper vagina anteriorly?",
-        "options": [
-            "Uterosacral ligament",
-            "Mackenrodt ligament",
-            "Round ligament",
-            "Pubocervical ligament"
-        ],
-        "correct": 3,
-        "rationale": "The pubocervical ligament supports anteriorly, Mackenrodt ligament laterally and the uterosacral ligament posteriorly."
-    },
-    {
-        "id": 57,
-        "question": "What is the length of the posterior vaginal wall?",
-        "options": [
-            "10 to 11 cm",
-            "8 to 9 cm",
-            "5 to 6 cm",
-            "12 to 15 cm"
-        ],
-        "correct": 0,
-        "rationale": "The anterior wall is 8 to 9 cm and the posterior wall is 10 to 11 cm."
-    },
-    {
-        "id": 58,
-        "question": "Which term describes the body of the uterus being bent forwards upon the cervix?",
-        "options": [
-            "Anteversion",
-            "Anteflexion",
-            "Retroflexion",
-            "Retroversion"
-        ],
-        "correct": 1,
-        "rationale": "Anteflexion is the body bent forwards upon the cervix, while anteversion is the uterus inclined anteriorly to the axis of the vagina."
-    },
-    {
-        "id": 59,
-        "question": "What is the normal position of the uterus?",
-        "options": [
-            "Retroverted retroflexed",
-            "Anteverted retroflexed",
-            "Anteverted anteflexed",
-            "Retroverted anteflexed"
-        ],
-        "correct": 2,
-        "rationale": "The uterus is kept in an anteverted anteflexed position by the cervical ligaments, endopelvic fascia and levator ani."
-    },
-    {
-        "id": 60,
-        "question": "What type of epithelium lines the vaginal mucosa?",
-        "options": [
-            "Columnar epithelium with glands",
-            "Cubical epithelium with glands",
-            "Ciliated epithelium without glands",
-            "Squamous epithelium without glands"
-        ],
-        "correct": 3,
-        "rationale": "The vaginal mucosa is formed of squamous epithelium without glands."
-    },
-    {
-        "question": "What is the mons veneris?",
-        "options": [
-            "A fold of modified skin",
-            "A pad of fat overlying the symphysis pubis covered by skin and hair",
-            "A cavernous erectile structure",
-            "A membrane near the vestibule"
-        ],
-        "correct": 1,
-        "rationale": "The mons veneris is a pad of fat over the symphysis pubis.",
-        "id": 61
-    },
-    {
-        "question": "What is the clitoris formed of?",
-        "options": [
-            "Fat pad",
-            "Vestibular bulbs",
-            "Two glans and one corpus",
-            "A small glans and two corpora cavernosa"
-        ],
-        "correct": 3,
-        "rationale": "The clitoris is an erectile cavernous structure formed of a small glans and two corpora cavernosa.",
-        "id": 62
-    },
-    {
-        "question": "Where does the clitoris lie?",
-        "options": [
-            "Above the mons",
-            "Lateral to the labia",
-            "Below the symphysis pubis",
-            "Behind the vagina"
-        ],
-        "correct": 2,
-        "rationale": "It lies below the symphysis pubis.",
-        "id": 63
-    },
-    {
-        "question": "How is the inner surface of the labia majora described?",
-        "options": [
-            "Hairy",
-            "Covered by mucosa with Bartholin glands",
-            "Erectile",
-            "Smooth and hairless with sebaceous and sweat glands"
-        ],
-        "correct": 3,
-        "rationale": "The outer skin is covered by hair while the inner medial surface is smooth, hairless, with sebaceous and sweat glands.",
-        "id": 64
-    },
-    {
-        "question": "Where do the labia majora pass?",
-        "options": [
-            "From the urethra to the vagina",
-            "From the mons veneris back to the perineum",
-            "From the hymen to the anus",
-            "From the clitoris to the vagina"
-        ],
-        "correct": 1,
-        "rationale": "They pass back from the mons veneris to the perineum.",
-        "id": 65
-    },
-    {
-        "question": "What are the labia minora?",
-        "options": [
-            "Two fat folds lateral to the labia majora",
-            "Erectile folds",
-            "Glands",
-            "Two thin folds of modified skin medial to the labia majora"
-        ],
-        "correct": 3,
-        "rationale": "Labia minora are thin folds of modified skin medial to labia majora.",
-        "id": 66
-    },
-    {
-        "question": "What is the function of the hymen in the lecture's description?",
-        "options": [
-            "It supports the uterus",
-            "It demarcates the external from the internal genital organs and partially closes the vaginal orifice",
-            "It secretes mucus",
-            "It closes the urethra"
-        ],
-        "correct": 1,
-        "rationale": "The hymen is a membrane about 2 cm from the vestibule that partially closes the vaginal orifice.",
-        "id": 67
-    },
-    {
-        "question": "What type of glands are the Bartholin glands?",
-        "options": [
-            "Bilateral compound racemose glands",
-            "Simple tubular glands",
-            "Sebaceous glands",
-            "Sweat glands"
-        ],
-        "correct": 0,
-        "rationale": "Bartholin glands are bilateral compound racemose glands.",
-        "id": 68
-    },
-    {
-        "question": "Where does the duct of the Bartholin gland open?",
-        "options": [
-            "Between the hymen and the labium minus",
-            "In the urethra",
-            "On the labium majus",
-            "Behind the hymen"
-        ],
-        "correct": 0,
-        "rationale": "Its duct is 2 cm long and opens between the hymen and the labium minus.",
-        "id": 69
-    },
-    {
-        "question": "What is the length of the duct of Bartholin gland?",
-        "options": [
-            "10 cm",
-            "2 cm",
-            "5 cm",
-            "1 cm"
-        ],
-        "correct": 1,
-        "rationale": "The duct is 2 cm long.",
-        "id": 70
-    },
-    {
-        "question": "What is another name for the Bartholin glands?",
-        "options": [
-            "Lesser vestibular glands",
-            "Skene glands",
-            "Paraurethral glands",
-            "Greater vestibular glands"
-        ],
-        "correct": 3,
-        "rationale": "Bartholin glands are the greater vestibular glands.",
-        "id": 71
-    },
-    {
-        "question": "Which structures open in the vestibule?",
-        "options": [
-            "Ureter and urethra",
-            "Urethra, Bartholin gland ducts, vagina",
-            "Uterus and vagina",
-            "Rectum and vagina"
-        ],
-        "correct": 1,
-        "rationale": "These three open in the vestibule.",
-        "id": 72
-    },
-    {
-        "question": "What is the external urethral meatus?",
-        "options": [
-            "A round opening in the vagina",
-            "A triangular slit in the anterior part of the vestibule below the clitoris",
-            "A fold",
-            "A slit above the clitoris"
-        ],
-        "correct": 1,
-        "rationale": "It is a triangular slit below the clitoris.",
-        "id": 73
-    },
-    {
-        "question": "Where do the Skene's ducts open?",
-        "options": [
-            "In the floor of the urethra a few millimetres from the external meatus",
-            "In the labia minora",
-            "In the vagina",
-            "In the vestibule near the hymen"
-        ],
-        "correct": 0,
-        "rationale": "Skene's ducts open in the floor of the urethra.",
-        "id": 74
-    },
-    {
-        "question": "What is the Skene's duct?",
-        "options": [
-            "Two blindly ending para-urethral tubules",
-            "A ligament",
-            "A vestibular bulb",
-            "A duct of Bartholin"
-        ],
-        "correct": 0,
-        "rationale": "Skene's ducts are two blind para-urethral tubules.",
-        "id": 75
-    },
-    {
-        "question": "What is the vagina?",
-        "options": [
-            "A bony canal",
-            "A muscular tube",
-            "A fibromuscular tube from the vulva to the uterus",
-            "A serosal tube"
-        ],
-        "correct": 2,
-        "rationale": "The vagina is a fibromuscular tube.",
-        "id": 76
-    },
-    {
-        "question": "How many fornices are there in the vaginal pouch and which is the deepest?",
-        "options": [
-            "Four, the anterior",
-            "Four, the posterior",
-            "Two, the lateral",
-            "Three, the posterior"
-        ],
-        "correct": 1,
-        "rationale": "Two lateral, anterior and posterior (deeper).",
-        "id": 77
-    },
-    {
-        "question": "What lies posterior to the upper 1/3 of the vagina?",
-        "options": [
-            "Perineal body",
-            "Urethra",
-            "Peritoneum of the Douglas pouch",
-            "Ampulla of the rectum"
-        ],
-        "correct": 2,
-        "rationale": "The upper third is related to the peritoneum of the Douglas pouch.",
-        "id": 78
-    },
-    {
-        "question": "What lies posterior to the lower 1/3 of the vagina?",
-        "options": [
-            "Bladder",
-            "Ampulla of rectum",
-            "The perineal body",
-            "Douglas pouch"
-        ],
-        "correct": 2,
-        "rationale": "Lower third: perineal body.",
-        "id": 79
-    },
-    {
-        "question": "What lies anterior to the upper 1/3 of the vagina?",
-        "options": [
-            "Trigone of the urinary bladder",
-            "Urethra",
-            "Perineal body",
-            "Rectum"
-        ],
-        "correct": 0,
-        "rationale": "Upper third: trigone of the bladder.",
-        "id": 80
-    },
-    {
-        "question": "Which structures lie lateral to the lower end of the vagina?",
-        "options": [
-            "Urogenital diaphragm only",
-            "Ureter",
-            "Levator ani",
-            "Bulbocavernosus muscle, vestibular bulb, Bartholin gland"
-        ],
-        "correct": 3,
-        "rationale": "Lateral relations at the lower end are bulbocavernosus, vestibular bulb and Bartholin gland.",
-        "id": 81
-    },
-    {
-        "question": "What lies 1 cm above the vaginal orifice laterally?",
-        "options": [
-            "Levator ani",
-            "Cardinal ligament",
-            "Bulbocavernosus",
-            "Urogenital diaphragm"
-        ],
-        "correct": 3,
-        "rationale": "1 cm above the orifice is the urogenital diaphragm.",
-        "id": 82
-    },
-    {
-        "question": "What lies 2.5 cm above the orifice laterally?",
-        "options": [
-            "Bartholin gland",
-            "Levator ani with the pelvic fascia above it",
-            "Perineal body",
-            "Urogenital diaphragm"
-        ],
-        "correct": 1,
-        "rationale": "2.5 cm above is levator ani.",
-        "id": 83
-    },
-    {
-        "question": "What attaches to the lateral fornix?",
-        "options": [
-            "Round ligament",
-            "Pubocervical ligament",
-            "Uterosacral ligament",
-            "The lower part of the cardinal ligaments"
-        ],
-        "correct": 3,
-        "rationale": "The lateral fornix gives attachment to the lower part of the cardinal ligaments.",
-        "id": 84
-    },
-    {
-        "question": "Which ligaments are attached to the upper vagina?",
-        "options": [
-            "Round, ovarian and broad",
-            "Pubocervical, Mackenrodt's and uterosacral",
-            "Infundibulopelvic and round",
-            "Ovarian and cardinal only"
-        ],
-        "correct": 1,
-        "rationale": "They support the upper vagina anteriorly, laterally and posteriorly.",
-        "id": 85
-    },
-    {
-        "question": "Which part of levator ani supports the vagina?",
-        "options": [
-            "Ischiococcygeus",
-            "Coccygeus",
-            "Pubo-vaginalis",
-            "Iliococcygeus"
-        ],
-        "correct": 2,
-        "rationale": "The pubovaginalis part supports the vagina.",
-        "id": 86
-    },
-    {
-        "question": "What does the vaginal fascia form anteriorly and posteriorly?",
-        "options": [
-            "Round ligament",
-            "Pubocervical and uterosacral",
-            "Broad ligament",
-            "Vesico-vaginal fascia and recto-vaginal fascia"
-        ],
-        "correct": 3,
-        "rationale": "The connective tissue fascia condenses to these.",
-        "id": 87
-    },
-    {
-        "question": "What is the adventitia of the vagina continuous with?",
-        "options": [
-            "The parametrium",
-            "The broad ligament",
-            "The paracolpos",
-            "The perimetrium"
-        ],
-        "correct": 2,
-        "rationale": "The adventitia is connective tissue continuous with the paracolpos.",
-        "id": 88
-    },
-    {
-        "question": "What is the musculosa of the vagina?",
-        "options": [
-            "Fibromuscular with some fibres from the levator ani",
-            "Pure smooth muscle",
-            "Connective tissue",
-            "Squamous epithelium"
-        ],
-        "correct": 0,
-        "rationale": "The musculosa is fibromuscular with levator ani fibres.",
-        "id": 89
-    },
-    {
-        "question": "Which arteries supply the vagina besides the vaginal artery?",
-        "options": [
-            "Middle rectal and inferior rectal arteries",
-            "Obturator",
-            "Superior rectal",
-            "Ovarian and uterine only"
-        ],
-        "correct": 0,
-        "rationale": "Additional branches: middle rectal (internal iliac) and inferior rectal (from the internal pudendal).",
-        "id": 90
-    },
-    {
-        "question": "From which artery does the vaginal artery arise?",
-        "options": [
-            "Femoral",
-            "The internal iliac artery",
-            "Aorta",
-            "External iliac"
-        ],
-        "correct": 1,
-        "rationale": "The vaginal artery arises from the internal iliac artery.",
-        "id": 91
-    },
-    {
-        "question": "Which conditions follow weakness of the vaginal supports?",
-        "options": [
-            "Endometriosis",
-            "Cystocele, urethrocele, rectocele, enterocele, vault prolapse",
-            "Polyps",
-            "Fibroids"
-        ],
-        "correct": 1,
-        "rationale": "Weakness may lead to anterior, posterior or vault descent.",
-        "id": 92
-    },
-    {
-        "question": "What is vault prolapse?",
-        "options": [
-            "Descent of the anterior wall",
-            "Descent of the uterus",
-            "Descent of the vaginal vault after hysterectomy",
-            "Descent of the posterior wall"
-        ],
-        "correct": 2,
-        "rationale": "Vault prolapse follows hysterectomy.",
-        "id": 93
-    },
-    {
-        "question": "Which operations use the posterior fornix?",
-        "options": [
-            "Culdoscopy, culdocentesis, drainage of a pelvic abscess",
-            "Hysterectomy only",
-            "Pudendal block",
-            "Cervical biopsy"
-        ],
-        "correct": 0,
-        "rationale": "The posterior fornix gives passage to the pouch of Douglas.",
-        "id": 94
-    },
-    {
-        "question": "How far lateral to the lateral fornix does the ureter lie?",
-        "options": [
-            "Less than 1 mm",
-            "5 cm",
-            "10 cm",
-            "1 to 2 cm"
-        ],
-        "correct": 3,
-        "rationale": "The ureter lies 1-2 cm lateral so it may be injured while clamping the angle of the vagina.",
-        "id": 95
-    },
-    {
-        "question": "What is the use of pudendal nerve block?",
-        "options": [
-            "Pain relief of the first stage",
-            "Local anaesthesia for minor vulval and vaginal operations and low forceps",
-            "Anaesthesia of the cervix",
-            "Anaesthesia for caesarean section"
-        ],
-        "correct": 1,
-        "rationale": "It gives local anaesthesia sufficient for minor operations and low forceps.",
-        "id": 96
-    },
-    {
-        "question": "How is the pudendal nerve block given?",
-        "options": [
-            "Epidural",
-            "Injection at the pubis",
-            "Transvaginal injection around the nerve at the ischial spine",
-            "Intravenously"
-        ],
-        "correct": 2,
-        "rationale": "It is a transvaginal injection around the pudendal nerve at the ischial spine.",
-        "id": 97
-    },
-    {
-        "question": "What is the shape of the uterus?",
-        "options": [
-            "Spherical",
-            "Cylindrical",
-            "Triangular",
-            "A pear-shaped hollow muscular organ"
-        ],
-        "correct": 3,
-        "rationale": "The uterus is pear shaped.",
-        "id": 98
-    },
-    {
-        "question": "What is the corpus uteri?",
-        "options": [
-            "The cervix",
-            "The isthmus",
-            "The body that lies above the internal os",
-            "The part below the internal os"
-        ],
-        "correct": 2,
-        "rationale": "Corpus uteri is the body above the internal os.",
-        "id": 99
-    },
-    {
-        "question": "What is the cornu?",
-        "options": [
-            "The area of the isthmus",
-            "The area above the tubes",
-            "The area of insertion of the fallopian tubes",
-            "The cervical canal"
-        ],
-        "correct": 2,
-        "rationale": "Cornu is the area of insertion of the tubes. The fundus is above it.",
-        "id": 100
-    },
-    {
-        "question": "Which structure is attached to the cornu anteriorly?",
-        "options": [
-            "Fallopian tube",
-            "Round ligament",
-            "Broad ligament",
-            "Ovarian ligament"
-        ],
-        "correct": 1,
-        "rationale": "Round ligament anteriorly, tube centrally, ovarian ligament posteriorly.",
-        "id": 101
-    },
-    {
-        "question": "Which epithelium lines the isthmus?",
-        "options": [
-            "Transitional epithelium",
-            "Low columnar epithelium with a few glands",
-            "Ciliated epithelium",
-            "Squamous epithelium"
-        ],
-        "correct": 1,
-        "rationale": "The isthmus is lined by low columnar epithelium and a few glands.",
-        "id": 102
-    },
-    {
-        "question": "Between which landmarks does the isthmus lie?",
-        "options": [
-            "The anatomical internal os above and the histological internal os below",
-            "The cornu and tubes",
-            "The external os and fornix",
-            "The fundus and body"
-        ],
-        "correct": 0,
-        "rationale": "The isthmus lies between the anatomical and histological internal os.",
-        "id": 103
-    },
-    {
-        "question": "How long does the lower uterine segment become in the last trimester?",
-        "options": [
-            "4 cm",
-            "1 cm",
-            "10 cm",
-            "2 cm"
-        ],
-        "correct": 2,
-        "rationale": "The isthmus expands into a lower segment of 10 cm.",
-        "id": 104
-    },
-    {
-        "question": "How is the cervix divided?",
-        "options": [
-            "Into isthmus and canal",
-            "Into two equal halves",
-            "Into corpus and fundus",
-            "Into supravaginal and vaginal portions"
-        ],
-        "correct": 3,
-        "rationale": "The vaginal attachment divides it into supravaginal and vaginal portion (portio vaginalis).",
-        "id": 105
-    },
-    {
-        "question": "What is the shape of the external os in nulliparas?",
-        "options": [
-            "Irregular",
-            "Round",
-            "Triangular",
-            "Slit shaped"
-        ],
-        "correct": 1,
-        "rationale": "The external os is round in nulliparas and slit shaped in multiparas.",
-        "id": 106
-    },
-    {
-        "question": "What forms the arbor vitae uteri?",
-        "options": [
-            "Vaginal rugae",
-            "Endometrial folds",
-            "Transverse ridges radiating from anterior and posterior ridges of the cervical mucosa",
-            "Tubal folds"
-        ],
-        "correct": 2,
-        "rationale": "Two ridges give rise to transverse ridges forming the arbor vitae.",
-        "id": 107
-    },
-    {
-        "question": "At what level does the external os lie in the normal position?",
-        "options": [
-            "At the pelvic brim",
-            "At the level of the ischial spines",
-            "At the coccyx",
-            "At the symphysis"
-        ],
-        "correct": 1,
-        "rationale": "The external os lies at the level of the ischial spines.",
-        "id": 108
-    },
-    {
-        "question": "What supports the uterus in its normal position?",
-        "options": [
-            "Cervical ligaments, endopelvic fascia, levator ani",
-            "Ovarian ligament",
-            "Broad ligament only",
-            "Round ligament only"
-        ],
-        "correct": 0,
-        "rationale": "These maintain the AVF position.",
-        "id": 109
-    },
-    {
-        "question": "What is anteversion?",
-        "options": [
-            "The uterus is lateral",
-            "The uterus tilts backward",
-            "The uterus is inclined anteriorly to the axis of the vagina",
-            "The body bends forward on the cervix"
-        ],
-        "correct": 2,
-        "rationale": "Anteversion: inclined anteriorly to the axis of the vagina.",
-        "id": 110
-    },
-    {
-        "question": "What lies anterior to the body of the uterus?",
-        "options": [
-            "The rectum",
-            "The bladder and vesico-uterine pouch",
-            "Douglas pouch",
-            "The sigmoid"
-        ],
-        "correct": 1,
-        "rationale": "Anteriorly the bladder and vesico-uterine pouch.",
-        "id": 111
-    },
-    {
-        "question": "What lies posterior to the body of the uterus?",
-        "options": [
-            "The bladder",
-            "The ureter",
-            "The pubis",
-            "The pouch of Douglas"
-        ],
-        "correct": 3,
-        "rationale": "Posteriorly the pouch of Douglas.",
-        "id": 112
-    },
-    {
-        "question": "What lies laterally to the body of the uterus?",
-        "options": [
-            "The levator ani",
-            "The broad ligament on each side",
-            "The ovary",
-            "The ureter"
-        ],
-        "correct": 1,
-        "rationale": "The broad ligament lies laterally.",
-        "id": 113
-    },
-    {
-        "question": "What does the supravaginal cervix form posteriorly?",
-        "options": [
-            "The bladder base",
-            "The vaginal wall",
-            "The anterior wall of the Douglas pouch",
-            "The rectum wall"
-        ],
-        "correct": 2,
-        "rationale": "Posteriorly it forms the anterior wall of Douglas pouch.",
-        "id": 114
-    },
-    {
-        "question": "How is the relation of the ureter to the uterine artery?",
-        "options": [
-            "The ureter is medial",
-            "The ureter is above",
-            "The ureter lies below the uterine artery, crossed by it 1/2 inch lateral to the internal os",
-            "They do not cross"
-        ],
-        "correct": 2,
-        "rationale": "The uterine artery crosses above the ureter.",
-        "id": 115
-    },
-    {
-        "question": "Which ligaments attach to the supravaginal cervix posteriorly, laterally and anteriorly?",
-        "options": [
-            "Cardinal, round, ovarian",
-            "Pubocervical, round, broad",
-            "Uterosacral, cardinal, pubocervical",
-            "Round, ovarian, broad"
-        ],
-        "correct": 2,
-        "rationale": "They attach to posterior, lateral, anterior surfaces respectively.",
-        "id": 116
-    },
-    {
-        "question": "Which are the three layers of the uterus?",
-        "options": [
-            "Endometrium, myometrium, perimetrium",
-            "Endosalpinx, muscle, serosa",
-            "Mucosa, serosa, adventitia",
-            "Mucosa, musculosa, adventitia"
-        ],
-        "correct": 0,
-        "rationale": "The three layers are endometrium, myometrium and perimetrium.",
-        "id": 117
-    },
-    {
-        "question": "How is the endometrium lined?",
-        "options": [
-            "Transitional",
-            "Squamous",
-            "Stratified",
-            "Simple cubical or columnar epithelium with tubular glands"
-        ],
-        "correct": 3,
-        "rationale": "The endometrium has tubular glands.",
-        "id": 118
-    },
-    {
-        "question": "Which description fits the myometrium layers?",
-        "options": [
-            "Outer circular, middle longitudinal",
-            "All circular",
-            "Outer longitudinal, middle criss-cross around vessels, inner circular",
-            "All longitudinal"
-        ],
-        "correct": 2,
-        "rationale": "The middle layer surrounds blood vessels.",
-        "id": 119
-    },
-    {
-        "question": "Where do the uterine arteries run?",
-        "options": [
-            "In the round ligament",
-            "In the base of the broad ligament",
-            "In the uterosacral ligament",
-            "In the ovarian ligament"
-        ],
-        "correct": 1,
-        "rationale": "They cross above the ureter.",
-        "id": 120
-    },
-    {
-        "question": "Where do the ascending branches of the uterine artery end?",
-        "options": [
-            "At the cervix",
-            "By anastomosing with branches of the ovarian arteries near the cornu",
-            "At the fundus only",
-            "At the isthmus"
-        ],
-        "correct": 1,
-        "rationale": "They anastomose with ovarian arteries near the cornu.",
-        "id": 121
-    },
-    {
-        "question": "What does the descending cervical branch supply?",
-        "options": [
-            "The vagina",
-            "The lower cervix",
-            "The ovary",
-            "The fundus"
-        ],
-        "correct": 1,
-        "rationale": "It supplies the lower cervix.",
-        "id": 122
-    },
-    {
-        "question": "Where do the fallopian tubes lie?",
-        "options": [
-            "In the base",
-            "In the free upper part of the broad ligament",
-            "Behind the uterus",
-            "In the round ligament"
-        ],
-        "correct": 1,
-        "rationale": "They lie in the free upper part of the broad ligament.",
-        "id": 123
-    },
-    {
-        "question": "What is the length of the isthmus of the tube?",
-        "options": [
-            "1 cm",
-            "2 cm",
-            "10 cm",
-            "5 cm"
-        ],
-        "correct": 1,
-        "rationale": "Isthmus 2 cm.",
-        "id": 124
-    },
-    {
-        "question": "What is the length of the ampulla?",
-        "options": [
-            "1 cm",
-            "10 cm",
-            "2 cm",
-            "5 cm"
-        ],
-        "correct": 3,
-        "rationale": "Ampulla 5 cm, widest, tortuous, thin walled.",
-        "id": 125
-    },
-    {
-        "question": "What is the length of the infundibulum?",
-        "options": [
-            "5 cm",
-            "10 cm",
-            "1 cm",
-            "2 cm"
-        ],
-        "correct": 3,
-        "rationale": "Infundibulum is 2 cm and trumpet shaped.",
-        "id": 126
-    },
-    {
-        "question": "What is the interstitial part of the tube lacking?",
-        "options": [
-            "Lumen",
-            "Circular muscle",
-            "Peritoneal covering and outer longitudinal muscles",
-            "Mucosa"
-        ],
-        "correct": 2,
-        "rationale": "It has no peritoneal covering and no outer longitudinal muscles.",
-        "id": 127
-    },
-    {
-        "question": "What is the function of the fimbriated end?",
-        "options": [
-            "Capacitation",
-            "Secretion",
-            "Transport",
-            "Ovum pick up at ovulation"
-        ],
-        "correct": 3,
-        "rationale": "Ovum pick up.",
-        "id": 128
-    },
-    {
-        "question": "How are the ova transported through the tube?",
-        "options": [
-            "By muscles of the uterus",
-            "By gravity",
-            "By peristaltic and ciliary movements",
-            "By blood flow"
-        ],
-        "correct": 2,
-        "rationale": "Peristaltic and ciliary movements.",
-        "id": 129
-    },
-    {
-        "question": "What are tubal secretions necessary for?",
-        "options": [
-            "Menstruation",
-            "Capacitation of the sperm and nutrition of the ova",
-            "Implantation only",
-            "Ovulation"
-        ],
-        "correct": 1,
-        "rationale": "Secretions help capacitation and nutrition.",
-        "id": 130
-    },
-    {
-        "question": "What is the endosalpinx?",
-        "options": [
-            "The tubal mucosa arranged into 4-5 main longitudinal ridges",
-            "The serosa",
-            "The ostium",
-            "The muscle layer"
-        ],
-        "correct": 0,
-        "rationale": "Columnar, partially ciliated epithelium.",
-        "id": 131
-    },
-    {
-        "question": "What is the tubal muscle layer?",
-        "options": [
-            "Outer circular",
-            "Single layer",
-            "Skeletal",
-            "Outer longitudinal and inner circular smooth muscle"
-        ],
-        "correct": 3,
-        "rationale": "It is thick at the isthmus and thin at the ampulla.",
-        "id": 132
-    },
-    {
-        "question": "Where does the ovary lie?",
-        "options": [
-            "In the Douglas pouch",
-            "In the broad ligament",
-            "Behind the uterus",
-            "In the fossa ovarica on the lateral pelvic wall"
-        ],
-        "correct": 3,
-        "rationale": "The ovary lies in the fossa ovarica.",
-        "id": 133
-    },
-    {
-        "question": "How does the ovary surface look?",
-        "options": [
-            "Pearly white and corrugated",
-            "Red",
-            "Covered by peritoneum",
-            "Smooth pink"
-        ],
-        "correct": 0,
-        "rationale": "Corrugated by monthly ovulatory activity.",
-        "id": 134
-    },
-    {
-        "question": "What is the mesovarium?",
-        "options": [
-            "A ligament to the pelvic wall",
-            "A peritoneal fold suspending the ovary to the back of the broad ligament",
-            "A vessel",
-            "A ligament to the cornu"
-        ],
-        "correct": 1,
-        "rationale": "Mesovarium is a peritoneal fold.",
-        "id": 135
-    },
-    {
-        "question": "What does the infundibulopelvic ligament suspend?",
-        "options": [
-            "The lower pole to the cornu",
-            "The tube",
-            "The uterus",
-            "The upper pole of the ovary to the lateral pelvic wall"
-        ],
-        "correct": 3,
-        "rationale": "It carries ovarian vessels, nerves, lymphatics.",
-        "id": 136
-    },
-    {
-        "question": "Where does the ovarian ligament attach?",
-        "options": [
-            "The tube to the ovary",
-            "The lower pole of the ovary to the cornu",
-            "The upper pole to the pelvic wall",
-            "The ovary to the broad ligament"
-        ],
-        "correct": 1,
-        "rationale": "It attaches the lower pole to the cornu.",
-        "id": 137
-    },
-    {
-        "question": "From where does the ovarian artery arise?",
-        "options": [
-            "The internal iliac",
-            "The uterine artery",
-            "The renal artery",
-            "The aorta at L2"
-        ],
-        "correct": 3,
-        "rationale": "It arises from the aorta at L2 and passes through the infundibulopelvic ligament.",
-        "id": 138
-    },
-    {
-        "question": "What anastomoses with the ovarian vessels at the broad ligament?",
-        "options": [
-            "The vaginal artery",
-            "The ovarian branch from the uterine artery",
-            "The pudendal artery",
-            "The renal artery"
-        ],
-        "correct": 1,
-        "rationale": "The ovarian branch of the uterine artery anastomoses.",
-        "id": 139
-    },
-    {
-        "question": "Which part of the broad ligament forms the infundibulopelvic ligament?",
-        "options": [
-            "Its outer upper part",
-            "Its anterior part",
-            "Its base",
-            "Its lower part"
-        ],
-        "correct": 0,
-        "rationale": "The outer upper part transmits the ovarian vessels.",
-        "id": 140
-    },
-    {
-        "question": "Which of the following is in the broad ligament?",
-        "options": [
-            "Sigmoid colon",
-            "Bladder",
-            "Rectum",
-            "Embryological remnants of Wolffian ducts"
-        ],
-        "correct": 3,
-        "rationale": "Contents include round ligament, ovarian and uterine vessels, ureter, lymphatics, nerves, parametrial tissue, Wolffian remnants such as epoophoron, paroophoron, Gartner's duct, hydatid of Morgagni, Kobelt's tubules.",
-        "id": 141
-    },
-    {
-        "question": "Which of the following is a Wolffian remnant in the broad ligament?",
-        "options": [
-            "Epoophoron",
-            "Hymen",
-            "Skene's duct",
-            "Bartholin gland"
-        ],
-        "correct": 0,
-        "rationale": "Epoophoron, paroophoron, Gartner's duct, hydatid cyst of Morgagni and Kobelt's tubules.",
-        "id": 142
-    },
-    {
-        "question": "Where is the round ligament inserted?",
-        "options": [
-            "Into the clitoris",
-            "Into the pubis",
-            "Into the labium minus",
-            "In the upper part of the labium majus"
-        ],
-        "correct": 3,
-        "rationale": "It exits the external inguinal ring to the labium majus.",
-        "id": 143
-    },
-    {
-        "question": "What is the ovarian ligament's role in pelvic support?",
-        "options": [
-            "Minor",
-            "Chief",
-            "None",
-            "Major"
-        ],
-        "correct": 2,
-        "rationale": "It plays no role in pelvic support.",
-        "id": 144
-    },
-    {
-        "question": "What are the cervical ligaments?",
-        "options": [
-            "Muscular bands",
-            "Bony",
-            "Condensed thickening of the pelvic cellular tissue between pelvic peritoneum and levator ani",
-            "Peritoneal folds"
-        ],
-        "correct": 2,
-        "rationale": "They radiate from the cervix to the pelvic walls.",
-        "id": 145
-    },
-    {
-        "question": "How are Mackenrodt's ligaments arranged?",
-        "options": [
-            "Fan-shaped from the lateral surface of the cervix and vagina to the lateral pelvic wall",
-            "Backwards to the sacrum",
-            "Along the round ligament",
-            "Forward to the pubis"
-        ],
-        "correct": 0,
-        "rationale": "They are the cardinal ligaments.",
-        "id": 146
-    },
-    {
-        "question": "How do the uterosacral ligaments pass?",
-        "options": [
-            "Backwards surrounding the rectum to the third piece of the sacrum",
-            "Lateral",
-            "Forward to pubis",
-            "Downward"
-        ],
-        "correct": 0,
-        "rationale": "Inserted in the third piece of the sacrum.",
-        "id": 147
-    },
-    {
-        "question": "How do the pubocervical ligaments pass?",
-        "options": [
-            "Backwards",
-            "Forwards beneath the bladder around the urethra to the pubis",
-            "Laterally",
-            "Upward"
-        ],
-        "correct": 1,
-        "rationale": "They reach the posterior surface of the pubis.",
-        "id": 148
-    },
-    {
-        "question": "From where does the iliococcygeus arise?",
-        "options": [
-            "The sacrum",
-            "The ischial spine",
-            "The white line on the lateral wall of the pelvis",
-            "The pubic ramus"
-        ],
-        "correct": 2,
-        "rationale": "It is inserted into the tip of the coccyx and the raphe.",
-        "id": 149
-    },
-    {
-        "question": "From where does the pubococcygeus arise?",
-        "options": [
-            "The white line",
-            "The ischial spine",
-            "The sacrum",
-            "The back of the pubic ramus"
-        ],
-        "correct": 3,
-        "rationale": "It is inserted into the tip of the coccyx and raphe.",
-        "id": 150
-    },
-    {
-        "question": "Where is the ischiococcygeus inserted?",
-        "options": [
-            "Into the sacrum",
-            "Into the front of the coccyx",
-            "Into the raphe",
-            "Into the tip"
-        ],
-        "correct": 1,
-        "rationale": "It arises from the ischial spine.",
-        "id": 151
-    },
-    {
-        "question": "What are the parts of pubococcygeus fibres blending with urethra, vagina and rectum?",
-        "options": [
-            "Pubo-urethralis, pubo-vaginalis, puborectalis",
-            "Coccygeus",
-            "Iliococcygeus",
-            "Ischiococcygeus"
-        ],
-        "correct": 0,
-        "rationale": "These are the three described parts.",
-        "id": 152
-    },
-    {
-        "question": "The Bartholin glands lie at the junction of the middle and anterior thirds of the labia majora.",
-        "options": [
-            "True",
-            "False"
-        ],
-        "correct": 1,
-        "rationale": "They lie at the junction of the posterior and middle thirds.",
-        "id": 153
-    },
-    {
-        "question": "The posterior fornix is shallower than the anterior fornix.",
-        "options": [
-            "True",
-            "False"
-        ],
-        "correct": 1,
-        "rationale": "The posterior fornix is deeper.",
-        "id": 154
-    },
-    {
-        "question": "The cut section of the vagina is H shaped.",
-        "options": [
-            "True",
-            "False"
-        ],
-        "correct": 0,
-        "rationale": "The anterior and posterior walls approximate.",
-        "id": 155
-    },
-    {
-        "question": "The mucosa of the vagina contains glands.",
-        "options": [
-            "True",
-            "False"
-        ],
-        "correct": 1,
-        "rationale": "It is squamous epithelium without glands.",
-        "id": 156
-    },
-    {
-        "question": "The external os is slit shaped in nulliparas.",
-        "options": [
-            "True",
-            "False"
-        ],
-        "correct": 1,
-        "rationale": "It is round in nulliparas and slit shaped in multiparas.",
-        "id": 157
-    },
-    {
-        "question": "The isthmus is lined by low columnar epithelium.",
-        "options": [
-            "True",
-            "False"
-        ],
-        "correct": 0,
-        "rationale": "It is 4 to 5 mm long.",
-        "id": 158
-    },
-    {
-        "question": "The infundibulopelvic ligament suspends the lower pole of the ovary.",
-        "options": [
-            "True",
-            "False"
-        ],
-        "correct": 1,
-        "rationale": "It suspends the upper pole. The ovarian ligament attaches the lower pole.",
-        "id": 159
-    },
-    {
-        "question": "The ischiococcygeus arises from the pubic ramus.",
-        "options": [
-            "True",
-            "False"
-        ],
-        "correct": 1,
-        "rationale": "It arises from the ischial spine and is inserted into the front of the coccyx.",
-        "id": 160
-    }
+  {
+    "id": "a1",
+    "question": "The uterine artery crosses above the ureter at which distance lateral to the supravaginal cervix?",
+    "options": [
+      "0.5 inch",
+      "1 inch",
+      "1.5 inch",
+      "2 inch"
+    ],
+    "correct": 0,
+    "rationale": "الـ <span class=\"nowrap\"><bdi dir=\"ltr\">uterine artery</bdi></span> بيعدّي فوق الـ <span class=\"nowrap\"><bdi dir=\"ltr\">ureter</bdi></span> على بعد <span class=\"nowrap\"><bdi dir=\"ltr\">0.5 inch</bdi></span> من الـ <span class=\"nowrap\"><bdi dir=\"ltr\">supravaginal cervix</bdi></span> وده معناه إن الـ <span class=\"nowrap\"><bdi dir=\"ltr\">ureter</bdi></span> تحت الشريان مش فوقه.‏"
+  },
+  {
+    "id": "a2",
+    "question": "The surface of the ovary is best described as:",
+    "options": [
+      "Not covered by peritoneum at all",
+      "Covered by visceral peritoneum",
+      "Covered by ciliated columnar cells",
+      "Covered by squamous cells with glands"
+    ],
+    "correct": 0,
+    "rationale": "الـ <span class=\"nowrap\"><bdi dir=\"ltr\">ovary</bdi></span> هو العضو الوحيد في الحوض اللي مش مغطى بالـ <span class=\"nowrap\"><bdi dir=\"ltr\">peritoneum</bdi></span> وسطحه أبيض لؤلؤي ومتجعد.‏"
+  },
+  {
+    "id": "a3",
+    "question": "Which part of the fallopian tube is the widest and most tortuous?",
+    "options": [
+      "Interstitial part",
+      "Isthmus",
+      "Ampulla",
+      "Infundibulum"
+    ],
+    "correct": 2,
+    "rationale": "الـ <span class=\"nowrap\"><bdi dir=\"ltr\">ampulla</bdi></span> طولها <span class=\"nowrap\"><bdi dir=\"ltr\">5 cm</bdi></span> وهي أوسع جزء في الـ <span class=\"nowrap\"><bdi dir=\"ltr\">fallopian tube</bdi></span> وأكتره تعرّج وجدارها رفيع.‏"
+  },
+  {
+    "id": "a4",
+    "question": "The isthmus of the uterus measures 4 to 5 mm in length.",
+    "options": [
+      "True",
+      "False"
+    ],
+    "correct": 0,
+    "rationale": "الـ <span class=\"nowrap\"><bdi dir=\"ltr\">isthmus</bdi></span> طوله <span class=\"nowrap\"><bdi dir=\"ltr\">4</bdi></span> لـ <span class=\"nowrap\"><bdi dir=\"ltr\">5 mm</bdi></span> وبين الـ <span class=\"nowrap\"><bdi dir=\"ltr\">anatomical internal os</bdi></span> والـ <span class=\"nowrap\"><bdi dir=\"ltr\">histological internal os</bdi></span> وبيتوسع في الحمل ويكوّن الـ <span class=\"nowrap\"><bdi dir=\"ltr\">lower uterine segment</bdi></span> بطول <span class=\"nowrap\"><bdi dir=\"ltr\">10 cm</bdi></span> في التلث الأخير.‏"
+  },
+  {
+    "id": "a5",
+    "question": "Which vaginal fornix is the deepest?",
+    "options": [
+      "Anterior fornix",
+      "Posterior fornix",
+      "Lateral fornix",
+      "All are equal in depth"
+    ],
+    "correct": 1,
+    "rationale": "من الـ <span class=\"nowrap\"><bdi dir=\"ltr\">four fornices</bdi></span> الـ <span class=\"nowrap\"><bdi dir=\"ltr\">posterior fornix</bdi></span> هو الأعمق.‏"
+  },
+  {
+    "id": "a6",
+    "question": "The duct of the Bartholin gland opens:",
+    "options": [
+      "Between the hymen and the labium minus",
+      "Between the urethra and the clitoris",
+      "Between the fourchette and the anus",
+      "Between the mons and the labia majora"
+    ],
+    "correct": 0,
+    "rationale": "الـ <span class=\"nowrap\"><bdi dir=\"ltr\">Bartholin gland</bdi></span> قناتها طولها <span class=\"nowrap\"><bdi dir=\"ltr\">2 cm</bdi></span> وبتفتح بين غشاء البكارة والشفة الصغيرة.‏"
+  },
+  {
+    "id": "a7",
+    "question": "During the last trimester the isthmus of the uterus expands to form a lower uterine segment of what length?",
+    "options": [
+      "5 cm",
+      "10 cm",
+      "15 cm",
+      "20 cm"
+    ],
+    "correct": 1,
+    "rationale": "الـ <span class=\"nowrap\"><bdi dir=\"ltr\">isthmus</bdi></span> بيتوسع في الحمل ويكوّن الـ <span class=\"nowrap\"><bdi dir=\"ltr\">lower uterine segment</bdi></span> بطول <span class=\"nowrap\"><bdi dir=\"ltr\">10 cm</bdi></span> في التلث الأخير.‏"
+  },
+  {
+    "id": "a8",
+    "question": "Which ligaments are described as the chief support of the uterus and pelvic structures?",
+    "options": [
+      "Round ligaments",
+      "Ovarian ligaments",
+      "Cervical ligaments",
+      "Broad ligaments"
+    ],
+    "correct": 2,
+    "rationale": "الـ <span class=\"nowrap\"><bdi dir=\"ltr\">cervical ligaments</bdi></span> هي الـ <span class=\"nowrap\"><bdi dir=\"ltr\">chief support</bdi></span> للرحم وأعضاء الحوض لأنها تكثفات في النسيج الخلوي الحوضي.‏"
+  },
+  {
+    "id": "a9",
+    "question": "The ovarian ligament plays an important role in pelvic support of the uterus.",
+    "options": [
+      "True",
+      "False"
+    ],
+    "correct": 1,
+    "rationale": "الـ <span class=\"nowrap\"><bdi dir=\"ltr\">ovarian ligament</bdi></span> بيربط الـ <span class=\"nowrap\"><bdi dir=\"ltr\">lower pole</bdi></span> للمبيض بالـ <span class=\"nowrap\"><bdi dir=\"ltr\">cornu</bdi></span> بس وملوش أي دور في دعم الحوض.‏"
+  },
+  {
+    "id": "a10",
+    "question": "The round ligament is inserted into which structure?",
+    "options": [
+      "Upper part of the labium majus",
+      "Posterior surface of the pubis",
+      "Third piece of the sacrum",
+      "Lateral pelvic wall"
+    ],
+    "correct": 0,
+    "rationale": "الـ <span class=\"nowrap\"><bdi dir=\"ltr\">round ligament</bdi></span> بيعدّي في الـ <span class=\"nowrap\"><bdi dir=\"ltr\">inguinal canal</bdi></span> ويثبت في الـ <span class=\"nowrap\"><bdi dir=\"ltr\">upper part of the labium majus</bdi></span> وبيشد الرحم لقدام.‏"
+  },
+  {
+    "id": "a11",
+    "question": "Anteflexion of the uterus means that the:",
+    "options": [
+      "Body is bent forwards upon the cervix",
+      "Uterus is inclined anteriorly to the vaginal axis",
+      "Cervix is displaced to the right",
+      "Fundus is rotated to the left"
+    ],
+    "correct": 0,
+    "rationale": "الـ <span class=\"nowrap\"><bdi dir=\"ltr\">anteflexion</bdi></span> معناها إن الـ <span class=\"nowrap\"><bdi dir=\"ltr\">body of the uterus</bdi></span> منثني لقدام على الـ <span class=\"nowrap\"><bdi dir=\"ltr\">cervix</bdi></span> أما الـ <span class=\"nowrap\"><bdi dir=\"ltr\">anteversion</bdi></span> فمعناها إن الرحم كله مايل لقدام بالنسبة لمحور المهبل.‏"
+  },
+  {
+    "id": "a12",
+    "question": "The vagina forms an angle with the horizontal plane of:",
+    "options": [
+      "30 degrees",
+      "45 degrees",
+      "60 degrees",
+      "90 degrees"
+    ],
+    "correct": 2,
+    "rationale": "الـ <span class=\"nowrap\"><bdi dir=\"ltr\">vagina</bdi></span> بتكوّن زاوية <span class=\"nowrap\"><bdi dir=\"ltr\">60 degrees</bdi></span> مع المستوى الأفقي.‏"
+  },
+  {
+    "id": "a13",
+    "question": "The cut section of the vagina has which shape?",
+    "options": [
+      "H shaped",
+      "S shaped",
+      "O shaped",
+      "T shaped"
+    ],
+    "correct": 0,
+    "rationale": "مقطع الـ <span class=\"nowrap\"><bdi dir=\"ltr\">vagina</bdi></span> شكله <span class=\"nowrap\"><bdi dir=\"ltr\">H</bdi></span> وفيه <span class=\"nowrap\"><bdi dir=\"ltr\">3</bdi></span> طبقات وهم الـ <span class=\"nowrap\"><bdi dir=\"ltr\">mucosa</bdi></span> والـ <span class=\"nowrap\"><bdi dir=\"ltr\">musculosa</bdi></span> والـ <span class=\"nowrap\"><bdi dir=\"ltr\">adventitia</bdi></span> اللي بتكوّن جداره.‏"
+  },
+  {
+    "id": "a14",
+    "question": "The mucosa of the vagina contains numerous mucus secreting glands.",
+    "options": [
+      "True",
+      "False"
+    ],
+    "correct": 1,
+    "rationale": "الـ <span class=\"nowrap\"><bdi dir=\"ltr\">vaginal mucosa</bdi></span> ظهارة <span class=\"nowrap\"><bdi dir=\"ltr\">squamous</bdi></span> بدون <span class=\"nowrap\"><bdi dir=\"ltr\">glands</bdi></span> خالص والكتاب بينص إن مفيش غدد في المهبل.‏"
+  },
+  {
+    "id": "a15",
+    "question": "The upper third of the vagina is related anteriorly to the:",
+    "options": [
+      "Trigone of the urinary bladder",
+      "Urethra and its sphincter",
+      "Ampulla of the rectum",
+      "Perineal body and muscles"
+    ],
+    "correct": 0,
+    "rationale": "الـ <span class=\"nowrap\"><bdi dir=\"ltr\">trigone of the bladder</bdi></span> قدام الثلث العلوي من المهبل والـ <span class=\"nowrap\"><bdi dir=\"ltr\">urethra</bdi></span> قدام التلتين السفليين.‏"
+  },
+  {
+    "id": "a16",
+    "question": "Which structure lies 2.5 cm above the vaginal orifice laterally?",
+    "options": [
+      "Urogenital diaphragm",
+      "Levator ani muscle",
+      "Cardinal ligament",
+      "Perineal membrane"
+    ],
+    "correct": 1,
+    "rationale": "الـ <span class=\"nowrap\"><bdi dir=\"ltr\">urogenital diaphragm</bdi></span> بيجي على بعد <span class=\"nowrap\"><bdi dir=\"ltr\">1 cm</bdi></span> فوق الـ <span class=\"nowrap\"><bdi dir=\"ltr\">vaginal orifice</bdi></span> والـ <span class=\"nowrap\"><bdi dir=\"ltr\">levator ani</bdi></span> بيجي على بعد <span class=\"nowrap\"><bdi dir=\"ltr\">2.5 cm</bdi></span> فوقها.‏"
+  },
+  {
+    "id": "a17",
+    "question": "The uterus measures approximately:",
+    "options": [
+      "7.5 by 4.0 by 2.5 cm",
+      "5.0 by 3.0 by 2.0 cm",
+      "10.0 by 5.0 by 3.0 cm",
+      "9.0 by 6.0 by 4.0 cm"
+    ],
+    "correct": 0,
+    "rationale": "أبعاد الـ <span class=\"nowrap\"><bdi dir=\"ltr\">uterus 7.5</bdi></span> × <span class=\"nowrap\"><bdi dir=\"ltr\">4.0</bdi></span> × <span class=\"nowrap\"><bdi dir=\"ltr\">2.5 cm</bdi></span> وبيبقى أكبر شوية في اللي ولدت قبل كده.‏"
+  },
+  {
+    "id": "a18",
+    "question": "The external os of the cervix in a multipara is usually:",
+    "options": [
+      "Slit shaped",
+      "Round",
+      "Crescentic",
+      "Pinhole"
+    ],
+    "correct": 0,
+    "rationale": "الـ <span class=\"nowrap\"><bdi dir=\"ltr\">external os</bdi></span> مستدير في الـ <span class=\"nowrap\"><bdi dir=\"ltr\">nullipara</bdi></span> ومشقوق في الـ <span class=\"nowrap\"><bdi dir=\"ltr\">multipara</bdi></span> اللي ولدت قبل كده.‏"
+  },
+  {
+    "id": "a19",
+    "question": "The ureters pass through the cardinal ligaments 1 cm lateral to the vagina.",
+    "options": [
+      "True",
+      "False"
+    ],
+    "correct": 0,
+    "rationale": "الـ <span class=\"nowrap\"><bdi dir=\"ltr\">ureters</bdi></span> بيعدّوا في الـ <span class=\"nowrap\"><bdi dir=\"ltr\">cardinal ligaments</bdi></span> على بعد <span class=\"nowrap\"><bdi dir=\"ltr\">1 cm</bdi></span> من جنب الـ <span class=\"nowrap\"><bdi dir=\"ltr\">vagina</bdi></span> وعشان كده بيتعرضوا للإصابة وقت استئصال الرحم.‏"
+  },
+  {
+    "id": "a20",
+    "question": "The ovarian artery arises from the aorta at the level of the:",
+    "options": [
+      "Second lumbar vertebra",
+      "First lumbar vertebra",
+      "Fourth lumbar vertebra",
+      "Twelfth thoracic vertebra"
+    ],
+    "correct": 0,
+    "rationale": "الـ <span class=\"nowrap\"><bdi dir=\"ltr\">ovarian artery</bdi></span> طالع من الـ <span class=\"nowrap\"><bdi dir=\"ltr\">aorta</bdi></span> عند مستوى الفقرة القطنية التانية.‏"
+  },
+  {
+    "id": "a21",
+    "question": "Which feature belongs to the interstitial part of the fallopian tube?",
+    "options": [
+      "No peritoneal covering",
+      "Thick muscular wall",
+      "Trumpet shaped end",
+      "Longest of the four parts"
+    ],
+    "correct": 0,
+    "rationale": "الـ <span class=\"nowrap\"><bdi dir=\"ltr\">interstitial part</bdi></span> طوله <span class=\"nowrap\"><bdi dir=\"ltr\">1 cm</bdi></span> وبيخترق جدار الرحم فملوش <span class=\"nowrap\"><bdi dir=\"ltr\">peritoneal covering</bdi></span> ولا <span class=\"nowrap\"><bdi dir=\"ltr\">outer longitudinal muscle</bdi></span> زي باقي الأجزاء.‏"
+  },
+  {
+    "id": "a22",
+    "question": "The posterior vaginal fornix is used clinically for:",
+    "options": [
+      "Drainage of a pelvic abscess",
+      "Repair of a rectocele",
+      "Ligation of the uterine artery",
+      "Block of the pudendal nerve"
+    ],
+    "correct": 0,
+    "rationale": "الـ <span class=\"nowrap\"><bdi dir=\"ltr\">posterior fornix</bdi></span> بيدي طريق لـ <span class=\"nowrap\"><bdi dir=\"ltr\">pouch of Douglas</bdi></span> فبيتعمل منه الـ <span class=\"nowrap\"><bdi dir=\"ltr\">culdoscopy</bdi></span> والـ <span class=\"nowrap\"><bdi dir=\"ltr\">culdocentesis</bdi></span> وبيتصرف منه خراج الحوض.‏"
+  },
+  {
+    "id": "a23",
+    "question": "A pudendal nerve block is performed by injecting around which landmark?",
+    "options": [
+      "Ischial spine",
+      "Symphysis pubis",
+      "Sacral promontory",
+      "Ischial tuberosity"
+    ],
+    "correct": 0,
+    "rationale": "الـ <span class=\"nowrap\"><bdi dir=\"ltr\">pudendal nerve</bdi></span> بيلتف حوالين الـ <span class=\"nowrap\"><bdi dir=\"ltr\">ischial spine</bdi></span> فالحقن حولها بيدي <span class=\"nowrap\"><bdi dir=\"ltr\">anaesthesia</bdi></span> لعمليات الـ <span class=\"nowrap\"><bdi dir=\"ltr\">vulva</bdi></span> والـ <span class=\"nowrap\"><bdi dir=\"ltr\">vagina</bdi></span> الصغيرة.‏"
+  },
+  {
+    "id": "a24",
+    "question": "In the normal position the external os of the cervix lies at the level of the ischial spines.",
+    "options": [
+      "True",
+      "False"
+    ],
+    "correct": 0,
+    "rationale": "في الوضع الطبيعي الـ <span class=\"nowrap\"><bdi dir=\"ltr\">external os</bdi></span> على مستوى الـ <span class=\"nowrap\"><bdi dir=\"ltr\">ischial spines</bdi></span> وده اللي بيتغير لما الرحم يهبط.‏"
+  },
+  {
+    "id": "a25",
+    "question": "Which structure is not a content of the broad ligament?",
+    "options": [
+      "Obturator nerve",
+      "Round ligament",
+      "Ureter",
+      "Parametrial lymphatics"
+    ],
+    "correct": 0,
+    "rationale": "الـ <span class=\"nowrap\"><bdi dir=\"ltr\">broad ligament</bdi></span> فيه الـ <span class=\"nowrap\"><bdi dir=\"ltr\">round ligament</bdi></span> والـ <span class=\"nowrap\"><bdi dir=\"ltr\">ureter</bdi></span> وأوعية الرحم والمبيض والـ <span class=\"nowrap\"><bdi dir=\"ltr\">lymphatics</bdi></span> لكن الـ <span class=\"nowrap\"><bdi dir=\"ltr\">obturator nerve</bdi></span> مش منه.‏"
+  },
+  {
+    "id": "a26",
+    "question": "The uterosacral ligaments are inserted into the:",
+    "options": [
+      "Third piece of the sacrum",
+      "Posterior surface of the pubis",
+      "Lateral pelvic wall",
+      "Upper part of the labium majus"
+    ],
+    "correct": 0,
+    "rationale": "الـ <span class=\"nowrap\"><bdi dir=\"ltr\">uterosacral ligaments</bdi></span> بتمشي للخلف حوالين الـ <span class=\"nowrap\"><bdi dir=\"ltr\">rectum</bdi></span> وتثبت في القطعة التالتة من العجز.‏"
+  },
+  {
+    "id": "a27",
+    "question": "Which part of the levator ani takes origin from the white line of the pelvic wall?",
+    "options": [
+      "Iliococcygeus",
+      "Ischiococcygeus",
+      "Pubococcygeus",
+      "Puborectalis"
+    ],
+    "correct": 0,
+    "rationale": "الـ <span class=\"nowrap\"><bdi dir=\"ltr\">iliococcygeus</bdi></span> أصله من الـ <span class=\"nowrap\"><bdi dir=\"ltr\">white line</bdi></span> على الجدار الجانبي للحوض ويثبت في طرف العصعص والرفاء.‏"
+  },
+  {
+    "id": "a28",
+    "question": "The Bartholin glands lie deep in the labia majora at the junction of the:",
+    "options": [
+      "Posterior and middle thirds",
+      "Anterior and middle thirds",
+      "Upper and middle thirds",
+      "Middle thirds only"
+    ],
+    "correct": 0,
+    "rationale": "الـ <span class=\"nowrap\"><bdi dir=\"ltr\">Bartholin glands</bdi></span> عميق في الـ <span class=\"nowrap\"><bdi dir=\"ltr\">labia majora</bdi></span> عند التقاء الـ <span class=\"nowrap\"><bdi dir=\"ltr\">posterior</bdi></span> والـ <span class=\"nowrap\"><bdi dir=\"ltr\">middle thirds</bdi></span> وبتفرز <span class=\"nowrap\"><bdi dir=\"ltr\">mucus</bdi></span> وقت الإثارة الجنسية.‏"
+  },
+  {
+    "id": "a29",
+    "question": "The ovarian artery arises from the internal iliac artery.",
+    "options": [
+      "True",
+      "False"
+    ],
+    "correct": 1,
+    "rationale": "الـ <span class=\"nowrap\"><bdi dir=\"ltr\">ovarian artery</bdi></span> طالع من الـ <span class=\"nowrap\"><bdi dir=\"ltr\">aorta</bdi></span> مش من الـ <span class=\"nowrap\"><bdi dir=\"ltr\">internal iliac</bdi></span> والفرع اللي جاي من الـ <span class=\"nowrap\"><bdi dir=\"ltr\">uterine artery</bdi></span> ده حاجة تانية.‏"
+  },
+  {
+    "id": "a30",
+    "question": "The middle layer of the myometrium is formed of:",
+    "options": [
+      "Interlacing criss-cross fibres",
+      "Longitudinal fibres only",
+      "Circular fibres only",
+      "Oblique fibres only"
+    ],
+    "correct": 0,
+    "rationale": "الـ <span class=\"nowrap\"><bdi dir=\"ltr\">myometrium 3</bdi></span> طبقات وهي الـ <span class=\"nowrap\"><bdi dir=\"ltr\">outer longitudinal</bdi></span> والـ <span class=\"nowrap\"><bdi dir=\"ltr\">inner circular</bdi></span> والـ <span class=\"nowrap\"><bdi dir=\"ltr\">middle layer</bdi></span> اللي أليافها <span class=\"nowrap\"><bdi dir=\"ltr\">interlacing criss-cross</bdi></span> حوالين الأوعية الدموية.‏"
+  },
+  {
+    "id": "a31",
+    "question": "The endometrium is lined by:",
+    "options": [
+      "Simple cubical or columnar epithelium",
+      "Stratified squamous epithelium",
+      "Transitional epithelium",
+      "Pseudostratified ciliated epithelium"
+    ],
+    "correct": 0,
+    "rationale": "الـ <span class=\"nowrap\"><bdi dir=\"ltr\">endometrium</bdi></span> ظهارة <span class=\"nowrap\"><bdi dir=\"ltr\">simple cubical</bdi></span> أو <span class=\"nowrap\"><bdi dir=\"ltr\">columnar</bdi></span> وفيها <span class=\"nowrap\"><bdi dir=\"ltr\">tubular glands</bdi></span> وبتتغير مع الدورة الشهرية.‏"
+  },
+  {
+    "id": "a32",
+    "question": "The uterine artery arises from the:",
+    "options": [
+      "Anterior division of the internal iliac",
+      "Posterior division of the internal iliac",
+      "Anterior division of the external iliac",
+      "Posterior division of the external iliac"
+    ],
+    "correct": 0,
+    "rationale": "الـ <span class=\"nowrap\"><bdi dir=\"ltr\">uterine artery</bdi></span> من الـ <span class=\"nowrap\"><bdi dir=\"ltr\">anterior division of the internal iliac</bdi></span> وبيعدّي فوق الـ <span class=\"nowrap\"><bdi dir=\"ltr\">ureter</bdi></span> بعد كده.‏"
+  },
+  {
+    "id": "a33",
+    "question": "The vaginal artery is a branch of the:",
+    "options": [
+      "Internal iliac artery",
+      "External iliac artery",
+      "Internal pudendal artery",
+      "Obturator artery"
+    ],
+    "correct": 0,
+    "rationale": "الـ <span class=\"nowrap\"><bdi dir=\"ltr\">vaginal artery</bdi></span> من الـ <span class=\"nowrap\"><bdi dir=\"ltr\">internal iliac</bdi></span> وبياخد كمان فروع من الشريان المستقيمي الأوسط ومن المستقيمي السفلي.‏"
+  },
+  {
+    "id": "a34",
+    "question": "The broad ligament contains the ureter.",
+    "options": [
+      "True",
+      "False"
+    ],
+    "correct": 0,
+    "rationale": "الـ <span class=\"nowrap\"><bdi dir=\"ltr\">ureter</bdi></span> واحد من محتويات الـ <span class=\"nowrap\"><bdi dir=\"ltr\">broad ligament</bdi></span> ومعاه الـ <span class=\"nowrap\"><bdi dir=\"ltr\">round ligament</bdi></span> وأوعية الرحم والمبيض.‏"
+  },
+  {
+    "id": "a35",
+    "question": "Which structure does not open into the vestibule?",
+    "options": [
+      "Ureter",
+      "Urethra",
+      "Vagina",
+      "Bartholin duct"
+    ],
+    "correct": 0,
+    "rationale": "اللي بيفتح في الـ <span class=\"nowrap\"><bdi dir=\"ltr\">vestibule</bdi></span> هو الـ <span class=\"nowrap\"><bdi dir=\"ltr\">urethra</bdi></span> وقنوات الـ <span class=\"nowrap\"><bdi dir=\"ltr\">Bartholin</bdi></span> والـ <span class=\"nowrap\"><bdi dir=\"ltr\">vagina</bdi></span> أما الـ <span class=\"nowrap\"><bdi dir=\"ltr\">ureter</bdi></span> فبيفتح في المثانة.‏"
+  },
+  {
+    "id": "a36",
+    "question": "Skene ducts are:",
+    "options": [
+      "Para-urethral tubules of the urethral floor",
+      "Ducts of the greater vestibular glands",
+      "Channels of the ovarian epoophoron",
+      "Remnants of the Wolffian duct"
+    ],
+    "correct": 0,
+    "rationale": "قنوات الـ <span class=\"nowrap\"><bdi dir=\"ltr\">Skene</bdi></span> عبارة عن <span class=\"nowrap\"><bdi dir=\"ltr\">2 para-urethral tubules</bdi></span> بيفتحوا في أرضية الـ <span class=\"nowrap\"><bdi dir=\"ltr\">urethra</bdi></span> قريب من الفتحة الخارجية.‏"
+  },
+  {
+    "id": "a37",
+    "question": "The external urethral meatus is described as a:",
+    "options": [
+      "Triangular slit below the clitoris",
+      "Round opening above the clitoris",
+      "Crescentic opening at the fourchette",
+      "Vertical slit in the vaginal wall"
+    ],
+    "correct": 0,
+    "rationale": "الـ <span class=\"nowrap\"><bdi dir=\"ltr\">external urethral meatus</bdi></span> شق مثلثي تحت الـ <span class=\"nowrap\"><bdi dir=\"ltr\">clitoris</bdi></span> في مقدمة الدهليز.‏"
+  },
+  {
+    "id": "a38",
+    "question": "The cervix measures approximately:",
+    "options": [
+      "2.5 to 3.0 cm",
+      "1.0 to 1.5 cm",
+      "4.0 to 5.0 cm",
+      "6.0 to 7.0 cm"
+    ],
+    "correct": 0,
+    "rationale": "طول الـ <span class=\"nowrap\"><bdi dir=\"ltr\">cervix 2.5</bdi></span> لـ <span class=\"nowrap\"><bdi dir=\"ltr\">3.0 cm</bdi></span> وبيتقسم لجزء فوق مهبلي وجزء مهبلي.‏"
+  },
+  {
+    "id": "a39",
+    "question": "The interstitial part of the fallopian tube has an outer longitudinal muscle layer.",
+    "options": [
+      "True",
+      "False"
+    ],
+    "correct": 1,
+    "rationale": "الـ <span class=\"nowrap\"><bdi dir=\"ltr\">interstitial part</bdi></span> ملوش <span class=\"nowrap\"><bdi dir=\"ltr\">outer longitudinal muscle</bdi></span> ولا <span class=\"nowrap\"><bdi dir=\"ltr\">peritoneal covering</bdi></span> وده اللي بيميزه عن باقي الأجزاء.‏"
+  },
+  {
+    "id": "a40",
+    "question": "The ureter lies how far from the lateral vaginal fornix?",
+    "options": [
+      "1 to 2 cm",
+      "3 to 4 cm",
+      "5 to 6 cm",
+      "8 to 9 cm"
+    ],
+    "correct": 0,
+    "rationale": "الـ <span class=\"nowrap\"><bdi dir=\"ltr\">ureter</bdi></span> على بعد <span class=\"nowrap\"><bdi dir=\"ltr\">1</bdi></span> لـ <span class=\"nowrap\"><bdi dir=\"ltr\">2 cm</bdi></span> من الـ <span class=\"nowrap\"><bdi dir=\"ltr\">lateral vaginal fornix</bdi></span> فبيتأذي وقت ربط زاوية المهبل في استئصال الرحم.‏"
+  },
+  {
+    "id": "a41",
+    "question": "The clitoris is formed of:",
+    "options": [
+      "A small glans and two corpora cavernosa",
+      "A glans and two corpora spongiosa",
+      "Two vestibular bulbs and a glans",
+      "A single cavernous body and a glans"
+    ],
+    "correct": 0,
+    "rationale": "الـ <span class=\"nowrap\"><bdi dir=\"ltr\">clitoris</bdi></span> تركيب <span class=\"nowrap\"><bdi dir=\"ltr\">cavernous</bdi></span> وبيتكوّن من حشفة صغيرة وزوج من الأجسام الكهفية.‏"
+  },
+  {
+    "id": "a42",
+    "question": "The medial surface of the labium majus is:",
+    "options": [
+      "Smooth and hairless with sebaceous and sweat glands",
+      "Hairy and provided with sebaceous and sweat glands",
+      "Smooth and hairless without sebaceous or sweat glands",
+      "Hairy and free of sebaceous and sweat glands"
+    ],
+    "correct": 0,
+    "rationale": "الـ <span class=\"nowrap\"><bdi dir=\"ltr\">medial surface of the labium majus</bdi></span> ناعم وبدون شعر وفيه غدد <span class=\"nowrap\"><bdi dir=\"ltr\">sebaceous</bdi></span> وغدد <span class=\"nowrap\"><bdi dir=\"ltr\">sweat</bdi></span> أما الـ <span class=\"nowrap\"><bdi dir=\"ltr\">outer surface</bdi></span> فعليه شعر.‏"
+  },
+  {
+    "id": "a43",
+    "question": "The middle third of the vagina is related posteriorly to the:",
+    "options": [
+      "Ampulla of the rectum",
+      "Pouch of Douglas",
+      "Perineal body of the perineum",
+      "Posterior wall of the bladder"
+    ],
+    "correct": 0,
+    "rationale": "الـ <span class=\"nowrap\"><bdi dir=\"ltr\">middle third of the vagina</bdi></span> خلفه الـ <span class=\"nowrap\"><bdi dir=\"ltr\">ampulla of the rectum</bdi></span> والـ <span class=\"nowrap\"><bdi dir=\"ltr\">upper third</bdi></span> خلفه الـ <span class=\"nowrap\"><bdi dir=\"ltr\">pouch of Douglas</bdi></span> والـ <span class=\"nowrap\"><bdi dir=\"ltr\">lower third</bdi></span> خلفه جسم العجان.‏"
+  },
+  {
+    "id": "a44",
+    "question": "Anteversion means that the body of the uterus is bent forwards upon the cervix.",
+    "options": [
+      "True",
+      "False"
+    ],
+    "correct": 1,
+    "rationale": "ده تعريف الـ <span class=\"nowrap\"><bdi dir=\"ltr\">anteflexion</bdi></span> مش الـ <span class=\"nowrap\"><bdi dir=\"ltr\">anteversion</bdi></span> والـ <span class=\"nowrap\"><bdi dir=\"ltr\">anteversion</bdi></span> معناها ميل الرحم للأمام بالنسبة لمحور المهبل.‏"
+  },
+  {
+    "id": "a45",
+    "question": "The fimbria directed towards the ovary is called the:",
+    "options": [
+      "Fimbria ovarica",
+      "Fimbria tubaria",
+      "Fimbria uterina",
+      "Fimbria ampullaris"
+    ],
+    "correct": 0,
+    "rationale": "الـ <span class=\"nowrap\"><bdi dir=\"ltr\">fimbria ovarica</bdi></span> هو الـ <span class=\"nowrap\"><bdi dir=\"ltr\">fimbria</bdi></span> الطويل اللي بيبقى موجّه ناحية المبيض.‏"
+  },
+  {
+    "id": "a46",
+    "question": "Which structure lies 1 cm above the vaginal orifice laterally?",
+    "options": [
+      "Urogenital diaphragm",
+      "Levator ani muscle",
+      "Perineal body",
+      "Cardinal ligament"
+    ],
+    "correct": 0,
+    "rationale": "الـ <span class=\"nowrap\"><bdi dir=\"ltr\">urogenital diaphragm</bdi></span> بيجي على بعد <span class=\"nowrap\"><bdi dir=\"ltr\">1 cm</bdi></span> فوق الـ <span class=\"nowrap\"><bdi dir=\"ltr\">vaginal orifice</bdi></span> والـ <span class=\"nowrap\"><bdi dir=\"ltr\">levator ani</bdi></span> بيجي على بعد <span class=\"nowrap\"><bdi dir=\"ltr\">2.5 cm</bdi></span> فوقها.‏"
+  },
+  {
+    "id": "a47",
+    "question": "The two ridges of the cervical mucosa with radiating transverse folds form the:",
+    "options": [
+      "Arbor vitae uteri",
+      "Endocervical crypts",
+      "Plicae palmatae",
+      "Cervical plicae"
+    ],
+    "correct": 0,
+    "rationale": "الشكل اللي اسمه الـ <span class=\"nowrap\"><bdi dir=\"ltr\">arbor vitae uteri</bdi></span> بيتكوّن من حرفين في غشاء الـ <span class=\"nowrap\"><bdi dir=\"ltr\">cervix</bdi></span> بتشع منهم حروف مستعرضة.‏"
+  },
+  {
+    "id": "a48",
+    "question": "The pubocervical ligaments are inserted into the:",
+    "options": [
+      "Posterior surface of the pubis",
+      "Anterior surface of the sacrum",
+      "Lateral wall of the pelvis",
+      "Posterior surface of the bladder"
+    ],
+    "correct": 0,
+    "rationale": "الـ <span class=\"nowrap\"><bdi dir=\"ltr\">pubocervical ligaments</bdi></span> بتمشي تحت الـ <span class=\"nowrap\"><bdi dir=\"ltr\">bladder</bdi></span> وحوالين الـ <span class=\"nowrap\"><bdi dir=\"ltr\">urethra</bdi></span> وتثبت في الوجه الخلفي للعانة.‏"
+  },
+  {
+    "id": "a49",
+    "question": "The cervical canal communicates above with the uterine cavity at the internal os.",
+    "options": [
+      "True",
+      "False"
+    ],
+    "correct": 0,
+    "rationale": "الـ <span class=\"nowrap\"><bdi dir=\"ltr\">cervical canal</bdi></span> بيفتح فوق على تجويف الرحم عند الفتحة الداخلية وتحت على الـ <span class=\"nowrap\"><bdi dir=\"ltr\">vagina</bdi></span> عند الفتحة الخارجية.‏"
+  },
+  {
+    "id": "a50",
+    "question": "The fibres that the pubococcygeus sends to the pelvic organs are named:",
+    "options": [
+      "Pubo-urethralis and pubo-vaginalis and puborectalis",
+      "Ilio-urethralis and ilio-vaginalis and iliorectalis",
+      "Ischio-urethralis and ischio-vaginalis and ischiorectalis",
+      "Sacro-urethralis and sacro-vaginalis and sacrorectalis"
+    ],
+    "correct": 0,
+    "rationale": "ألياف الـ <span class=\"nowrap\"><bdi dir=\"ltr\">pubococcygeus</bdi></span> بتبعت للإحليل والمهبل والمستقيم وبتندمج مع عضلاتهم الداخلية.‏"
+  }
 ];
 
+        // --- 2. SHUFFLE & RENDER LOGIC (DO NOT EDIT) ---
         const quizData = rawQuizData.map(q => {
             const opts = q.options.map((text, i) => ({ text, isCorrect: i === q.correct }));
             for (let i = opts.length - 1; i > 0; i--) {

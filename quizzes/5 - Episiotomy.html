@@ -3,32 +3,148 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Quiz</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <title>5 - Episiotomy</title>
     <style>
-        @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&family=Noto+Sans:wght@400;600;700&display=swap');
-        body { font-family: 'Noto Sans', 'Cairo', sans-serif; background-color: #ddd6fe; }
-        .card { transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); }
-        .card:hover { transform: translateY(-4px); box-shadow: 0 12px 20px -5px rgba(109, 40, 217, 0.15); }
-        .correct-answer { background-color: #dcfce7 !important; border-color: #22c55e !important; color: #15803d !important; }
-        .wrong-answer { background-color: #fee2e2 !important; border-color: #ef4444 !important; color: #b91c1c !important; }
-        .hidden-content { display: none; }
-        .option-btn { transition: all 0.2s; }
-        .option-btn:disabled { cursor: default; }
-        @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
-        .animate-fade-in { animation: fadeIn 0.3s ease-out forwards; }
-    </style>
+/* ---------- minimal base reset ---------- */
+*,::before,::after{box-sizing:border-box;border-width:0;border-style:solid;border-color:#e5e7eb}
+html{-webkit-text-size-adjust:100%;tab-size:4}
+body{margin:0;line-height:1.5;-webkit-font-smoothing:antialiased}
+h1,h2,h3,p{margin:0;font-size:inherit;font-weight:inherit}
+button{font-family:inherit;font-size:100%;font-weight:inherit;line-height:inherit;color:inherit;margin:0;padding:0;background-color:transparent;background-image:none;text-transform:none;-webkit-appearance:button;appearance:button;cursor:pointer}
+svg{display:block;vertical-align:middle}
+
+/* ---------- layout ---------- */
+.max-w-3xl{max-width:48rem}
+.mx-auto{margin-left:auto;margin-right:auto}
+.px-4{padding-left:1rem;padding-right:1rem}
+.py-8{padding-top:2rem;padding-bottom:2rem}
+.pb-12{padding-bottom:3rem}
+.relative{position:relative}
+.absolute{position:absolute}
+.top-0{top:0}
+.right-0{right:0}
+.overflow-hidden{overflow:hidden}
+.flex{display:flex}
+.grid{display:grid}
+.items-center{align-items:center}
+.justify-center{justify-content:center}
+.justify-between{justify-content:space-between}
+.gap-2{gap:.5rem}
+.gap-3{gap:.75rem}
+.grid-cols-2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.w-full{width:100%}
+.w-fit{width:fit-content}
+.float-right{float:right}
+.opacity-10{opacity:.1}
+.opacity-50{opacity:.5}
+
+/* ---------- spacing ---------- */
+.p-4{padding:1rem}
+.p-5{padding:1.25rem}
+.p-6{padding:1.5rem}
+.p-8{padding:2rem}
+.px-2{padding-left:.5rem;padding-right:.5rem}
+.px-3{padding-left:.75rem;padding-right:.75rem}
+.px-4{padding-left:1rem;padding-right:1rem}
+.px-5{padding-left:1.25rem;padding-right:1.25rem}
+.px-8{padding-left:2rem;padding-right:2rem}
+.py-1{padding-top:.25rem;padding-bottom:.25rem}
+.py-3{padding-top:.75rem;padding-bottom:.75rem}
+.py-4{padding-top:1rem;padding-bottom:1rem}
+.pb-3{padding-bottom:.75rem}
+.mb-2{margin-bottom:.5rem}
+.mb-4{margin-bottom:1rem}
+.mb-6{margin-bottom:1.5rem}
+.mb-8{margin-bottom:2rem}
+.mt-4{margin-top:1rem}
+.mt-6{margin-top:1.5rem}
+.mt-8{margin-top:2rem}
+.mr-2{margin-right:.5rem}
+
+/* ---------- typography ---------- */
+.text-xs{font-size:.75rem;line-height:1rem}
+.text-sm{font-size:.875rem;line-height:1.25rem}
+.text-lg{font-size:1.125rem;line-height:1.75rem}
+.text-xl{font-size:1.25rem;line-height:1.75rem}
+.text-2xl{font-size:1.5rem;line-height:2rem}
+.text-3xl{font-size:1.875rem;line-height:2.25rem}
+.text-4xl{font-size:2.25rem;line-height:2.5rem}
+.text-8xl{font-size:6rem;line-height:1}
+.font-medium{font-weight:500}
+.font-semibold{font-weight:600}
+.font-bold{font-weight:700}
+.leading-relaxed{line-height:1.625}
+.text-center{text-align:center}
+.text-left{text-align:left}
+.font-sans{font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif}
+.font-cairo{font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif}
+/* Arabic rationale inside the English card: let the paragraph follow its own script */
+#quiz-container [id^="feedback-"] p{direction:rtl;text-align:right}
+.nowrap{white-space:nowrap}
+
+/* ---------- colours ---------- */
+.bg-violet-200{background-color:#ddd6fe}
+.bg-purple-50{background-color:#faf5ff}
+.bg-purple-100{background-color:#f3e8ff}
+.bg-purple-300\/60{background-color:rgba(216,180,254,.6)}
+.bg-purple-700{background-color:#7e22ce}
+.bg-fuchsia-700{background-color:#a21caf}
+.text-white{color:#fff}
+.text-purple-500{color:#a855f7}
+.text-purple-700{color:#7e22ce}
+.text-purple-800{color:#6b21a8}
+.text-purple-900{color:#581c87}
+.text-purple-950{color:#3b0764}
+
+/* ---------- borders & radius ---------- */
+.border{border-width:1px}
+.border-t-4{border-top-width:4px}
+.border-purple-200{border-color:#e9d5ff}
+.border-purple-300{border-color:#d8b4fe}
+.border-purple-700{border-color:#7e22ce}
+.rounded-md{border-radius:.375rem}
+.rounded-xl{border-radius:.75rem}
+.rounded-2xl{border-radius:1rem}
+.rounded-full{border-radius:9999px}
+
+/* ---------- effects ---------- */
+.shadow-sm{box-shadow:0 1px 2px 0 rgba(0,0,0,.05)}
+.shadow-md{box-shadow:0 4px 6px -1px rgba(0,0,0,.1),0 2px 4px -2px rgba(0,0,0,.1)}
+.shadow-lg{box-shadow:0 10px 15px -3px rgba(0,0,0,.1),0 4px 6px -4px rgba(0,0,0,.1)}
+.transition{transition-property:color,background-color,border-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter;transition-timing-function:cubic-bezier(.4,0,.2,1);transition-duration:.15s}
+.hover\:bg-purple-200:hover{background-color:#e9d5ff}
+.hover\:bg-purple-800:hover{background-color:#6b21a8}
+.hover\:border-purple-500:hover{border-color:#a855f7}
+.hover\:shadow-purple-300:hover{box-shadow:0 10px 15px -3px rgba(216,180,254,.8),0 4px 6px -4px rgba(216,180,254,.8)}
+.group:hover .group-hover\:text-purple-950{color:#3b0764}
+.focus\:outline-none:focus{outline:2px solid transparent;outline-offset:2px}
+
+/* ---------- icons (inline symbols, no icon font) ---------- */
+.fas.fa-check::before{content:"\2713";font-weight:700}
+.fas.fa-times::before{content:"\2715";font-weight:700}
+
+/* ---------- template rules (unchanged) ---------- */
+body{font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif;background-color:#ddd6fe}
+.card{transition:all .3s cubic-bezier(.4,0,.2,1)}
+.card:hover{transform:translateY(-4px);box-shadow:0 12px 20px -5px rgba(109,40,217,.15)}
+.correct-answer{background-color:#dcfce7 !important;border-color:#22c55e !important;color:#15803d !important}
+.wrong-answer{background-color:#fee2e2 !important;border-color:#ef4444 !important;color:#b91c1c !important}
+.hidden-content{display:none}
+.option-btn{transition:all .2s}
+.option-btn:disabled{cursor:default}
+@keyframes fadeIn{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+.animate-fade-in{animation:fadeIn .3s ease-out forwards}
+</style>
 </head>
 <body class="pb-12 bg-violet-200">
     <div class="max-w-3xl mx-auto px-4 py-8">
         <div class="bg-purple-100 rounded-2xl shadow-md p-8 mb-8 text-center border-t-4 border-purple-700 relative overflow-hidden">
-            <div class="absolute top-0 right-0 p-4 opacity-10"><i class="fas fa-user-md text-8xl text-purple-800"></i></div>
+            <div class="absolute top-0 right-0 p-4 opacity-10"><svg class="text-8xl text-purple-800" width="96" height="96" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3v5a4 4 0 0 0 8 0V3"/><path d="M6 3h4"/><path d="M14 3h4"/><path d="M12 12v3a4 4 0 0 0 4 4h1a2 2 0 0 0 2-2v-1"/><circle cx="19" cy="14" r="2"/></svg></div>
 
-            <h1 class="text-3xl font-bold text-purple-950 mb-2 font-cairo text-center" dir="auto">Episiotomy</h1>
+            <h1 class="text-3xl font-bold text-purple-950 mb-2 font-cairo text-center" dir="auto">5 - Episiotomy</h1>
 
             <div class="flex items-center justify-center gap-2 text-purple-900 font-semibold bg-purple-300/60 w-fit mx-auto px-4 py-1 rounded-full text-sm">
-                <i class="fas fa-check-circle"></i> "تم صنع هذا الامتحان بواسطة عبدالحليم رزق"
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m8.5 12.5 2.5 2.5 4.5-5"/></svg> "تم صنع هذا الامتحان بواسطة عبدالحليم رزق"
             </div>
         </div>
         <div id="quiz-container"></div>
@@ -39,270 +155,249 @@
             </div>
             <p id="score-message" class="text-purple-800 mb-6"></p>
             <button onclick="location.reload()" class="bg-purple-700 text-white px-8 py-3 rounded-xl hover:bg-purple-800 transition shadow-lg hover:shadow-purple-300">
-                <i class="fas fa-redo mr-2"></i> Restart Exam
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;margin-right:.5rem;vertical-align:-3px" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg> Restart Exam
             </button>
         </div>
     </div>
 
     <script>
-        // --- 1. QUESTIONS ARRAY (GENERATE EXACTLY 15 QUESTIONS HERE) ---
+        // --- 1. QUESTIONS ARRAY (GENERATE EXACTLY 20 QUESTIONS HERE) ---
         const rawQuizData = [
-    {
-        "id": 1,
-        "question": "Episiotomy is an incision in the perineum to enlarge the introitus.",
-        "options": [
-            "True",
-            "False"
-        ],
-        "correct": 0,
-        "rationale": "The lecture defines episiotomy as an incision in the perineum to enlarge the introitus."
-    },
-    {
-        "id": 2,
-        "question": "Which type of episiotomy may extend posteriorly and tear the anus?",
-        "options": [
-            "Median episiotomy",
-            "Mediolateral episiotomy",
-            "J-shaped episiotomy",
-            "Lateral episiotomy"
-        ],
-        "correct": 0,
-        "rationale": "The median episiotomy has less bleeding and good healing but may extend posteriorly and tear the anus."
-    },
-    {
-        "id": 3,
-        "question": "How does the J-shaped episiotomy differ from the median episiotomy?",
-        "options": [
-            "It has more bleeding",
-            "It does not extend to the anus",
-            "It is the most common type",
-            "It is used only in prematurity"
-        ],
-        "correct": 1,
-        "rationale": "The J-shaped episiotomy is like the median one but does not extend to the anus."
-    },
-    {
-        "id": 4,
-        "question": "Which of the following is an indication for episiotomy?",
-        "options": [
-            "A wide and relaxed perineum",
-            "A wide introitus",
-            "Rigid perineum",
-            "A small fetal head"
-        ],
-        "correct": 2,
-        "rationale": "The listed indications include old primigravida, pelvic outlet contraction, narrow introitus, rigid perineum, repair of prolapse or perineal tear, operative delivery, large head diameters and prematurity."
-    },
-    {
-        "id": 5,
-        "question": "Which feature belongs to the mediolateral episiotomy?",
-        "options": [
-            "Less bleeding and easy repair",
-            "Good healing and easy repair",
-            "Extension to the anus",
-            "More bleeding and difficult repair"
-        ],
-        "correct": 3,
-        "rationale": "Mediolateral episiotomy has more bleeding and difficult repair but avoids the anus."
-    },
-    {
-        "id": 6,
-        "question": "Which of the following is a listed advantage of episiotomy?",
-        "options": [
-            "It increases the risk of perineal tears",
-            "It prevents a patulous introitus",
-            "It prevents cervical incompetence",
-            "It reduces the need for antibiotics"
-        ],
-        "correct": 1,
-        "rationale": "The listed advantages are preventing tears, preventing prolapse, less stress on the head, easier repair than a tear and preventing a patulous introitus."
-    },
-    {
-        "id": 7,
-        "question": "Which two types of episiotomy are the most common?",
-        "options": [
-            "Mediolateral and midline",
-            "J-shaped and median",
-            "Mediolateral and J-shaped",
-            "Lateral and J-shaped"
-        ],
-        "correct": 0,
-        "rationale": "The note states that the two most common types are mediolateral and midline, also called median."
-    },
-    {
-        "id": 8,
-        "question": "Which type of episiotomy combines less bleeding, good healing and easy repair?",
-        "options": [
-            "Mediolateral episiotomy",
-            "Median episiotomy",
-            "Neither, all types bleed heavily",
-            "Only the lateral type"
-        ],
-        "correct": 1,
-        "rationale": "Median episiotomy has less bleeding, good healing and easy repair, but it may extend and tear the anus."
-    },
-    {
-        "id": 9,
-        "question": "Why does episiotomy help in a premature delivery?",
-        "options": [
-            "It reduces the stress on the fetal head",
-            "It delays the second stage",
-            "It prevents rupture of membranes",
-            "It enlarges the pelvic inlet"
-        ],
-        "correct": 0,
-        "rationale": "One advantage listed is decreased stress on the head, as in prematurity, and prematurity is also an indication."
-    },
-    {
-        "id": 10,
-        "question": "Which fetal head situation is a listed indication for episiotomy?",
-        "options": [
-            "A small flexed vertex",
-            "Face to pubis",
-            "A normal occipito-anterior position",
-            "A fetus with a small biparietal diameter"
-        ],
-        "correct": 1,
-        "rationale": "Large diameters of the head, such as face to pubis and face after coming head, are indications."
-    },
-    {
-        "id": 11,
-        "question": "Which of the following is an indication for episiotomy related to repair?",
-        "options": [
-            "Repair of prolapse or perineal tear",
-            "Treatment of anaemia",
-            "Prevention of hypertension",
-            "Relief of constipation"
-        ],
-        "correct": 0,
-        "rationale": "Repair of prolapse or perineal tear is one of the listed indications."
-    },
-    {
-        "id": 12,
-        "question": "Which maternal characteristic is a listed indication for episiotomy?",
-        "options": [
-            "Young multipara",
-            "Old primigravida",
-            "Wide pelvic outlet",
-            "Relaxed perineum"
-        ],
-        "correct": 1,
-        "rationale": "Old primigravida is the first listed indication, along with pelvic outlet contraction, narrow introitus and rigid perineum."
-    },
-    {
-        "id": 13,
-        "question": "Which of the following is NOT an advantage of episiotomy?",
-        "options": [
-            "Prevents prolapse",
-            "Prevents tears",
-            "Easier to repair than a tear",
-            "Increases the stress on the fetal head"
-        ],
-        "correct": 3,
-        "rationale": "Episiotomy decreases, not increases, the stress on the fetal head."
-    },
-    {
-        "id": 14,
-        "question": "An episiotomy is easier to repair than a spontaneous perineal tear.",
-        "options": [
-            "True",
-            "False"
-        ],
-        "correct": 0,
-        "rationale": "Easier repair than a tear is one of the listed advantages."
-    },
-    {
-        "id": 15,
-        "question": "A narrow introitus is a contraindication to episiotomy.",
-        "options": [
-            "True",
-            "False"
-        ],
-        "correct": 1,
-        "rationale": "Narrow introitus is a listed indication, not a contraindication."
-    },
-    {
-        "question": "Which delivery-related situation is a listed indication for episiotomy?",
-        "options": [
-            "Maternal hypertension",
-            "Operative delivery",
-            "Maternal anaemia",
-            "Polyhydramnios"
-        ],
-        "correct": 1,
-        "rationale": "Operative delivery is listed among the indications for episiotomy.",
-        "id": 16
-    },
-    {
-        "question": "Pelvic outlet contraction is a listed indication for episiotomy.",
-        "options": [
-            "True",
-            "False"
-        ],
-        "correct": 0,
-        "rationale": "Pelvic outlet contraction is the second listed indication.",
-        "id": 17
-    },
-    {
-        "question": "Which type of episiotomy is like the median type but does not extend to the anus?",
-        "options": [
-            "Lateral episiotomy",
-            "J-shaped episiotomy",
-            "Transverse episiotomy",
-            "Mediolateral episiotomy"
-        ],
-        "correct": 1,
-        "rationale": "The J-shaped episiotomy is the same as the median one but does not extend to the anus.",
-        "id": 18
-    },
-    {
-        "question": "The mediolateral episiotomy avoids the anus.",
-        "options": [
-            "True",
-            "False"
-        ],
-        "correct": 0,
-        "rationale": "Mediolateral episiotomy has more bleeding and difficult repair but avoids the anus.",
-        "id": 19
-    },
-    {
-        "question": "Which listed advantage of episiotomy concerns the width of the vaginal opening after delivery?",
-        "options": [
-            "It increases the introitus permanently",
-            "It prevents cervical tears",
-            "It prevents uterine inversion",
-            "It prevents a patulous introitus"
-        ],
-        "correct": 3,
-        "rationale": "Preventing a patulous (wide, lax) introitus is the fifth listed advantage.",
-        "id": 20
-    },
-    {
-        "question": "Which description fits the mediolateral episiotomy?",
-        "options": [
-            "Extends posteriorly and tears the anus",
-            "More bleeding, difficult repair, avoids the anus",
-            "Like the median type but does not extend to the anus",
-            "Less bleeding, good healing, easy repair"
-        ],
-        "correct": 1,
-        "rationale": "Mediolateral: more bleeding, difficult repair, avoids the anus.",
-        "id": 21
-    },
-    {
-        "question": "Which of the following lists the two most common types of episiotomy?",
-        "options": [
-            "J-shaped and mediolateral",
-            "Mediolateral and midline (median)",
-            "Median and J-shaped",
-            "Lateral and midline"
-        ],
-        "correct": 1,
-        "rationale": "The note states the two most common types are mediolateral and midline (median).",
-        "id": 22
-    }
+  {
+    "id": "p1",
+    "question": "Episiotomy is defined as an incision in the perineum to:",
+    "options": [
+      "Enlarge the introitus",
+      "Open the cervix",
+      "Widen the pelvic outlet",
+      "Drain a Bartholin abscess"
+    ],
+    "correct": 0,
+    "rationale": "الـ <span class=\"nowrap\"><bdi dir=\"ltr\">episiotomy</bdi></span> هو شق في الـ <span class=\"nowrap\"><bdi dir=\"ltr\">perineum</bdi></span> عشان نوسّع الـ <span class=\"nowrap\"><bdi dir=\"ltr\">introitus</bdi></span> ونطلع الجنين بسهولة.‏"
+  },
+  {
+    "id": "p2",
+    "question": "Which of the following is an indication for episiotomy?",
+    "options": [
+      "Old primigravida",
+      "Multipara with a roomy outlet",
+      "A small baby with a normal second stage",
+      "An intact perineum after a normal delivery"
+    ],
+    "correct": 0,
+    "rationale": "الـ <span class=\"nowrap\"><bdi dir=\"ltr\">old primigravida</bdi></span> من أشهر دواعي الـ <span class=\"nowrap\"><bdi dir=\"ltr\">episiotomy</bdi></span> لأن الـ <span class=\"nowrap\"><bdi dir=\"ltr\">perineum</bdi></span> بتبقى قاسية ومش بتتمدد.‏"
+  },
+  {
+    "id": "p3",
+    "question": "Which of the following is not an indication for episiotomy?",
+    "options": [
+      "A multipara with a roomy perineum and a small baby",
+      "Rigid perineum",
+      "Operative delivery",
+      "Pelvic outlet contraction"
+    ],
+    "correct": 0,
+    "rationale": "الـ <span class=\"nowrap\"><bdi dir=\"ltr\">multipara</bdi></span> اللي عندها <span class=\"nowrap\"><bdi dir=\"ltr\">perineum</bdi></span> واسعة وجنين صغير مش محتاجة <span class=\"nowrap\"><bdi dir=\"ltr\">episiotomy</bdi></span> لأن الولادة بتمشي طبيعي.‏"
+  },
+  {
+    "id": "p4",
+    "question": "Which of the following is an advantage of episiotomy?",
+    "options": [
+      "It prevents perineal tears",
+      "It shortens the first stage of labour",
+      "It prevents postpartum haemorrhage",
+      "It prevents cervical tears"
+    ],
+    "correct": 0,
+    "rationale": "من فوايد الـ <span class=\"nowrap\"><bdi dir=\"ltr\">episiotomy</bdi></span> إنه بيمنع الـ <span class=\"nowrap\"><bdi dir=\"ltr\">perineal tears</bdi></span> لأن الشق بيتعمل في مكان محدد وبعدين بيتخيط بسهولة.‏"
+  },
+  {
+    "id": "p5",
+    "question": "Episiotomy reduces stress on the fetal head, which is especially important in:",
+    "options": [
+      "Premature babies",
+      "Post-term babies",
+      "Babies with polyhydramnios",
+      "Babies with a nuchal cord"
+    ],
+    "correct": 0,
+    "rationale": "الـ <span class=\"nowrap\"><bdi dir=\"ltr\">episiotomy</bdi></span> بيقلل الضغط على راس الجنين وده مهم جدًا في الـ <span class=\"nowrap\"><bdi dir=\"ltr\">premature</bdi></span> لأن راسهم طرية وحساسة.‏"
+  },
+  {
+    "id": "p6",
+    "question": "Which of the following is not an advantage of episiotomy?",
+    "options": [
+      "Shortening of the second stage of labour",
+      "Prevention of perineal tears",
+      "Prevention of prolapse",
+      "Easier repair than a tear"
+    ],
+    "correct": 0,
+    "rationale": "الـ <span class=\"nowrap\"><bdi dir=\"ltr\">episiotomy</bdi></span> مش من فوايده إنه يقصر الـ <span class=\"nowrap\"><bdi dir=\"ltr\">second stage</bdi></span> لأن ده مش من الفوايد الخمسة اللي في الكتاب.‏"
+  },
+  {
+    "id": "p7",
+    "question": "The main disadvantage of a median episiotomy is that it:",
+    "options": [
+      "May extend posteriorly and tear the anus",
+      "Bleeds more than the mediolateral type",
+      "Is difficult to repair",
+      "Causes a patulous introitus"
+    ],
+    "correct": 0,
+    "rationale": "الـ <span class=\"nowrap\"><bdi dir=\"ltr\">median episiotomy</bdi></span> ممكن يمتد لورا ويمزق الـ <span class=\"nowrap\"><bdi dir=\"ltr\">anus</bdi></span> وده أخطر عيب فيه.‏"
+  },
+  {
+    "id": "p8",
+    "question": "Compared with a mediolateral episiotomy, a median episiotomy causes:",
+    "options": [
+      "Less bleeding",
+      "More bleeding",
+      "More pain in the puerperium",
+      "A higher risk of infection"
+    ],
+    "correct": 0,
+    "rationale": "الـ <span class=\"nowrap\"><bdi dir=\"ltr\">median episiotomy</bdi></span> بينزف أقل من الـ <span class=\"nowrap\"><bdi dir=\"ltr\">mediolateral</bdi></span> وبيتخيط بسهولة وبيشفى كويس.‏"
+  },
+  {
+    "id": "p9",
+    "question": "A J-shaped episiotomy differs from a median episiotomy in that it:",
+    "options": [
+      "Does not extend to the anus",
+      "Bleeds more",
+      "Is more difficult to repair",
+      "Is the most common type used"
+    ],
+    "correct": 0,
+    "rationale": "الـ <span class=\"nowrap\"><bdi dir=\"ltr\">J-shaped</bdi></span> زي الـ <span class=\"nowrap\"><bdi dir=\"ltr\">median</bdi></span> بالظبط بس مبيوصلش للـ <span class=\"nowrap\"><bdi dir=\"ltr\">anus</bdi></span> فبيتفادى مشكلة التمزق.‏"
+  },
+  {
+    "id": "p10",
+    "question": "The main disadvantage of a mediolateral episiotomy is:",
+    "options": [
+      "More bleeding and difficult repair",
+      "Extension into the anus",
+      "Poor healing with a wide scar",
+      "It is never used in practice"
+    ],
+    "correct": 0,
+    "rationale": "الـ <span class=\"nowrap\"><bdi dir=\"ltr\">mediolateral</bdi></span> بينزف أكتر وتخييطه أصعب بس الميزة إنه بيبعد عن الـ <span class=\"nowrap\"><bdi dir=\"ltr\">anus</bdi></span> خالص.‏"
+  },
+  {
+    "id": "p11",
+    "question": "The advantage of a mediolateral episiotomy over a median one is that it:",
+    "options": [
+      "Avoids the anus",
+      "Bleeds less",
+      "Heals faster",
+      "Is easier to repair"
+    ],
+    "correct": 0,
+    "rationale": "الـ <span class=\"nowrap\"><bdi dir=\"ltr\">mediolateral</bdi></span> بيتفادى الـ <span class=\"nowrap\"><bdi dir=\"ltr\">anus</bdi></span> خالص وده اللي بيفضله على الـ <span class=\"nowrap\"><bdi dir=\"ltr\">median</bdi></span> في بعض الحالات.‏"
+  },
+  {
+    "id": "p12",
+    "question": "The two most common types of episiotomy are:",
+    "options": [
+      "Mediolateral and midline",
+      "J-shaped and midline",
+      "J-shaped and mediolateral",
+      "Radial and mediolateral"
+    ],
+    "correct": 0,
+    "rationale": "أشيع نوعين للـ <span class=\"nowrap\"><bdi dir=\"ltr\">episiotomy</bdi></span> هما الـ <span class=\"nowrap\"><bdi dir=\"ltr\">mediolateral</bdi></span> والـ <span class=\"nowrap\"><bdi dir=\"ltr\">midline</bdi></span> اللي هو نفسه الـ <span class=\"nowrap\"><bdi dir=\"ltr\">median</bdi></span> بالظبط.‏"
+  },
+  {
+    "id": "p13",
+    "question": "An episiotomy is indicated when the head has large diameters as in:",
+    "options": [
+      "Face to pubis",
+      "Vertex with full flexion",
+      "Occipito-anterior with a small head",
+      "Breech with a small baby"
+    ],
+    "correct": 0,
+    "rationale": "لو الراس بأقطار كبيرة زي الـ <span class=\"nowrap\"><bdi dir=\"ltr\">face to pubis</bdi></span> بنحتاج <span class=\"nowrap\"><bdi dir=\"ltr\">episiotomy</bdi></span> عشان تطلع من غير تمزق.‏"
+  },
+  {
+    "id": "p14",
+    "question": "Repair of a prolapse or a perineal tear is:",
+    "options": [
+      "An indication for episiotomy",
+      "A contraindication to episiotomy",
+      "A complication of episiotomy",
+      "An advantage of episiotomy"
+    ],
+    "correct": 0,
+    "rationale": "إصلاح الـ <span class=\"nowrap\"><bdi dir=\"ltr\">prolapse</bdi></span> أو الـ <span class=\"nowrap\"><bdi dir=\"ltr\">perineal tear</bdi></span> من دواعي الـ <span class=\"nowrap\"><bdi dir=\"ltr\">episiotomy</bdi></span> في الكتاب.‏"
+  },
+  {
+    "id": "p15",
+    "question": "A narrow introitus is:",
+    "options": [
+      "An indication for episiotomy",
+      "A reason to avoid episiotomy",
+      "A complication of episiotomy",
+      "A type of episiotomy"
+    ],
+    "correct": 0,
+    "rationale": "الـ <span class=\"nowrap\"><bdi dir=\"ltr\">narrow introitus</bdi></span> من دواعي الـ <span class=\"nowrap\"><bdi dir=\"ltr\">episiotomy</bdi></span> لأن الراس مش هتعدي من غير توسيع.‏"
+  },
+  {
+    "id": "p16",
+    "question": "Which type of episiotomy is described as having good healing and easy repair?",
+    "options": [
+      "Median episiotomy",
+      "Mediolateral episiotomy",
+      "J-shaped episiotomy",
+      "Lateral episiotomy"
+    ],
+    "correct": 0,
+    "rationale": "الـ <span class=\"nowrap\"><bdi dir=\"ltr\">median episiotomy</bdi></span> بيشفى كويس وتخييطه سهل ونزيفه قليل.‏"
+  },
+  {
+    "id": "t1",
+    "question": "A median episiotomy may extend posteriorly and tear the anus.",
+    "options": [
+      "True",
+      "False"
+    ],
+    "correct": 0,
+    "rationale": "الـ <span class=\"nowrap\"><bdi dir=\"ltr\">median episiotomy</bdi></span> ممكن يمتد لورا ويمزق الـ <span class=\"nowrap\"><bdi dir=\"ltr\">anus</bdi></span> وده أشهر عيب فيه.‏"
+  },
+  {
+    "id": "t2",
+    "question": "A mediolateral episiotomy bleeds less than a median one.",
+    "options": [
+      "True",
+      "False"
+    ],
+    "correct": 1,
+    "rationale": "الـ <span class=\"nowrap\"><bdi dir=\"ltr\">mediolateral</bdi></span> بينزف أكتر من الـ <span class=\"nowrap\"><bdi dir=\"ltr\">median</bdi></span> مش أقل وده من عيوبه.‏"
+  },
+  {
+    "id": "t3",
+    "question": "Episiotomy helps to prevent prolapse.",
+    "options": [
+      "True",
+      "False"
+    ],
+    "correct": 0,
+    "rationale": "من فوايد الـ <span class=\"nowrap\"><bdi dir=\"ltr\">episiotomy</bdi></span> إنه بيمنع الـ <span class=\"nowrap\"><bdi dir=\"ltr\">prolapse</bdi></span> وبيمنع الـ <span class=\"nowrap\"><bdi dir=\"ltr\">patulous introitus</bdi></span> كمان.‏"
+  },
+  {
+    "id": "t4",
+    "question": "A J-shaped episiotomy may extend into the anus.",
+    "options": [
+      "True",
+      "False"
+    ],
+    "correct": 1,
+    "rationale": "الـ <span class=\"nowrap\"><bdi dir=\"ltr\">J-shaped</bdi></span> معمول مخصوص عشان ميوصلش للـ <span class=\"nowrap\"><bdi dir=\"ltr\">anus</bdi></span> زي ما بيحصل في نوع الـ <span class=\"nowrap\"><bdi dir=\"ltr\">median</bdi></span> بالظبط.‏"
+  }
 ];
 
+        // --- 2. SHUFFLE & RENDER LOGIC (DO NOT EDIT) ---
         const quizData = rawQuizData.map(q => {
             const opts = q.options.map((text, i) => ({ text, isCorrect: i === q.correct }));
             for (let i = opts.length - 1; i > 0; i--) {

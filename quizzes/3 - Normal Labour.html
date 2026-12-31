@@ -3,32 +3,148 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Quiz</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <title>3 - Normal Labour</title>
     <style>
-        @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&family=Noto+Sans:wght@400;600;700&display=swap');
-        body { font-family: 'Noto Sans', 'Cairo', sans-serif; background-color: #ddd6fe; }
-        .card { transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); }
-        .card:hover { transform: translateY(-4px); box-shadow: 0 12px 20px -5px rgba(109, 40, 217, 0.15); }
-        .correct-answer { background-color: #dcfce7 !important; border-color: #22c55e !important; color: #15803d !important; }
-        .wrong-answer { background-color: #fee2e2 !important; border-color: #ef4444 !important; color: #b91c1c !important; }
-        .hidden-content { display: none; }
-        .option-btn { transition: all 0.2s; }
-        .option-btn:disabled { cursor: default; }
-        @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
-        .animate-fade-in { animation: fadeIn 0.3s ease-out forwards; }
-    </style>
+/* ---------- minimal base reset ---------- */
+*,::before,::after{box-sizing:border-box;border-width:0;border-style:solid;border-color:#e5e7eb}
+html{-webkit-text-size-adjust:100%;tab-size:4}
+body{margin:0;line-height:1.5;-webkit-font-smoothing:antialiased}
+h1,h2,h3,p{margin:0;font-size:inherit;font-weight:inherit}
+button{font-family:inherit;font-size:100%;font-weight:inherit;line-height:inherit;color:inherit;margin:0;padding:0;background-color:transparent;background-image:none;text-transform:none;-webkit-appearance:button;appearance:button;cursor:pointer}
+svg{display:block;vertical-align:middle}
+
+/* ---------- layout ---------- */
+.max-w-3xl{max-width:48rem}
+.mx-auto{margin-left:auto;margin-right:auto}
+.px-4{padding-left:1rem;padding-right:1rem}
+.py-8{padding-top:2rem;padding-bottom:2rem}
+.pb-12{padding-bottom:3rem}
+.relative{position:relative}
+.absolute{position:absolute}
+.top-0{top:0}
+.right-0{right:0}
+.overflow-hidden{overflow:hidden}
+.flex{display:flex}
+.grid{display:grid}
+.items-center{align-items:center}
+.justify-center{justify-content:center}
+.justify-between{justify-content:space-between}
+.gap-2{gap:.5rem}
+.gap-3{gap:.75rem}
+.grid-cols-2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.w-full{width:100%}
+.w-fit{width:fit-content}
+.float-right{float:right}
+.opacity-10{opacity:.1}
+.opacity-50{opacity:.5}
+
+/* ---------- spacing ---------- */
+.p-4{padding:1rem}
+.p-5{padding:1.25rem}
+.p-6{padding:1.5rem}
+.p-8{padding:2rem}
+.px-2{padding-left:.5rem;padding-right:.5rem}
+.px-3{padding-left:.75rem;padding-right:.75rem}
+.px-4{padding-left:1rem;padding-right:1rem}
+.px-5{padding-left:1.25rem;padding-right:1.25rem}
+.px-8{padding-left:2rem;padding-right:2rem}
+.py-1{padding-top:.25rem;padding-bottom:.25rem}
+.py-3{padding-top:.75rem;padding-bottom:.75rem}
+.py-4{padding-top:1rem;padding-bottom:1rem}
+.pb-3{padding-bottom:.75rem}
+.mb-2{margin-bottom:.5rem}
+.mb-4{margin-bottom:1rem}
+.mb-6{margin-bottom:1.5rem}
+.mb-8{margin-bottom:2rem}
+.mt-4{margin-top:1rem}
+.mt-6{margin-top:1.5rem}
+.mt-8{margin-top:2rem}
+.mr-2{margin-right:.5rem}
+
+/* ---------- typography ---------- */
+.text-xs{font-size:.75rem;line-height:1rem}
+.text-sm{font-size:.875rem;line-height:1.25rem}
+.text-lg{font-size:1.125rem;line-height:1.75rem}
+.text-xl{font-size:1.25rem;line-height:1.75rem}
+.text-2xl{font-size:1.5rem;line-height:2rem}
+.text-3xl{font-size:1.875rem;line-height:2.25rem}
+.text-4xl{font-size:2.25rem;line-height:2.5rem}
+.text-8xl{font-size:6rem;line-height:1}
+.font-medium{font-weight:500}
+.font-semibold{font-weight:600}
+.font-bold{font-weight:700}
+.leading-relaxed{line-height:1.625}
+.text-center{text-align:center}
+.text-left{text-align:left}
+.font-sans{font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif}
+.font-cairo{font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif}
+/* Arabic rationale inside the English card: let the paragraph follow its own script */
+#quiz-container [id^="feedback-"] p{direction:rtl;text-align:right}
+.nowrap{white-space:nowrap}
+
+/* ---------- colours ---------- */
+.bg-violet-200{background-color:#ddd6fe}
+.bg-purple-50{background-color:#faf5ff}
+.bg-purple-100{background-color:#f3e8ff}
+.bg-purple-300\/60{background-color:rgba(216,180,254,.6)}
+.bg-purple-700{background-color:#7e22ce}
+.bg-fuchsia-700{background-color:#a21caf}
+.text-white{color:#fff}
+.text-purple-500{color:#a855f7}
+.text-purple-700{color:#7e22ce}
+.text-purple-800{color:#6b21a8}
+.text-purple-900{color:#581c87}
+.text-purple-950{color:#3b0764}
+
+/* ---------- borders & radius ---------- */
+.border{border-width:1px}
+.border-t-4{border-top-width:4px}
+.border-purple-200{border-color:#e9d5ff}
+.border-purple-300{border-color:#d8b4fe}
+.border-purple-700{border-color:#7e22ce}
+.rounded-md{border-radius:.375rem}
+.rounded-xl{border-radius:.75rem}
+.rounded-2xl{border-radius:1rem}
+.rounded-full{border-radius:9999px}
+
+/* ---------- effects ---------- */
+.shadow-sm{box-shadow:0 1px 2px 0 rgba(0,0,0,.05)}
+.shadow-md{box-shadow:0 4px 6px -1px rgba(0,0,0,.1),0 2px 4px -2px rgba(0,0,0,.1)}
+.shadow-lg{box-shadow:0 10px 15px -3px rgba(0,0,0,.1),0 4px 6px -4px rgba(0,0,0,.1)}
+.transition{transition-property:color,background-color,border-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter;transition-timing-function:cubic-bezier(.4,0,.2,1);transition-duration:.15s}
+.hover\:bg-purple-200:hover{background-color:#e9d5ff}
+.hover\:bg-purple-800:hover{background-color:#6b21a8}
+.hover\:border-purple-500:hover{border-color:#a855f7}
+.hover\:shadow-purple-300:hover{box-shadow:0 10px 15px -3px rgba(216,180,254,.8),0 4px 6px -4px rgba(216,180,254,.8)}
+.group:hover .group-hover\:text-purple-950{color:#3b0764}
+.focus\:outline-none:focus{outline:2px solid transparent;outline-offset:2px}
+
+/* ---------- icons (inline symbols, no icon font) ---------- */
+.fas.fa-check::before{content:"\2713";font-weight:700}
+.fas.fa-times::before{content:"\2715";font-weight:700}
+
+/* ---------- template rules (unchanged) ---------- */
+body{font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif;background-color:#ddd6fe}
+.card{transition:all .3s cubic-bezier(.4,0,.2,1)}
+.card:hover{transform:translateY(-4px);box-shadow:0 12px 20px -5px rgba(109,40,217,.15)}
+.correct-answer{background-color:#dcfce7 !important;border-color:#22c55e !important;color:#15803d !important}
+.wrong-answer{background-color:#fee2e2 !important;border-color:#ef4444 !important;color:#b91c1c !important}
+.hidden-content{display:none}
+.option-btn{transition:all .2s}
+.option-btn:disabled{cursor:default}
+@keyframes fadeIn{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+.animate-fade-in{animation:fadeIn .3s ease-out forwards}
+</style>
 </head>
 <body class="pb-12 bg-violet-200">
     <div class="max-w-3xl mx-auto px-4 py-8">
         <div class="bg-purple-100 rounded-2xl shadow-md p-8 mb-8 text-center border-t-4 border-purple-700 relative overflow-hidden">
-            <div class="absolute top-0 right-0 p-4 opacity-10"><i class="fas fa-user-md text-8xl text-purple-800"></i></div>
+            <div class="absolute top-0 right-0 p-4 opacity-10"><svg class="text-8xl text-purple-800" width="96" height="96" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3v5a4 4 0 0 0 8 0V3"/><path d="M6 3h4"/><path d="M14 3h4"/><path d="M12 12v3a4 4 0 0 0 4 4h1a2 2 0 0 0 2-2v-1"/><circle cx="19" cy="14" r="2"/></svg></div>
 
-            <h1 class="text-3xl font-bold text-purple-950 mb-2 font-cairo text-center" dir="auto">Normal Labour</h1>
+            <h1 class="text-3xl font-bold text-purple-950 mb-2 font-cairo text-center" dir="auto">3 - Normal Labour</h1>
 
             <div class="flex items-center justify-center gap-2 text-purple-900 font-semibold bg-purple-300/60 w-fit mx-auto px-4 py-1 rounded-full text-sm">
-                <i class="fas fa-check-circle"></i> "تم صنع هذا الامتحان بواسطة عبدالحليم رزق"
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m8.5 12.5 2.5 2.5 4.5-5"/></svg> "تم صنع هذا الامتحان بواسطة عبدالحليم رزق"
             </div>
         </div>
         <div id="quiz-container"></div>
@@ -39,7 +155,7 @@
             </div>
             <p id="score-message" class="text-purple-800 mb-6"></p>
             <button onclick="location.reload()" class="bg-purple-700 text-white px-8 py-3 rounded-xl hover:bg-purple-800 transition shadow-lg hover:shadow-purple-300">
-                <i class="fas fa-redo mr-2"></i> Restart Exam
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;margin-right:.5rem;vertical-align:-3px" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg> Restart Exam
             </button>
         </div>
     </div>
@@ -47,1072 +163,241 @@
     <script>
         // --- 1. QUESTIONS ARRAY (GENERATE EXACTLY 20 QUESTIONS HERE) ---
         const rawQuizData = [
-    {
-        "id": 1,
-        "question": "What is the physiological retraction ring?",
-        "options": [
-            "The junction between the upper and lower segments",
-            "The cervical os at full dilatation",
-            "The junction between the cervix and the vagina",
-            "The line at the pelvic brim"
-        ],
-        "correct": 0,
-        "rationale": "During contraction the junction between the upper and lower segments is raised but never above the symphysis pubis, and it is called the physiological retraction ring."
-    },
-    {
-        "id": 2,
-        "question": "How many centimetres does 1 finger of cervical dilatation equal?",
-        "options": [
-            "1 cm",
-            "2 cm",
-            "3 cm",
-            "5 cm"
-        ],
-        "correct": 1,
-        "rationale": "The lecture states that one finger equals 2 cm, and 10 cm means a fully dilated cervix."
-    },
-    {
-        "id": 3,
-        "question": "Where is the umbilical cord cut after delivery?",
-        "options": [
-            "Between 2 Kocher forceps 15 cm from the umbilicus",
-            "At the umbilicus with no forceps",
-            "Between 2 Kocher forceps 5 cm from the umbilicus",
-            "At the placental surface"
-        ],
-        "correct": 2,
-        "rationale": "The cord is cut between two Kocher forceps 5 cm from the umbilicus."
-    },
-    {
-        "id": 4,
-        "question": "Which sign is a sign of maternal distress?",
-        "options": [
-            "Pulse of 80 per minute",
-            "Temperature of 37 C",
-            "Moist tongue",
-            "Pulse above 120 per minute"
-        ],
-        "correct": 3,
-        "rationale": "Signs of maternal distress include pulse above 120 per minute, temperature above 38 C, irritability, dehydration, acidosis in urine, a hot dry vagina and an oedematous cervix."
-    },
-    {
-        "id": 5,
-        "question": "Traction on the cord or Dublin method may be done before signs of placental separation.",
-        "options": [
-            "True",
-            "False"
-        ],
-        "correct": 1,
-        "rationale": "This must never be done before signs of separation, to avoid uterine inversion."
-    },
-    {
-        "id": 6,
-        "question": "What fraction of the uterus forms the upper segment during labour?",
-        "options": [
-            "About 4/5",
-            "About 1/5",
-            "About 1/2",
-            "About 2/3"
-        ],
-        "correct": 0,
-        "rationale": "The upper segment forms about 4/5 of the uterus and the lower segment about 1/5."
-    },
-    {
-        "id": 7,
-        "question": "The head recedes after crowning.",
-        "options": [
-            "True",
-            "False"
-        ],
-        "correct": 1,
-        "rationale": "The lecture states that the head never recedes after crowning."
-    },
-    {
-        "id": 8,
-        "question": "The fourth stage of labour is the first hour after labour.",
-        "options": [
-            "True",
-            "False"
-        ],
-        "correct": 0,
-        "rationale": "The lecture defines the fourth stage as the first one hour after labour."
-    },
-    {
-        "id": 9,
-        "question": "Which structure forms the lower uterine segment?",
-        "options": [
-            "The fundus",
-            "The isthmus",
-            "The cornu",
-            "The corpus uteri"
-        ],
-        "correct": 1,
-        "rationale": "The lower segment is formed from the part of the non-pregnant uterus called the isthmus."
-    },
-    {
-        "id": 10,
-        "question": "Which method describes placental separation beginning at its center?",
-        "options": [
-            "Mathews Duncan method",
-            "Dublin method",
-            "Schultz method",
-            "Brandt Andrews method"
-        ],
-        "correct": 2,
-        "rationale": "In the Schultz method the placenta separates from the center and passes through the cervix like an umbrella."
-    },
-    {
-        "id": 11,
-        "question": "Which method expels the placenta by raising the uterus with one hand and applying traction on the cord with the other?",
-        "options": [
-            "Dublin method",
-            "Schultz method",
-            "Mathews Duncan method",
-            "Brandt Andrews method"
-        ],
-        "correct": 3,
-        "rationale": "Brandt Andrews method raises the uterus abdominally and applies cord traction, while Dublin method uses the uterus as a piston."
-    },
-    {
-        "id": 12,
-        "question": "Which fetal heart rate indicates bradycardia?",
-        "options": [
-            "Below 120 per minute",
-            "Above 160 per minute",
-            "Between 120 and 160 per minute",
-            "Exactly 140 per minute"
-        ],
-        "correct": 0,
-        "rationale": "A fetal heart rate above 160 per minute is tachycardia and below 120 per minute is bradycardia."
-    },
-    {
-        "id": 13,
-        "question": "A full bladder during labour may cause obstructed labour and reflex inertia.",
-        "options": [
-            "True",
-            "False"
-        ],
-        "correct": 0,
-        "rationale": "The lecture lists obstructed labour and reflex inertia with weak contractions as effects of a full bladder."
-    },
-    {
-        "id": 14,
-        "question": "When does the first stage of labour end?",
-        "options": [
-            "When the fetus is expelled",
-            "When the cervix is fully dilated",
-            "When the placenta is expelled",
-            "When the membranes rupture"
-        ],
-        "correct": 1,
-        "rationale": "The first stage runs from the beginning of labour until the cervix is fully dilated."
-    },
-    {
-        "id": 15,
-        "question": "How long does the second stage of labour take in a primigravida?",
-        "options": [
-            "30 minutes",
-            "12 to 16 hours",
-            "1 to 2 hours",
-            "8 hours"
-        ],
-        "correct": 2,
-        "rationale": "The second stage takes 1 to 2 hours in a primigravida and 1/4 to 1/2 hour in a multigravida."
-    },
-    {
-        "id": 16,
-        "question": "Which feature distinguishes true labour pains from false pains?",
-        "options": [
-            "They are stopped by pethidine",
-            "They are irregular",
-            "They have a short duration",
-            "They are not affected by pethidine"
-        ],
-        "correct": 3,
-        "rationale": "True pains are larger, more frequent, longer, rhythmic, not affected by pethidine and cause dilatation and effacement."
-    },
-    {
-        "id": 17,
-        "question": "Which sign indicates separation of the placenta?",
-        "options": [
-            "Elongation of the cord",
-            "Shortening of the cord",
-            "The uterus becomes soft and flat",
-            "The cord follows the uterus when it is raised"
-        ],
-        "correct": 0,
-        "rationale": "Signs of separation include a gush of blood, cord elongation, a smaller globular hard raised uterus and a suprapubic bulge."
-    },
-    {
-        "id": 18,
-        "question": "How long does the first stage of labour usually take in a primigravida?",
-        "options": [
-            "8 hours",
-            "12 to 16 hours",
-            "1 to 2 hours",
-            "30 minutes"
-        ],
-        "correct": 1,
-        "rationale": "The first stage takes 12 to 16 hours in a primigravida and about 8 hours in a multigravida."
-    },
-    {
-        "id": 19,
-        "question": "How does effacement differ between a primigravida and a multigravida?",
-        "options": [
-            "In a primigravida effacement occurs after dilatation",
-            "In a primigravida effacement and dilatation occur together",
-            "In a primigravida effacement occurs before dilatation",
-            "In a multigravida effacement occurs before dilatation"
-        ],
-        "correct": 2,
-        "rationale": "In a primigravida effacement occurs before dilatation, but in a multigravida they occur together."
-    },
-    {
-        "id": 20,
-        "question": "What does retraction mean?",
-        "options": [
-            "The muscles relax completely after contraction",
-            "The muscles lengthen during contraction",
-            "The muscles lose all tone after contraction",
-            "The muscles become shorter during relaxation than before"
-        ],
-        "correct": 3,
-        "rationale": "Retraction means the muscles of the upper segment become shorter during relaxation than they were before."
-    },
-    {
-        "question": "Which of the following is a requirement in the definition of normal labour?",
-        "options": [
-            "Presented by the vertex through natural passages",
-            "Premature fetus",
-            "Breech presentation",
-            "Instrumental delivery"
-        ],
-        "correct": 0,
-        "rationale": "Normal labour: spontaneous expulsion of a full-term single viable fetus by the vertex through natural passages within normal time without complications.",
-        "id": 21
-    },
-    {
-        "question": "Which list contains elements of the definition of normal labour?",
-        "options": [
-            "Full-term, breech, viable",
-            "Single, post-term, cephalic",
-            "Full-term, single, viable, vertex, normal time, no complications",
-            "Preterm, twin, vertex"
-        ],
-        "correct": 2,
-        "rationale": "These are the listed elements.",
-        "id": 22
-    },
-    {
-        "question": "How long does the first stage take in multigravidas?",
-        "options": [
-            "1 to 2 hours",
-            "8 hours",
-            "Half an hour",
-            "12 to 16 hours"
-        ],
-        "correct": 1,
-        "rationale": "The first stage takes 12-16 hours in primigravida and 8 hours in multigravida.",
-        "id": 23
-    },
-    {
-        "question": "From which part of the non-pregnant uterus is the lower segment formed?",
-        "options": [
-            "The corpus",
-            "The cervix only",
-            "The fundus",
-            "The isthmus"
-        ],
-        "correct": 3,
-        "rationale": "Lower segment is formed from the isthmus, about 1/5 of the uterus.",
-        "id": 24
-    },
-    {
-        "question": "What does the lower segment do during contraction?",
-        "options": [
-            "It becomes thick and short",
-            "It becomes thin and long with receptive relaxation",
-            "It contracts strongly",
-            "It retracts"
-        ],
-        "correct": 1,
-        "rationale": "The lower segment has receptive relaxation, becoming thin and long.",
-        "id": 25
-    },
-    {
-        "question": "What happens to the upper segment during contraction?",
-        "options": [
-            "It dilates",
-            "It becomes thin and long",
-            "It becomes thick and short",
-            "It relaxes"
-        ],
-        "correct": 2,
-        "rationale": "The upper segment contracts and retracts, becoming thick and short.",
-        "id": 26
-    },
-    {
-        "question": "What muscle types are in the upper segment?",
-        "options": [
-            "Oblique only",
-            "Longitudinal only",
-            "Circular only",
-            "Longitudinal and circular"
-        ],
-        "correct": 3,
-        "rationale": "The upper segment has longitudinal and circular muscles.",
-        "id": 27
-    },
-    {
-        "question": "What do the circular fibres do during contraction?",
-        "options": [
-            "Raise the junction",
-            "Retract the cervix",
-            "Squeeze the fetal sac downward",
-            "Dilate the cervix directly"
-        ],
-        "correct": 2,
-        "rationale": "Circular fibres squeeze the sac downward.",
-        "id": 28
-    },
-    {
-        "question": "Where are the longitudinal fibres inserted?",
-        "options": [
-            "In the fundus only",
-            "Partly in the cervix and partly at the junction of the upper and lower segments",
-            "In the pubis",
-            "In the vagina"
-        ],
-        "correct": 1,
-        "rationale": "They insert partially in the cervix and the junction.",
-        "id": 29
-    },
-    {
-        "question": "How high does the physiological retraction ring rise?",
-        "options": [
-            "To the umbilicus",
-            "To the costal margin",
-            "To the xiphisternum",
-            "Never above the symphysis pubis"
-        ],
-        "correct": 3,
-        "rationale": "It is raised but never above the symphysis pubis.",
-        "id": 30
-    },
-    {
-        "question": "What is effacement?",
-        "options": [
-            "Formation of the show",
-            "The cervical canal becomes shorter and the cervix thinner",
-            "Rupture of membranes",
-            "Dilatation of the cervix"
-        ],
-        "correct": 1,
-        "rationale": "Effacement means the canal is shorter and the cx thinner.",
-        "id": 31
-    },
-    {
-        "question": "Which is a feature of true labour pains?",
-        "options": [
-            "Increasing amplitude, frequency and duration, rhythmic, cause dilatation and effacement",
-            "Small and irregular",
-            "Stopped by pethidine",
-            "Short and weak"
-        ],
-        "correct": 0,
-        "rationale": "True pains are larger, frequent, long, rhythmic, not affected by pethidine.",
-        "id": 32
-    },
-    {
-        "question": "Which feature belongs to false pains?",
-        "options": [
-            "Rhythmic",
-            "Cause dilatation",
-            "Stopped by pethidine",
-            "Increasing in amplitude"
-        ],
-        "correct": 2,
-        "rationale": "False pains are small, less frequent, short, irregular, stopped by pethidine, not effective.",
-        "id": 33
-    },
-    {
-        "question": "What is the show?",
-        "options": [
-            "Rupture of membranes",
-            "Meconium",
-            "A gush of blood",
-            "The cervical plug dropping out with some blood"
-        ],
-        "correct": 3,
-        "rationale": "The cervical plug falls with some blood from separation of the amniotic membrane.",
-        "id": 34
-    },
-    {
-        "question": "What is the bag of forewaters?",
-        "options": [
-            "The part of the amniotic sac separated by cervical dilatation, felt as cystic",
-            "The cervical plug",
-            "The cord",
-            "The placenta"
-        ],
-        "correct": 0,
-        "rationale": "It is the part of the amniotic sac separated by dilatation.",
-        "id": 35
-    },
-    {
-        "question": "When does cervical dilatation occur?",
-        "options": [
-            "Only during labour",
-            "After labour",
-            "Before labour",
-            "During pregnancy"
-        ],
-        "correct": 0,
-        "rationale": "Dilatation occurs only during labour.",
-        "id": 36
-    },
-    {
-        "question": "How many fingers equal full dilatation?",
-        "options": [
-            "About 5 fingers (10 cm)",
-            "10 fingers",
-            "3 fingers",
-            "2 fingers"
-        ],
-        "correct": 0,
-        "rationale": "Fully dilated is about 5 fingers, 10 cm.",
-        "id": 37
-    },
-    {
-        "question": "Why is the cervix of a primigravida not dilated easily?",
-        "options": [
-            "It is thin",
-            "It is long",
-            "It is soft",
-            "It has strong muscles"
-        ],
-        "correct": 3,
-        "rationale": "In primigravida the cervix has strong muscles.",
-        "id": 38
-    },
-    {
-        "question": "In a multigravida, how do effacement and dilatation occur?",
-        "options": [
-            "Together",
-            "Effacement first",
-            "Dilatation first",
-            "Never"
-        ],
-        "correct": 0,
-        "rationale": "In multigravida they occur together.",
-        "id": 39
-    },
-    {
-        "question": "Which cases should deliver in hospital?",
-        "options": [
-            "Primigravida, obstetrical diseases, medical diseases like heart disease, previous difficult labour",
-            "Any woman at home",
-            "Multigravida with normal history",
-            "Women with no risk"
-        ],
-        "correct": 0,
-        "rationale": "The listed cases deliver in hospital.",
-        "id": 40
-    },
-    {
-        "question": "What is advised for position during labour?",
-        "options": [
-            "Lie supine",
-            "Leave bed and do not stay in bed",
-            "Lie prone",
-            "Stay in bed"
-        ],
-        "correct": 1,
-        "rationale": "Leave the bed, hear music, do not stay in bed.",
-        "id": 41
-    },
-    {
-        "question": "Which diet is advised in labour?",
-        "options": [
-            "Simple, fluid, easily digested",
-            "Nothing at all",
-            "Heavy meals",
-            "Fatty meals"
-        ],
-        "correct": 0,
-        "rationale": "Diet: simple, fluidy, easily digested because gastric evacuation is delayed.",
-        "id": 42
-    },
-    {
-        "question": "Why should the bladder be evacuated repeatedly?",
-        "options": [
-            "A full bladder may cause obstructed labour and reflex inertia",
-            "It dilates the cervix",
-            "It reduces pain",
-            "It speeds the second stage"
-        ],
-        "correct": 0,
-        "rationale": "A full bladder may cause obstructed labour and weak contractions.",
-        "id": 43
-    },
-    {
-        "question": "Why is the rectum evacuated by enema?",
-        "options": [
-            "To reduce pain",
-            "To induce labour",
-            "To avoid soiling the field, when the cervix is not more than 3 fingers dilated",
-            "To dilate the cervix"
-        ],
-        "correct": 2,
-        "rationale": "Enema is to avoid soiling and given when cx is not more than 3 fingers dilated.",
-        "id": 44
-    },
-    {
-        "question": "Which finding is a sign of maternal distress?",
-        "options": [
-            "Pulse 80",
-            "Temperature above 38 C",
-            "Temperature 37",
-            "Calm mood"
-        ],
-        "correct": 1,
-        "rationale": "Maternal distress: pulse over 120, temp over 38, irritability, dehydration, acidosis, hot dry ballooned vagina, oedematous curtain-like cervix.",
-        "id": 45
-    },
-    {
-        "question": "Which vaginal finding indicates maternal distress?",
-        "options": [
-            "Moist cool vagina",
-            "Hot, dry, ballooned vagina",
-            "Bleeding",
-            "Normal vagina"
-        ],
-        "correct": 1,
-        "rationale": "Hot dry ballooned vagina is a sign.",
-        "id": 46
-    },
-    {
-        "question": "Which of the following is a sign of maternal distress?",
-        "options": [
-            "Pale tongue",
-            "Moist tongue",
-            "Dry tongue from dehydration",
-            "Normal urine"
-        ],
-        "correct": 2,
-        "rationale": "Dehydration with dry tongue and acidosis in urine.",
-        "id": 47
-    },
-    {
-        "question": "Which fetal heart rate indicates tachycardia?",
-        "options": [
-            "Below 120",
-            "Above 120",
-            "Above 160 per minute",
-            "140"
-        ],
-        "correct": 2,
-        "rationale": "FHS above 160 is tachycardia, below 120 bradycardia, irregular is worst.",
-        "id": 48
-    },
-    {
-        "question": "Which fetal heart sound is the worst sign?",
-        "options": [
-            "Tachycardia",
-            "Regular 140",
-            "Bradycardia",
-            "Irregular"
-        ],
-        "correct": 3,
-        "rationale": "Irregular is the worst.",
-        "id": 49
-    },
-    {
-        "question": "Which of the following is a sign of fetal distress?",
-        "options": [
-            "Excess fetal movement",
-            "Normal heart",
-            "Clear liquor",
-            "No movement only"
-        ],
-        "correct": 0,
-        "rationale": "Signs: abnormal FHS, excess movement, meconium in cephalic presentations, excess caput, excessive moulding, fetal acidosis.",
-        "id": 50
-    },
-    {
-        "question": "When is meconium a sign of fetal distress?",
-        "options": [
-            "In cephalic presentations",
-            "In breech",
-            "In all presentations",
-            "Never"
-        ],
-        "correct": 0,
-        "rationale": "Meconium in cephalic presentations is a sign of fetal distress.",
-        "id": 51
-    },
-    {
-        "question": "What is caput succedaneum?",
-        "options": [
-            "Oedema under the presenting part due to venous obstruction",
-            "Fractured skull",
-            "Bleeding under the scalp",
-            "Fluid in the brain"
-        ],
-        "correct": 0,
-        "rationale": "It is oedema from obstruction of veins by the pelvic inlet or cervix. It denotes a living fetus.",
-        "id": 52
-    },
-    {
-        "question": "What does caput succedaneum denote?",
-        "options": [
-            "A dead fetus",
-            "Maternal distress",
-            "A living fetus, and shows the presenting part",
-            "Breech"
-        ],
-        "correct": 2,
-        "rationale": "It denotes a living fetus.",
-        "id": 53
-    },
-    {
-        "question": "What happens in moulding?",
-        "options": [
-            "The parietal bones overlap each other and the frontal bone, decreasing the biparietal diameter",
-            "The head enlarges",
-            "The skull expands",
-            "The frontal bone overlaps the parietal"
-        ],
-        "correct": 0,
-        "rationale": "Moulding decreases the biparietal diameters by redistribution of CSF.",
-        "id": 54
-    },
-    {
-        "question": "What can excessive moulding cause?",
-        "options": [
-            "Caput",
-            "Brain compression",
-            "Bradycardia only",
-            "Meconium"
-        ],
-        "correct": 1,
-        "rationale": "Excessive moulding may cause brain compression.",
-        "id": 55
-    },
-    {
-        "question": "When does the second stage begin?",
-        "options": [
-            "When the head crowns",
-            "When the cervix is fully dilated",
-            "When the membranes rupture",
-            "When labour starts"
-        ],
-        "correct": 1,
-        "rationale": "Second stage begins when the cervix is fully dilated until the fetus is expelled.",
-        "id": 56
-    },
-    {
-        "question": "How long does the second stage take in a multigravida?",
-        "options": [
-            "Quarter to half an hour",
-            "8 hours",
-            "1 to 2 hours",
-            "3 hours"
-        ],
-        "correct": 0,
-        "rationale": "1/4 - 1/2 hour in multigravida and 1-2 hours in primigravida.",
-        "id": 57
-    },
-    {
-        "question": "By what is the fetus expelled in the second stage?",
-        "options": [
-            "Suction",
-            "Oxytocin only",
-            "Uterine contraction and retraction plus bearing down",
-            "Gravity only"
-        ],
-        "correct": 2,
-        "rationale": "Uterine contraction, retraction, bearing down.",
-        "id": 58
-    },
-    {
-        "question": "When is bearing down used?",
-        "options": [
-            "Only during uterine contractions when the cervix is fully dilated",
-            "In the first stage",
-            "Any time",
-            "After delivery"
-        ],
-        "correct": 0,
-        "rationale": "Bearing down is used only during contraction and at full dilatation.",
-        "id": 59
-    },
-    {
-        "question": "How does bearing down begin?",
-        "options": [
-            "By oxytocin",
-            "Reflexly when the head touches the pelvic floor with a characteristic cry",
-            "After crowning",
-            "By the doctor's order"
-        ],
-        "correct": 1,
-        "rationale": "It begins reflexly with a cry.",
-        "id": 60
-    },
-    {
-        "question": "What is perineal projection?",
-        "options": [
-            "Elongation of the space between the vulva and anus by the head",
-            "Bulging of the vulva",
-            "Retraction of the perineum",
-            "Widening of the anus"
-        ],
-        "correct": 0,
-        "rationale": "The space becomes elongated by the head.",
-        "id": 61
-    },
-    {
-        "question": "What is the purpose of perineal support?",
-        "options": [
-            "Increase the flexion of the head and prevent sincipital end delivery until the occiput is delivered",
-            "Cut the cord",
-            "Extend the head",
-            "Dilate the vulva"
-        ],
-        "correct": 0,
-        "rationale": "The towel-covered hand supports the perineum and increases flexion.",
-        "id": 62
-    },
-    {
-        "question": "What is crowning?",
-        "options": [
-            "The membranes rupturing",
-            "The head entering the pelvis",
-            "The shoulders delivered",
-            "The head distending the vulva, with occiput passed anteriorly and the head never receding"
-        ],
-        "correct": 3,
-        "rationale": "At crowning the occiput has passed anteriorly, the anterior fontanelle posteriorly, parietal eminences laterally.",
-        "id": 63
-    },
-    {
-        "question": "What must be done after crowning?",
-        "options": [
-            "Stop bearing down, deliver the head between contractions, use Ritgen's, stop oxytocin",
-            "Cut the cord",
-            "Give more oxytocin",
-            "Continue bearing down"
-        ],
-        "correct": 0,
-        "rationale": "These are the four listed steps.",
-        "id": 64
-    },
-    {
-        "question": "When is episiotomy done in the lecture's account of crowning?",
-        "options": [
-            "At the time of crowning",
-            "After the placenta",
-            "Before labour",
-            "At the first stage"
-        ],
-        "correct": 0,
-        "rationale": "Episiotomy was done at that time.",
-        "id": 65
-    },
-    {
-        "question": "What is Ritgen's maneuver?",
-        "options": [
-            "Rotation of the shoulders",
-            "Pressing the fundus",
-            "A towel-covered hand in front of the anus pushes the chin forward to extend the head",
-            "Cord traction"
-        ],
-        "correct": 2,
-        "rationale": "Ritgen's pushes the chin forward under the perineal skin.",
-        "id": 66
-    },
-    {
-        "question": "Which shoulder is delivered first?",
-        "options": [
-            "The posterior shoulder",
-            "The anterior shoulder",
-            "The body",
-            "Both together"
-        ],
-        "correct": 1,
-        "rationale": "The anterior shoulder first, then the posterior, then the body.",
-        "id": 67
-    },
-    {
-        "question": "When does the third stage end?",
-        "options": [
-            "With complete expulsion of the placenta",
-            "With crowning",
-            "After one hour",
-            "With delivery of the fetus"
-        ],
-        "correct": 0,
-        "rationale": "Third stage runs from delivery of the fetus till complete expulsion of the placenta, about half an hour.",
-        "id": 68
-    },
-    {
-        "question": "Why does the placenta separate?",
-        "options": [
-            "The cervix closes",
-            "The placental site retracts but the placenta is inelastic",
-            "The membranes rupture",
-            "The cord is cut"
-        ],
-        "correct": 1,
-        "rationale": "The placenta cannot retract as it is inelastic.",
-        "id": 69
-    },
-    {
-        "question": "How does separation proceed in the Schultz method?",
-        "options": [
-            "With no bleeding at first",
-            "From the edge",
-            "From the centre, passing the cervix like an umbrella",
-            "From the periphery like a button in a hole"
-        ],
-        "correct": 2,
-        "rationale": "Schultz begins at the centre.",
-        "id": 70
-    },
-    {
-        "question": "How does Mathews Duncan separation proceed?",
-        "options": [
-            "Like an umbrella",
-            "From the centre",
-            "From the cord",
-            "From the periphery, passing the cervix like a button in a hole"
-        ],
-        "correct": 3,
-        "rationale": "Mathews Duncan begins at the periphery.",
-        "id": 71
-    },
-    {
-        "question": "By what is the placenta expelled after separation?",
-        "options": [
-            "Oxytocin only",
-            "Traction before separation",
-            "Bearing down and gravity",
-            "Suction"
-        ],
-        "correct": 2,
-        "rationale": "Expulsion by bearing down and gravity.",
-        "id": 72
-    },
-    {
-        "question": "What is done to the bladder in the third stage?",
-        "options": [
-            "Fill it",
-            "Keep it full",
-            "Nothing",
-            "Evacuate by catheter to avoid reflex inertia"
-        ],
-        "correct": 3,
-        "rationale": "Catheterisation avoids reflex inertia.",
-        "id": 73
-    },
-    {
-        "question": "What is done to the fetus while waiting for placental separation?",
-        "options": [
-            "Ligate the cord and aspirate mucus from the mouth",
-            "Give oxygen",
-            "Rub the back",
-            "Nothing"
-        ],
-        "correct": 0,
-        "rationale": "The fetus is cared for by ligating the cord and aspirating mucus.",
-        "id": 74
-    },
-    {
-        "question": "Which finding is a sign of placental separation regarding the uterus?",
-        "options": [
-            "It becomes smaller, globular, hard and raised",
-            "Tender",
-            "Flaccid",
-            "Larger and soft"
-        ],
-        "correct": 0,
-        "rationale": "Uterus smaller, globular, hard, raised.",
-        "id": 75
-    },
-    {
-        "question": "Which sign of placental separation involves the lower abdomen?",
-        "options": [
-            "Suprapubic bulge due to the placenta in the lower segment",
-            "Epigastric bulge",
-            "Tender fundus",
-            "Flank pain"
-        ],
-        "correct": 0,
-        "rationale": "Suprapubic bulge is a sign.",
-        "id": 76
-    },
-    {
-        "question": "What does the cord do when the uterus is raised after separation?",
-        "options": [
-            "It retracts",
-            "It follows",
-            "It pulses",
-            "It does not follow it"
-        ],
-        "correct": 3,
-        "rationale": "If the uterus is raised the cord does not follow.",
-        "id": 77
-    },
-    {
-        "question": "What happens to cord pulsation after separation when the uterus is compressed?",
-        "options": [
-            "No change",
-            "Pulsation does not reach the cord",
-            "Pulsation increases",
-            "Pulsation is felt"
-        ],
-        "correct": 1,
-        "rationale": "If compressed, pulsation does not reach the cord.",
-        "id": 78
-    },
-    {
-        "question": "What is Dublin's method?",
-        "options": [
-            "Raising the uterus and pulling the cord",
-            "Manual removal",
-            "Fundal pressure before separation",
-            "Using the uterus as a piston to push the placenta down"
-        ],
-        "correct": 3,
-        "rationale": "Dublin's method uses the uterus as a piston.",
-        "id": 79
-    },
-    {
-        "question": "Why should traction or Dublin's not be done before signs of separation?",
-        "options": [
-            "To avoid infection",
-            "To avoid tears",
-            "To avoid bleeding in the mother only",
-            "To avoid uterine inversion"
-        ],
-        "correct": 3,
-        "rationale": "Never traction before separation to avoid uterine inversion.",
-        "id": 80
-    },
-    {
-        "question": "Why is the patient observed in the fourth stage?",
-        "options": [
-            "To cut the cord",
-            "To deliver the placenta",
-            "To dilate the cervix",
-            "She is liable to postpartum bleeding"
-        ],
-        "correct": 3,
-        "rationale": "During the first hour she is liable for postpartum bleeding.",
-        "id": 81
-    },
-    {
-        "question": "The upper segment forms about 4/5 and the lower segment about 1/5 of the uterus in labour.",
-        "options": [
-            "True",
-            "False"
-        ],
-        "correct": 0,
-        "rationale": "Upper segment 4/5, lower segment 1/5.",
-        "id": 82
-    },
-    {
-        "question": "The first stage takes 8 hours in multigravida and 12 to 16 hours in primigravida.",
-        "options": [
-            "True",
-            "False"
-        ],
-        "correct": 0,
-        "rationale": "These are the stated durations.",
-        "id": 83
-    },
-    {
-        "question": "Rupture of membranes occurring before labour is called pre-labour rupture.",
-        "options": [
-            "True",
-            "False"
-        ],
-        "correct": 0,
-        "rationale": "If rupture is before labour it is pre-labour rupture.",
-        "id": 84
-    },
-    {
-        "question": "Excess caput succedaneum denotes a dead fetus.",
-        "options": [
-            "True",
-            "False"
-        ],
-        "correct": 1,
-        "rationale": "It denotes a living fetus.",
-        "id": 85
-    },
-    {
-        "question": "The umbilical cord is cut between two Kocher's forceps 5 cm from the umbilicus.",
-        "options": [
-            "True",
-            "False"
-        ],
-        "correct": 0,
-        "rationale": "The lecture states 5 cm.",
-        "id": 86
-    },
-    {
-        "question": "In the Schultz method the placenta separates from the periphery.",
-        "options": [
-            "True",
-            "False"
-        ],
-        "correct": 1,
-        "rationale": "Schultz begins at the centre, Mathews Duncan at the periphery.",
-        "id": 87
-    },
-    {
-        "question": "In a primigravida effacement occurs before dilatation.",
-        "options": [
-            "True",
-            "False"
-        ],
-        "correct": 0,
-        "rationale": "In multigravida they occur together.",
-        "id": 88
-    },
-    {
-        "question": "The fourth stage is the first hour after delivery of the placenta, with risk of postpartum bleeding.",
-        "options": [
-            "True",
-            "False"
-        ],
-        "correct": 0,
-        "rationale": "The patient is observed during it.",
-        "id": 89
-    },
-    {
-        "question": "Crowning means the head distends the vulva and never recedes.",
-        "options": [
-            "True",
-            "False"
-        ],
-        "correct": 0,
-        "rationale": "After crowning stop bearing down and use Ritgen's maneuver.",
-        "id": 90
-    },
-    {
-        "question": "The Brandt Andrews method raises the uterus upward with one hand while the other hand tractions the cord.",
-        "options": [
-            "True",
-            "False"
-        ],
-        "correct": 0,
-        "rationale": "This is done after signs of separation.",
-        "id": 91
-    }
+  {
+    "id": "c1",
+    "question": "Which of the following is not one of the criteria of a normal labour?",
+    "options": [
+      "Spontaneous expulsion of a full-term single fetus",
+      "Delivery through the natural passages",
+      "Expulsion of the fetus within the normal time",
+      "Breech presentation of a viable single fetus"
+    ],
+    "correct": 3,
+    "rationale": "الـ <span class=\"nowrap\"><bdi dir=\"ltr\">normal labour</bdi></span> لازم يكون الـ <span class=\"nowrap\"><bdi dir=\"ltr\">vertex presentation</bdi></span> وده معناه إن الـ <span class=\"nowrap\"><bdi dir=\"ltr\">breech presentation</bdi></span> مش من شروطه خالص.‏"
+  },
+  {
+    "id": "c2",
+    "question": "The first stage of labour in a primigravida lasts about:",
+    "options": [
+      "12 to 16 hours",
+      "6 to 8 hours",
+      "18 to 24 hours",
+      "4 to 5 hours"
+    ],
+    "correct": 0,
+    "rationale": "الـ <span class=\"nowrap\"><bdi dir=\"ltr\">first stage</bdi></span> بياخد من <span class=\"nowrap\"><bdi dir=\"ltr\">12</bdi></span> لـ <span class=\"nowrap\"><bdi dir=\"ltr\">16</bdi></span> ساعة في الـ <span class=\"nowrap\"><bdi dir=\"ltr\">primigravida</bdi></span> والـ <span class=\"nowrap\"><bdi dir=\"ltr\">multigravida</bdi></span> بتاخد <span class=\"nowrap\"><bdi dir=\"ltr\">8</bdi></span> ساعات بس.‏"
+  },
+  {
+    "id": "c3",
+    "question": "The upper uterine segment forms about which part of the uterus?",
+    "options": [
+      "4/5 of the uterus",
+      "1/5 of the uterus",
+      "2/3 of the uterus",
+      "1/2 of the uterus"
+    ],
+    "correct": 0,
+    "rationale": "الـ <span class=\"nowrap\"><bdi dir=\"ltr\">upper segment</bdi></span> بيمثل حوالي <span class=\"nowrap\"><bdi dir=\"ltr\">4/5</bdi></span> الرحم والـ <span class=\"nowrap\"><bdi dir=\"ltr\">lower segment</bdi></span> بيمثل <span class=\"nowrap\"><bdi dir=\"ltr\">1/5</bdi></span> وهو أصلا جزء اسمه الـ <span class=\"nowrap\"><bdi dir=\"ltr\">isthmus</bdi></span> في الرحم.‏"
+  },
+  {
+    "id": "c4",
+    "question": "Retraction of the uterine muscle means that the muscle:",
+    "options": [
+      "Becomes shorter after relaxation than it was before",
+      "Becomes longer after every contraction",
+      "Returns to its original length after relaxation",
+      "Relaxes completely between the contractions"
+    ],
+    "correct": 0,
+    "rationale": "الـ <span class=\"nowrap\"><bdi dir=\"ltr\">retraction</bdi></span> معناه إن العضلة بعد الـ <span class=\"nowrap\"><bdi dir=\"ltr\">relaxation</bdi></span> بتبقى أقصر من الأول وده اللي بيميّز الجزء العلوي.‏"
+  },
+  {
+    "id": "c5",
+    "question": "The physiological retraction ring during normal labour:",
+    "options": [
+      "Rises but never above the symphysis pubis",
+      "Rises above the level of the umbilicus",
+      "Appears only after full cervical dilatation",
+      "Is formed by the lower uterine segment"
+    ],
+    "correct": 0,
+    "rationale": "الـ <span class=\"nowrap\"><bdi dir=\"ltr\">physiological retraction ring</bdi></span> بيطلع لفوق مع الـ <span class=\"nowrap\"><bdi dir=\"ltr\">contractions</bdi></span> بس عمره ما بيعدّي الـ <span class=\"nowrap\"><bdi dir=\"ltr\">symphysis pubis</bdi></span> ولو عدّاها يبقى <span class=\"nowrap\"><bdi dir=\"ltr\">pathological</bdi></span> مش طبيعي.‏"
+  },
+  {
+    "id": "c6",
+    "question": "True labour pains are characterized by being:",
+    "options": [
+      "Not affected by pethidine",
+      "Stopped by pethidine",
+      "Irregular in rhythm",
+      "Short in duration"
+    ],
+    "correct": 0,
+    "rationale": "الـ <span class=\"nowrap\"><bdi dir=\"ltr\">true pains</bdi></span> مبتتأثرش بالـ <span class=\"nowrap\"><bdi dir=\"ltr\">pethidine</bdi></span> وبتزيد قوتها وتكرارها أما الـ <span class=\"nowrap\"><bdi dir=\"ltr\">false pains</bdi></span> فبتوقفها الـ <span class=\"nowrap\"><bdi dir=\"ltr\">pethidine</bdi></span> خالص.‏"
+  },
+  {
+    "id": "c7",
+    "question": "The bag of forewaters is felt vaginally as:",
+    "options": [
+      "A cystic sensation",
+      "A hard bony swelling",
+      "A pulsating cord",
+      "A gritty granular area"
+    ],
+    "correct": 0,
+    "rationale": "الـ <span class=\"nowrap\"><bdi dir=\"ltr\">bag of forewaters</bdi></span> هو جزء من الـ <span class=\"nowrap\"><bdi dir=\"ltr\">amniotic sac</bdi></span> بيتحس بالفحص المهبلي وبيدي إحساس <span class=\"nowrap\"><bdi dir=\"ltr\">cystic</bdi></span> واضح.‏"
+  },
+  {
+    "id": "c8",
+    "question": "One finger of cervical dilatation equals:",
+    "options": [
+      "2 cm",
+      "1 cm",
+      "3 cm",
+      "5 cm"
+    ],
+    "correct": 0,
+    "rationale": "الـ <span class=\"nowrap\"><bdi dir=\"ltr\">dilatation</bdi></span> بيتقاس بالصوابع والصبع الواحد بيساوي <span class=\"nowrap\"><bdi dir=\"ltr\">2 cm</bdi></span> والخمسة صوابع معناها <span class=\"nowrap\"><bdi dir=\"ltr\">10 cm</bdi></span> وده الـ <span class=\"nowrap\"><bdi dir=\"ltr\">full dilatation</bdi></span> بالظبط.‏"
+  },
+  {
+    "id": "c9",
+    "question": "In a primigravida, effacement of the cervix occurs:",
+    "options": [
+      "Before dilatation begins",
+      "Together with dilatation",
+      "After full dilatation is reached",
+      "Only after rupture of the membranes"
+    ],
+    "correct": 0,
+    "rationale": "في الـ <span class=\"nowrap\"><bdi dir=\"ltr\">primigravida</bdi></span> الـ <span class=\"nowrap\"><bdi dir=\"ltr\">effacement</bdi></span> بيحصل قبل الـ <span class=\"nowrap\"><bdi dir=\"ltr\">dilatation</bdi></span> لأن عضلة الـ <span class=\"nowrap\"><bdi dir=\"ltr\">cervix</bdi></span> قوية أما في الـ <span class=\"nowrap\"><bdi dir=\"ltr\">multigravida</bdi></span> فبيحصلوا مع بعض.‏"
+  },
+  {
+    "id": "c10",
+    "question": "A full bladder during labour may cause:",
+    "options": [
+      "Obstructed labour and reflex inertia",
+      "Stronger and more frequent contractions",
+      "Rapid dilatation of the cervix",
+      "Early separation of the placenta"
+    ],
+    "correct": 0,
+    "rationale": "الـ <span class=\"nowrap\"><bdi dir=\"ltr\">full bladder</bdi></span> بيعطّل الـ <span class=\"nowrap\"><bdi dir=\"ltr\">labour</bdi></span> ويعمل <span class=\"nowrap\"><bdi dir=\"ltr\">reflex inertia</bdi></span> وضعف في الـ <span class=\"nowrap\"><bdi dir=\"ltr\">contractions</bdi></span> عشان كده لازم نفضّي الـ <span class=\"nowrap\"><bdi dir=\"ltr\">bladder</bdi></span> كل شوية.‏"
+  },
+  {
+    "id": "c11",
+    "question": "Maternal distress during labour is indicated by a pulse rate of:",
+    "options": [
+      "120 per minute",
+      "80 per minute",
+      "90 per minute",
+      "100 per minute"
+    ],
+    "correct": 0,
+    "rationale": "من علامات الـ <span class=\"nowrap\"><bdi dir=\"ltr\">maternal distress</bdi></span> إن الـ <span class=\"nowrap\"><bdi dir=\"ltr\">pulse</bdi></span> يوصل <span class=\"nowrap\"><bdi dir=\"ltr\">120</bdi></span> في الدقيقة وكمان الـ <span class=\"nowrap\"><bdi dir=\"ltr\">temperature</bdi></span> توصل <span class=\"nowrap\"><bdi dir=\"ltr\">38</bdi></span> درجة.‏"
+  },
+  {
+    "id": "c12",
+    "question": "Which fetal heart pattern is the worst sign of fetal distress?",
+    "options": [
+      "Irregular fetal heart sounds",
+      "Tachycardia above 160 per minute",
+      "Bradycardia below 120 per minute",
+      "A regular rate of 140 per minute"
+    ],
+    "correct": 0,
+    "rationale": "الـ <span class=\"nowrap\"><bdi dir=\"ltr\">irregular fetal heart sounds</bdi></span> أسوأ علامة في الـ <span class=\"nowrap\"><bdi dir=\"ltr\">fetal distress</bdi></span> وأخطر من الـ <span class=\"nowrap\"><bdi dir=\"ltr\">tachycardia</bdi></span> والـ <span class=\"nowrap\"><bdi dir=\"ltr\">bradycardia</bdi></span> نفسهم.‏"
+  },
+  {
+    "id": "c13",
+    "question": "The second stage of labour in a multigravida lasts about:",
+    "options": [
+      "1/4 to 1/2 hour",
+      "1 to 2 hours",
+      "2 to 3 hours",
+      "3 to 4 hours"
+    ],
+    "correct": 0,
+    "rationale": "الـ <span class=\"nowrap\"><bdi dir=\"ltr\">second stage</bdi></span> في الـ <span class=\"nowrap\"><bdi dir=\"ltr\">multigravida</bdi></span> بياخد من ربع لـ نص ساعة بس وفي الـ <span class=\"nowrap\"><bdi dir=\"ltr\">primigravida</bdi></span> بياخد من ساعة لساعتين.‏"
+  },
+  {
+    "id": "c14",
+    "question": "The umbilical cord is cut between two Kocher's forceps at a distance of:",
+    "options": [
+      "5 cm from the umbilicus",
+      "2 cm from the umbilicus",
+      "10 cm from the umbilicus",
+      "15 cm from the umbilicus"
+    ],
+    "correct": 0,
+    "rationale": "بنقطع الـ <span class=\"nowrap\"><bdi dir=\"ltr\">umbilical cord</bdi></span> بين كوخرتين على بعد <span class=\"nowrap\"><bdi dir=\"ltr\">5 cm</bdi></span> من الـ <span class=\"nowrap\"><bdi dir=\"ltr\">umbilicus</bdi></span> بالظبط.‏"
+  },
+  {
+    "id": "c15",
+    "question": "In Mathews Duncan separation of the placenta, separation begins at the:",
+    "options": [
+      "Periphery and passes like a button in a hole",
+      "Centre and passes like an umbrella",
+      "Upper pole and passes like a ring",
+      "Lower pole and passes like a tube"
+    ],
+    "correct": 0,
+    "rationale": "الـ <span class=\"nowrap\"><bdi dir=\"ltr\">Mathews Duncan</bdi></span> بيبدأ من الـ <span class=\"nowrap\"><bdi dir=\"ltr\">periphery</bdi></span> وبيعدّي زي زرار في خرم أما الـ <span class=\"nowrap\"><bdi dir=\"ltr\">Schultz</bdi></span> فبيبدأ من الـ <span class=\"nowrap\"><bdi dir=\"ltr\">centre</bdi></span> زي شمسية.‏"
+  },
+  {
+    "id": "c16",
+    "question": "Traction on the cord before placental separation may cause:",
+    "options": [
+      "Uterine inversion",
+      "Retained placenta",
+      "Cervical tear",
+      "Uterine rupture"
+    ],
+    "correct": 0,
+    "rationale": "ممنوع نعمل <span class=\"nowrap\"><bdi dir=\"ltr\">traction</bdi></span> على الـ <span class=\"nowrap\"><bdi dir=\"ltr\">cord</bdi></span> أو نعمل الـ <span class=\"nowrap\"><bdi dir=\"ltr\">Dublin</bdi></span>'<span class=\"nowrap\"><bdi dir=\"ltr\">s</bdi></span> قبل علامات الـ <span class=\"nowrap\"><bdi dir=\"ltr\">separation</bdi></span> عشان منعملش <span class=\"nowrap\"><bdi dir=\"ltr\">uterine inversion</bdi></span> خطيرة.‏"
+  },
+  {
+    "id": "c17",
+    "question": "The third stage of labour takes about half an hour.",
+    "options": [
+      "True",
+      "False"
+    ],
+    "correct": 0,
+    "rationale": "الـ <span class=\"nowrap\"><bdi dir=\"ltr\">third stage</bdi></span> من ولادة الجنين لحد خروج المشيمة كاملة بياخد حوالي نص ساعة.‏"
+  },
+  {
+    "id": "c18",
+    "question": "In a normal delivery the posterior shoulder is delivered before the anterior shoulder.",
+    "options": [
+      "True",
+      "False"
+    ],
+    "correct": 1,
+    "rationale": "الترتيب الصح إن الـ <span class=\"nowrap\"><bdi dir=\"ltr\">anterior shoulder</bdi></span> بيطلع الأول وبعده الـ <span class=\"nowrap\"><bdi dir=\"ltr\">posterior shoulder</bdi></span> وبعدين باقي الجسم.‏"
+  },
+  {
+    "id": "c19",
+    "question": "An enema is given during labour only when the cervix is not more than 3 fingers dilated.",
+    "options": [
+      "True",
+      "False"
+    ],
+    "correct": 0,
+    "rationale": "الـ <span class=\"nowrap\"><bdi dir=\"ltr\">enema</bdi></span> بنعمله بس لو الـ <span class=\"nowrap\"><bdi dir=\"ltr\">cervix</bdi></span> مش أكتر من <span class=\"nowrap\"><bdi dir=\"ltr\">3</bdi></span> صوابع عشان نتجنب تلوث مجال الولادة.‏"
+  },
+  {
+    "id": "c20",
+    "question": "After crowning, the head may recede back into the vagina between contractions.",
+    "options": [
+      "True",
+      "False"
+    ],
+    "correct": 1,
+    "rationale": "بعد الـ <span class=\"nowrap\"><bdi dir=\"ltr\">crowning</bdi></span> الراس عمرها ما بترجع تاني لجوه وده أهم علامة إن الراس بقيت <span class=\"nowrap\"><bdi dir=\"ltr\">crowned</bdi></span> وخلاص.‏"
+  }
 ];
 
+        // --- 2. SHUFFLE & RENDER LOGIC (DO NOT EDIT) ---
         const quizData = rawQuizData.map(q => {
             const opts = q.options.map((text, i) => ({ text, isCorrect: i === q.correct }));
             for (let i = opts.length - 1; i > 0; i--) {
